@@ -39,6 +39,15 @@ describe('rawableStates — records', () => {
       expect(raw(script(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
   });
 
+  it('records a reassigned-only array whose {#each} item is handed only to a directive', () => {
+    const body = `let s = $state([]);\nfunction r(n) {\n  s = n;\n}`;
+    for (const markup of [
+      '{#each s as s}<div use:act={s}></div>{/each}',
+      '{#each s as item}<div use:act={item}></div>{/each}'
+    ])
+      expect(raw(script(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
   it('records a reassigned-only array whose name is only handed out as an {#each} item', () => {
     const body = `let s = $state([]);\nlet xs = [];\nfunction r(n) {\n  s = n;\n}`;
     for (const markup of ['{#each xs as s}<Child item={s} />{/each}', '{#each xs as s}<div use:act={s}></div>{/each}'])

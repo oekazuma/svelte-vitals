@@ -1663,6 +1663,32 @@ describe('constableStates — template bindings handed out', () => {
     expect(constable(doc('let s = $state({});', '<Child item={s} let:s>{s}</Child>'))).toEqual([]);
   });
 
+  it("counts the $state handed out in a named slot, which a component's own let: does not reach", () => {
+    for (const markup of [
+      '<Slots let:s><div slot="other"><Child item={s} /></div></Slots>',
+      '<Slots let:s><div slot="other" use:act={s}></div></Slots>',
+      '<Slots let:s><input slot="other" bind:value={s.n} /></Slots>'
+    ])
+      expect(constable(doc('let s = $state({ n: 0 });', markup)), markup).toEqual([]);
+  });
+
+  it("reports a $state whose name a component's let:, a named slot's own let: or a component's {@const} binds where it is handed out", () => {
+    for (const markup of [
+      '<Slots let:s><Child item={s} /></Slots>',
+      '<Slots><div slot="other" let:s><Child item={s} /></div></Slots>',
+      '<Slots let:x>{@const s = x.s}<Child item={s} /></Slots>'
+    ])
+      expect(constable(doc('let s = $state({ n: 0 });', markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
+  it('reports a $state whose {#each} item is handed only to a directive', () => {
+    for (const markup of [
+      '{#each s as s}<div use:act={s}></div>{/each}',
+      '{#each s as item}<div use:act={item}></div>{/each}'
+    ])
+      expect(constable(doc('let s = $state([{ n: 0 }]);', markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
   it('counts the $state handed out in an {#each} fallback or an {#await} branch that does not bind its name', () => {
     const body = 'let s = $state({ n: 0 });\nlet xs = [];';
     for (const markup of [

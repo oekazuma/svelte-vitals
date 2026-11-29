@@ -1338,20 +1338,49 @@ function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: 
   return names;
 }
 
+const isNamedSlot = (node: Node): boolean =>
+  Array.isArray(node?.attributes) && node.attributes.some((a: Node) => a?.type === 'Attribute' && a.name === 'slot');
+
+/**
+ * Visit every template attribute with the names template bindings shadow where it is evaluated. An
+ * attribute sees the scope outside its element's own `let:`, and a component's `let:` reaches only
+ * its default-slot content, not a child with a `slot` attribute (Svelte's `phases/scope.js`).
+ */
+function walkTemplateAttributes(
+  node: Node,
+  visit: (owner: Node, attr: Node, shadowed: Set<string>) => void,
+  shadowed: Set<string> = new Set()
+): void {
+  if (Array.isArray(node)) {
+    for (const c of node) walkTemplateAttributes(c, visit, shadowed);
+    return;
+  }
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  if (Array.isArray(node.attributes)) for (const attr of node.attributes) visit(node, attr, shadowed);
+  const introduced = scopeIntroducedNames(node);
+  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+  for (const key of CHILD_NODE_KEYS) {
+    if (!(key in node)) continue;
+    if (key === 'fragment' && introduced.size > 0 && Array.isArray(node.fragment?.nodes)) {
+      const own = scopeIntroducedNames(node.fragment);
+      for (const child of node.fragment.nodes)
+        walkTemplateAttributes(child, visit, new Set([...(isNamedSlot(child) ? shadowed : scope), ...own]));
+    } else walkTemplateAttributes(node[key], visit, blockChildScope(node, key, shadowed, scope));
+  }
+}
+
 /**
  * Add state names ESCAPED via the template (correctness/unmutated-state rules 5–6): a `bind:` on any
  * element, or passed as a prop to a component (static `<Foo>`, or dynamic
  * `<svelte:component>`/`<svelte:self>`). Slot children / DOM-attribute reads do
- * not escape. `CHILD_NODE_KEYS` omits `attributes`, so inspect them explicitly.
- * The optional `kinds` map records every hit as 'escape' for consumers that need
+ * not escape. The optional `kinds` map records every hit as 'escape' for consumers that need
  * the classification (performance/state-raw); the `acc` union contract is unchanged.
  */
 function collectTemplateEscapes(
   node: Node,
   stateNames: Set<string>,
   acc: Set<string>,
-  kinds?: Map<string, Set<WriteKind>>,
-  shadowed: Set<string> = new Set()
+  kinds?: Map<string, Set<WriteKind>>
 ): void {
   const record = (name: string): void => {
     acc.add(name);
@@ -1361,34 +1390,20 @@ function collectTemplateEscapes(
       set.add('escape');
     }
   };
-  if (Array.isArray(node)) {
-    for (const c of node) collectTemplateEscapes(c, stateNames, acc, kinds, shadowed);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  // Attributes see the outer scope: an element's own `let:` binds only its content.
-  if (Array.isArray(node.attributes)) {
-    for (const attr of node.attributes) {
-      if (attr?.type === 'BindDirective') {
-        const r = rootObjectName(attr.expression);
-        if (r && stateNames.has(r) && !shadowed.has(r)) record(r);
-      } else if (COMPONENT_LIKE_TYPES.has(node.type)) {
-        walkScoped(
-          attr,
-          (m: Node, scope) => {
-            if (m?.type === 'Identifier' && stateNames.has(m.name) && !scope.has(m.name)) record(m.name);
-          },
-          shadowed
-        );
-      }
+  walkTemplateAttributes(node, (owner, attr, shadowed) => {
+    if (attr?.type === 'BindDirective') {
+      const r = rootObjectName(attr.expression);
+      if (r && stateNames.has(r) && !shadowed.has(r)) record(r);
+    } else if (COMPONENT_LIKE_TYPES.has(owner.type)) {
+      walkScoped(
+        attr,
+        (m: Node, scope) => {
+          if (m?.type === 'Identifier' && stateNames.has(m.name) && !scope.has(m.name)) record(m.name);
+        },
+        shadowed
+      );
     }
-  }
-  const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-  for (const key of CHILD_NODE_KEYS) {
-    if (key in node)
-      collectTemplateEscapes(node[key], stateNames, acc, kinds, blockChildScope(node, key, shadowed, scope));
-  }
+  });
 }
 
 /** Directive types verified against svelte 5 modern-AST output: `use:x={obj}` → `UseDirective`, `transition:x={obj}` → `TransitionDirective`, `animate:x={obj}` → `AnimateDirective`. */
@@ -1403,35 +1418,17 @@ const DIRECTIVE_ESCAPE_TYPES = new Set(['UseDirective', 'TransitionDirective', '
  * excludes directives so `correctness/stale-prop-derivation`'s disqualification set
  * is unchanged — a stale prop-derived value handed to an action is still worth flagging.
  */
-function collectDirectiveEscapes(
-  node: Node,
-  names: Set<string>,
-  acc: Set<string>,
-  shadowed: Set<string> = new Set()
-): void {
-  if (Array.isArray(node)) {
-    for (const c of node) collectDirectiveEscapes(c, names, acc, shadowed);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (Array.isArray(node.attributes)) {
-    for (const attr of node.attributes) {
-      if (DIRECTIVE_ESCAPE_TYPES.has(attr?.type) && attr.expression) {
-        walkScoped(
-          attr.expression,
-          (m: Node, scope) => {
-            if (m?.type === 'Identifier' && names.has(m.name) && !scope.has(m.name)) acc.add(m.name);
-          },
-          shadowed
-        );
-      }
-    }
-  }
-  const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-  for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectDirectiveEscapes(node[key], names, acc, blockChildScope(node, key, shadowed, scope));
-  }
+function collectDirectiveEscapes(node: Node, names: Set<string>, acc: Set<string>): void {
+  walkTemplateAttributes(node, (_, attr, shadowed) => {
+    if (!DIRECTIVE_ESCAPE_TYPES.has(attr?.type) || !attr.expression) return;
+    walkScoped(
+      attr.expression,
+      (m: Node, scope) => {
+        if (m?.type === 'Identifier' && names.has(m.name) && !scope.has(m.name)) acc.add(m.name);
+      },
+      shadowed
+    );
+  });
 }
 
 const RUNE_NAMES = new Set(['$state', '$derived', '$effect', '$props', '$bindable', '$inspect', '$host']);
