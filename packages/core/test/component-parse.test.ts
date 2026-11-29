@@ -1086,6 +1086,32 @@ describe('parseComponentFacts — orphan $effect in runes modules (.svelte.ts/.s
     ].join('\n');
     expect(orphans(src)).toEqual([{ line: 7, kind: 'constructor-instantiated', className: 'Store' }]);
   });
+  it('flags a static-field new in a top-level class declaration, exported, default-exported or the class itself', () => {
+    const src = [
+      'class Store {',
+      '  constructor() {',
+      '    $effect(() => {});',
+      '  }',
+      '  static instance = new Store();',
+      '}',
+      'class Holder {',
+      '  static s = new Store();',
+      '  s2 = new Store();',
+      '}',
+      'export class Exported {',
+      '  static s = new Store();',
+      '}',
+      'export default class {',
+      '  static s = new Store();',
+      '}'
+    ].join('\n');
+    expect(orphans(src)).toEqual([
+      { line: 5, kind: 'constructor-instantiated', className: 'Store' },
+      { line: 8, kind: 'constructor-instantiated', className: 'Store' },
+      { line: 12, kind: 'constructor-instantiated', className: 'Store' },
+      { line: 15, kind: 'constructor-instantiated', className: 'Store' }
+    ]);
+  });
   it('does not take a static-field new of a name the class body rebinds for the same-file class', () => {
     const src = [
       'class Store {',

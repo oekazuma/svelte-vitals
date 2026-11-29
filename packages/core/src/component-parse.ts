@@ -3121,16 +3121,15 @@ function collectOrphanCalls(
   if (matchingClasses.size > 0) {
     for (const stmt of body) {
       const decl = unwrapExport(stmt);
-      // A direct top-level `VariableDeclaration`/`ExpressionStatement`, or an
-      // `export default <expression>` (whose "declaration" IS the expression itself,
-      // not wrapped in a statement node) — anything else (if/for/block/try, …) is a
-      // conservative miss by design.
+      // A direct top-level `VariableDeclaration`/`ExpressionStatement`/`ClassDeclaration`
+      // (whose static members run where it is defined), or an `export default`, whose
+      // "declaration" may be the expression itself, not wrapped in a statement node —
+      // anything else (if/for/block/try, …) is a conservative miss by design.
       const isCandidate =
         decl?.type === 'VariableDeclaration' ||
         decl?.type === 'ExpressionStatement' ||
-        (stmt.type === 'ExportDefaultDeclaration' &&
-          decl?.type !== 'FunctionDeclaration' &&
-          decl?.type !== 'ClassDeclaration');
+        decl?.type === 'ClassDeclaration' ||
+        stmt.type === 'ExportDefaultDeclaration';
       if (!isCandidate) continue;
       walkEvalScope(decl, (n, shadowed) => {
         if (
