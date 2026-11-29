@@ -262,9 +262,10 @@ function describeEntries(entries: readonly string[], modelTag: string): string {
 }
 
 /**
- * For a child some entry's category admits but whose `:not` rejects, name what the exclusion
- * caught. An entry that admits the child itself and rejects only a descendant wins over one that
- * rejects the child: `ruby` admits a `<ruby>` child as long as it holds no `<ruby>`.
+ * For a child some entry's category admits but whose `:not` rejects, or that a transparent filter
+ * (a `:not(…)` with no base) rejects, name what the exclusion caught. An entry that admits the
+ * child itself and rejects only a descendant wins over one that rejects the child: `ruby` admits
+ * a `<ruby>` child as long as it holds no `<ruby>`.
  */
 function describeExclusion(
   ev: Evaluator,
@@ -275,8 +276,8 @@ function describeExclusion(
 ): string | undefined {
   let self: string | undefined;
   for (const e of entries) {
-    const m = /^(.+?):not\((.*)\)$/.exec(e);
-    if (!m || ev.matchSelector(m[1]!, childIdx) !== true) continue;
+    const m = /^(.*?):not\((.*)\)$/.exec(e);
+    if (!m || (m[1] !== '' && ev.matchSelector(m[1]!, childIdx) !== true)) continue;
     const parts = stripInteractiveArms(splitTop(m[2]!));
     const has = parts.map((p) => /^:has\((.*)\)$/.exec(p)?.[1]);
     if (parts.some((p, i) => has[i] === undefined && ev.matchSelector(p, childIdx) === true)) {
@@ -376,7 +377,7 @@ export function judgeContent(
     // A transparent filter binds regardless of the ancestor model (interactive arms stripped).
     for (const f of binding) {
       const r = ev.matchSelector(f, childIdx);
-      if (r === false) return violation(entries);
+      if (r === false) return violation(entries, describeExclusion(ev, [f], childIdx, child.tag, holder.tag));
       if (r === 'unknown') return undefined;
     }
     let unknown = false;

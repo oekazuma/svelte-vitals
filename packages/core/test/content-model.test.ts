@@ -60,18 +60,22 @@ describe('content-model evaluation', () => {
     expect(await graded(src)).toEqual(['1 warning', '2 warning', '4 info']);
   });
 
-  it('describes a media element by its src model when it has src, and by the union of both models when a spread hides it', async () => {
+  it('names what a transparent filter excludes, with or without src, in the child or its subtree', async () => {
     const src = [
       '<p><video><video></video></video></p>',
       '<p><video src="x"><video></video></video></p>',
       '<p><audio src="x"><audio></audio></audio></p>',
-      '<p><video {...a}><video></video></video></p>'
+      '<p><video {...a}><video></video></video></p>',
+      '<p><video><span><audio></audio></span></video></p>',
+      '<noscript><noscript></noscript></noscript>'
     ].join('\n');
     expect(await reasons(src)).toEqual([
-      '1 warning `<video>` admits only `<source>`, `<track>`',
-      '2 warning `<video>` admits only `<track>`',
-      '3 warning `<audio>` admits only `<track>`',
-      '4 warning `<video>` admits only `<source>`, `<track>`'
+      "1 warning `<video>`'s content model excludes `<video>`",
+      "2 warning `<video>`'s content model excludes `<video>`",
+      "3 warning `<audio>`'s content model excludes `<audio>`",
+      "4 warning `<video>`'s content model excludes `<video>`",
+      "5 warning it contains `<audio>`, which `<video>`'s content model excludes",
+      "6 warning `<noscript>`'s content model excludes `<noscript>`"
     ]);
   });
 
