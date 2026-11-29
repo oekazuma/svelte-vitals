@@ -56,6 +56,14 @@ describe('stalePropDerivations — flags', () => {
     const awaited = script(`let { promise } = $props();\nconst p = promise;`, '{#await p then p}<i>{p}</i>{/await}');
     expect(spd(awaited)).toEqual([{ name: 'p', line: 3 }]);
   });
+
+  it('flags a derivation whose name is only handed out as an {#each} item', () => {
+    const src = script(
+      `let { list } = $props();\nconst color = list[0];`,
+      '{color}{#each xs as color}<Child c={color} />{/each}'
+    );
+    expect(spd(src)).toEqual([{ name: 'color', line: 3 }]);
+  });
 });
 
 describe('stalePropDerivations — legacy mode (export let)', () => {

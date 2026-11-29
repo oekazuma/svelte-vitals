@@ -1636,6 +1636,56 @@ describe('constableStates — {@const} shadowing', () => {
   });
 });
 
+describe('constableStates — template bindings handed out', () => {
+  const constable = (src: string) => parseComponentFacts(src, 'A.svelte').constableStates;
+  const doc = (body: string, markup: string) => `<script>\n${body}\n</script>\n${markup}`;
+
+  it('reports a $state whose name is only handed out as an {#each} item, an {#await} value, a snippet parameter or an arrow function parameter', () => {
+    const body = 'let s = $state([{ n: 0 }]);\nlet xs = [{ n: 0 }];';
+    for (const markup of [
+      '{#each xs as s}<Child item={s} />{/each}',
+      '{#each xs as s}<input bind:value={s.n} />{/each}',
+      '{#each xs as s}<div use:act={s}></div>{/each}',
+      '{#snippet row(s)}<Child item={s} />{/snippet}{@render row(xs[0])}',
+      '{#await p then s}<Child item={s} />{/await}',
+      '{#await p}<i>x</i>{:catch s}<Child item={s} />{/await}',
+      '<Child fn={(s) => s} />'
+    ])
+      expect(constable(doc(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
+  it('reports a $state whose script alias name is only handed out as an {#each} item', () => {
+    const body = 'let s = $state([{ n: 0 }]);\nlet xs = [{ n: 0 }];\nconst d = s[0];';
+    expect(constable(doc(body, '{#each xs as d}<Child item={d} />{/each}'))).toEqual([{ name: 's', line: 2 }]);
+  });
+
+  it('counts the $state handed out in an attribute of a component whose let: binds the same name', () => {
+    expect(constable(doc('let s = $state({});', '<Child item={s} let:s>{s}</Child>'))).toEqual([]);
+  });
+
+  it('counts the $state handed out in an {#each} fallback or an {#await} branch that does not bind its name', () => {
+    const body = 'let s = $state({ n: 0 });\nlet xs = [];';
+    for (const markup of [
+      '{#each xs as s}<i>x</i>{:else}<Child item={s} />{/each}',
+      '{#each xs as s}<i>x</i>{:else}<input bind:value={s.n} />{/each}',
+      '{#each xs as s}<i>x</i>{:else}<div use:act={s}></div>{/each}',
+      '{#await p}<Child item={s} />{:then s}<i>{s}</i>{/await}',
+      '{#await p then s}<i>{s}</i>{:catch e}<Child item={s} />{/await}',
+      '{#await p then v}<Child item={s} />{:catch s}<i>{s}</i>{/await}'
+    ])
+      expect(constable(doc(body, markup)), markup).toEqual([]);
+  });
+
+  it('reports a $state whose part only a nested {#each} over an item member hands out', () => {
+    const body = 'let s = $state([{ kids: [{ n: 0 }] }]);';
+    for (const markup of [
+      '{#each s as item}{#each item.kids as item}<Child {item} />{/each}{/each}',
+      '{#each s as item}{#each item.kids as kid}<Child {kid} />{/each}{/each}'
+    ])
+      expect(constable(doc(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+});
+
 describe('parseComponentFacts — runes behind TS casts (as/satisfies/!)', () => {
   it('recognizes $state behind an as-cast (constableStates)', () => {
     const src = '<script lang="ts">let count = $state(0) as number;</script><p>{count}</p>';

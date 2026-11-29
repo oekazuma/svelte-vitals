@@ -29,6 +29,21 @@ describe('rawableStates — records', () => {
     );
     expect(raw(src)).toEqual([{ name: 'list', line: 2 }]);
   });
+
+  it('records a reassigned-only array whose part only a nested {#each} over an item member hands out', () => {
+    const body = `let s = $state([{ kids: [] }]);\nfunction r(n) {\n  s = n;\n}`;
+    for (const markup of [
+      '{#each s as item}{#each item.kids as item}<Child {item} />{/each}{/each}',
+      '{#each s as item}{#each item.kids as kid}<input bind:value={kid.n} />{/each}{/each}'
+    ])
+      expect(raw(script(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
+  it('records a reassigned-only array whose name is only handed out as an {#each} item', () => {
+    const body = `let s = $state([]);\nlet xs = [];\nfunction r(n) {\n  s = n;\n}`;
+    for (const markup of ['{#each xs as s}<Child item={s} />{/each}', '{#each xs as s}<div use:act={s}></div>{/each}'])
+      expect(raw(script(body, markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
 });
 
 describe('rawableStates — exclusions', () => {

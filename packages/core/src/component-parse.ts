@@ -1327,6 +1327,17 @@ function collectStalePropCandidates(
  */
 const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
 
+/** An `{#each}` fallback and an `{#await}` pending branch see none of the block's bindings, and `then`/`catch` only their own. */
+function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: Set<string>): Set<string> {
+  if (node.type === 'EachBlock' && key === 'fallback') return shadowed;
+  if (node.type !== 'AwaitBlock') return scope;
+  const own = key === 'then' ? node.value : key === 'catch' ? node.error : undefined;
+  if (!own) return shadowed;
+  const names = new Set(shadowed);
+  addBoundNames(own, names);
+  return names;
+}
+
 /**
  * Add state names ESCAPED via the template (correctness/unmutated-state rules 5–6): a `bind:` on any
  * element, or passed as a prop to a component (static `<Foo>`, or dynamic
@@ -1339,7 +1350,8 @@ function collectTemplateEscapes(
   node: Node,
   stateNames: Set<string>,
   acc: Set<string>,
-  kinds?: Map<string, Set<WriteKind>>
+  kinds?: Map<string, Set<WriteKind>>,
+  shadowed: Set<string> = new Set()
 ): void {
   const record = (name: string): void => {
     acc.add(name);
@@ -1350,24 +1362,32 @@ function collectTemplateEscapes(
     }
   };
   if (Array.isArray(node)) {
-    for (const c of node) collectTemplateEscapes(c, stateNames, acc, kinds);
+    for (const c of node) collectTemplateEscapes(c, stateNames, acc, kinds, shadowed);
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  // Attributes see the outer scope: an element's own `let:` binds only its content.
   if (Array.isArray(node.attributes)) {
     for (const attr of node.attributes) {
       if (attr?.type === 'BindDirective') {
         const r = rootObjectName(attr.expression);
-        if (r && stateNames.has(r)) record(r);
+        if (r && stateNames.has(r) && !shadowed.has(r)) record(r);
       } else if (COMPONENT_LIKE_TYPES.has(node.type)) {
-        walkEstree(attr, (m: Node) => {
-          if (m?.type === 'Identifier' && stateNames.has(m.name)) record(m.name);
-        });
+        walkScoped(
+          attr,
+          (m: Node, scope) => {
+            if (m?.type === 'Identifier' && stateNames.has(m.name) && !scope.has(m.name)) record(m.name);
+          },
+          shadowed
+        );
       }
     }
   }
+  const introduced = scopeIntroducedNames(node);
+  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectTemplateEscapes(node[key], stateNames, acc, kinds);
+    if (key in node)
+      collectTemplateEscapes(node[key], stateNames, acc, kinds, blockChildScope(node, key, shadowed, scope));
   }
 }
 
@@ -1383,23 +1403,34 @@ const DIRECTIVE_ESCAPE_TYPES = new Set(['UseDirective', 'TransitionDirective', '
  * excludes directives so `correctness/stale-prop-derivation`'s disqualification set
  * is unchanged — a stale prop-derived value handed to an action is still worth flagging.
  */
-function collectDirectiveEscapes(node: Node, names: Set<string>, acc: Set<string>): void {
+function collectDirectiveEscapes(
+  node: Node,
+  names: Set<string>,
+  acc: Set<string>,
+  shadowed: Set<string> = new Set()
+): void {
   if (Array.isArray(node)) {
-    for (const c of node) collectDirectiveEscapes(c, names, acc);
+    for (const c of node) collectDirectiveEscapes(c, names, acc, shadowed);
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
   if (Array.isArray(node.attributes)) {
     for (const attr of node.attributes) {
       if (DIRECTIVE_ESCAPE_TYPES.has(attr?.type) && attr.expression) {
-        walkEstree(attr.expression, (m: Node) => {
-          if (m?.type === 'Identifier' && names.has(m.name)) acc.add(m.name);
-        });
+        walkScoped(
+          attr.expression,
+          (m: Node, scope) => {
+            if (m?.type === 'Identifier' && names.has(m.name) && !scope.has(m.name)) acc.add(m.name);
+          },
+          shadowed
+        );
       }
     }
   }
+  const introduced = scopeIntroducedNames(node);
+  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectDirectiveEscapes(node[key], names, acc);
+    if (key in node) collectDirectiveEscapes(node[key], names, acc, blockChildScope(node, key, shadowed, scope));
   }
 }
 

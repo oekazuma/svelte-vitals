@@ -7360,6 +7360,11 @@
     "basis": "script-verified (grep -w of the name in the file): src/routes/(reg)/me/+page.svelte:67; every mention is the declaration, a read, or inside a comment (e.g. newfront.svelte's only bind:clientWidth={w} is in the <!---- ... --> block 621-743; glob.svelte's boll writes are commented out); never reassigned, mutated, bound or passed"
   },
   {
+    "key": "Avi-ADAM/1.0::correctness/unmutated-state::src/routes/deals/sales-center/+page.svelte:26::$state \"error\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read src/routes/deals/sales-center/+page.svelte (grep -w error): the $state is only declared (26) and read ({:else if error}, {error}); every other `error` is handleSaleError's parameter (113-125) or the onError arrow's parameter (417-418), toast.error/console.error members, text or CSS; never reassigned, mutated, bound or passed"
+  },
+  {
     "key": "Avi-ADAM/1.0::correctness/unmutated-state::src/routes/jenia/+page.svelte:141::$state \"searchText\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w of the name in the file): src/routes/jenia/+page.svelte:141; every mention is the declaration, a read, or inside a comment (e.g. newfront.svelte's only bind:clientWidth={w} is in the <!---- ... --> block 621-743; glob.svelte's boll writes are commented out); never reassigned, mutated, bound or passed"
