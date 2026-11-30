@@ -96,7 +96,7 @@ export const correctnessServerBrowserGlobal: Rule = {
         refs.map((r) => ({
           line: r.line,
           message: r.inHandler
-            ? `${r.name} is accessed in a load/handler — it runs on the server during SSR, where ${r.name} is not defined`
+            ? `${r.name} is accessed in a load/handler — ${m.kind === 'server' ? 'server files always run on the server' : 'it runs on the server during SSR'}, where ${r.name} is not defined`
             : moduleMessage(r.name)
         })),
         m.suppressions
