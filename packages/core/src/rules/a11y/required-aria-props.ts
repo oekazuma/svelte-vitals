@@ -12,7 +12,6 @@ interface HostSuppliedTable {
  *  explicit `aria-*` attribute is redundant. Spec-fixed, not derived from aria-query. */
 const HOST_SUPPLIED: HostSuppliedTable = {
   'aria-checked': (e) => e.tag === 'input' && (e.inputType === 'checkbox' || e.inputType === 'radio'),
-  'aria-selected': (e) => e.tag === 'option',
   'aria-level': (e) => /^h[1-6]$/.test(e.tag),
   'aria-valuenow': (e) => (e.tag === 'input' && e.inputType === 'range') || e.tag === 'progress' || e.tag === 'meter',
   // HTML-AAM: a `<select>` without `multiple`/`size > 1`, and a text-like `<input list>`, are native

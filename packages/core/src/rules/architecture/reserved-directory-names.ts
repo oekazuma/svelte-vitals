@@ -76,18 +76,6 @@ export function isAnyCaseUnitDir(dir: string, filesIn: Map<string, string[]>): b
   return own !== undefined && own.some((f) => stem(f) === name);
 }
 
-/** The three maps this rule compares, and the priority that breaks a byte-identical-glob tie. */
-type MapKind = 'scopes' | 'unitScopes' | 'anyCaseUnitScopes';
-// `scopes` has no eligibility gate at all, so wherever any unit map's glob matches, an identical
-// `scopes` key matches too and must win — the same reasoning the two-map rule already recorded:
-// preferring the gate-free map keeps a glob's outcome uniform instead of depending on a per-directory
-// property. `unitScopes`'s gate (isUnitDir) is a strict subset of `anyCaseUnitScopes`'s (isAnyCaseUnitDir)
-// — every capitalised unit is also an any-case unit — so on an identical glob `unitScopes` is the
-// narrower, more specific claim and wins there too, letting one glob partition a governed name into a
-// capitalised superset and an any-case subset (design 2026-08-06's worked example, ported to this rule's
-// single-governing-set shape rather than that rule's union shape).
-const PRIORITY = { scopes: 0, unitScopes: 1, anyCaseUnitScopes: 2 } satisfies Record<MapKind, number>;
-
 /**
  * architecture/reserved-directory-names — a directory's immediate subdirectories may only take names
  * the project declared for that position (design 2026-07-29, extended 2026-08-08 for lowercase units —
@@ -257,32 +245,32 @@ export const architectureReservedDirectoryNames: Rule = {
       // All three kinds of key match the same directory — the parent whose children are governed —
       // so their specificity is comparable and it decides, rather than one kind outranking another.
       // `moreSpecificGlob` is false in both directions only for two identical globs, which is the one
-      // case it cannot settle; `PRIORITY` breaks it there.
-      const candidates: { kind: MapKind; best: string; names: string[] }[] = [];
+      // case it cannot settle; there the earlier candidate stays, so the kinds are pushed in priority
+      // order. `scopes` has no eligibility gate, so wherever a unit map's glob matches, an identical
+      // `scopes` key matches too and must win: preferring the gate-free map keeps a glob's outcome
+      // uniform instead of depending on a per-directory property. `unitScopes`'s gate (isUnitDir) is a
+      // strict subset of `anyCaseUnitScopes`'s (isAnyCaseUnitDir), so on an identical glob `unitScopes`
+      // is the narrower claim and wins, letting one glob partition a governed name into a capitalised
+      // superset and an any-case subset (design 2026-08-06's worked example).
+      const candidates: { best: string; names: string[] }[] = [];
       if (byPosition.best !== undefined) {
-        candidates.push({ kind: 'scopes', best: byPosition.best, names: namesOf(scopes[byPosition.best] as string) });
+        candidates.push({ best: byPosition.best, names: namesOf(scopes[byPosition.best] as string) });
       }
       if (byUnit.best !== undefined) {
         candidates.push({
-          kind: 'unitScopes',
           best: byUnit.best,
           names: namesOf(unitScopes[byUnit.best] as string)
         });
       }
       if (byAnyUnit.best !== undefined) {
         candidates.push({
-          kind: 'anyCaseUnitScopes',
           best: byAnyUnit.best,
           names: namesOf(anyCaseUnitScopes[byAnyUnit.best] as string)
         });
       }
       let winner: (typeof candidates)[number] | undefined;
       for (const c of candidates) {
-        if (winner === undefined || moreSpecificGlob(c.best, winner.best)) {
-          winner = c;
-        } else if (!moreSpecificGlob(winner.best, c.best) && PRIORITY[c.kind] < PRIORITY[winner.kind]) {
-          winner = c;
-        }
+        if (winner === undefined || moreSpecificGlob(c.best, winner.best)) winner = c;
       }
       if (winner === undefined) continue;
 

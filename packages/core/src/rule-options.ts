@@ -20,7 +20,7 @@ const RULE_SETTING_VALUES: readonly string[] = ['off', 'critical', 'warning', 'i
  * kinds ADD to the built-in default (never replace — see the design doc).
  */
 export type RuleOptionSpec =
-  | { kind: 'integer'; default: number; min?: number; max?: number }
+  | { kind: 'integer'; default: number; min?: number }
   | {
       kind: 'string-list';
       default: readonly string[];
@@ -196,9 +196,6 @@ export function validateRuleOptions(
         badKeys.add(key);
       } else if (s.min !== undefined && value < s.min) {
         errors.push(`${ruleId}.${key} must be >= ${s.min}.`);
-        badKeys.add(key);
-      } else if (s.max !== undefined && value > s.max) {
-        errors.push(`${ruleId}.${key} must be <= ${s.max}.`);
         badKeys.add(key);
       }
     } else if (s.kind === 'string-list') {

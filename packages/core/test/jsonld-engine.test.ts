@@ -9,7 +9,8 @@ import {
   hasNonEmpty,
   typeOf,
   contextValues,
-  URL_KEYS
+  URL_KEYS,
+  REQUIRED_PROPS
 } from '../src/rules/seo/jsonld-engine.js';
 
 describe('parseJsonLd', () => {
@@ -148,5 +149,13 @@ describe('hasNonEmpty', () => {
     expect(hasNonEmpty({ itemListElement: [] }, 'itemListElement')).toBe(false);
     expect(hasNonEmpty({ itemListElement: [{}] }, 'itemListElement')).toBe(true);
     expect(hasNonEmpty({ offers: {} }, 'offers')).toBe(true); // a non-empty object counts
+  });
+});
+
+describe('REQUIRED_PROPS', () => {
+  it('gives every oneOf group at least two members, the shape its "one of" label reads', () => {
+    for (const [type, row] of Object.entries(REQUIRED_PROPS)) {
+      if (!Array.isArray(row)) expect(row.oneOf.length, type).toBeGreaterThanOrEqual(2);
+    }
   });
 });

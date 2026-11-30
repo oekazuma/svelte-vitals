@@ -209,10 +209,9 @@ export const REQUIRED_PROPS: RequiredPropsByType = {
   LocalBusiness: ['name', 'address']
 };
 
-/** `["a", "b", "c"]` -> `"one of a, b or c"`; a single-member group is just its own name. */
+/** `["a", "b", "c"]` -> `"one of a, b or c"`. */
 function oneOfLabel(props: string[]): string {
-  const last = props.at(-1) ?? '';
-  return props.length <= 1 ? last : `one of ${props.slice(0, -1).join(', ')} or ${last}`;
+  return `one of ${props.slice(0, -1).join(', ')} or ${props.at(-1) ?? ''}`;
 }
 
 /** Missing-property descriptors for a node against a `REQUIRED_PROPS` row (empty = satisfied). */
