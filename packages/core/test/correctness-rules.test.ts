@@ -412,6 +412,20 @@ describe('correctness/server-browser-global browser global in server module code
     });
     expect(rs).toHaveLength(0);
   });
+  it('says a server file handler always runs on the server, and a universal one during SSR', async () => {
+    const refs = [{ name: 'localStorage', line: 3, inHandler: true }];
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([]),
+      kitModules: [
+        kitFacts({ file: 'src/routes/+page.ts', browserGlobalRefs: refs }),
+        kitFacts({ file: 'src/routes/+page.server.ts', kind: 'server', browserGlobalRefs: refs })
+      ]
+    });
+    expect(fails(rs).map((r) => r.message)).toEqual([
+      'localStorage is accessed in a load/handler — it runs on the server during SSR, where localStorage is not defined',
+      'localStorage is accessed in a load/handler — server files always run on the server, where localStorage is not defined'
+    ]);
+  });
   it('still flags module scope of a universal file under a root-layout ssr = false', async () => {
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),
