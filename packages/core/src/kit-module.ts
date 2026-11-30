@@ -46,7 +46,7 @@ export interface KitModuleFacts {
   basePathLinks: BasePathLinkFact[];
   /** Set when this file disables SSR via `export const ssr = false` or `= dev` (inline or same-file alias export) — the declaration's line (seo/ssr-disabled). */
   ssrDisabled?: { line: number };
-  /** Set when this file exports `ssr` as the literal `false`, which SvelteKit reads without importing the file on the server; implies `ssrDisabled`. */
+  /** Set when this file exports `ssr` as the literal `false`, which SvelteKit reads without importing a universal file on the server (a server file is imported there regardless); implies `ssrDisabled`. */
   ssrFalse?: true;
   /** Set when this file exports `ssr` as anything but a literal `false` (`true`, a computed value, a re-export) — it may turn SSR back on under a layout's `ssr = false` (see `appSsrDisabled`, `routeNeverSsr`). */
   ssrEnabled?: true;

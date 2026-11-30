@@ -82,11 +82,12 @@ export const correctnessServerBrowserGlobal: Rule = {
       );
     }
     for (const m of ctx.kitModules ?? []) {
-      // SvelteKit imports a file whose page options it cannot read statically (`ssr = dev`) on the
-      // server, so its module scope runs there even when its route never server-renders. A literal
-      // `ssr = false` keeps the file off the server only while no page it serves turns SSR back on.
+      // SvelteKit imports a universal file whose page options it cannot read statically (`ssr = dev`)
+      // on the server, so its module scope runs there even when its route never server-renders. A
+      // literal `ssr = false` keeps it off the server only while no page it serves turns SSR back on.
+      // A server file is always imported there, and its load and actions always run there.
       const neverSsr = universalNeverSsr(m, ctx);
-      const offServer = m.ssrFalse === true && (neverSsr || m.kind === 'server');
+      const offServer = m.ssrFalse === true && neverSsr;
       const refs = offServer ? [] : (m.browserGlobalRefs ?? []).filter((r) => !(neverSsr && r.inHandler));
       if (refs.length === 0) continue;
       emitFile(
