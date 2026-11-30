@@ -1327,12 +1327,53 @@ function collectStalePropCandidates(
  */
 const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
 
+/** An `{#each}` fallback and an `{#await}` pending branch see none of the block's bindings, and `then`/`catch` only their own. */
+function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: Set<string>): Set<string> {
+  if (node.type === 'EachBlock' && key === 'fallback') return shadowed;
+  if (node.type !== 'AwaitBlock') return scope;
+  const own = key === 'then' ? node.value : key === 'catch' ? node.error : undefined;
+  if (!own) return shadowed;
+  const names = new Set(shadowed);
+  addBoundNames(own, names);
+  return names;
+}
+
+const isNamedSlot = (node: Node): boolean =>
+  Array.isArray(node?.attributes) && node.attributes.some((a: Node) => a?.type === 'Attribute' && a.name === 'slot');
+
+/**
+ * Visit every template attribute with the names template bindings shadow where it is evaluated. An
+ * attribute sees the scope outside its element's own `let:`, and a component's `let:` reaches only
+ * its default-slot content, not a child with a `slot` attribute (Svelte's `phases/scope.js`).
+ */
+function walkTemplateAttributes(
+  node: Node,
+  visit: (owner: Node, attr: Node, shadowed: Set<string>) => void,
+  shadowed: Set<string> = new Set()
+): void {
+  if (Array.isArray(node)) {
+    for (const c of node) walkTemplateAttributes(c, visit, shadowed);
+    return;
+  }
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  if (Array.isArray(node.attributes)) for (const attr of node.attributes) visit(node, attr, shadowed);
+  const introduced = scopeIntroducedNames(node);
+  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+  for (const key of CHILD_NODE_KEYS) {
+    if (!(key in node)) continue;
+    if (key === 'fragment' && introduced.size > 0 && Array.isArray(node.fragment?.nodes)) {
+      const own = scopeIntroducedNames(node.fragment);
+      for (const child of node.fragment.nodes)
+        walkTemplateAttributes(child, visit, new Set([...(isNamedSlot(child) ? shadowed : scope), ...own]));
+    } else walkTemplateAttributes(node[key], visit, blockChildScope(node, key, shadowed, scope));
+  }
+}
+
 /**
  * Add state names ESCAPED via the template (correctness/unmutated-state rules 5–6): a `bind:` on any
  * element, or passed as a prop to a component (static `<Foo>`, or dynamic
  * `<svelte:component>`/`<svelte:self>`). Slot children / DOM-attribute reads do
- * not escape. `CHILD_NODE_KEYS` omits `attributes`, so inspect them explicitly.
- * The optional `kinds` map records every hit as 'escape' for consumers that need
+ * not escape. The optional `kinds` map records every hit as 'escape' for consumers that need
  * the classification (performance/state-raw); the `acc` union contract is unchanged.
  */
 function collectTemplateEscapes(
@@ -1349,26 +1390,20 @@ function collectTemplateEscapes(
       set.add('escape');
     }
   };
-  if (Array.isArray(node)) {
-    for (const c of node) collectTemplateEscapes(c, stateNames, acc, kinds);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (Array.isArray(node.attributes)) {
-    for (const attr of node.attributes) {
-      if (attr?.type === 'BindDirective') {
-        const r = rootObjectName(attr.expression);
-        if (r && stateNames.has(r)) record(r);
-      } else if (COMPONENT_LIKE_TYPES.has(node.type)) {
-        walkEstree(attr, (m: Node) => {
-          if (m?.type === 'Identifier' && stateNames.has(m.name)) record(m.name);
-        });
-      }
+  walkTemplateAttributes(node, (owner, attr, shadowed) => {
+    if (attr?.type === 'BindDirective') {
+      const r = rootObjectName(attr.expression);
+      if (r && stateNames.has(r) && !shadowed.has(r)) record(r);
+    } else if (COMPONENT_LIKE_TYPES.has(owner.type)) {
+      walkScoped(
+        attr,
+        (m: Node, scope) => {
+          if (m?.type === 'Identifier' && stateNames.has(m.name) && !scope.has(m.name)) record(m.name);
+        },
+        shadowed
+      );
     }
-  }
-  for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectTemplateEscapes(node[key], stateNames, acc, kinds);
-  }
+  });
 }
 
 /** Directive types verified against svelte 5 modern-AST output: `use:x={obj}` → `UseDirective`, `transition:x={obj}` → `TransitionDirective`, `animate:x={obj}` → `AnimateDirective`. */
@@ -1384,23 +1419,16 @@ const DIRECTIVE_ESCAPE_TYPES = new Set(['UseDirective', 'TransitionDirective', '
  * is unchanged — a stale prop-derived value handed to an action is still worth flagging.
  */
 function collectDirectiveEscapes(node: Node, names: Set<string>, acc: Set<string>): void {
-  if (Array.isArray(node)) {
-    for (const c of node) collectDirectiveEscapes(c, names, acc);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (Array.isArray(node.attributes)) {
-    for (const attr of node.attributes) {
-      if (DIRECTIVE_ESCAPE_TYPES.has(attr?.type) && attr.expression) {
-        walkEstree(attr.expression, (m: Node) => {
-          if (m?.type === 'Identifier' && names.has(m.name)) acc.add(m.name);
-        });
-      }
-    }
-  }
-  for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectDirectiveEscapes(node[key], names, acc);
-  }
+  walkTemplateAttributes(node, (_, attr, shadowed) => {
+    if (!DIRECTIVE_ESCAPE_TYPES.has(attr?.type) || !attr.expression) return;
+    walkScoped(
+      attr.expression,
+      (m: Node, scope) => {
+        if (m?.type === 'Identifier' && names.has(m.name) && !scope.has(m.name)) acc.add(m.name);
+      },
+      shadowed
+    );
+  });
 }
 
 const RUNE_NAMES = new Set(['$state', '$derived', '$effect', '$props', '$bindable', '$inspect', '$host']);
