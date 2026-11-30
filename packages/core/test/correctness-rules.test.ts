@@ -463,6 +463,34 @@ describe('correctness/server-browser-global browser global in server module code
       'src/routes/d/+page.ts:3'
     ]);
   });
+  it('flags a server file that exports a literal ssr = false, which SvelteKit still imports and runs on the server', async () => {
+    const server = (src: string, file: string): KitModuleFacts => ({
+      file,
+      kind: 'server',
+      ...parseKitModuleFacts(src, file)
+    });
+    const src =
+      'export const ssr = false;\nconst w = window.innerWidth;\nexport function load() {\n  return { t: localStorage.getItem("t") };\n}';
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([]),
+      kitModules: [
+        server(src, 'src/routes/a/+page.server.ts'),
+        server(src, 'src/routes/b/+layout.server.ts'),
+        server(
+          'export const ssr = false;\nexport function GET() {\n  return new Response(document.title);\n}',
+          'src/routes/c/+server.ts'
+        )
+      ],
+      sourceFiles: ['src/routes/a/+page.svelte', 'src/routes/b/+page.svelte']
+    });
+    expect(fails(rs).map((r) => `${r.route}:${r.line}`)).toEqual([
+      'src/routes/a/+page.server.ts:2',
+      'src/routes/a/+page.server.ts:4',
+      'src/routes/b/+layout.server.ts:2',
+      'src/routes/b/+layout.server.ts:4',
+      'src/routes/c/+server.ts:3'
+    ]);
+  });
 });
 
 describe('correctness/instance-browser-global browser global during component initialisation', () => {
