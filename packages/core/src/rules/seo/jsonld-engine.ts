@@ -102,8 +102,10 @@ export function isIso8601(s: string): boolean {
   if (m < 1 || m > 12) return false;
   if (hasDay) {
     const d = Number(str.slice(8, 10));
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return false;
+    // Not Date.UTC: it reads years 0–99 as 1900–1999.
+    const dt = new Date(0);
+    dt.setUTCFullYear(y, m - 1, d);
+    if (dt.getUTCDate() !== d) return false;
   }
   const tm = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(str);
   if (tm) {

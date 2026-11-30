@@ -95,6 +95,11 @@ describe('predicates', () => {
     expect(isIso8601('2026-13')).toBe(false); // month out of range
     expect(isIso8601('2026-00')).toBe(false);
   });
+  it('isIso8601 checks the calendar of years 0000–0099 as written', () => {
+    expect(isIso8601('0099-01-01')).toBe(true);
+    expect(isIso8601('0000-02-29')).toBe(true);
+    expect(isIso8601('0099-02-29')).toBe(false);
+  });
   it('isIso8601 reads the full date-time grammar', () => {
     for (const ok of [
       ' 2026-06-26 ',
