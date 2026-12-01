@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · Browser global in server module code
-description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail on the server.
+description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail or behave differently on the server.
 ---
 
 **Severity:** critical · **Category:** correctness
@@ -24,15 +24,15 @@ Not flagged:
 
 ## Why it matters
 
-`window`, `document` and most of the other globals listed above do not exist in Node. A module-scope `window` read throws the moment the file is imported on the server, so every request that imports it fails. In a `load`, action, endpoint or `handle` hook it throws on every request that runs it, unless the error is caught. At the top level of `hooks.server.ts` or in its `init` hook it stops a production server from starting. Each is `ReferenceError: window is not defined`, which the compiler never warns about.
+`window`, `document` and most of the other globals listed above do not exist in Node, so reading one throws `ReferenceError: window is not defined`, which the compiler never warns about. Unless the error is caught, a module-scope read fails every request that imports the file, a read in a `load`, action, endpoint or `handle` hook fails every request that runs it, and a read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting.
 
-Node does define `navigator` and, in recent versions, `localStorage`, but not as a browser does: `navigator` describes the server, and `localStorage` is `undefined` unless Node runs with `--localstorage-file`, in which case every visitor shares one store.
+Node does define `navigator` and, in recent versions, `localStorage`, but not as a browser does: `navigator` describes the server. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
 
 ## How to fix
 
 ```ts +page.ts
 export function load() {
-  const stored = localStorage.getItem('filters'); // ❌ ReferenceError on the server
+  const stored = localStorage.getItem('filters'); // ❌ fails on the server
 
   return {};
 }

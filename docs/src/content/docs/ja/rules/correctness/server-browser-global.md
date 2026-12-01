@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · サーバー実行モジュールコードでの browser global
-description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗します。
+description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗するか、ブラウザと異なる動きをします。
 ---
 
 **重大度:** critical · **カテゴリ:** correctness
@@ -24,15 +24,15 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 ## なぜ重要か
 
-`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しません。モジュールスコープの `window` 参照はファイルがサーバーで import された瞬間に例外を投げ、そのファイルを import するリクエストはすべて失敗します。`load`、action、エンドポイント、`handle` フック内なら、例外を捕捉しない限り、それを実行するリクエストのたびに失敗します。`hooks.server.ts` のトップレベルや `init` フック内なら、本番サーバーが起動しません。いずれも `ReferenceError: window is not defined` で、コンパイラは一切警告しません。
+`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しないため、読み取ると `ReferenceError: window is not defined` を投げます。コンパイラはこれを一切警告しません。例外を捕捉しない限り、モジュールスコープでの読み取りはそのファイルを import するリクエストをすべて失敗させ、`load`、action、エンドポイント、`handle` フック内での読み取りはそれを実行するリクエストをすべて失敗させます。`hooks.server.ts` のトップレベルや `init` フック内での読み取りなら、本番サーバーが起動しません。
 
-Node は `navigator` と、最近のバージョンでは `localStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返します。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り `undefined` で、付けて起動するとすべての訪問者が 1 つのストアを共有します。
+Node は `navigator` と、最近のバージョンでは `localStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返します。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
 
 ## 修正方法
 
 ```ts +page.ts
 export function load() {
-  const stored = localStorage.getItem('filters'); // ❌ サーバーで ReferenceError
+  const stored = localStorage.getItem('filters'); // ❌ サーバーで失敗
 
   return {};
 }
