@@ -426,6 +426,25 @@ describe('correctness/server-browser-global browser global in server module code
       'localStorage is accessed in a load/handler — server files always run on the server, where localStorage is not defined'
     ]);
   });
+  it('says an init-hook read runs on the server at startup, unlike a module-scope read', async () => {
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([]),
+      kitModules: [
+        kitFacts({
+          file: 'src/hooks.server.ts',
+          kind: 'server',
+          browserGlobalRefs: [
+            { name: 'window', line: 1, inHandler: false },
+            { name: 'document', line: 3, inHandler: false, inInit: true }
+          ]
+        })
+      ]
+    });
+    expect(fails(rs).map((r) => r.message)).toEqual([
+      'window is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "window is not defined"',
+      'document is accessed in the init hook — it runs on the server at startup, where document is not defined'
+    ]);
+  });
   it('still flags module scope of a universal file under a root-layout ssr = false', async () => {
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),

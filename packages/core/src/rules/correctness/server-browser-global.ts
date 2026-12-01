@@ -97,7 +97,9 @@ export const correctnessServerBrowserGlobal: Rule = {
           line: r.line,
           message: r.inHandler
             ? `${r.name} is accessed in a load/handler — ${m.kind === 'server' ? 'server files always run on the server' : 'it runs on the server during SSR'}, where ${r.name} is not defined`
-            : moduleMessage(r.name)
+            : r.inInit
+              ? `${r.name} is accessed in the init hook — it runs on the server at startup, where ${r.name} is not defined`
+              : moduleMessage(r.name)
         })),
         m.suppressions
       );

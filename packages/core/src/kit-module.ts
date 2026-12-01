@@ -41,6 +41,7 @@ export interface KitModuleFacts {
     name: string;
     line: number;
     inHandler: boolean;
+    inInit?: true;
   }[];
   /** Root-relative `redirect()` literals in this Kit module (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];

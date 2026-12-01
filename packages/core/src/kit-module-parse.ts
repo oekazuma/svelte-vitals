@@ -1529,7 +1529,12 @@ export function parseKitModuleFacts(
     const params = new Set<string>();
     for (const p of fn.params ?? []) addBoundNames(p, params);
     for (const r of collectBrowserGlobalRefs(fn.body, wrapped, { guards, bound: new Set([...bound, ...params]) })) {
-      browserGlobalRefs.push({ name: r.name, line: shiftLine(r.line), inHandler });
+      browserGlobalRefs.push({
+        name: r.name,
+        line: shiftLine(r.line),
+        inHandler,
+        ...(inHandler ? {} : { inInit: true })
+      });
     }
   };
   for (const fn of handlerFns) scanFn(fn, true);
