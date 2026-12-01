@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · サーバー実行モジュールコードでの browser global
-description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、ReferenceError が発生します。
+description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗します。
 ---
 
 **重大度:** critical · **カテゴリ:** correctness
@@ -19,11 +19,14 @@ description: サーバーで実行されるコード（モジュールスコー�
 - 裸の `typeof window`（throw しない）。
 - 自分で import/宣言した名前（`const document = …`）。
 - handler 内にネストしたクロージャ（典型的にはクライアント側コールバック）。
+- 関数ではなく呼び出しの結果として export されたハンドラ（`export const handle = sequence(…)` など）。呼び出しに渡した関数はハンドラとして読みません。
 - 自身がリテラルの `ssr = false` を export する universal な `+page.ts`/`+layout.ts`（レイアウトは、配下に SSR を再び有効にするページがない場合に限ります）。ルートがサーバーでレンダリングされない universal な `+page.ts`/`+layout.ts` の `load` 関数も対象外です（モジュールスコープは引き続き検査します。ページオプションを静的に読めないとき、SvelteKit はそのファイルをサーバーで import するためです）。ページ自身の `+page` ファイル、続いてレイアウトチェーン（`+page@`/`+layout@` によるリセットに従います）の順にたどり、最も近い `ssr` の export が `ssr = false` なら、そのルートはサーバーでレンダリングされません。`svelte.config.js` の `kit.router.type: 'hash'` か、Vite 設定の `sveltekit()` に渡すオプションの `router.type: 'hash'` を指定したアプリでは、どのルートもサーバーでレンダリングされません。`ssr = dev`（`dev` は `$app/environment` か SvelteKit 3 の `$app/env` のもの）は、本番ビルドでの値である `false` として扱います。ただし、それを export するファイルのモジュールスコープは検査します。SvelteKit がこのオプションを読むためにサーバーで import するからです。それ以外の値で export された `ssr` は、SSR を再び有効にするものとみなします。同じ階層の universal モジュール（`+page.ts`/`+layout.ts`）と server モジュールの両方が export している場合は、SvelteKit と同じく universal 側を採用します。レイアウトは配下のすべてのページがこれに当たる場合に限り、ルートレイアウトは自身が `ssr = false` を export する場合に限り対象外です。サーバー側のファイル（`+page.server.ts`、`+server.ts`、`hooks.server.ts`）と runes モジュールは、`ssr = false` を export していても検査します。SvelteKit はサーバー側のファイルを必ずサーバーで import し、その `load` と actions もサーバーで実行するからです。
 
 ## なぜ重要か
 
-これらの global は Node に存在しません。モジュールスコープの `window` 参照はファイルがサーバーで import された瞬間に例外を投げ、そのファイルを import するリクエストはすべて失敗します。`load`、action、エンドポイント、`handle` フック内なら、それを実行するリクエストのたびに失敗します。`hooks.server.ts` のトップレベルや `init` フック内なら、本番サーバーが起動しません。いずれも `ReferenceError: window is not defined` で、コンパイラは一切警告しません。
+`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しません。モジュールスコープの `window` 参照はファイルがサーバーで import された瞬間に例外を投げ、そのファイルを import するリクエストはすべて失敗します。`load`、action、エンドポイント、`handle` フック内なら、例外を捕捉しない限り、それを実行するリクエストのたびに失敗します。`hooks.server.ts` のトップレベルや `init` フック内なら、本番サーバーが起動しません。いずれも `ReferenceError: window is not defined` で、コンパイラは一切警告しません。
+
+Node は `navigator` と、最近のバージョンでは `localStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返します。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り `undefined` で、付けて起動するとすべての訪問者が 1 つのストアを共有します。
 
 ## 修正方法
 

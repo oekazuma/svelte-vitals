@@ -68,7 +68,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document, localStorage and friends do not exist on the server. Reading one in code the server runs — module scope, a load, action or endpoint, or a hook — throws a ReferenceError the compiler does not catch: every request that runs it fails with a 500, and a read at the top level of hooks.server.ts or in its init hook stops the server from starting.',
+    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {

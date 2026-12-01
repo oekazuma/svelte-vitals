@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · Browser global in server module code
-description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) throw a ReferenceError.
+description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail on the server.
 ---
 
 **Severity:** critical · **Category:** correctness
@@ -19,11 +19,14 @@ Not flagged:
 - A bare `typeof window`, which never throws.
 - Names you imported or declared yourself (`const document = …`).
 - Closures nested inside handlers, typically client callbacks.
+- A handler exported as the result of a call rather than as a function, such as `export const handle = sequence(…)`: the functions passed to the call are not read as handlers.
 - Universal `+page.ts`/`+layout.ts` files that export a literal `ssr = false` themselves (a layout only when no page under it turns SSR back on), and the `load` functions of universal `+page.ts`/`+layout.ts` files whose route never renders on the server (their module scope is still checked: SvelteKit imports the file on the server when it cannot read the page options statically). A route never renders on the server when the nearest `ssr` export, looking first at the page's own `+page` files and then up its layout chain (following `+page@`/`+layout@` resets), is `ssr = false`. With `kit.router.type: 'hash'` in `svelte.config.js`, or `router.type: 'hash'` in the options passed to `sveltekit()` in the Vite config, no route renders on the server. `ssr = dev` (with `dev` from `$app/environment` or SvelteKit 3's `$app/env`) counts as `false`, its value in every production build, though a file exporting it still has its module scope checked, since SvelteKit imports it on the server to read the option; an `ssr` exported as anything else counts as turning SSR back on. Where a node's universal module (`+page.ts`/`+layout.ts`) and its server module both export it, the universal one wins, as in SvelteKit. A layout qualifies only when every page under it does, and the root layout only when it exports `ssr = false` itself. Server files (`+page.server.ts`, `+server.ts`, `hooks.server.ts`) and runes modules are still checked, even when they export `ssr = false`: SvelteKit always imports a server file on the server, and runs its `load` and actions there.
 
 ## Why it matters
 
-None of these globals exist in Node. A module-scope `window` read throws the moment the file is imported on the server, so every request that imports it fails. In a `load`, action, endpoint or `handle` hook it throws on every request that runs it. At the top level of `hooks.server.ts` or in its `init` hook it stops a production server from starting. Each is `ReferenceError: window is not defined`, which the compiler never warns about.
+`window`, `document` and most of the other globals listed above do not exist in Node. A module-scope `window` read throws the moment the file is imported on the server, so every request that imports it fails. In a `load`, action, endpoint or `handle` hook it throws on every request that runs it, unless the error is caught. At the top level of `hooks.server.ts` or in its `init` hook it stops a production server from starting. Each is `ReferenceError: window is not defined`, which the compiler never warns about.
+
+Node does define `navigator` and, in recent versions, `localStorage`, but not as a browser does: `navigator` describes the server, and `localStorage` is `undefined` unless Node runs with `--localstorage-file`, in which case every visitor shares one store.
 
 ## How to fix
 
