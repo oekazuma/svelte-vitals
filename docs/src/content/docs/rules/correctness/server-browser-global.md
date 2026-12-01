@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · Browser global in server module code
-description: window, document, localStorage accessed in module scope or a load/handler crash SSR with a ReferenceError.
+description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) throw a ReferenceError.
 ---
 
 **Severity:** critical · **Category:** correctness
@@ -23,7 +23,7 @@ Not flagged:
 
 ## Why it matters
 
-None of these globals exist in Node. A module-scope `window` read crashes the server the moment the file is imported; in a `load` it crashes every SSR request with `ReferenceError: window is not defined`, a production 500 the compiler never warns about.
+None of these globals exist in Node. A module-scope `window` read throws the moment the file is imported on the server, so every request that imports it fails. In a `load`, action, endpoint or `handle` hook it throws on every request that runs it. At the top level of `hooks.server.ts` or in its `init` hook it stops a production server from starting. Each is `ReferenceError: window is not defined`, which the compiler never warns about.
 
 ## How to fix
 

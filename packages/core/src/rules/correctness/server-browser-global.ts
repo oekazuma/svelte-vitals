@@ -58,7 +58,7 @@ function emitFile(
  * correctness/server-browser-global — browser globals read in server-executed MODULE code: module scope of
  * runes modules / `<script module>`, and Kit route/hooks files (top level, handler
  * bodies, the `init` hook). All of it runs on the server, where these globals do not
- * exist — SSR crashes with a ReferenceError. Instance-script reads are correctness/instance-browser-global's
+ * exist, so the read throws a ReferenceError. Instance-script reads are correctness/instance-browser-global's
  * (warning) territory. A custom check because the facts live on both channels.
  */
 export const correctnessServerBrowserGlobal: Rule = {
@@ -68,7 +68,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document, localStorage and friends do not exist on the server; a read in module scope or a load/handler crashes SSR with a ReferenceError — the compiler does not catch it, and it surfaces as a production 500.',
+    'window, document, localStorage and friends do not exist on the server. Reading one in code the server runs — module scope, a load, action or endpoint, or a hook — throws a ReferenceError the compiler does not catch: every request that runs it fails with a 500, and a read at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {

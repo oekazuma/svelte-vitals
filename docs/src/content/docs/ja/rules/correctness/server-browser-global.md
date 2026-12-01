@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · サーバー実行モジュールコードでの browser global
-description: モジュールスコープや load・ハンドラで window や document、localStorage を参照すると、SSR が ReferenceError で落ちます。
+description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、ReferenceError が発生します。
 ---
 
 **重大度:** critical · **カテゴリ:** correctness
@@ -23,7 +23,7 @@ description: モジュールスコープや load・ハンドラで window や do
 
 ## なぜ重要か
 
-これらの global は Node に存在しません。モジュールスコープの `window` 参照はファイルがサーバーで import された瞬間に、`load` 内なら SSR リクエストのたびにクラッシュします。`ReferenceError: window is not defined` という、コンパイラが一切警告しない本番 500 です。
+これらの global は Node に存在しません。モジュールスコープの `window` 参照はファイルがサーバーで import された瞬間に例外を投げ、そのファイルを import するリクエストはすべて失敗します。`load`、action、エンドポイント、`handle` フック内なら、それを実行するリクエストのたびに失敗します。`hooks.server.ts` のトップレベルや `init` フック内なら、本番サーバーが起動しません。いずれも `ReferenceError: window is not defined` で、コンパイラは一切警告しません。
 
 ## 修正方法
 
