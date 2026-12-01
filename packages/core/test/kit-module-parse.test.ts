@@ -553,7 +553,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       { name: 'localStorage', line: 3, inHandler: true }
     ]);
   });
-  it('flags init-hook reads with inHandler false and exempts helper functions', () => {
+  it('marks init-hook reads inInit rather than inHandler, and exempts helper functions', () => {
     const src = [
       'export async function init() {',
       '  document.title;',
@@ -563,7 +563,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       '}'
     ].join('\n');
     expect(facts(src, 'src/hooks.server.ts').browserGlobalRefs).toEqual([
-      { name: 'document', line: 2, inHandler: false }
+      { name: 'document', line: 2, inHandler: false, inInit: true }
     ]);
   });
   it('does not descend into closures nested inside a handler', () => {
