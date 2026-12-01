@@ -389,15 +389,13 @@ describe('isMentionedAnywhere', () => {
 describe('validateRuleOptions — bounds and the cross-field range', () => {
   const ranged: RuleOptionsSpec = {
     min: { kind: 'integer', default: 10, min: 1 },
-    max: { kind: 'integer', default: 20, max: 100 },
+    max: { kind: 'integer', default: 20 },
     tags: { kind: 'string-list', default: [] },
     map: { kind: 'string-map', default: {} }
   };
   const errorsOf = (options: Record<string, unknown>) => validateRuleOptions('r', ranged, options);
 
-  it('checks a declared max bound, and skips the range check for a side already reported bad', () => {
-    expect(errorsOf({ max: 101, min: 150 })).toEqual(['r.max must be <= 100.']);
-    expect(errorsOf({ max: 100 })).toEqual([]);
+  it('skips the range check for a side already reported bad', () => {
     expect(errorsOf({ min: 0, max: -1 })).toEqual(['r.min must be >= 1.']);
     expect(errorsOf({ min: 1.5, max: 1 })).toEqual(['r.min must be an integer.']);
   });

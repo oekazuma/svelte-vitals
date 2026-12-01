@@ -57,7 +57,6 @@ function closestType(name: string, catalog: readonly string[]): string | undefin
   let best: string | undefined;
   let bestDistance = MAX_SUGGEST_DISTANCE + 1;
   for (const candidate of catalog) {
-    if (Math.abs(candidate.length - name.length) > MAX_SUGGEST_DISTANCE) continue;
     const d = levenshteinWithin(lower, candidate.toLowerCase(), MAX_SUGGEST_DISTANCE);
     if (d < bestDistance) {
       bestDistance = d;
