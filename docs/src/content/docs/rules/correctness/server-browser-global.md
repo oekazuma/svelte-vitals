@@ -1,6 +1,6 @@
 ---
 title: correctness/server-browser-global · Browser global in server module code
-description: window, document, localStorage accessed in module scope or a load/handler crash SSR with a ReferenceError.
+description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail or behave differently on the server.
 ---
 
 **Severity:** critical · **Category:** correctness
@@ -9,8 +9,8 @@ description: window, document, localStorage accessed in module scope or a load/h
 
 Flags reads of browser-only globals (`window`, `document`, `localStorage`, `sessionStorage`, `navigator`, `location`, `history`, `screen`, `matchMedia`, `requestAnimationFrame`, `cancelAnimationFrame`, `IntersectionObserver`, `ResizeObserver`, `MutationObserver`, `alert`, `confirm`, `prompt`) in code that always runs on the server:
 
-- module scope of a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block (crashes when the module is imported on the server), and
-- SvelteKit route and hooks files: top level, `load`/action/endpoint handler bodies, and the `init` hook (crashes at import, on every request, or at server startup).
+- module scope of a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block (runs when the module is imported on the server), and
+- SvelteKit route and hooks files: top level, `load`/action/endpoint handler bodies, and the `init` hook (run at import, on every request, or at server startup).
 
 Not flagged:
 
@@ -19,17 +19,20 @@ Not flagged:
 - A bare `typeof window`, which never throws.
 - Names you imported or declared yourself (`const document = …`).
 - Closures nested inside handlers, typically client callbacks.
+- A handler exported as the result of a call rather than as a function, such as `export const handle = sequence(…)`: the functions passed to the call are not read as handlers.
 - Universal `+page.ts`/`+layout.ts` files that export a literal `ssr = false` themselves (a layout only when no page under it turns SSR back on), and the `load` functions of universal `+page.ts`/`+layout.ts` files whose route never renders on the server (their module scope is still checked: SvelteKit imports the file on the server when it cannot read the page options statically). A route never renders on the server when the nearest `ssr` export, looking first at the page's own `+page` files and then up its layout chain (following `+page@`/`+layout@` resets), is `ssr = false`. With `kit.router.type: 'hash'` in `svelte.config.js`, or `router.type: 'hash'` in the options passed to `sveltekit()` in the Vite config, no route renders on the server. `ssr = dev` (with `dev` from `$app/environment` or SvelteKit 3's `$app/env`) counts as `false`, its value in every production build, though a file exporting it still has its module scope checked, since SvelteKit imports it on the server to read the option; an `ssr` exported as anything else counts as turning SSR back on. Where a node's universal module (`+page.ts`/`+layout.ts`) and its server module both export it, the universal one wins, as in SvelteKit. A layout qualifies only when every page under it does, and the root layout only when it exports `ssr = false` itself. Server files (`+page.server.ts`, `+server.ts`, `hooks.server.ts`) and runes modules are still checked, even when they export `ssr = false`: SvelteKit always imports a server file on the server, and runs its `load` and actions there.
 
 ## Why it matters
 
-None of these globals exist in Node. A module-scope `window` read crashes the server the moment the file is imported; in a `load` it crashes every SSR request with `ReferenceError: window is not defined`, a production 500 the compiler never warns about.
+`window`, `document` and most of the other globals listed above do not exist in Node, so reading one throws `ReferenceError: window is not defined`, which the compiler never warns about. Unless the error is caught, a module-scope read fails every request that imports the file, a read in a `load`, action, endpoint or `handle` hook fails every request that runs it, and a read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting.
+
+Node does define `navigator` and, in recent versions, `localStorage`, but not as a browser does: `navigator` describes the server. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
 
 ## How to fix
 
 ```ts +page.ts
 export function load() {
-  const stored = localStorage.getItem('filters'); // ❌ ReferenceError on the server
+  const stored = localStorage.getItem('filters'); // ❌ fails on the server
 
   return {};
 }
