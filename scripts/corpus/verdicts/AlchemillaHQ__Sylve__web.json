@@ -1200,7 +1200,7 @@
     "basis": "read: src/lib/components/custom/ZFS/pools/Create.svelte:470 usable.disks = [...] writes into the non-bindable usable prop (parent $derived plain object); untracked mutation as documented"
   },
   {
-    "key": "AlchemillaHQ/Sylve:web::correctness/server-browser-global::src/lib/hooks/is-mac.svelte.ts:12::navigator is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"navigator is not defined\"",
+    "key": "AlchemillaHQ/Sylve:web::correctness/server-browser-global::src/lib/hooks/is-mac.svelte.ts:12::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/hooks/is-mac.svelte.ts:12 module-scope navigator.userAgent read in a runes module, unguarded; but SSR is off app-wide (src/routes/+layout.ts:1 ssr = false, and every other ssr export in src/routes is false; adapter-static SPA fallback, prerender entries []) and the module is imported only by three +page.svelte files, so it is never evaluated on the server; the docs state runes modules are checked regardless of ssr, so reported per documented semantics, not a crash"
   },

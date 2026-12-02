@@ -24,9 +24,14 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 ## なぜ重要か
 
-`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しないため、読み取ると `ReferenceError: window is not defined` を投げます。コンパイラはこれを一切警告しません。例外を捕捉しない限り、モジュールスコープでの読み取りはそのファイルを import するリクエストをすべて失敗させ、`load`、action、エンドポイント、`handle` フック内での読み取りはそれを実行するリクエストをすべて失敗させ、`hooks.server.ts` のトップレベルや `init` フック内での読み取りは本番サーバーの起動を止めます。
+`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しないため、読み取ると `ReferenceError: window is not defined` を投げます。コンパイラはこれを一切警告しません。例外を捕捉しない限り、次のように失敗します。
 
-Node は `navigator` と、最近のバージョンでは `localStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返します。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
+- `+page.ts`、`+layout.ts`、`+page.server.ts`、`+layout.server.ts`、`+server.ts`（`.js` も同様）のモジュールスコープでの読み取りは、ほとんどの場合 `vite build` を失敗させます。ビルドが export を読むために、これらのファイルを import するからです。
+- runes モジュールや `<script module>` ブロックのモジュールスコープでの読み取りは、それを使うコンポーネントをレンダリングするリクエストをすべて失敗させます。そのページをプリレンダリングする場合は、ビルドも失敗します。上に挙げたファイルや `hooks.server.ts` が import している場合は、そのファイルのモジュールスコープでの読み取りと同じように失敗します。
+- `load`、action、エンドポイント、`handle` フック内での読み取りは、それを実行するリクエストをすべて失敗させます。
+- `hooks.server.ts` のトップレベルや `init` フック内での読み取りは、本番サーバーの起動を止めます。ページをプリレンダリングするアプリでは、ビルドも失敗します。
+
+Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス全体で 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
 
 ## 修正方法
 

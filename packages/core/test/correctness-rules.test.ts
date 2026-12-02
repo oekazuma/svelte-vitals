@@ -362,8 +362,28 @@ describe('correctness/server-browser-global browser global in server module code
     );
     expect(fails(rs)).toHaveLength(1);
     expect(rs[0]!.severity).toBe('critical');
-    expect(rs[0]!.message).toContain('window');
-    expect(rs[0]!.message).toContain('is not defined');
+    expect(rs[0]!.message).toBe(
+      'window is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "window is not defined"'
+    );
+  });
+  it('claims a crash only for window and document, since a server may define any other global', async () => {
+    const rs = await correctnessServerBrowserGlobal.check(
+      ctx([
+        comp({
+          file: 'src/lib/store.svelte.ts',
+          browserGlobalRefs: [
+            { name: 'document', line: 1, context: 'module' },
+            { name: 'navigator', line: 2, context: 'module' },
+            { name: 'sessionStorage', line: 3, context: 'module' }
+          ]
+        })
+      ])
+    );
+    expect(fails(rs).map((r) => r.message)).toEqual([
+      'document is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "document is not defined"',
+      'navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently',
+      'sessionStorage is accessed at module scope — importing this file during SSR runs it on the server, where sessionStorage is missing or behaves differently'
+    ]);
   });
   it('ignores instance-context refs (correctness/instance-browser-global territory) and reads the kit channel', async () => {
     const rs = await correctnessServerBrowserGlobal.check({
@@ -413,7 +433,10 @@ describe('correctness/server-browser-global browser global in server module code
     expect(rs).toHaveLength(0);
   });
   it('says a server file handler always runs on the server, and a universal one during SSR', async () => {
-    const refs = [{ name: 'localStorage', line: 3, inHandler: true }];
+    const refs = [
+      { name: 'window', line: 3, inHandler: true },
+      { name: 'localStorage', line: 4, inHandler: true }
+    ];
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),
       kitModules: [
@@ -422,29 +445,64 @@ describe('correctness/server-browser-global browser global in server module code
       ]
     });
     expect(fails(rs).map((r) => r.message)).toEqual([
-      'localStorage is accessed in a load/handler — it runs on the server during SSR, where localStorage is not defined',
-      'localStorage is accessed in a load/handler — server files always run on the server, where localStorage is not defined'
+      'window is accessed in a load/handler — it runs on the server during SSR, where window is not defined',
+      'localStorage is accessed in a load/handler — it runs on the server during SSR, where localStorage is missing or behaves differently',
+      'window is accessed in a load/handler — server files always run on the server, where window is not defined',
+      'localStorage is accessed in a load/handler — server files always run on the server, where localStorage is missing or behaves differently'
     ]);
   });
-  it('says an init-hook read runs on the server at startup, unlike a module-scope read', async () => {
+  it('says a module-scope read runs wherever a server file does, and during SSR in a universal file', async () => {
+    const refs = [
+      { name: 'window', line: 1, inHandler: false },
+      { name: 'navigator', line: 2, inHandler: false }
+    ];
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),
       kitModules: [
-        kitFacts({
-          file: 'src/hooks.server.ts',
-          kind: 'server',
-          browserGlobalRefs: [
-            { name: 'window', line: 1, inHandler: false },
-            { name: 'document', line: 3, inHandler: false, inInit: true }
-          ]
-        })
+        kitFacts({ file: 'src/routes/+page.ts', browserGlobalRefs: refs }),
+        kitFacts({ file: 'src/routes/+page.server.ts', kind: 'server', browserGlobalRefs: refs }),
+        kitFacts({ file: 'src/routes/api/+server.ts', kind: 'server', browserGlobalRefs: refs })
       ]
     });
+    const server = [
+      'window is accessed at module scope — server files always run on the server, where window is not defined',
+      'navigator is accessed at module scope — server files always run on the server, where navigator is missing or behaves differently'
+    ];
     expect(fails(rs).map((r) => r.message)).toEqual([
       'window is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "window is not defined"',
-      'document is accessed in the init hook — it runs on the server at startup, where document is not defined'
+      'navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently',
+      ...server,
+      ...server
     ]);
   });
+  it.each(['src/hooks.server.ts', 'apps/web/src/hooks.server.js'])(
+    'says a module-scope or init-hook read of %s runs on the server at startup',
+    async (file) => {
+      const rs = await correctnessServerBrowserGlobal.check({
+        ...ctx([]),
+        kitModules: [
+          kitFacts({
+            file,
+            kind: 'server',
+            browserGlobalRefs: [
+              { name: 'window', line: 1, inHandler: false },
+              { name: 'navigator', line: 2, inHandler: false },
+              { name: 'document', line: 3, inHandler: false, inInit: true },
+              { name: 'localStorage', line: 4, inHandler: false, inInit: true },
+              { name: 'window', line: 5, inHandler: true }
+            ]
+          })
+        ]
+      });
+      expect(fails(rs).map((r) => r.message)).toEqual([
+        'window is accessed at module scope — it runs on the server at startup, where window is not defined',
+        'navigator is accessed at module scope — it runs on the server at startup, where navigator is missing or behaves differently',
+        'document is accessed in the init hook — it runs on the server at startup, where document is not defined',
+        'localStorage is accessed in the init hook — it runs on the server at startup, where localStorage is missing or behaves differently',
+        'window is accessed in a load/handler — server files always run on the server, where window is not defined'
+      ]);
+    }
+  );
   it('still flags module scope of a universal file under a root-layout ssr = false', async () => {
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),

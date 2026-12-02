@@ -200,42 +200,42 @@
     "basis": "read: unit-converter/+page.svelte:18 the effect only does result = convertUnit(inputValue, fromUnit, toUnit, selectedCategory); the other write is a top-level reassignment in swapUnits (36), the writable-$derived override pattern (svelte ^5.45.0)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:46::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:46::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:46 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:47::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:47::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:47 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:50::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:50::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:50 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:52::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:52::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:52 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:53::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:53::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:53 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:54::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:54::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:54 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:55::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:55::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:55 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
   {
-    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:56::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "data-miner00/webutils::correctness/server-browser-global::src/lib/states.svelte.ts:56::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: lib/states.svelte.ts:56 module-scope localStorage read in the appState $state initializer of a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:2 exports ssr = false, no other ssr export and no server module (+page.server/+server/hooks.server) exists, adapter-static SPA, so the module is never evaluated on the server (ledger convention for runes modules under app-wide ssr = false)"
   },
