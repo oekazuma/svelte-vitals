@@ -31,7 +31,7 @@ Not flagged:
 - A read in a `load`, action, endpoint or `handle` hook fails every request that runs it.
 - A read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting. It fails the build of an app that prerenders a page.
 
-Node does define `navigator` and, in recent versions, `localStorage` and `sessionStorage`, but not as a browser does: `navigator` describes the server, and `sessionStorage` is one in-memory store for the whole process, so visitors share it. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
+Node does define `navigator` and, in recent versions, `localStorage` and `sessionStorage`, but not as a browser does: `navigator` describes the server, and `sessionStorage` is one in-memory store per process (and per worker thread), so visitors share it. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
 
 ## How to fix
 

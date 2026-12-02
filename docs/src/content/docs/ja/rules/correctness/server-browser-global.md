@@ -31,7 +31,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 - `load`、action、エンドポイント、`handle` フック内での読み取りは、それを実行するリクエストをすべて失敗させます。
 - `hooks.server.ts` のトップレベルや `init` フック内での読み取りは、本番サーバーの起動を止めます。ページをプリレンダリングするアプリでは、ビルドも失敗します。
 
-Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス全体で 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
+Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス（worker スレッドではスレッド）ごとに 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
 
 ## 修正方法
 
