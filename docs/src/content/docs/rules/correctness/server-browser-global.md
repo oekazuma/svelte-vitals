@@ -9,8 +9,8 @@ description: Reads of window, document or localStorage in code the server runs (
 
 Flags reads of browser-only globals (`window`, `document`, `localStorage`, `sessionStorage`, `navigator`, `location`, `history`, `screen`, `matchMedia`, `requestAnimationFrame`, `cancelAnimationFrame`, `IntersectionObserver`, `ResizeObserver`, `MutationObserver`, `alert`, `confirm`, `prompt`) in code that always runs on the server:
 
-- module scope of a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block (crashes when the module is imported on the server), and
-- SvelteKit route and hooks files: top level, `load`/action/endpoint handler bodies, and the `init` hook (crashes at import, on every request, or at server startup).
+- module scope of a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block (runs when the module is imported on the server), and
+- SvelteKit route and hooks files: top level, `load`/action/endpoint handler bodies, and the `init` hook (run at import, on every request, or at server startup).
 
 Not flagged:
 

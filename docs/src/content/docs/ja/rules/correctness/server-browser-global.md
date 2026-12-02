@@ -9,8 +9,8 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 **必ずサーバーで実行されるコード**での browser 専用 global（`window`、`document`、`localStorage`、`sessionStorage`、`navigator`、`location`、`history`、`screen`、`matchMedia`、`requestAnimationFrame`、`cancelAnimationFrame`、`IntersectionObserver`、`ResizeObserver`、`MutationObserver`、`alert`、`confirm`、`prompt`）の読み取りを検出します。
 
-- `.svelte.ts`/`.svelte.js` runes モジュールや `.svelte` の `<script module>` ブロックのモジュールスコープ（サーバーで import された瞬間にクラッシュ）
-- SvelteKit のルート/フックファイル：トップレベル、`load`/action/エンドポイント handler 本体、`init` フック（import 時、リクエストごと、またはサーバー起動時にクラッシュ）
+- `.svelte.ts`/`.svelte.js` runes モジュールや `.svelte` の `<script module>` ブロックのモジュールスコープ（サーバーで import された瞬間に実行）
+- SvelteKit のルート/フックファイル：トップレベル、`load`/action/エンドポイント handler 本体、`init` フック（import 時、リクエストごと、またはサーバー起動時に実行）
 
 検出対象外:
 
@@ -24,7 +24,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 ## なぜ重要か
 
-`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しないため、読み取ると `ReferenceError: window is not defined` を投げます。コンパイラはこれを一切警告しません。例外を捕捉しない限り、モジュールスコープでの読み取りはそのファイルを import するリクエストをすべて失敗させ、`load`、action、エンドポイント、`handle` フック内での読み取りはそれを実行するリクエストをすべて失敗させます。`hooks.server.ts` のトップレベルや `init` フック内での読み取りなら、本番サーバーが起動しません。
+`window` や `document` をはじめ、上に挙げた global の大半は Node に存在しないため、読み取ると `ReferenceError: window is not defined` を投げます。コンパイラはこれを一切警告しません。例外を捕捉しない限り、モジュールスコープでの読み取りはそのファイルを import するリクエストをすべて失敗させ、`load`、action、エンドポイント、`handle` フック内での読み取りはそれを実行するリクエストをすべて失敗させ、`hooks.server.ts` のトップレベルや `init` フック内での読み取りは本番サーバーの起動を止めます。
 
 Node は `navigator` と、最近のバージョンでは `localStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返します。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
 
