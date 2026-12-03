@@ -136,7 +136,7 @@ const SEQUENCE_NAMES = new Set(['sequence']);
 
 /**
  * Add the functions a `sequence(…)` call runs to `handlers`: a function passed to it inline or by a
- * same-file name, and those of a `sequence(…)` passed the same way.
+ * top-level name of the file, and those of a `sequence(…)` passed the same way.
  */
 function addSequenceFunctions(program: Node, call: Node, isSequence: (n: Node) => boolean, handlers: Set<Node>): void {
   const bindings = collectTopLevelBindings(program);
