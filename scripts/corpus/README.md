@@ -38,7 +38,7 @@ change adds or removes.
 
 <!-- rule-reliability:start -->
 
-Measured on 668 apps, each pinned to a commit:
+Measured on 667 apps, each pinned to a commit:
 
 - [huntabyte/bits-ui/docs](https://github.com/huntabyte/bits-ui/tree/4ece1256a548a3f23aec3131477cbc4077556dfd/docs) (`4ece125`)
 - [huntabyte/bits-ui/tests](https://github.com/huntabyte/bits-ui/tree/4ece1256a548a3f23aec3131477cbc4077556dfd/tests) (`4ece125`)
@@ -512,7 +512,6 @@ Measured on 668 apps, each pinned to a commit:
 - [skybridgeskills/orca](https://github.com/skybridgeskills/orca/tree/9082b7c69ccb3cad85ed3ae68eb5cb421ab5c74f) (`9082b7c`)
 - [dahisea/GF-HOME-NEXT](https://github.com/dahisea/GF-HOME-NEXT/tree/2fe823ce2a647af739a377d914fca36c69c017a7) (`2fe823c`)
 - [bmccorm2/web](https://github.com/bmccorm2/web/tree/2db249325ed5f5e05601dd6f6e3c6e0262496883) (`2db2493`)
-- [Vantaneant-International-Ltd/vnta](https://github.com/Vantaneant-International-Ltd/vnta/tree/d796dcb11bf9b88ff2b6685000e6a5f668d7085b) (`d796dcb`)
 - [Gamacore/orchestrate](https://github.com/Gamacore/orchestrate/tree/1e5b5ca4649d2b2caa3033c77d3f4d04c3a0c143) (`1e5b5ca`)
 - [guycorbaz/kesh/frontend](https://github.com/guycorbaz/kesh/tree/c780f2e37cf7f683449826bfac52e0b8d33afcc7/frontend) (`c780f2e`)
 - [athNdev/carbon-panel/web/carbon-panel](https://github.com/athNdev/carbon-panel/tree/beb83bc26934a8bc37508033c5cc8c8c8e114d9b/web/carbon-panel) (`beb83bc`)
@@ -709,7 +708,7 @@ Measured on 668 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-250520 of 250545 corpus findings have a verdict.
+250443 of 250468 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -719,7 +718,7 @@ Measured on 668 apps, each pinned to a commit:
 | [`a11y/deprecated-aria`](../../docs/src/content/docs/rules/a11y/deprecated-aria.md)                                   | 81              | 53   | 81 / 0 / 0 / 0                        | 100% (81/81)       | 0% (0/81)         |
 | [`a11y/deprecated-attr`](../../docs/src/content/docs/rules/a11y/deprecated-attr.md)                                   | 157             | 65   | 156 / 0 / 1 / 0                       | 100% (156/156)     | 1% (1/157)        |
 | [`a11y/deprecated-element`](../../docs/src/content/docs/rules/a11y/deprecated-element.md)                             | 33              | 6    | 33 / 0 / 0 / 0                        | 100% (33/33)       | 0% (0/33)         |
-| [`a11y/disallowed-aria-props`](../../docs/src/content/docs/rules/a11y/disallowed-aria-props.md)                       | 2221            | 338  | 2167 / 0 / 54 / 0                     | 100% (2167/2167)   | 2% (54/2221)      |
+| [`a11y/disallowed-aria-props`](../../docs/src/content/docs/rules/a11y/disallowed-aria-props.md)                       | 2220            | 337  | 2166 / 0 / 54 / 0                     | 100% (2166/2166)   | 2% (54/2220)      |
 | [`a11y/disallowed-element`](../../docs/src/content/docs/rules/a11y/disallowed-element.md)                             | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/doctype`](../../docs/src/content/docs/rules/a11y/doctype.md)                                                   | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/duplicate-landmark`](../../docs/src/content/docs/rules/a11y/duplicate-landmark.md)                             | 735             | 180  | 695 / 8 / 32 / 0                      | 99% (695/703)      | 4% (32/735)       |
@@ -743,11 +742,11 @@ Measured on 668 apps, each pinned to a commit:
 | [`a11y/unknown-aria-attribute`](../../docs/src/content/docs/rules/a11y/unknown-aria-attribute.md)                     | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/unverified-id-ref`](../../docs/src/content/docs/rules/a11y/unverified-id-ref.md)                               | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/use-list`](../../docs/src/content/docs/rules/a11y/use-list.md)                                                 | 98              | 17   | 92 / 0 / 6 / 0                        | 100% (92/92)       | 6% (6/98)         |
-| [`architecture/component-size`](../../docs/src/content/docs/rules/architecture/component-size.md)                     | 23822           | 649  | 23822 / 0 / 0 / 0                     | 100% (23822/23822) | 0% (0/23822)      |
+| [`architecture/component-size`](../../docs/src/content/docs/rules/architecture/component-size.md)                     | 23806           | 648  | 23806 / 0 / 0 / 0                     | 100% (23806/23806) | 0% (0/23806)      |
 | [`architecture/directory-naming`](../../docs/src/content/docs/rules/architecture/directory-naming.md)                 | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/doc-link-target`](../../docs/src/content/docs/rules/architecture/doc-link-target.md)                   | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/private-scope-import`](../../docs/src/content/docs/rules/architecture/private-scope-import.md)         | 0               | 0    | —                                     | —                  | —                 |
-| [`architecture/prop-count`](../../docs/src/content/docs/rules/architecture/prop-count.md)                             | 9494            | 600  | 9494 / 0 / 0 / 0                      | 100% (9494/9494)   | 0% (0/9494)       |
+| [`architecture/prop-count`](../../docs/src/content/docs/rules/architecture/prop-count.md)                             | 9493            | 599  | 9493 / 0 / 0 / 0                      | 100% (9493/9493)   | 0% (0/9493)       |
 | [`architecture/reserved-directory-names`](../../docs/src/content/docs/rules/architecture/reserved-directory-names.md) | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/reserved-name-placement`](../../docs/src/content/docs/rules/architecture/reserved-name-placement.md)   | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/route-component-import`](../../docs/src/content/docs/rules/architecture/route-component-import.md)     | 123             | 45   | 4 / 0 / 119 / 0                       | 100% (4/4)         | 97% (119/123)     |
@@ -756,7 +755,7 @@ Measured on 668 apps, each pinned to a commit:
 | [`correctness/base-path-navigation`](../../docs/src/content/docs/rules/correctness/base-path-navigation.md)           | 237             | 36   | 93 / 0 / 144 / 0                      | 100% (93/93)       | 61% (144/237)     |
 | [`correctness/checkable-bind-value`](../../docs/src/content/docs/rules/correctness/checkable-bind-value.md)           | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/each-index-key`](../../docs/src/content/docs/rules/correctness/each-index-key.md)                       | 5205            | 420  | 2117 / 0 / 3088 / 0                   | 100% (2117/2117)   | 59% (3088/5205)   |
-| [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20775           | 427  | 13978 / 1 / 6795 / 1                  | 100% (13978/13979) | 33% (6795/20775)  |
+| [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20732           | 426  | 13978 / 1 / 6752 / 1                  | 100% (13978/13979) | 33% (6752/20732)  |
 | [`correctness/effect-as-derived`](../../docs/src/content/docs/rules/correctness/effect-as-derived.md)                 | 1068            | 292  | 881 / 0 / 187 / 0                     | 100% (881/881)     | 18% (187/1068)    |
 | [`correctness/effect-as-onmount`](../../docs/src/content/docs/rules/correctness/effect-as-onmount.md)                 | 311             | 131  | 227 / 2 / 82 / 0                      | 99% (227/229)      | 26% (82/311)      |
 | [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 60              | 37   | 5 / 1 / 54 / 0                        | 83% (5/6)          | 90% (54/60)       |
@@ -771,52 +770,52 @@ Measured on 668 apps, each pinned to a commit:
 | [`performance/heavy-import`](../../docs/src/content/docs/rules/performance/heavy-import.md)                           | 112             | 9    | 112 / 0 / 0 / 0                       | 100% (112/112)     | 0% (0/112)        |
 | [`performance/iframe-loading`](../../docs/src/content/docs/rules/performance/iframe-loading.md)                       | 410             | 187  | 91 / 0 / 314 / 5                      | 100% (91/91)       | 77% (314/410)     |
 | [`performance/image-dimensions`](../../docs/src/content/docs/rules/performance/image-dimensions.md)                   | 3573            | 408  | 1053 / 2 / 2518 / 0                   | 100% (1053/1055)   | 70% (2518/3573)   |
-| [`performance/image-loading-hint`](../../docs/src/content/docs/rules/performance/image-loading-hint.md)               | 3269            | 426  | 1190 / 2 / 2077 / 0                   | 100% (1190/1192)   | 64% (2077/3269)   |
-| [`performance/lcp-image`](../../docs/src/content/docs/rules/performance/lcp-image.md)                                 | 291             | 107  | 120 / 8 / 163 / 0                     | 94% (120/128)      | 56% (163/291)     |
+| [`performance/image-loading-hint`](../../docs/src/content/docs/rules/performance/image-loading-hint.md)               | 3268            | 425  | 1190 / 2 / 2076 / 0                   | 100% (1190/1192)   | 64% (2076/3268)   |
+| [`performance/lcp-image`](../../docs/src/content/docs/rules/performance/lcp-image.md)                                 | 290             | 106  | 120 / 7 / 163 / 0                     | 94% (120/127)      | 56% (163/290)     |
 | [`performance/load-waterfall`](../../docs/src/content/docs/rules/performance/load-waterfall.md)                       | 331             | 62   | 157 / 0 / 174 / 0                     | 100% (157/157)     | 53% (174/331)     |
 | [`performance/minify-disabled`](../../docs/src/content/docs/rules/performance/minify-disabled.md)                     | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/namespace-import`](../../docs/src/content/docs/rules/performance/namespace-import.md)                   | 24              | 14   | 11 / 0 / 13 / 0                       | 100% (11/11)       | 54% (13/24)       |
 | [`performance/preconnect`](../../docs/src/content/docs/rules/performance/preconnect.md)                               | 4               | 4    | 4 / 0 / 0 / 0                         | 100% (4/4)         | 0% (0/4)          |
 | [`performance/preload-missing-as`](../../docs/src/content/docs/rules/performance/preload-missing-as.md)               | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/render-blocking-script`](../../docs/src/content/docs/rules/performance/render-blocking-script.md)       | 7               | 5    | 7 / 0 / 0 / 0                         | 100% (7/7)         | 0% (0/7)          |
-| [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3532            | 413  | 2997 / 4 / 531 / 0                    | 100% (2997/3001)   | 15% (531/3532)    |
+| [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3531            | 412  | 2996 / 4 / 531 / 0                    | 100% (2996/3000)   | 15% (531/3531)    |
 | [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3282            | 297  | 1818 / 5 / 1456 / 3                   | 100% (1818/1823)   | 44% (1456/3282)   |
 | [`performance/state-raw`](../../docs/src/content/docs/rules/performance/state-raw.md)                                 | 1319            | 308  | 1319 / 0 / 0 / 0                      | 100% (1319/1319)   | 0% (0/1319)       |
 | [`security/handler-state-write`](../../docs/src/content/docs/rules/security/handler-state-write.md)                   | 31              | 12   | 21 / 0 / 10 / 0                       | 100% (21/21)       | 32% (10/31)       |
 | [`security/javascript-url`](../../docs/src/content/docs/rules/security/javascript-url.md)                             | 48              | 4    | 48 / 0 / 0 / 0                        | 100% (48/48)       | 0% (0/48)         |
-| [`security/raw-html`](../../docs/src/content/docs/rules/security/raw-html.md)                                         | 4849            | 449  | 448 / 0 / 4401 / 0                    | 100% (448/448)     | 91% (4401/4849)   |
+| [`security/raw-html`](../../docs/src/content/docs/rules/security/raw-html.md)                                         | 4847            | 448  | 448 / 0 / 4399 / 0                    | 100% (448/448)     | 91% (4399/4847)   |
 | [`security/server-module-state`](../../docs/src/content/docs/rules/security/server-module-state.md)                   | 237             | 70   | 6 / 2 / 229 / 0                       | 75% (6/8)          | 97% (229/237)     |
 | [`security/shared-state-import`](../../docs/src/content/docs/rules/security/shared-state-import.md)                   | 66              | 12   | 49 / 0 / 17 / 0                       | 100% (49/49)       | 26% (17/66)       |
-| [`seo/canonical-url`](../../docs/src/content/docs/rules/seo/canonical-url.md)                                         | 16838           | 559  | 5580 / 83 / 11175 / 0                 | 99% (5580/5663)    | 66% (11175/16838) |
+| [`seo/canonical-url`](../../docs/src/content/docs/rules/seo/canonical-url.md)                                         | 16837           | 558  | 5580 / 83 / 11174 / 0                 | 99% (5580/5663)    | 66% (11174/16837) |
 | [`seo/charset`](../../docs/src/content/docs/rules/seo/charset.md)                                                     | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/description-length`](../../docs/src/content/docs/rules/seo/description-length.md)                               | 614             | 169  | 536 / 0 / 78 / 0                      | 100% (536/536)     | 13% (78/614)      |
-| [`seo/description-presence`](../../docs/src/content/docs/rules/seo/description-presence.md)                           | 13037           | 459  | 1359 / 81 / 11597 / 0                 | 94% (1359/1440)    | 89% (11597/13037) |
+| [`seo/description-presence`](../../docs/src/content/docs/rules/seo/description-presence.md)                           | 13036           | 458  | 1359 / 81 / 11596 / 0                 | 94% (1359/1440)    | 89% (11596/13036) |
 | [`seo/duplicate-description`](../../docs/src/content/docs/rules/seo/duplicate-description.md)                         | 185             | 101  | 114 / 0 / 71 / 0                      | 100% (114/114)     | 38% (71/185)      |
 | [`seo/duplicate-title`](../../docs/src/content/docs/rules/seo/duplicate-title.md)                                     | 423             | 209  | 74 / 3 / 346 / 0                      | 96% (74/77)        | 82% (346/423)     |
 | [`seo/heading-level-skip`](../../docs/src/content/docs/rules/seo/heading-level-skip.md)                               | 1570            | 311  | 1528 / 33 / 9 / 0                     | 98% (1528/1561)    | 1% (9/1570)       |
 | [`seo/hreflang`](../../docs/src/content/docs/rules/seo/hreflang.md)                                                   | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/html-lang`](../../docs/src/content/docs/rules/seo/html-lang.md)                                                 | 5               | 5    | 4 / 0 / 1 / 0                         | 100% (4/4)         | 20% (1/5)         |
 | [`seo/image-alt`](../../docs/src/content/docs/rules/seo/image-alt.md)                                                 | 26              | 6    | 26 / 0 / 0 / 0                        | 100% (26/26)       | 0% (0/26)         |
-| [`seo/indexability`](../../docs/src/content/docs/rules/seo/indexability.md)                                           | 1579            | 150  | 1575 / 4 / 0 / 0                      | 100% (1575/1579)   | 0% (0/1579)       |
-| [`seo/json-ld`](../../docs/src/content/docs/rules/seo/json-ld.md)                                                     | 18965           | 607  | 18883 / 63 / 19 / 0                   | 100% (18883/18946) | 0% (19/18965)     |
+| [`seo/indexability`](../../docs/src/content/docs/rules/seo/indexability.md)                                           | 1578            | 149  | 1574 / 4 / 0 / 0                      | 100% (1574/1578)   | 0% (0/1578)       |
+| [`seo/json-ld`](../../docs/src/content/docs/rules/seo/json-ld.md)                                                     | 18964           | 606  | 18882 / 63 / 19 / 0                   | 100% (18882/18945) | 0% (19/18964)     |
 | [`seo/json-ld-date-format`](../../docs/src/content/docs/rules/seo/json-ld-date-format.md)                             | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/json-ld-deprecated-type`](../../docs/src/content/docs/rules/seo/json-ld-deprecated-type.md)                     | 1               | 1    | 1 / 0 / 0 / 0                         | 100% (1/1)         | 0% (0/1)          |
 | [`seo/json-ld-placeholder`](../../docs/src/content/docs/rules/seo/json-ld-placeholder.md)                             | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/json-ld-relative-url`](../../docs/src/content/docs/rules/seo/json-ld-relative-url.md)                           | 1               | 1    | 1 / 0 / 0 / 0                         | 100% (1/1)         | 0% (0/1)          |
 | [`seo/json-ld-required-props`](../../docs/src/content/docs/rules/seo/json-ld-required-props.md)                       | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/json-ld-validity`](../../docs/src/content/docs/rules/seo/json-ld-validity.md)                                   | 45              | 11   | 45 / 0 / 0 / 0                        | 100% (45/45)       | 0% (0/45)         |
-| [`seo/og-description`](../../docs/src/content/docs/rules/seo/og-description.md)                                       | 16064           | 523  | 15976 / 85 / 3 / 0                    | 99% (15976/16061)  | 0% (3/16064)      |
-| [`seo/og-image`](../../docs/src/content/docs/rules/seo/og-image.md)                                                   | 16162           | 528  | 16094 / 65 / 3 / 0                    | 100% (16094/16159) | 0% (3/16162)      |
-| [`seo/og-title`](../../docs/src/content/docs/rules/seo/og-title.md)                                                   | 15896           | 521  | 15809 / 84 / 3 / 0                    | 99% (15809/15893)  | 0% (3/15896)      |
-| [`seo/og-url`](../../docs/src/content/docs/rules/seo/og-url.md)                                                       | 16422           | 531  | 16362 / 55 / 5 / 0                    | 100% (16362/16417) | 0% (5/16422)      |
+| [`seo/og-description`](../../docs/src/content/docs/rules/seo/og-description.md)                                       | 16063           | 522  | 15975 / 85 / 3 / 0                    | 99% (15975/16060)  | 0% (3/16063)      |
+| [`seo/og-image`](../../docs/src/content/docs/rules/seo/og-image.md)                                                   | 16161           | 527  | 16093 / 65 / 3 / 0                    | 100% (16093/16158) | 0% (3/16161)      |
+| [`seo/og-title`](../../docs/src/content/docs/rules/seo/og-title.md)                                                   | 15895           | 520  | 15808 / 84 / 3 / 0                    | 99% (15808/15892)  | 0% (3/15895)      |
+| [`seo/og-url`](../../docs/src/content/docs/rules/seo/og-url.md)                                                       | 16421           | 530  | 16361 / 55 / 5 / 0                    | 100% (16361/16416) | 0% (5/16421)      |
 | [`seo/robots-txt`](../../docs/src/content/docs/rules/seo/robots-txt.md)                                               | 265             | 265  | 99 / 2 / 164 / 0                      | 98% (99/101)       | 62% (164/265)     |
 | [`seo/single-h1`](../../docs/src/content/docs/rules/seo/single-h1.md)                                                 | 4470            | 519  | 4036 / 130 / 274 / 5                  | 97% (4036/4166)    | 6% (274/4445)     |
 | [`seo/sitemap-in-robots`](../../docs/src/content/docs/rules/seo/sitemap-in-robots.md)                                 | 17              | 17   | 16 / 0 / 1 / 0                        | 100% (16/16)       | 6% (1/17)         |
 | [`seo/sitemap-xml`](../../docs/src/content/docs/rules/seo/sitemap-xml.md)                                             | 484             | 484  | 172 / 2 / 310 / 0                     | 99% (172/174)      | 64% (310/484)     |
-| [`seo/ssr-disabled`](../../docs/src/content/docs/rules/seo/ssr-disabled.md)                                           | 809             | 236  | 149 / 0 / 660 / 0                     | 100% (149/149)     | 82% (660/809)     |
-| [`seo/title-length`](../../docs/src/content/docs/rules/seo/title-length.md)                                           | 3665            | 432  | 2120 / 7 / 1538 / 0                   | 100% (2120/2127)   | 42% (1538/3665)   |
+| [`seo/ssr-disabled`](../../docs/src/content/docs/rules/seo/ssr-disabled.md)                                           | 808             | 235  | 149 / 0 / 659 / 0                     | 100% (149/149)     | 82% (659/808)     |
+| [`seo/title-length`](../../docs/src/content/docs/rules/seo/title-length.md)                                           | 3664            | 431  | 2120 / 7 / 1537 / 0                   | 100% (2120/2127)   | 42% (1537/3664)   |
 | [`seo/title-presence`](../../docs/src/content/docs/rules/seo/title-presence.md)                                       | 2838            | 209  | 2715 / 30 / 93 / 0                    | 99% (2715/2745)    | 3% (93/2838)      |
-| [`seo/twitter-card`](../../docs/src/content/docs/rules/seo/twitter-card.md)                                           | 16262           | 526  | 16175 / 84 / 3 / 0                    | 99% (16175/16259)  | 0% (3/16262)      |
+| [`seo/twitter-card`](../../docs/src/content/docs/rules/seo/twitter-card.md)                                           | 16261           | 525  | 16174 / 84 / 3 / 0                    | 99% (16174/16258)  | 0% (3/16261)      |
 | [`seo/viewport`](../../docs/src/content/docs/rules/seo/viewport.md)                                                   | 0               | 0    | —                                     | —                  | —                 |
 
 <!-- rule-reliability:end -->
