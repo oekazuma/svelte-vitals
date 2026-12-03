@@ -415,7 +415,7 @@
     "basis": "read: src/routes/(app)/runs/[id]/timeline.svelte:227 '{#each stream.liveToolCalls as name, i (i)}' keyed by its index binding; stream.liveToolCalls appended as the run streams (run-stream.svelte.ts:169); runtime streamed list (ledger streamed-chat convention)"
   },
   {
-    "key": "stonith404/umpteenth:frontend::correctness/server-browser-global::src/demo/director.svelte.ts:17::matchMedia is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"matchMedia is not defined\"",
+    "key": "stonith404/umpteenth:frontend::correctness/server-browser-global::src/demo/director.svelte.ts:17::matchMedia is accessed at module scope — importing this file during SSR runs it on the server, where matchMedia is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/demo/director.svelte.ts:17 module-scope matchMedia(...) in a runes module, unguarded (structurally true), but the module belongs to the separately built client-only demo (src/demo/main.ts mounts it with svelte mount(), embedded in an iframe) and SSR is off app-wide anyway (src/routes/+layout.ts:17 ssr = false, the only ssr export; adapter-static SPA fallback); it never runs on a server (ledger app-wide ssr=false convention)"
   },

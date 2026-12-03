@@ -3,7 +3,8 @@ import { docsUrlFor, type Rule, type RuleContext } from '../../rule.js';
 import type { SuppressionDirective } from '../../component.js';
 import { isSuppressed } from '../component-rule.js';
 import { PENALIZED, PASS } from '../detection.js';
-import { universalNeverSsr } from '../../kit-module.js';
+import { universalNeverSsr, type KitModuleFacts } from '../../kit-module.js';
+import { DOM_ONLY_GLOBALS } from '../../module-ast.js';
 
 const ID = 'correctness/server-browser-global';
 const DOCS_URL = docsUrlFor(ID);
@@ -11,8 +12,28 @@ const LABEL = 'Server-safe module code';
 const RECOMMENDATION =
   'Move browser-only code into onMount or $effect (they never run on the server), or guard it with browser from $app/environment ($app/env in SvelteKit 3) or a typeof check.';
 
+const HOOKS_RE = /(^|\/)hooks\.server\.(ts|js)$/;
+
+const onServer = (name: string) =>
+  DOM_ONLY_GLOBALS.has(name) ? `where ${name} is not defined` : `where ${name} is missing or behaves differently`;
+
 const moduleMessage = (name: string) =>
-  `${name} is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "${name} is not defined"`;
+  `${name} is accessed at module scope — ${
+    DOM_ONLY_GLOBALS.has(name)
+      ? `it does not exist on the server, so importing this file crashes SSR with "${name} is not defined"`
+      : `importing this file during SSR runs it on the server, ${onServer(name)}`
+  }`;
+
+function kitMessage(m: KitModuleFacts, r: KitModuleFacts['browserGlobalRefs'][number]): string {
+  const always = 'server files always run on the server';
+  if (r.inHandler)
+    return `${r.name} is accessed in a load/handler — ${m.kind === 'server' ? always : 'it runs on the server during SSR'}, ${onServer(r.name)}`;
+  if (r.inInit || HOOKS_RE.test(m.file))
+    return `${r.name} is accessed ${r.inInit ? 'in the init hook' : 'at module scope'} — it runs on the server at startup, ${onServer(r.name)}`;
+  return m.kind === 'server'
+    ? `${r.name} is accessed at module scope — ${always}, ${onServer(r.name)}`
+    : moduleMessage(r.name);
+}
 
 /** Emit one file's PASS/PENALIZED results — same shapes as componentRule/kitModuleRule. */
 function emitFile(
@@ -57,9 +78,9 @@ function emitFile(
 /**
  * correctness/server-browser-global — browser globals read in server-executed MODULE code: module scope of
  * runes modules / `<script module>`, and Kit route/hooks files (top level, handler
- * bodies, the `init` hook). All of it runs on the server, where these globals do not
- * exist, so the read throws a ReferenceError. Instance-script reads are correctness/instance-browser-global's
- * (warning) territory. A custom check because the facts live on both channels.
+ * bodies, the `init` hook). All of it runs on the server, where window and document
+ * do not exist and a runtime may define any of the others. Instance-script reads are
+ * correctness/instance-browser-global's (warning) territory. A custom check because the facts live on both channels.
  */
 export const correctnessServerBrowserGlobal: Rule = {
   id: ID,
@@ -68,7 +89,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
+    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {
@@ -93,14 +114,7 @@ export const correctnessServerBrowserGlobal: Rule = {
       emitFile(
         out,
         m.file,
-        refs.map((r) => ({
-          line: r.line,
-          message: r.inHandler
-            ? `${r.name} is accessed in a load/handler — ${m.kind === 'server' ? 'server files always run on the server' : 'it runs on the server during SSR'}, where ${r.name} is not defined`
-            : r.inInit
-              ? `${r.name} is accessed in the init hook — it runs on the server at startup, where ${r.name} is not defined`
-              : moduleMessage(r.name)
-        })),
+        refs.map((r) => ({ line: r.line, message: kitMessage(m, r) })),
         m.suppressions
       );
     }

@@ -569,7 +569,7 @@ export function collectDerivedGuardBindings(program: Node, guards: Set<string>):
 }
 
 // Node defines `navigator`, and from 25 `localStorage`/`sessionStorage`, so `typeof` on those proves nothing.
-const DOM_ONLY_GLOBALS = new Set(['window', 'document']);
+export const DOM_ONLY_GLOBALS = new Set(['window', 'document']);
 
 type Env = 'browser' | 'server';
 /** The environment a test being truthy, or falsy, proves. */

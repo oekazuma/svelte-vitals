@@ -210,7 +210,7 @@
     "basis": "read: src/routes/(app)/new/resource/entity-section.svelte:28 '{#each entries as entry, i (i)}' keyed by its index binding; entries = $bindable([]) (:9), editable entity rows the user removes by index (entries.filter((_, j) => j !== i), :45) and edits (:77); editable runtime list"
   },
   {
-    "key": "Charge-Research-Platform-Volt/Kennisbank:frontend::correctness/server-browser-global::src/lib/state/sidebar.svelte.ts:3::localStorage is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"localStorage is not defined\"",
+    "key": "Charge-Research-Platform-Volt/Kennisbank:frontend::correctness/server-browser-global::src/lib/state/sidebar.svelte.ts:3::localStorage is accessed at module scope — importing this file during SSR runs it on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/state/sidebar.svelte.ts:3 module-scope localStorage.getItem(...) in a runes module, unguarded (structurally true, and the docs keep checking runes modules); but SSR is off app-wide: src/routes/+layout.ts:2 ssr = false is the only ssr export, and the module is imported only by components (sidebar.svelte, projects/[id]/+layout.svelte), so the server never evaluates it (ledger ssr-off convention)"
   },

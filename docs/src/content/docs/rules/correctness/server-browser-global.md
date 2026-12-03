@@ -24,9 +24,14 @@ Not flagged:
 
 ## Why it matters
 
-`window`, `document` and most of the other globals listed above do not exist in Node, so reading one throws `ReferenceError: window is not defined`, which the compiler never warns about. Unless the error is caught, a module-scope read fails every request that imports the file, a read in a `load`, action, endpoint or `handle` hook fails every request that runs it, and a read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting.
+`window`, `document` and most of the other globals listed above do not exist in Node, so reading one throws `ReferenceError: window is not defined`, which the compiler never warns about. Unless the error is caught:
 
-Node does define `navigator` and, in recent versions, `localStorage`, but not as a browser does: `navigator` describes the server. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
+- A module-scope read in a `+page.ts`, `+layout.ts`, `+page.server.ts`, `+layout.server.ts` or `+server.ts` file (or its `.js` form) usually fails `vite build`, which imports those files to read their exports.
+- A module-scope read in a runes module or a `<script module>` block fails every request that renders a component using it, and the build when the page is prerendered. When one of the files above or `hooks.server.ts` imports it, it fails as a module-scope read there would.
+- A read in a `load`, action, endpoint or `handle` hook fails every request that runs it.
+- A read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting. It fails the build of an app that prerenders a page.
+
+Node does define `navigator` and, in recent versions, `localStorage` and `sessionStorage`, but not as a browser does: `navigator` describes the server, and `sessionStorage` is one in-memory store per process (and per worker thread), so visitors share it. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
 
 ## How to fix
 
