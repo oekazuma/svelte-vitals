@@ -7,7 +7,7 @@ description: A load function or action writes to imported module state, shared a
 
 ## What it checks
 
-Flags writes to an **imported binding** from inside a server-executed handler, meaning `load`, a form action, a `+server` HTTP handler, or a `hooks.server` handler. The writes it looks for are property assignment (`state.user = …`), increment and `delete`, and `.set(...)` / `.update(...)` calls. Universal `+page.ts`/`+layout.ts` load functions are included, since they run on the server during SSR.
+Flags writes to an **imported binding** from inside a server-executed handler, meaning `load`, a form action, a `+server` HTTP handler, or a `hooks.server` handler (functions passed to `sequence(…)` included, as in [correctness/server-browser-global](/rules/correctness/server-browser-global)). The writes it looks for are property assignment (`state.user = …`), increment and `delete`, and `.set(...)` / `.update(...)` calls. Universal `+page.ts`/`+layout.ts` load functions are included, since they run on the server during SSR.
 
 Not flagged:
 

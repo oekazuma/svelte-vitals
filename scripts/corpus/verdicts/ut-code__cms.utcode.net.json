@@ -520,7 +520,7 @@
     "basis": "read routes/(site)/members/[slug]/+page.svelte:28 + lib/shared/logic/json-ld.ts:2-5: safeJsonLd = JSON.stringify(obj).replaceAll('<','\\\\u003c') — script-safe serialization per docs"
   },
   {
-    "key": "ut-code/cms.utcode.net::security/server-module-state::src/hooks.server.ts:156::module-scope variable \"lastDbLookup\" is reassigned from a function — if it runs during a request, the value is shared across all requests on the server",
+    "key": "ut-code/cms.utcode.net::security/server-module-state::src/hooks.server.ts:156::module-scope variable \"lastDbLookup\" is reassigned from a request handler — its value is shared across all requests on the server",
     "verdict": "design",
     "basis": "read src/hooks.server.ts:48,150-156: lastDbLookup is the timestamp of a process-wide 2-lookups/second limiter on legacy-slug DB lookups — non-personal, shared by design (ledger process-wide rate-limiter convention)"
   },

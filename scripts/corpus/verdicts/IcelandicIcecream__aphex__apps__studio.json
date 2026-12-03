@@ -305,7 +305,7 @@
     "basis": "read CodeBlock.svelte:55-100: highlightedCode = Shiki highlighter.codeToHtml(source) (escaping highlighter) — reported per docs, not a demonstrable XSS"
   },
   {
-    "key": "IcelandicIcecream/aphex:apps/studio::security/server-module-state::src/hooks.server.ts:33::module-scope variable \"bootstrapPrepared\" is reassigned from a function — if it runs during a request, the value is shared across all requests on the server",
+    "key": "IcelandicIcecream/aphex:apps/studio::security/server-module-state::src/hooks.server.ts:33::module-scope variable \"bootstrapPrepared\" is reassigned from a request handler — its value is shared across all requests on the server",
     "verdict": "design",
     "basis": "read src/hooks.server.ts:30-33: `bootstrapPrepared` is a run-once startup flag guarding bootstrapPolicy.prepare() (claim-code generation) on the first request — process-wide by design, no request/user data; docs name a deliberate process-wide cache as a suppress case"
   },
