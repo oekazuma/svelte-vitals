@@ -11,7 +11,7 @@ Flags calls to Svelte's lifecycle and context functions (`onMount`, `onDestroy`,
 
 - at **module scope** in a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block, including a class's static blocks, static field initializers and computed keys there,
 - in the **constructor of a class instantiated at module scope** (same file),
-- in a SvelteKit **`load` function, form action, endpoint or hooks handler, or the `init` hook, or at the top level of such a file**. The classic trap is `getContext` inside `load`.
+- in a SvelteKit **`load` function, form action, endpoint or hooks handler, or the `init` hook, or at the top level of such a file**. Functions passed to `sequence(…)` are read as in [correctness/server-browser-global](/rules/correctness/server-browser-global). The classic trap is `getContext` inside `load`.
 
 Not flagged:
 

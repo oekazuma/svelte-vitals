@@ -175,6 +175,83 @@ describe('parseKitModuleFacts — module-scope reassignments (security/server-mo
   });
 });
 
+describe('parseKitModuleFacts — a handle composed with sequence', () => {
+  const SEQUENCE = "import { sequence } from '@sveltejs/kit/hooks';\n";
+  const hookRefs = (src: string) => facts(src, 'src/hooks.server.ts').browserGlobalRefs;
+
+  it('reads a function literal passed to sequence as a handler', () => {
+    expect(
+      hookRefs(
+        `${SEQUENCE}export const handle: Handle = sequence(\n  async ({ event, resolve }) => {\n    document.title;\n    return resolve(event);\n  },\n  function (input) {\n    return window.x;\n  }\n);`
+      )
+    ).toEqual([
+      { name: 'document', line: 4, inHandler: true },
+      { name: 'window', line: 8, inHandler: true }
+    ]);
+  });
+  it('reads the same-file functions passed to sequence by name as handlers', () => {
+    expect(
+      hookRefs(
+        `${SEQUENCE}const a: Handle = (async () => {\n  document.title;\n}) satisfies Handle;\nfunction b() {\n  window.x;\n}\nconst c = function () {\n  history.back();\n};\nexport const handle = sequence(a, b as Handle, c) satisfies Handle;`
+      )
+    ).toEqual([
+      { name: 'document', line: 3, inHandler: true },
+      { name: 'window', line: 6, inHandler: true },
+      { name: 'history', line: 9, inHandler: true }
+    ]);
+  });
+  it('reads them through an alias export and a renamed sequence import', () => {
+    expect(
+      hookRefs(
+        "import { sequence as chain } from '@sveltejs/kit/hooks';\nconst a = () => {\n  document.title;\n};\nconst hooks = chain(a);\nexport { hooks as handle };"
+      )
+    ).toEqual([{ name: 'document', line: 3, inHandler: true }]);
+  });
+  it('reads the functions of a nested sequence, inline or by name, and stops at a cycle', () => {
+    expect(
+      hookRefs(
+        `${SEQUENCE}const a = () => {\n  document.title;\n};\nconst b = () => {\n  window.x;\n};\nconst inner = sequence(b, outer);\nconst outer = sequence(sequence(a), inner);\nexport { outer as handle };`
+      )
+    ).toEqual([
+      { name: 'document', line: 3, inHandler: true },
+      { name: 'window', line: 6, inHandler: true }
+    ]);
+  });
+  it('reports a write in a sequence function as a handler write', () => {
+    const f = facts(
+      `${SEQUENCE}import { user } from '$lib/user';\nlet last;\nconst a = ({ event }) => {\n  last = event;\n  user.name = event;\n};\nexport const handle = sequence(a);`,
+      'src/hooks.server.ts'
+    );
+    expect(f.moduleStateReassignments).toEqual([{ name: 'last', line: 5, inHandler: true }]);
+    expect(f.importedStateWrites).toEqual([{ name: 'user', line: 6, via: 'assignment' }]);
+    expect(f.importedStateWritesOutsideHandlers).toEqual([]);
+  });
+  it('scans a function passed to sequence that is also the init hook once, as a handler', () => {
+    expect(
+      hookRefs(`${SEQUENCE}export function init() {\n  document.title;\n}\nexport const handle = sequence(init, init);`)
+    ).toEqual([{ name: 'document', line: 3, inHandler: true }]);
+  });
+  it('does not read the functions of a sequence that is not from @sveltejs/kit/hooks', () => {
+    const body = 'const a = () => {\n  document.title;\n};\nexport const handle = sequence(a);';
+    expect(hookRefs(`import { sequence } from './sequence';\n${body}`)).toEqual([]);
+    expect(hookRefs(`import type { sequence } from '@sveltejs/kit/hooks';\n${body}`)).toEqual([]);
+    expect(hookRefs(`import { other as sequence } from '@sveltejs/kit/hooks';\n${body}`)).toEqual([]);
+    expect(hookRefs(body)).toEqual([]);
+  });
+  it('does not read an argument that is imported or the result of another call, or a sequence under another name', () => {
+    expect(
+      hookRefs(
+        `${SEQUENCE}import { auth } from './auth';\nexport const handle = sequence(auth, missing, wrap(() => {\n  document.title;\n}), ...[], a.b);`
+      )
+    ).toEqual([]);
+    expect(
+      hookRefs(
+        `${SEQUENCE}const a = () => {\n  document.title;\n};\nconst unused = sequence(a);\nexport const other = sequence(a);\nexport const handleError = sequence(a);`
+      )
+    ).toEqual([]);
+  });
+});
+
 describe('parseKitModuleFacts — imported-state writes (security/handler-state-write/security/shared-state-import)', () => {
   it('flags the docs NEVER example: store.set inside load', () => {
     const src =

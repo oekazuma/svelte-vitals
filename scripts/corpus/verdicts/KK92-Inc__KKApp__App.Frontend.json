@@ -300,7 +300,7 @@
     "basis": "read src/lib/components/markdown/markdown.svelte:34 + markdown/render.ts: Markdown.render = remark-rehype (allowDangerousHtml:false) -> katex -> shiki -> rehype-sanitize(defaultSchema + MathML/style attrs) -> stringify - sanitized, reported per docs"
   },
   {
-    "key": "KK92-Inc/KKApp:App.Frontend::security/server-module-state::src/hooks.server.ts:50::module-scope variable \"bootstrapped\" is reassigned from a function — if it runs during a request, the value is shared across all requests on the server",
+    "key": "KK92-Inc/KKApp:App.Frontend::security/server-module-state::src/hooks.server.ts:50::module-scope variable \"bootstrapped\" is reassigned from a request handler — its value is shared across all requests on the server",
     "verdict": "design",
     "basis": "read src/hooks.server.ts:34-51: `bootstrapped` is a process-wide 'backend already set up' flag set once the backend's /system answers 403 - no request or user data; deliberate process-wide state, docs name it a suppress case"
   },

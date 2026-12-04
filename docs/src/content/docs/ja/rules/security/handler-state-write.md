@@ -7,7 +7,7 @@ description: load 関数や action が、import したモジュールの状態�
 
 ## チェック内容
 
-サーバーで実行される handler（`load`、form action、`+server` の HTTP handler、`hooks.server` の handler）の内部から、**import した binding** への書き込みを検出します。対象はプロパティ代入（`state.user = …`）、インクリメント/`delete`、`.set(...)` / `.update(...)` 呼び出しです。
+サーバーで実行される handler（`load`、form action、`+server` の HTTP handler、`hooks.server` の handler。`sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです）の内部から、**import した binding** への書き込みを検出します。対象はプロパティ代入（`state.user = …`）、インクリメント/`delete`、`.set(...)` / `.update(...)` 呼び出しです。
 
 universal な `+page.ts`/`+layout.ts` の load も対象です。SSR 時はサーバーで実行されるためです。
 

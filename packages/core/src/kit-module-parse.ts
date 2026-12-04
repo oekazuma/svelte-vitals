@@ -132,18 +132,43 @@ function forEachNamedExport(
   }
 }
 
+const SEQUENCE_NAMES = new Set(['sequence']);
+
+/**
+ * Add the functions a `sequence(…)` call runs to `handlers`: a function passed to it inline or by a
+ * top-level name of the file, and those of a `sequence(…)` passed the same way.
+ */
+function addSequenceFunctions(program: Node, call: Node, isSequence: (n: Node) => boolean, handlers: Set<Node>): void {
+  const bindings = collectTopLevelBindings(program);
+  // A Set so that calls naming each other end the loop.
+  const calls = new Set<Node>([call]);
+  for (const c of calls) {
+    for (const a of c.arguments) {
+      const arg = unwrapTs(a);
+      const value = arg?.type === 'Identifier' ? bindings.get(arg.name) : arg;
+      if (isFunctionNode(value)) handlers.add(value);
+      else if (isSequence(value)) calls.add(value);
+    }
+  }
+}
+
 /**
  * The function nodes of this file's server-executed entry points: exported
- * `load`/HTTP-method/hooks handlers (function or arrow, `satisfies` unwrapped) and
- * every member of `export const actions = { … }`. A handler assigned a non-function
- * expression (e.g. `export const handle = sequence(...)`) is skipped — conservative.
+ * `load`/HTTP-method/hooks handlers (function or arrow, `satisfies` unwrapped),
+ * every member of `export const actions = { … }`, and the functions of
+ * `export const handle = sequence(…)`. A handler assigned any other non-function
+ * expression (e.g. `export const GET = withAuth(…)`) is skipped — conservative.
  * Same-file alias exports (`export { load }`, `export { handler as GET }`, an
  * alias-exported `actions`) are resolved too; cross-file re-exports are not.
  */
 function collectHandlerFunctions(program: Node): Set<Node> {
   const handlers = new Set<Node>();
+  const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
+  const isSequence = (n: Node): boolean =>
+    n?.type === 'CallExpression' && n.callee?.type === 'Identifier' && sequence.has(n.callee.name);
   forEachNamedExport(program, (name, value) => {
     if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
+    else if (name === 'handle' && isSequence(value)) addSequenceFunctions(program, value, isSequence, handlers);
     else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, handlers);
     return undefined;
   });

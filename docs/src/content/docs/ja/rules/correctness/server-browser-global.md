@@ -19,7 +19,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 - 裸の `typeof window`（throw しない）。
 - 自分で import/宣言した名前（`const document = …`）。
 - handler 内にネストしたクロージャ（典型的にはクライアント側コールバック）。
-- 関数ではなく呼び出しの結果として export されたハンドラ（`export const handle = sequence(…)` など）。呼び出しに渡した関数はハンドラとして読みません。
+- 関数ではなく呼び出しの結果として export されたハンドラ。呼び出しに渡した関数はハンドラとして読みません。例外は、`@sveltejs/kit/hooks` の `sequence` を使う `export const handle = sequence(…)` です。呼び出しの中に書いた関数と、同じファイルのトップレベルで宣言した関数は、入れ子の `sequence(…)` に渡したものも含めてハンドラとして読みます。import した関数や、別の呼び出しが返す関数は読みません。
 - 自身がリテラルの `ssr = false` を export する universal な `+page.ts`/`+layout.ts`（レイアウトは、配下に SSR を再び有効にするページがない場合に限ります）。ルートがサーバーでレンダリングされない universal な `+page.ts`/`+layout.ts` の `load` 関数も対象外です（モジュールスコープは引き続き検査します。ページオプションを静的に読めないとき、SvelteKit はそのファイルをサーバーで import するためです）。ページ自身の `+page` ファイル、続いてレイアウトチェーン（`+page@`/`+layout@` によるリセットに従います）の順にたどり、最も近い `ssr` の export が `ssr = false` なら、そのルートはサーバーでレンダリングされません。`svelte.config.js` の `kit.router.type: 'hash'` か、Vite 設定の `sveltekit()` に渡すオプションの `router.type: 'hash'` を指定したアプリでは、どのルートもサーバーでレンダリングされません。`ssr = dev`（`dev` は `$app/environment` か SvelteKit 3 の `$app/env` のもの）は、本番ビルドでの値である `false` として扱います。ただし、それを export するファイルのモジュールスコープは検査します。SvelteKit がこのオプションを読むためにサーバーで import するからです。それ以外の値で export された `ssr` は、SSR を再び有効にするものとみなします。同じ階層の universal モジュール（`+page.ts`/`+layout.ts`）と server モジュールの両方が export している場合は、SvelteKit と同じく universal 側を採用します。レイアウトは配下のすべてのページがこれに当たる場合に限り、ルートレイアウトは自身が `ssr = false` を export する場合に限り対象外です。サーバー側のファイル（`+page.server.ts`、`+server.ts`、`hooks.server.ts`）と runes モジュールは、`ssr = false` を export していても検査します。SvelteKit はサーバー側のファイルを必ずサーバーで import し、その `load` と actions もサーバーで実行するからです。
 
 ## なぜ重要か
