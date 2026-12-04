@@ -503,11 +503,11 @@ describe('correctness/server-browser-global browser global in server module code
       ]);
     }
   );
-  it('still flags module scope of a universal file under a root-layout ssr = false', async () => {
+  it('still flags module scope of a universal file under a root-layout ssr = dev', async () => {
     const rs = await correctnessServerBrowserGlobal.check({
       ...ctx([]),
       kitModules: [
-        kitFacts({ file: 'src/routes/+layout.ts', ssrDisabled: { line: 1 } }),
+        kitFacts({ file: 'src/routes/+layout.ts', ssrDisabled: { line: 1 }, pageOptionsOpaque: true }),
         kitFacts({
           file: 'src/routes/a/+page.ts',
           browserGlobalRefs: [
@@ -549,9 +549,110 @@ describe('correctness/server-browser-global browser global in server module code
         'src/routes/d/+page.svelte'
       ]
     });
+    expect(fails(rs).map((r) => `${r.route}:${r.line}`)).toEqual(['src/routes/d/+page.ts:3']);
+  });
+  it('skips a universal file SvelteKit never imports on the server, and reports the others', async () => {
+    const at = (file: string, src = ''): KitModuleFacts => ({
+      file,
+      kind: file.includes('.server.') ? 'server' : 'universal',
+      ...parseKitModuleFacts(
+        `${src}\nconst w = window.innerWidth;\nexport const load = () => ({ t: document.title });`,
+        file
+      )
+    });
+    const option = (file: string, src: string): KitModuleFacts => ({
+      ...at(file),
+      ...parseKitModuleFacts(src, file)
+    });
+    const off = 'export const ssr = false;';
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([]),
+      kitModules: [
+        at('src/routes/a/+layout.ts', off),
+        at('src/routes/a/+page.ts', 'export const ssr = true;'),
+        at('src/routes/b/+layout.ts', off),
+        at('src/routes/b/p/+page.ts'),
+        at('src/routes/c/+layout.ts', off),
+        at('src/routes/c/p/+page.ts', 'export const config = { a: 1 };'),
+        at('src/routes/c/m/+layout.ts', 'export const config = { a: 1 };'),
+        at('src/routes/c/m/q/+page.ts'),
+        at('src/routes/c/m/o/+page.ts', off),
+        option('src/routes/d/+layout.server.ts', 'export const config = { a: 1 };'),
+        at('src/routes/d/+layout.ts', off),
+        at('src/routes/d/p/+page.ts'),
+        at('src/routes/d/x/+page.ts', off),
+        at('src/routes/d/m/+layout.ts', off),
+        at('src/routes/d/m/q/+page.ts'),
+        option('src/routes/e/+layout.server.ts', off),
+        at('src/routes/e/p/+page.ts'),
+        at('src/routes/g/+layout.ts', off),
+        at('src/routes/g/r/+page.ts'),
+        option('src/routes/h/+layout.server.ts', 'export const ssr = true;'),
+        at('src/routes/h/+layout.ts', off),
+        at('src/routes/h/p/+page.ts'),
+        option('src/routes/i/+layout.server.ts', off),
+        at('src/routes/i/+layout.ts', 'export const ssr = true;'),
+        at('src/routes/i/p/+page.ts'),
+        at('src/routes/j/+page.ts', 'export const ssr = false as const;'),
+        option('src/routes/j/s/+page.server.ts', 'export const prerender = !1;'),
+        at('src/routes/j/s/+page.ts', off),
+        at('src/routes/k/+layout.ts', off),
+        at('src/routes/k/m/+layout.ts'),
+        at('src/routes/k/m/+page.ts', 'export const ssr = true;'),
+        at('src/routes/l/+layout.ts', off),
+        { ...at('src/routes/l/m/+layout.ts'), browserGlobalRefs: [], parseFailed: true },
+        at('src/routes/l/m/+page.ts', off),
+        at('src/routes/l/m/q/+page.ts'),
+        at('src/routes/n/+layout.ts', off),
+        at('src/routes/n/o/+layout.ts'),
+        at('src/routes/n/o/q/+layout.ts')
+      ],
+      sourceFiles: [
+        'src/routes/a/+page.svelte',
+        'src/routes/b/p/+page.svelte',
+        'src/routes/c/p/+page.svelte',
+        'src/routes/c/m/q/+page.svelte',
+        'src/routes/c/m/o/+page.svelte',
+        'src/routes/d/p/+page.svelte',
+        'src/routes/d/x/+page.svelte',
+        'src/routes/d/m/q/+page.svelte',
+        'src/routes/e/+layout.svelte',
+        'src/routes/e/p/+page.svelte',
+        'src/routes/g/r/+page@.svelte',
+        'src/routes/h/p/+page.svelte',
+        'src/routes/i/p/+page.svelte',
+        'src/routes/j/+page.svelte',
+        'src/routes/j/s/+page.svelte',
+        'src/routes/k/m/+page.svelte',
+        'src/routes/l/m/+page.svelte',
+        'src/routes/l/m/q/+page.svelte',
+        'src/routes/n/o/+layout@.svelte'
+      ]
+    });
     expect(fails(rs).map((r) => `${r.route}:${r.line}`)).toEqual([
-      'src/routes/app/+layout.ts:3',
-      'src/routes/d/+page.ts:3'
+      'src/routes/a/+page.ts:2',
+      'src/routes/a/+page.ts:3',
+      'src/routes/c/p/+page.ts:2',
+      'src/routes/c/m/+layout.ts:2',
+      'src/routes/c/m/q/+page.ts:2',
+      'src/routes/d/+layout.ts:2',
+      'src/routes/d/p/+page.ts:2',
+      'src/routes/g/r/+page.ts:2',
+      'src/routes/g/r/+page.ts:3',
+      'src/routes/i/+layout.ts:2',
+      'src/routes/i/+layout.ts:3',
+      'src/routes/i/p/+page.ts:2',
+      'src/routes/i/p/+page.ts:3',
+      'src/routes/j/+page.ts:2',
+      'src/routes/j/s/+page.ts:2',
+      'src/routes/k/m/+page.ts:2',
+      'src/routes/k/m/+page.ts:3',
+      'src/routes/l/m/q/+page.ts:2',
+      'src/routes/l/m/q/+page.ts:3',
+      'src/routes/n/o/+layout.ts:2',
+      'src/routes/n/o/+layout.ts:3',
+      'src/routes/n/o/q/+layout.ts:2',
+      'src/routes/n/o/q/+layout.ts:3'
     ]);
   });
   it('flags a server file that exports a literal ssr = false, which SvelteKit still imports and runs on the server', async () => {

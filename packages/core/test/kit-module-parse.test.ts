@@ -810,6 +810,58 @@ describe('parseKitModuleFacts — `dev` from $app/environment (false in every pr
   });
 });
 
+describe('parseKitModuleFacts — pageOptionsOpaque (options SvelteKit imports the file to read)', () => {
+  const opaque = (src: string) => facts(src, 'src/routes/+page.ts').pageOptionsOpaque;
+  it.each([
+    '',
+    'export const ssr = false;',
+    'export let ssr: boolean = false, csr = true;',
+    "export const prerender = 'auto';\nexport const trailingSlash = 'always';",
+    'const off = false;\nexport { off as ssr };',
+    'export const _off = false;\nexport { _off as ssr };',
+    'export { ssr };\nconst ssr = false, csr = true;\nexport { csr };',
+    "export const config = 1;\nexport { other } from './x';",
+    "export * as _x from './x';",
+    'export const load = async () => ({});',
+    'export async function load() {}',
+    'const load = (() => ({})) satisfies PageLoad;\nexport { load };',
+    'export const _other = compute();\nexport class _C {}\nexport const snapshot = { capture() {} };',
+    "export type T = { a: 1 };\nexport interface I { a: 1 }\nexport type { PageLoad } from './$types';"
+  ])('is absent for %j', (src) => {
+    expect(opaque(src)).toBeUndefined();
+  });
+  it.each([
+    "import { dev } from '$app/environment';\nexport const ssr = dev;",
+    'export const ssr = false as const;',
+    'export const ssr = false satisfies boolean;',
+    'export const ssr = undefined;',
+    'export let ssr;',
+    'export const csr = !dev;',
+    "export const trailingSlash = 'always' as const;",
+    'export const prerender = dev;',
+    "export const config = { runtime: 'edge' };",
+    'export const entries = () => [];',
+    'export function entries() {\n  return [];\n}',
+    'export class config {}',
+    "export { ssr } from './x';",
+    "const ssr = false;\nexport { ssr } from './x';",
+    "import { ssr } from './x';\nexport { ssr };",
+    'function load() {}\nexport { load };',
+    'const l = () => ({});\nexport { l as load };',
+    'const off = false, ssr = !dev;\nexport { ssr };',
+    'const { off } = x;\nexport { off as ssr };',
+    'if (x) {\n  var ssr = false;\n}\nexport { ssr };',
+    'const c = f();\nexport { c as "config" };',
+    'export const ssr = false;\nexport default 1;',
+    "export * from './x';",
+    "export * as load from './x';",
+    'export const ssr = false;\nexport const { _a } = x;',
+    'export const load = x, [_b] = y;'
+  ])('is set for %j', (src) => {
+    expect(opaque(src)).toBe(true);
+  });
+});
+
 describe('parseKitModuleFacts — ssrEnabled (app-wide ssr = false override)', () => {
   it('is set when ssr is exported as anything but false or dev', () => {
     expect(facts('export const ssr = true;', 'src/routes/+page.ts').ssrEnabled).toBe(true);

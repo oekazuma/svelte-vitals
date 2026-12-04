@@ -47,8 +47,10 @@ export interface KitModuleFacts {
   basePathLinks: BasePathLinkFact[];
   /** Set when this file disables SSR via `export const ssr = false` or `= dev` (inline or same-file alias export) — the declaration's line (seo/ssr-disabled). */
   ssrDisabled?: { line: number };
-  /** Set when this file exports `ssr` as the literal `false`, which SvelteKit reads without importing a universal file on the server (a server file is imported there regardless); implies `ssrDisabled`. */
+  /** Set when this file exports `ssr` as the literal `false`; implies `ssrDisabled`. */
   ssrFalse?: true;
+  /** Set when SvelteKit cannot read this file's page options from its source (see `readsOptionsStatically` in kit-module-parse.ts): it then imports this node's universal module on the server, and no node below inherits an option from here or above. */
+  pageOptionsOpaque?: true;
   /** Set when this file exports `ssr` as anything but a literal `false` (`true`, a computed value, a re-export) — it may turn SSR back on under a layout's `ssr = false` (see `appSsrDisabled`, `routeNeverSsr`). */
   ssrEnabled?: true;
   /** Set when this file exports `ssr` as the literal `true` (inline or same-file alias export); implies `ssrEnabled`. */
@@ -173,14 +175,21 @@ function routeOptionOff(scope: SsrScope, which: RenderOption): Map<string, boole
   return hit;
 }
 
-const chainCache = new WeakMap<SsrScope, Map<string, string[]>>();
+interface RouteTree {
+  /** Page directory → the `@segment` reset of its `+page` file. */
+  pages: Map<string, string | undefined>;
+  /** Layout directory → the `@segment` reset of its `+layout` file. */
+  layouts: Map<string, string | undefined>;
+  /** `page:<dir>` / `layout:<dir>` → the node's modules, the universal one first: SvelteKit takes its export over the server one's. */
+  modules: Map<string, KitModuleFacts[]>;
+}
 
-/** Per page directory, the layout directories that wrap it, nearest first, following `+page@x`/`+layout@x` resets as SvelteKit does. */
-function pageChains(scope: SsrScope): Map<string, string[]> {
-  let hit = chainCache.get(scope);
+const treeCache = new WeakMap<SsrScope, RouteTree>();
+
+function routeTree(scope: SsrScope): RouteTree {
+  let hit = treeCache.get(scope);
   if (hit) return hit;
-  const pages = new Map<string, string | undefined>();
-  const layouts = new Map<string, string | undefined>();
+  hit = { pages: new Map(), layouts: new Map(), modules: new Map() };
   const files = [
     ...(scope.sourceFiles ?? []),
     ...(scope.components ?? []).map((c) => c.file),
@@ -189,19 +198,41 @@ function pageChains(scope: SsrScope): Map<string, string[]> {
   for (const file of files) {
     const match = ROUTE_FILE_RE.exec(file);
     if (!match) continue;
-    const map = match[2] === 'page' ? pages : layouts;
+    const map = match[2] === 'page' ? hit.pages : hit.layouts;
     if (match[3] !== undefined || !map.has(match[1]!)) map.set(match[1]!, match[3]);
   }
-  hit = new Map();
-  for (const [dir, reset] of pages) {
-    const chain: string[] = [];
-    for (let d = reset === undefined ? dir : resetTarget(dir, reset); d !== undefined;) {
-      const layoutReset = layouts.get(d);
-      if (layouts.has(d)) chain.push(d);
-      d = layoutReset === undefined ? parentDir(d) : resetTarget(parentDir(d), layoutReset);
-    }
-    hit.set(dir, chain);
+  for (const m of scope.kitModules ?? []) {
+    const match = ROUTE_FILE_RE.exec(m.file);
+    if (!match) continue;
+    const key = `${match[2]}:${match[1]}`;
+    const others = hit.modules.get(key) ?? [];
+    hit.modules.set(key, m.kind === 'universal' ? [m, ...others] : [...others, m]);
   }
+  treeCache.set(scope, hit);
+  return hit;
+}
+
+/** The layout directories from `from` up, nearest first, following `+layout@x` resets as SvelteKit does. */
+function layoutsFrom(from: string | undefined, { layouts }: RouteTree): string[] {
+  const chain: string[] = [];
+  for (let d = from; d !== undefined;) {
+    const layoutReset = layouts.get(d);
+    if (layouts.has(d)) chain.push(d);
+    d = layoutReset === undefined ? parentDir(d) : resetTarget(parentDir(d), layoutReset);
+  }
+  return chain;
+}
+
+const chainCache = new WeakMap<SsrScope, Map<string, string[]>>();
+
+/** Per page directory, the layout directories that wrap it, nearest first, following its `+page@x` reset as SvelteKit does. */
+function pageChains(scope: SsrScope): Map<string, string[]> {
+  let hit = chainCache.get(scope);
+  if (hit) return hit;
+  const tree = routeTree(scope);
+  hit = new Map();
+  for (const [dir, reset] of tree.pages)
+    hit.set(dir, layoutsFrom(reset === undefined ? dir : resetTarget(dir, reset), tree));
   chainCache.set(scope, hit);
   return hit;
 }
@@ -270,12 +301,36 @@ export function universalNeverCsr(m: KitModuleFacts, scope: SsrScope): boolean {
 }
 
 /**
- * Whether a universal `+page`/`+layout` module never runs on the server: `ssr` is off app-wide, or for
- * every page it serves, its own or inherited. A layout no page uses goes by its own export.
+ * Whether SvelteKit never imports a universal `+page`/`+layout` module on the server: going up from the
+ * module's node, the first `ssr` export is a literal `false`, before any node whose options SvelteKit
+ * cannot read from the source (nothing is inherited from that one or from above it). A page below that
+ * turns `ssr` back on does not change it, since SvelteKit decides per node.
+ */
+export function universalOffServer(m: KitModuleFacts, scope: SsrScope): boolean {
+  const match = m.kind === 'universal' ? ROUTE_FILE_RE.exec(m.file) : null;
+  if (!match) return false;
+  const tree = routeTree(scope);
+  const dir = match[1]!;
+  const page = match[2] === 'page';
+  const layouts = page ? pageChains(scope).get(dir)! : layoutsFrom(dir, tree);
+  const nodes = [...(page ? [`page:${dir}`] : []), ...layouts.map((l) => `layout:${l}`)];
+  for (const node of nodes) {
+    const files = tree.modules.get(node) ?? [];
+    if (files.some((f) => f.pageOptionsOpaque || f.parseFailed)) return false;
+    const own = files.find((f) => f.ssrFalse || f.ssrEnabled);
+    if (own) return own.ssrFalse === true;
+  }
+  return false;
+}
+
+/**
+ * Whether a universal `+page`/`+layout` module's `load` never runs on the server: SvelteKit never imports
+ * the module there, `ssr` is off app-wide, or it is off for every page the module serves, its own or
+ * inherited. A layout no page uses goes by its own export.
  */
 export function universalNeverSsr(m: KitModuleFacts, scope: SsrScope): boolean {
   if (m.kind !== 'universal') return false;
   const match = ROUTE_FILE_RE.exec(m.file);
   const off = match ? routeOptionOff(scope, 'ssr').get(`${match[2]}:${match[1]}`) : undefined;
-  return appSsrDisabled(scope) || (off ?? m.ssrDisabled !== undefined);
+  return universalOffServer(m, scope) || appSsrDisabled(scope) || (off ?? m.ssrDisabled !== undefined);
 }
