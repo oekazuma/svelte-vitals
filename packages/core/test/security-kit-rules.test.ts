@@ -86,7 +86,7 @@ describe('security/handler-state-write handler writes imported state', () => {
     );
     expect(fails(server)).toHaveLength(1);
   });
-  it('checks an ssr = false layout when a page under it turns ssr back on', async () => {
+  it('checks an ssr = dev layout, but not an ssr = false one, when a page under it turns ssr back on', async () => {
     const writes: KitModuleFacts['importedStateWrites'] = [{ name: 'user', line: 3, via: 'set-call' }];
     const rs = await securityHandlerStateWrite.check(
       ctx(
@@ -95,9 +95,18 @@ describe('security/handler-state-write handler writes imported state', () => {
             file: 'src/routes/app/+layout.ts',
             kind: 'universal',
             importedStateWrites: writes,
-            ssrDisabled: { line: 1 }
+            ssrDisabled: { line: 1 },
+            pageOptionsOpaque: true
           }),
-          kit({ file: 'src/routes/app/a/+page.ts', kind: 'universal', ssrEnabled: true })
+          kit({ file: 'src/routes/app/a/+page.ts', kind: 'universal', ssrEnabled: true }),
+          kit({
+            file: 'src/routes/off/+layout.ts',
+            kind: 'universal',
+            importedStateWrites: writes,
+            ssrDisabled: { line: 1 },
+            ssrFalse: true
+          }),
+          kit({ file: 'src/routes/off/a/+page.ts', kind: 'universal', ssrEnabled: true })
         ],
         { sourceFiles: ['src/routes/app/b/+page.svelte'] }
       )
