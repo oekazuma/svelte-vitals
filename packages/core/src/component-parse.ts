@@ -1438,6 +1438,8 @@ const RUNE_NAMES = new Set(['$state', '$derived', '$effect', '$props', '$bindabl
  * no instance-script binding other than an import, no store, and no snippet that stays in the component.
  */
 function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<string> {
+  const snippetNames = (f: Node): string[] =>
+    (f?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [n.expression.name] : []));
   const snippets = new Map<string, Node>(
     (fragment?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [[n.expression.name, n]] : []))
   );
@@ -1447,15 +1449,25 @@ function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<stri
   const reads = (snippet: Node): boolean => {
     let found = false;
     const names = new Set<Node>();
-    walkScoped(snippet, (n: Node, shadowed: Set<string>) => {
+    const visit = (n: Node, shadowed: Set<string>): boolean => {
+      // The compiler erases types before it decides what to hoist.
+      if (n.type.startsWith('TS') && !n.type.endsWith('Expression')) return true;
+      // A nested snippet is visible throughout its own fragment and nowhere else.
+      const local = n.type === 'Fragment' ? snippetNames(n) : [];
+      if (local.length > 0) {
+        walkEvalScope(n.nodes, visit, new Set([...shadowed, ...local]), new Set());
+        return true;
+      }
       if (n.type === 'MemberExpression' && !n.computed) names.add(n.property);
       if (n.type === 'Property' && !n.computed && !n.shorthand) names.add(n.key);
       found ||=
         n.type === 'Identifier' &&
         !names.has(n) &&
         !shadowed.has(n.name) &&
-        (captured.has(n.name) || n.name.startsWith('$'));
-    });
+        (captured.has(n.name) || (n.name.startsWith('$') && !RUNE_NAMES.has(n.name)));
+      return false;
+    };
+    walkEvalScope(snippet, visit, new Set(), new Set());
     return found;
   };
   for (let grew = true; grew;) {

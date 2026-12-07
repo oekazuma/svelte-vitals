@@ -1570,30 +1570,37 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
   });
   const withSnippets = (snippets: string) =>
     [
-      '<script module>',
+      '<script module lang="ts">',
       '  const exported = history;',
       '</script>',
-      '<script>',
+      '<script lang="ts">',
       "  import { fmt, count } from './lib.js';",
       '  let value = $state(0);',
       '</script>',
       snippets
     ].join('\n');
-  it('flags a module-script read of a top-level snippet that reads instance state, directly or through another snippet', () => {
+  it('flags a module-script read of a top-level snippet that reads instance state, directly, through another snippet, or in an event handler', () => {
     const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
     for (const snippets of [
       '{#snippet history()}{value}{/snippet}',
       '{#snippet history()}{@render inner()}{/snippet}\n{#snippet inner()}{value}{/snippet}',
       '{#snippet history()}{$count}{/snippet}',
-      '{#snippet history(x = value)}{x}{/snippet}'
+      '{#snippet history(x = value)}{x}{/snippet}',
+      '{#snippet history()}{(value as number)}{/snippet}',
+      '{#snippet history()}{#snippet inner()}x{/snippet}<button onclick={() => value++}>{@render inner()}</button>{/snippet}',
+      '{#snippet history()}<button onclick={() => value++}>x</button>{/snippet}',
+      '{#snippet history()}{#if fmt}{#snippet value()}x{/snippet}{/if}{value}{/snippet}'
     ])
       expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
   });
-  it('reads a top-level snippet as a module binding when it reads only imports, its own parameters, or member names', () => {
+  it('reads a top-level snippet as a module binding when it reads only imports, its own parameters and snippets, member names, types, or runes', () => {
     for (const snippets of [
       '{#snippet history(value)}{fmt(value)}{/snippet}',
       '{#snippet history(o)}{o.value}{fmt({ value: 1 })}{/snippet}',
-      '{#snippet inner()}<p>x</p>{/snippet}\n{#snippet history()}{@render inner()}{/snippet}'
+      '{#snippet inner()}<p>x</p>{/snippet}\n{#snippet history()}{@render inner()}{/snippet}',
+      '{#snippet history(x: typeof value)}{1 as typeof value}{x}{/snippet}',
+      '{#snippet history()}{#snippet value()}x{/snippet}{@render value()}{/snippet}',
+      '{#snippet history()}<button onclick={() => { let n = $state(0); n += 1; }}>x</button>{/snippet}'
     ])
       expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual([]);
   });
