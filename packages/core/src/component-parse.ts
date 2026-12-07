@@ -3407,9 +3407,13 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     ? collectOrphanLifecycleCalls(moduleProgram, source)
     : [];
   const browserGlobalRefs: BrowserGlobalRefFact[] = [];
+  // Both scripts can reference a top-level snippet; one nested in a block is scoped to that block.
+  const topSnippets = new Set<string>(
+    (ast.fragment?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [n.expression.name] : []))
+  );
   if (moduleProgram) {
     // The compiler hoists instance-script imports to module scope; the instance's other bindings stay out of reach.
-    const hoisted = new Set<string>();
+    const hoisted = new Set<string>(topSnippets);
     collectImportedLocalNames(ast.instance?.content, hoisted);
     for (const r of collectBrowserGlobalRefs(moduleProgram, source, { bound: hoisted })) {
       browserGlobalRefs.push({ ...r, context: 'module' });
@@ -3602,12 +3606,12 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     // Instance top level runs on the server during SSR (correctness/instance-browser-global). The module
     // script's guard bindings (raw browser imports + module-level derived guards)
     // and top-level bindings are visible here — pass them in.
-    let moduleExtra: { guards: Set<string>; bound: Set<string> } | undefined;
+    let moduleExtra = { guards: new Set<string>(), bound: topSnippets };
     if (moduleProgram) {
       const moduleBrowserImports = collectBrowserGuardImports(moduleProgram);
       moduleExtra = {
         guards: new Set([...moduleBrowserImports, ...collectDerivedGuardBindings(moduleProgram, moduleBrowserImports)]),
-        bound: collectProgramBindings(moduleProgram)
+        bound: new Set([...collectProgramBindings(moduleProgram), ...topSnippets])
       };
     }
     for (const r of collectBrowserGlobalRefs(program, source, moduleExtra)) {

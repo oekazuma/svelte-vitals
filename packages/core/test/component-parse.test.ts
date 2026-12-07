@@ -1550,6 +1550,36 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       { name: 'document', line: 5, context: 'instance' }
     ]);
   });
+  it('does not flag a name a top-level snippet declares, in either script', () => {
+    const src = [
+      '<script module>',
+      '  const exported = history;',
+      '</script>',
+      '<script>',
+      "  const parts = [{ label: 'past', body: history }];",
+      '  const title = document.title;',
+      '</script>',
+      '{#snippet history()}<p>x</p>{/snippet}'
+    ].join('\n');
+    expect(parseComponentFacts(src, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'document', line: 6, context: 'instance' }
+    ]);
+    const instanceOnly =
+      '<script>\n  const parts = [{ body: history }];\n</script>\n{#snippet history()}<p>x</p>{/snippet}';
+    expect(parseComponentFacts(instanceOnly, 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
+  it('still flags a name that no top-level snippet declares', () => {
+    const src = [
+      '<script>',
+      '  const parts = [{ body: history }];',
+      '</script>',
+      '{history}',
+      '{#if open}{#snippet history()}<p>x</p>{/snippet}{@render history()}{/if}'
+    ].join('\n');
+    expect(parseComponentFacts(src, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'history', line: 2, context: 'instance' }
+    ]);
+  });
   it('does not flag a shadowed name in a top-level block', () => {
     const src = '{\n  const window = fake();\n  window.open();\n}';
     expect(refs(src)).toEqual([]);

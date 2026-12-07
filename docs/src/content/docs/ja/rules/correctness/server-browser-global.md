@@ -17,7 +17,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 - `$app/environment`（SvelteKit 3 では `$app/env`）の `browser`（エイリアス込み）や、`typeof window !== 'undefined'`、`typeof matchMedia === 'function'` のような `typeof` チェックでガードされたコード（early-return ガードを含む）。`typeof G === 'undefined' ||` の右辺では、`G` 自身だけをガード済みとみなします（`typeof localStorage === 'undefined' || localStorage.getItem('t')`）。サーバーでも `G` が定義されている場合があるためです。`G` が `window` か `document` なら右辺全体をガード済みとみなします。
 - `onMount`/`$effect`/通常の関数内。モジュール評価時には実行されません。
 - 裸の `typeof window`（throw しない）。
-- 自分で import/宣言した名前（`const document = …`）。
+- 自分で import/宣言した名前（`const document = …`）。コンポーネントのテンプレートのトップレベルで宣言した snippet（`{#snippet history()}`）も含みます。
 - handler 内にネストしたクロージャ（典型的にはクライアント側コールバック）。
 - 関数ではなく呼び出しの結果として export されたハンドラ。呼び出しに渡した関数はハンドラとして読みません。例外は、`@sveltejs/kit/hooks` の `sequence` を使う `export const handle = sequence(…)` です。呼び出しの中に書いた関数と、同じファイルのトップレベルで宣言した関数は、入れ子の `sequence(…)` に渡したものも含めてハンドラとして読みます。import した関数や、別の呼び出しが返す関数は読みません。
 - SvelteKit（2.21 以降）がサーバーで import しない universal な `+page.ts`/`+layout.ts`。SvelteKit は、そのファイルと同じ階層の server ファイル、続いて上にあるレイアウトの順に、ページオプションをソースから読みます。最も近い `ssr` の export が `false` なら、レイアウト配下のページが SSR を再び有効にしていても import しません。ただし、そこまでのファイルが export する `ssr`、`csr`、`prerender`、`trailingSlash`、`config`、`entries` が、すべてリテラルそのものである場合に限ります。`ssr = dev`、`ssr = false as const`、オブジェクトの `config` などがあると、その階層の universal ファイルと、より近い `ssr` の export がない配下の universal ファイルをサーバーで import するため、モジュールスコープを検査します。
