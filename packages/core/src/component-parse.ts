@@ -1434,6 +1434,42 @@ function collectDirectiveEscapes(node: Node, names: Set<string>, acc: Set<string
 const RUNE_NAMES = new Set(['$state', '$derived', '$effect', '$props', '$bindable', '$inspect', '$host']);
 
 /**
+ * Top-level snippets the compiler moves to module scope (correctness/server-browser-global): those that read
+ * no instance-script binding other than an import, no store, and no snippet that stays in the component.
+ */
+function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<string> {
+  const snippets = new Map<string, Node>(
+    (fragment?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [[n.expression.name, n]] : []))
+  );
+  const imported = new Set<string>();
+  collectImportedLocalNames(instance, imported);
+  const captured = new Set([...(instance ? collectProgramBindings(instance) : [])].filter((n) => !imported.has(n)));
+  const reads = (snippet: Node): boolean => {
+    let found = false;
+    const names = new Set<Node>();
+    walkScoped(snippet, (n: Node, shadowed: Set<string>) => {
+      if (n.type === 'MemberExpression' && !n.computed) names.add(n.property);
+      if (n.type === 'Property' && !n.computed && !n.shorthand) names.add(n.key);
+      found ||=
+        n.type === 'Identifier' &&
+        !names.has(n) &&
+        !shadowed.has(n.name) &&
+        (captured.has(n.name) || n.name.startsWith('$'));
+    });
+    return found;
+  };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [name, snippet] of snippets)
+      if (!captured.has(name) && reads(snippet)) {
+        captured.add(name);
+        grew = true;
+      }
+  }
+  return new Set([...snippets.keys()].filter((name) => !captured.has(name)));
+}
+
+/**
  * Local names bound by any non-type-only import specifier (default, named, or namespace),
  * anywhere in a program (correctness/effect-as-onmount). An imported binding is opaque to this
  * analysis — it may be a runes-module state object, a `svelte/reactivity`/`svelte/reactivity/window`
@@ -3407,13 +3443,13 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     ? collectOrphanLifecycleCalls(moduleProgram, source)
     : [];
   const browserGlobalRefs: BrowserGlobalRefFact[] = [];
-  // Both scripts can reference a top-level snippet; one nested in a block is scoped to that block.
+  // <script> can reference every top-level snippet and <script module> only a hoisted one; a snippet nested in a block is scoped to that block.
   const topSnippets = new Set<string>(
     (ast.fragment?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [n.expression.name] : []))
   );
   if (moduleProgram) {
     // The compiler hoists instance-script imports to module scope; the instance's other bindings stay out of reach.
-    const hoisted = new Set<string>(topSnippets);
+    const hoisted = hoistableSnippets(ast.fragment, ast.instance?.content);
     collectImportedLocalNames(ast.instance?.content, hoisted);
     for (const r of collectBrowserGlobalRefs(moduleProgram, source, { bound: hoisted })) {
       browserGlobalRefs.push({ ...r, context: 'module' });

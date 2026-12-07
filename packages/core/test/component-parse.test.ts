@@ -1568,6 +1568,35 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       '<script>\n  const parts = [{ body: history }];\n</script>\n{#snippet history()}<p>x</p>{/snippet}';
     expect(parseComponentFacts(instanceOnly, 'C.svelte').browserGlobalRefs).toEqual([]);
   });
+  const withSnippets = (snippets: string) =>
+    [
+      '<script module>',
+      '  const exported = history;',
+      '</script>',
+      '<script>',
+      "  import { fmt, count } from './lib.js';",
+      '  let value = $state(0);',
+      '</script>',
+      snippets
+    ].join('\n');
+  it('flags a module-script read of a top-level snippet that reads instance state, directly or through another snippet', () => {
+    const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
+    for (const snippets of [
+      '{#snippet history()}{value}{/snippet}',
+      '{#snippet history()}{@render inner()}{/snippet}\n{#snippet inner()}{value}{/snippet}',
+      '{#snippet history()}{$count}{/snippet}',
+      '{#snippet history(x = value)}{x}{/snippet}'
+    ])
+      expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
+  });
+  it('reads a top-level snippet as a module binding when it reads only imports, its own parameters, or member names', () => {
+    for (const snippets of [
+      '{#snippet history(value)}{fmt(value)}{/snippet}',
+      '{#snippet history(o)}{o.value}{fmt({ value: 1 })}{/snippet}',
+      '{#snippet inner()}<p>x</p>{/snippet}\n{#snippet history()}{@render inner()}{/snippet}'
+    ])
+      expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
   it('still flags a name that no top-level snippet declares', () => {
     const src = [
       '<script>',
