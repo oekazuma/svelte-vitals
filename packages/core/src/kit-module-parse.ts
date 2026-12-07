@@ -195,9 +195,8 @@ function collectStartupFunctions(program: Node): Set<Node> {
  * The `export const ssr = false` / `export const csr = false` opt-out, when
  * present (`= dev` too): inline form (`satisfies`/`as` unwrapped) or same-file alias export
  * (`const ssr = false; export { ssr };`). Returns the declaration's line in the
- * WRAPPED source (the caller applies the −1 shift). An `ssr = false` file never
- * runs on the server — correctness/server-browser-global skips its browser-global scan, and seo/ssr-disabled
- * reports the flag itself. A `csr = false` file never ships a client runtime —
+ * WRAPPED source (the caller applies the −1 shift). seo/ssr-disabled reports an `ssr = false`
+ * export. A `csr = false` file never ships a client runtime —
  * performance/load-waterfall exempts it (see `csrDisabled` on `KitModuleFacts`).
  */
 function findFalseOptOut(
@@ -220,6 +219,35 @@ function findFalseOptOut(
 
 const DEV_NAMES = new Set(['dev']);
 const BUILDING_NAMES = new Set(['building']);
+
+const PAGE_OPTIONS = new Set(['ssr', 'prerender', 'csr', 'trailingSlash', 'config', 'entries', 'load']);
+
+/**
+ * Whether SvelteKit reads the page options of the module from its source, as its
+ * `statically_analyse_page_options` decides: every option but `load` is exported as a bare literal
+ * (no `as`/`satisfies`), and nothing hides an export.
+ */
+function readsOptionsStatically(program: Node): boolean {
+  const nameOf = (n: Node): string => (n.type === 'Identifier' ? n.name : n.value);
+  const readable = (d: Node) => d.id.name === 'load' || d.init?.type === 'Literal';
+  const declarators = (program.body ?? []).flatMap((s: Node) => unwrapExport(s)?.declarations ?? []);
+  return (program.body ?? []).every((stmt: Node) => {
+    if (stmt.type === 'ExportDefaultDeclaration') return false;
+    if (stmt.type === 'ExportAllDeclaration') return !!stmt.exported && !PAGE_OPTIONS.has(nameOf(stmt.exported));
+    if (stmt.type !== 'ExportNamedDeclaration') return true;
+    const decl = stmt.declaration;
+    if (decl?.type === 'VariableDeclaration')
+      return decl.declarations.every(
+        (d: Node) => d.id.type === 'Identifier' && (!PAGE_OPTIONS.has(d.id.name) || readable(d))
+      );
+    if (decl) return decl.id?.name === 'load' || !PAGE_OPTIONS.has(decl.id?.name);
+    return stmt.specifiers.every(
+      (s: Node) =>
+        !PAGE_OPTIONS.has(nameOf(s.exported)) ||
+        (!stmt.source && declarators.some((d: Node) => d.id.name === nameOf(s.local) && readable(d)))
+    );
+  });
+}
 
 /** Whether the module exports `name` as the literal `true` (inline or same-file alias export). */
 function exportsTrue(program: Node, name: string): boolean {
@@ -1735,6 +1763,7 @@ export function parseKitModuleFacts(
     basePathLinks: byLine(basePathLinks),
     ...(ssrOptOut ? { ssrDisabled: { line: Math.max(0, ssrOptOut.line - 1) } } : {}),
     ...(ssrOptOut?.literal ? { ssrFalse: true as const } : {}),
+    ...(readsOptionsStatically(program) ? {} : { pageOptionsOpaque: true as const }),
     ...(!ssrOptOut && exportsName(program, 'ssr') ? { ssrEnabled: true as const } : {}),
     ...(!ssrOptOut && exportsTrue(program, 'ssr') ? { ssrTrue: true as const } : {}),
     ...(csrOptOut ? { csrDisabled: { line: Math.max(0, csrOptOut.line - 1) } } : {}),
