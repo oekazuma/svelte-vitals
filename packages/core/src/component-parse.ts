@@ -1454,13 +1454,12 @@ function hoistableSnippets(fragment: Node, instance: Node | undefined, module: N
     for (const stmt of program.body ?? []) {
       const decl = unwrapExport(stmt);
       const runes = new Set<string>();
-      for (const d of decl?.type === 'VariableDeclaration' ? decl.declarations : [])
-        if (
-          d?.init?.type === 'CallExpression' &&
-          RUNE_NAMES.has(rootObjectName(d.init.callee) ?? '') &&
-          !isPropsCall(d.init)
-        )
+      for (const d of decl?.type === 'VariableDeclaration' ? decl.declarations : []) {
+        let init = d?.init;
+        while (TS_VALUE_NODES.has(init?.type)) init = init.expression;
+        if (init?.type === 'CallExpression' && RUNE_NAMES.has(rootObjectName(init.callee) ?? '') && !isPropsCall(init))
           addBoundNames(d.id, runes);
+      }
       if (stmt?.source?.value === 'svelte/store' && stmt.specifiers?.some((x: Node) => x?.local?.name === 'derived'))
         runes.add('derived');
       for (const name of runes) stores.delete(name);

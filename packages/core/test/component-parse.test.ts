@@ -1608,9 +1608,15 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
   });
   it('reads a rune-named $ reference in a top-level snippet as a store when a top-level binding of that name is not rune-initialized', () => {
     const component = (script: string, snippet: string) =>
-      ['<script module>', '  const exported = history;', '</script>', '<script>', script, '</script>', snippet].join(
-        '\n'
-      );
+      [
+        '<script module lang="ts">',
+        '  const exported = history;',
+        '</script>',
+        '<script lang="ts">',
+        script,
+        '</script>',
+        snippet
+      ].join('\n');
     const handler = (rune: string) =>
       `{#snippet history()}<button onclick={() => { const n = ${rune}; }}>x</button>{/snippet}`;
     const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
@@ -1618,6 +1624,8 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       ["  import { state } from './store.js';", '{#snippet history()}{$state}{/snippet}'],
       ["  import { state } from './store.js';", handler('$state(0)')],
       ['  let { state } = $props();', handler('$state(0)')],
+      ['  let { state } = $props() as { state: number };', handler('$state(0)')],
+      ['  let state = 0 as number;', handler('$state(0)')],
       ["  import { derived } from './store.js';", handler('$derived(1)')],
       ["  import { writable } from 'svelte/store';\n  import { derived } from './store.js';", handler('$derived(1)')]
     ] as const)
@@ -1634,6 +1642,11 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
     ]);
     for (const [script, snippet] of [
       ['  let state = $state.raw(0);', handler('$state(0)')],
+      ['  let state = $state.raw(0) as number;', handler('$state(0)')],
+      ['  let state = $state.raw(0) as unknown as number;', handler('$state(0)')],
+      ['  let state = $state.raw(0) satisfies number;', handler('$state(0)')],
+      ['  let state = $state.raw(0)!;', handler('$state(0)')],
+      ['  let state = <number>$state.raw(0);', handler('$state(0)')],
       ["  import { derived } from 'svelte/store';", handler('$derived(1)')]
     ] as const)
       expect(parseComponentFacts(component(script, snippet), 'C.svelte').browserGlobalRefs).toEqual([]);
