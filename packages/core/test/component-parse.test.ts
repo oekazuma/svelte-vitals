@@ -1589,7 +1589,8 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       '{#snippet history()}{(value as number)}{/snippet}',
       '{#snippet history()}{#snippet inner()}x{/snippet}<button onclick={() => value++}>{@render inner()}</button>{/snippet}',
       '{#snippet history()}<button onclick={() => value++}>x</button>{/snippet}',
-      '{#snippet history()}{#if fmt}{#snippet value()}x{/snippet}{/if}{value}{/snippet}'
+      '{#snippet history()}{#if fmt}{#snippet value()}x{/snippet}{/if}{value}{/snippet}',
+      '{#snippet history()}<button onclick={() => (<number>value)}>x</button>{/snippet}'
     ])
       expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
   });
@@ -1600,9 +1601,42 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       '{#snippet inner()}<p>x</p>{/snippet}\n{#snippet history()}{@render inner()}{/snippet}',
       '{#snippet history(x: typeof value)}{1 as typeof value}{x}{/snippet}',
       '{#snippet history()}{#snippet value()}x{/snippet}{@render value()}{/snippet}',
-      '{#snippet history()}<button onclick={() => { let n = $state(0); n += 1; }}>x</button>{/snippet}'
+      '{#snippet history()}<button onclick={() => { let n = $state(0); n += 1; }}>x</button>{/snippet}',
+      '{#snippet history()}<button onclick={() => (<typeof value>1)}>x</button>{/snippet}'
     ])
       expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
+  it('reads a rune-named $ reference in a top-level snippet as a store when a top-level binding of that name is not rune-initialized', () => {
+    const component = (script: string, snippet: string) =>
+      ['<script module>', '  const exported = history;', '</script>', '<script>', script, '</script>', snippet].join(
+        '\n'
+      );
+    const handler = (rune: string) =>
+      `{#snippet history()}<button onclick={() => { const n = ${rune}; }}>x</button>{/snippet}`;
+    const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
+    for (const [script, snippet] of [
+      ["  import { state } from './store.js';", '{#snippet history()}{$state}{/snippet}'],
+      ["  import { state } from './store.js';", handler('$state(0)')],
+      ['  let { state } = $props();', handler('$state(0)')],
+      ["  import { derived } from './store.js';", handler('$derived(1)')],
+      ["  import { writable } from 'svelte/store';\n  import { derived } from './store.js';", handler('$derived(1)')]
+    ] as const)
+      expect(parseComponentFacts(component(script, snippet), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
+    const moduleImport = [
+      '<script module>',
+      "  import { state } from './store.js';",
+      '  const exported = history;',
+      '</script>',
+      '{#snippet history()}{$state}{/snippet}'
+    ].join('\n');
+    expect(parseComponentFacts(moduleImport, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'history', line: 3, context: 'module' }
+    ]);
+    for (const [script, snippet] of [
+      ['  let state = $state.raw(0);', handler('$state(0)')],
+      ["  import { derived } from 'svelte/store';", handler('$derived(1)')]
+    ] as const)
+      expect(parseComponentFacts(component(script, snippet), 'C.svelte').browserGlobalRefs).toEqual([]);
   });
   it('still flags a name that no top-level snippet declares', () => {
     const src = [

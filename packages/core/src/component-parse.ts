@@ -1437,7 +1437,7 @@ const RUNE_NAMES = new Set(['$state', '$derived', '$effect', '$props', '$bindabl
  * Top-level snippets the compiler moves to module scope (correctness/server-browser-global): those that read
  * no instance-script binding other than an import, no store, and no snippet that stays in the component.
  */
-function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<string> {
+function hoistableSnippets(fragment: Node, instance: Node | undefined, module: Node): Set<string> {
   const snippetNames = (f: Node): string[] =>
     (f?.nodes ?? []).flatMap((n: Node) => (n.type === 'SnippetBlock' ? [n.expression.name] : []));
   const snippets = new Map<string, Node>(
@@ -1446,12 +1446,32 @@ function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<stri
   const imported = new Set<string>();
   collectImportedLocalNames(instance, imported);
   const captured = new Set([...(instance ? collectProgramBindings(instance) : [])].filter((n) => !imported.has(n)));
+  // Svelte reads `$name` as a store when a top-level `name` exists that no rune initializes, except `derived` from svelte/store.
+  const stores = new Set<string>();
+  for (const program of [instance, module]) {
+    if (!program) continue;
+    for (const name of collectProgramBindings(program)) stores.add(name);
+    for (const stmt of program.body ?? []) {
+      const decl = unwrapExport(stmt);
+      const runes = new Set<string>();
+      for (const d of decl?.type === 'VariableDeclaration' ? decl.declarations : [])
+        if (
+          d?.init?.type === 'CallExpression' &&
+          RUNE_NAMES.has(rootObjectName(d.init.callee) ?? '') &&
+          !isPropsCall(d.init)
+        )
+          addBoundNames(d.id, runes);
+      if (stmt?.source?.value === 'svelte/store' && stmt.specifiers?.some((x: Node) => x?.local?.name === 'derived'))
+        runes.add('derived');
+      for (const name of runes) stores.delete(name);
+    }
+  }
   const reads = (snippet: Node): boolean => {
     let found = false;
     const names = new Set<Node>();
     const visit = (n: Node, shadowed: Set<string>): boolean => {
       // The compiler erases types before it decides what to hoist.
-      if (n.type.startsWith('TS') && !n.type.endsWith('Expression')) return true;
+      if (n.type.startsWith('TS') && !n.type.endsWith('Expression') && n.type !== 'TSTypeAssertion') return true;
       // A nested snippet is visible throughout its own fragment and nowhere else.
       const local = n.type === 'Fragment' ? snippetNames(n) : [];
       if (local.length > 0) {
@@ -1464,7 +1484,7 @@ function hoistableSnippets(fragment: Node, instance: Node | undefined): Set<stri
         n.type === 'Identifier' &&
         !names.has(n) &&
         !shadowed.has(n.name) &&
-        (captured.has(n.name) || (n.name.startsWith('$') && !RUNE_NAMES.has(n.name)));
+        (captured.has(n.name) || (n.name.startsWith('$') && (!RUNE_NAMES.has(n.name) || stores.has(n.name.slice(1)))));
       return false;
     };
     walkEvalScope(snippet, visit, new Set(), new Set());
@@ -3461,7 +3481,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   );
   if (moduleProgram) {
     // The compiler hoists instance-script imports to module scope; the instance's other bindings stay out of reach.
-    const hoisted = hoistableSnippets(ast.fragment, ast.instance?.content);
+    const hoisted = hoistableSnippets(ast.fragment, ast.instance?.content, moduleProgram);
     collectImportedLocalNames(ast.instance?.content, hoisted);
     for (const r of collectBrowserGlobalRefs(moduleProgram, source, { bound: hoisted })) {
       browserGlobalRefs.push({ ...r, context: 'module' });
