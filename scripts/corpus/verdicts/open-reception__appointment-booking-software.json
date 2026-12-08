@@ -175,7 +175,7 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() in src/routes/(pages)/dashboard/calendar/(components)/add-appointment/AddAppointment.svelte with 7 named props (> 6): tenantId, item, mode, shownAppointments, shownChannels, shownAgents, updateCalendar"
   },
   {
-    "key": "open-reception/appointment-booking-software::correctness/instance-browser-global::src/routes/(pages)/dashboard/calendar/+page.svelte:39::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "open-reception/appointment-booking-software::correctness/instance-browser-global::src/routes/(pages)/dashboard/calendar/+page.svelte:39::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(pages)/dashboard/calendar/+page.svelte:39 history?.state is read at instance top level, but only in the true branch of '\"date\" in page.state ? ... : today(...)' (line 38); page.state is always empty during SSR, so the server never evaluates the history read; claim structurally true, not reachable on the server"
   },

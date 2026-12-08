@@ -325,7 +325,7 @@
     "basis": "read: src/lib/markdown/CodeBlock.svelte:19 '$effect(() => () => copier.stop());' $effect(() => () => copier.stop()) only returns a cleanup and reads nothing reactive; it runs once after mount and acts as onDestroy, as claimed"
   },
   {
-    "key": "Moravec-Pty-Ltd/deck::correctness/instance-browser-global::src/lib/components/QrModal.svelte:29::location is accessed during component initialisation — during SSR this runs on the server, where location is not defined",
+    "key": "Moravec-Pty-Ltd/deck::correctness/instance-browser-global::src/lib/components/QrModal.svelte:29::location is accessed during component initialisation — during SSR this runs on the server, where location is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/QrModal.svelte:29 'const url = $derived(token ? `${location.origin}/?token=${encodeURIComponent(token)}` : \"\");' location.origin is read inside a lazy $derived only when token is non-empty, and token = $state('') is set only by a fetch inside an $effect (:20-27), so the server never evaluates the read; claim structurally true, not reachable on the server (ledger lazy guarded $derived convention)"
   },

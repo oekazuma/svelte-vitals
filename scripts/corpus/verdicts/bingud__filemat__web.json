@@ -580,7 +580,7 @@
     "basis": "read: ContentBaseUrlSetting.svelte:21 the effect only does urlInput = adminSystemState.contentBaseUrl.url; the other write is bind:value (:138), the writable-$derived override pattern (svelte 5.45.2)"
   },
   {
-    "key": "bingud/filemat:web::correctness/instance-browser-global::src/routes/(app)/(files)/files/[...path]/_elements/layout/FileViewer.svelte:32::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "bingud/filemat:web::correctness/instance-browser-global::src/routes/(app)/(files)/files/[...path]/_elements/layout/FileViewer.svelte:32::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: FileViewer.svelte:32 localStorage.getItem at instance top level (structurally true), but its only render sites are the files page (+page.ts ssr = false) and pages under src/routes/(app)/+layout.svelte, which renders children only {#if mounted} (:60) with mounted = $state(null) set inside onMount (:16-18), so it never runs on the server"
   },

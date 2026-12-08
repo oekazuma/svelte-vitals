@@ -125,7 +125,7 @@
     "basis": "read: src/lib/popup/error.svelte:26; only adds/removes a window keydown listener for a local handler; nothing reactive read"
   },
   {
-    "key": "scpwiki/wikijump:framerail::correctness/instance-browser-global::src/lib/component/IntersectionPoint.svelte:32::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is not defined",
+    "key": "scpwiki/wikijump:framerail::correctness/instance-browser-global::src/lib/component/IntersectionPoint.svelte:32::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is missing or behaves differently",
     "verdict": "tp",
     "basis": "read: src/lib/component/IntersectionPoint.svelte:32 `new IntersectionObserver(...)` at instance top level (outside onMount); framerail's routes export no ssr, so SSR is on; the component currently has no importer, but any SSR render of it throws ReferenceError as claimed"
   },

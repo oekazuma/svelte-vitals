@@ -700,6 +700,22 @@ describe('correctness/instance-browser-global browser global during component in
     expect(rs[0]!.line).toBe(4);
     expect(rs[0]!.message).toContain('localStorage');
   });
+  it('calls only window and document undefined on the server', async () => {
+    const rs = await correctnessInstanceBrowserGlobal.check(
+      ctx([
+        comp({
+          browserGlobalRefs: [
+            { name: 'document', line: 2, context: 'instance' },
+            { name: 'navigator', line: 3, context: 'instance' }
+          ]
+        })
+      ])
+    );
+    expect(fails(rs).map((r) => r.message)).toEqual([
+      'document is accessed during component initialisation — during SSR this runs on the server, where document is not defined',
+      'navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently'
+    ]);
+  });
   it('ignores module-context refs and files without instance refs', async () => {
     expect(
       await correctnessInstanceBrowserGlobal.check(

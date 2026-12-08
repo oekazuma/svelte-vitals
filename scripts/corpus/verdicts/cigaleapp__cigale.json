@@ -900,12 +900,12 @@
     "basis": "read: assigns localStorage reads — the docs-listed browser-global-capture limitation; converting to $derived is what the docs say not to do"
   },
   {
-    "key": "cigaleapp/cigale::correctness/instance-browser-global::src/lib/ButtonInk.svelte:33::location is accessed during component initialisation — during SSR this runs on the server, where location is not defined",
+    "key": "cigaleapp/cigale::correctness/instance-browser-global::src/lib/ButtonInk.svelte:33::location is accessed during component initialisation — during SSR this runs on the server, where location is missing or behaves differently",
     "verdict": "design",
     "basis": "read: location.origin read inside a lazy $derived guarded by href && URL.canParse(href); the only SSR-reachable use (root +error.svelte) passes no href, so the read is short-circuited on the server"
   },
   {
-    "key": "cigaleapp/cigale::correctness/instance-browser-global::src/routes/(app)/about/+page.svelte:31::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "cigaleapp/cigale::correctness/instance-browser-global::src/routes/(app)/about/+page.svelte:31::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "fp",
     "basis": "read: (app)/about/+page.svelte sits under src/routes/(app)/+layout.ts exporting ssr = false (no child re-enables it), so this page never renders on the server; applies() only honours a root-layout ssr=false (appSsrDisabled, kit-module.ts:74-84; instance-browser-global.ts:14-15); repro-h-correctness/group-ssr-false (root-layout control silent)"
   },

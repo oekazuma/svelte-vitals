@@ -635,7 +635,7 @@
     "basis": "read: settings/sidebar/+page.svelte:24 the effect only does localSettings = { ...$sidebarSettings }; every other write replaces localSettings whole (:40, :48, :56), the writable-$derived override pattern (svelte ^5.56.1)"
   },
   {
-    "key": "b4its/kepin-official:frontend::correctness/instance-browser-global::src/lib/components/tour/Tour.svelte:40::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "b4its/kepin-official:frontend::correctness/instance-browser-global::src/lib/components/tour/Tour.svelte:40::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "fp",
     "basis": "read: Tour.svelte:40 the localStorage read is the right operand of `typeof localStorage === 'undefined' || Boolean(localStorage.getItem(...))`, so it only runs where localStorage exists (the docs list typeof checks as guards), and it sits inside a lazy $derived (isAuthed, :38) read only inside functions (:113, :197, :243, :279), never during SSR (Dockerfile runs node:22); collectBrowserGlobalRefs (module-ast.ts) skips the right side of `||` only when the left is `!<guard>`, not a `typeof X === 'undefined'` test"
   },

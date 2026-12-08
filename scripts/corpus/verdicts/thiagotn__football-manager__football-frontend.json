@@ -1115,7 +1115,7 @@
     "basis": "read: $effect(() => () => { observer?.disconnect(); }) only returns a cleanup and reads nothing reactive, so it acts as onDestroy (ledger cleanup-only convention)"
   },
   {
-    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:11::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:11::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: AndroidBetaBanner.svelte:11 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },
@@ -1125,17 +1125,17 @@
     "basis": "read: AndroidBetaBanner.svelte:13 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },
   {
-    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:14::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:14::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: AndroidBetaBanner.svelte:14 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },
   {
-    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:17::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:17::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: AndroidBetaBanner.svelte:17 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },
   {
-    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:18::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "thiagotn/football-manager:football-frontend::correctness/instance-browser-global::src/lib/components/AndroidBetaBanner.svelte:18::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: AndroidBetaBanner.svelte:18 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },

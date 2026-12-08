@@ -125,7 +125,7 @@
     "basis": "read: src/routes/(app)/projects/view/[slug]/+page.svelte:28 the effect only does page = data.res.page; page ($state :26) has no other writer, so $derived(data.res.page) expresses it directly, as claimed"
   },
   {
-    "key": "andrei0x309/flashsoft-sk::correctness/instance-browser-global::src/components/Lazy.svelte:13::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is not defined",
+    "key": "andrei0x309/flashsoft-sk::correctness/instance-browser-global::src/components/Lazy.svelte:13::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/components/Lazy.svelte:13 new IntersectionObserver at instance top level, unguarded (structurally true), but its only render site is ContactForm.svelte:152-153 inside {#if browser}, so it never runs on the server (the docs' parent-guard case)"
   },

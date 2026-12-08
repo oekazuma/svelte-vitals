@@ -455,7 +455,7 @@
     "basis": "read: '{#each plugins as plugin, i (i)}' keyed by its index binding; plugins is the one-element list [entry.data.dataset.modality] (:22) resolved from plugins_promise; a single-item list cannot reorder"
   },
   {
-    "key": "idah-ai/idah:app/frontend::correctness/instance-browser-global::src/lib/components/app/settings/cards/settings-appearance-card.svelte:12::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "idah-ai/idah:app/frontend::correctness/instance-browser-global::src/lib/components/app/settings/cards/settings-appearance-card.svelte:12::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: localStorage read at instance top level (:12), but the only render site (settings/(accounts)/appearance/+page.svelte:15) sits under (protected)/+layout.svelte's AuthenticationStatus, which renders children only when $authStatus.status === 'logged-in'; authStatus starts as 'loading' (security/AuthContext.ts:19-21) and is refreshed in onMount, so the component never renders on the server (ledger convention)"
   },

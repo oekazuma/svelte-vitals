@@ -660,12 +660,12 @@
     "basis": "read: src/lib/ThemeSwitch.svelte:15 theme = useTheme() (a function return) and theme.isDark() reads the module $state isDark (global_state/theme.svelte.ts:1), so the effect is reactive; the docs' function-return limitation"
   },
   {
-    "key": "sebadob/rauthy:frontend::correctness/instance-browser-global::src/lib/account/AccMFA.svelte:35::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "sebadob/rauthy:frontend::correctness/instance-browser-global::src/lib/account/AccMFA.svelte:35::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/account/AccMFA.svelte:35 `const isWebauthnSupported = 'credentials' in navigator` at top level; the app prerenders with SSR on (routes/+layout.js prerender = true), but AccMFA's only render path is AccMain, rendered under `{#if isReady && session && user}` in routes/account/+page.svelte:69 with the user fetched client-side, so it never runs on the server; the docs' parent-gate case that cannot be proven from the file"
   },
   {
-    "key": "sebadob/rauthy:frontend::correctness/instance-browser-global::src/lib/admin/events/Events.svelte:34::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "sebadob/rauthy:frontend::correctness/instance-browser-global::src/lib/admin/events/Events.svelte:34::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/admin/events/Events.svelte:34 localStorage is read only in the true branch of `isBrowser() ? ... : 'info'`, and isBrowser() is `typeof window !== 'undefined'` (utils/helpers.ts:24), so it never runs on the server; a helper-wrapped guard is not one the docs list (ledger labels undocumented guards design)"
   },

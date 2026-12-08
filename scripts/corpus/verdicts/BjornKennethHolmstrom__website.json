@@ -2215,32 +2215,32 @@
     "basis": "read: src/routes/working-papers/why-diversity-resists-formalization/+page.svelte:263 each over t.seriesLinks/companionLinks has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; t = $derived(ui[currentLang] ?? ui.en) of a same-file constant UI-strings table: static link list fixed at author time"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:10::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:10::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:10 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:11::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:11::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:11 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:12::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:12::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:12 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:28::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:28::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:28 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:29::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:29::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:29 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },
   {
-    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:30::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "BjornKennethHolmstrom/website::correctness/instance-browser-global::src/routes/explorables/bypass-trap/components/TimeChart.svelte:30::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read + probe: src/routes/explorables/bypass-trap/components/TimeChart.svelte:30 `history` here is the component's own legacy reactive binding: `$: history = state.history;` (TimeChart.svelte:10) implicitly declares a component-level `history` in legacy mode, so no read is window.history; the docs say the component's own bindings are never flagged. A scratch probe reports the same shape for `$: history = …` but not for an identical `$: other = …`, so the analyzer reads the implicit declaration as the global"
   },

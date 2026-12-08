@@ -220,7 +220,7 @@
     "basis": "read: src/lib/components/NavWithBackButton.svelte:16 window.onscroll at instance top level, but numerique-gouv mobile-app svelte.config.js sets kit.router.type = 'hash' (with adapter-static), and SvelteKit 2.70.2 (the app's pinned version) documents that with the hash router 'SSR and prerendering are disabled' (types/index.d.ts router.type); no route ever renders on the server, so the claim that this runs during SSR is false; the analyzer only reads ssr exports and misses the hash-router switch"
   },
   {
-    "key": "numerique-gouv/ami-notifications-api:public/mobile-app::correctness/instance-browser-global::src/routes/relogin/+page.svelte:14::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "numerique-gouv/ami-notifications-api:public/mobile-app::correctness/instance-browser-global::src/routes/relogin/+page.svelte:14::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "fp",
     "basis": "read: src/routes/relogin/+page.svelte:14 localStorage.getItem at instance top level, but numerique-gouv mobile-app svelte.config.js sets kit.router.type = 'hash' (with adapter-static), and SvelteKit 2.70.2 (the app's pinned version) documents that with the hash router 'SSR and prerendering are disabled' (types/index.d.ts router.type); no route ever renders on the server, so the claim that this runs during SSR is false; the analyzer only reads ssr exports and misses the hash-router switch"
   },

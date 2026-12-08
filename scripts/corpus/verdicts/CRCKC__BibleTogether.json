@@ -195,7 +195,7 @@
     "basis": "read: src/routes/(app)/bible/navbarBible.svelte:112; the effect sets chapterChanged = true and audioSrc from $currentChapterStore (navbarBible.svelte:112-115); later writes are reassignments (:54), the writable-$derived override pattern (svelte 5 in the app)"
   },
   {
-    "key": "CRCKC/BibleTogether::correctness/instance-browser-global::src/routes/(app)/bible/[scroll]/[chapter]/bibleCheckbox.svelte:25::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is not defined",
+    "key": "CRCKC/BibleTogether::correctness/instance-browser-global::src/routes/(app)/bible/[scroll]/[chapter]/bibleCheckbox.svelte:25::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(app)/bible/[scroll]/[chapter]/bibleCheckbox.svelte:25; new IntersectionObserver at the top level of bibleCheckbox.svelte:25 would crash SSR, but the root layout renders children only after loadingResult turns false in onMount (+layout.svelte:26,51,89-94), so the component never renders on the server; the docs' parent-gate case"
   },

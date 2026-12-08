@@ -1760,12 +1760,12 @@
     "basis": "read: src/lib/components/canvas/gpu/CoreFrames.svelte:644 $effect(() => () => crashes.stop()): body only returns a cleanup; reads nothing, runs once like onDestroy"
   },
   {
-    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/canvas/gpu/CoreFrames.svelte:86::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/canvas/gpu/CoreFrames.svelte:86::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/canvas/gpu/CoreFrames.svelte:86 navigator.userAgent at instance top level (structurally true), but its only render site is GpuFlow, rendered under p/[projectId] (+layout.ts ssr = false) and on s/[token] only after an onMount import() (:23-24); never runs on the server"
   },
   {
-    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/motion/TrackPanel.svelte:30::location is accessed during component initialisation — during SSR this runs on the server, where location is not defined",
+    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/motion/TrackPanel.svelte:30::location is accessed during component initialisation — during SSR this runs on the server, where location is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/motion/TrackPanel.svelte:30 location.href in a $derived (structurally true), but its only render site is FrameTimeline inside GpuFlow, rendered under p/[projectId] (ssr = false) and on s/[token] only after an onMount import(); never runs on the server"
   },

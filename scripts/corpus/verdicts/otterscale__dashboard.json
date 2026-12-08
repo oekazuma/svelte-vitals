@@ -1220,7 +1220,7 @@
     "basis": "read: gpu-allocation-diagram.svelte:316; the effect only copies layout.nodes/edges into $state bound to the flow with bind:nodes/bind:edges (:324-325); binds/reassignments are the writable-$derived override pattern (svelte ^5.56)"
   },
   {
-    "key": "otterscale/dashboard::correctness/instance-browser-global::src/lib/components/layout/workspace-switcher.svelte:81::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "otterscale/dashboard::correctness/instance-browser-global::src/lib/components/layout/workspace-switcher.svelte:81::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: workspace-switcher.svelte:81 navigator is read only inside a lazy $derived (isMac) whose only reads (:299/:302) are inside <DropdownMenu.Content> (opened at :273, after the Trigger closes at :272), in the workspace items, which does not render during SSR; claim structurally true, no server crash (ledger lazy-$derived convention)"
   },
