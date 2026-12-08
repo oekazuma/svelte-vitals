@@ -1550,6 +1550,119 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       { name: 'document', line: 5, context: 'instance' }
     ]);
   });
+  it('does not flag a name a top-level snippet declares, in either script', () => {
+    const src = [
+      '<script module>',
+      '  const exported = history;',
+      '</script>',
+      '<script>',
+      "  const parts = [{ label: 'past', body: history }];",
+      '  const title = document.title;',
+      '</script>',
+      '{#snippet history()}<p>x</p>{/snippet}'
+    ].join('\n');
+    expect(parseComponentFacts(src, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'document', line: 6, context: 'instance' }
+    ]);
+    const instanceOnly =
+      '<script>\n  const parts = [{ body: history }];\n</script>\n{#snippet history()}<p>x</p>{/snippet}';
+    expect(parseComponentFacts(instanceOnly, 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
+  const withSnippets = (snippets: string) =>
+    [
+      '<script module lang="ts">',
+      '  const exported = history;',
+      '</script>',
+      '<script lang="ts">',
+      "  import { fmt, count } from './lib.js';",
+      '  let value = $state(0);',
+      '</script>',
+      snippets
+    ].join('\n');
+  it('flags a module-script read of a top-level snippet that reads instance state, directly, through another snippet, or in an event handler', () => {
+    const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
+    for (const snippets of [
+      '{#snippet history()}{value}{/snippet}',
+      '{#snippet history()}{@render inner()}{/snippet}\n{#snippet inner()}{value}{/snippet}',
+      '{#snippet history()}{$count}{/snippet}',
+      '{#snippet history(x = value)}{x}{/snippet}',
+      '{#snippet history()}{(value as number)}{/snippet}',
+      '{#snippet history()}{#snippet inner()}x{/snippet}<button onclick={() => value++}>{@render inner()}</button>{/snippet}',
+      '{#snippet history()}<button onclick={() => value++}>x</button>{/snippet}',
+      '{#snippet history()}{#if fmt}{#snippet value()}x{/snippet}{/if}{value}{/snippet}',
+      '{#snippet history()}<button onclick={() => (<number>value)}>x</button>{/snippet}'
+    ])
+      expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
+  });
+  it('reads a top-level snippet as a module binding when it reads only imports, its own parameters and snippets, member names, types, or runes', () => {
+    for (const snippets of [
+      '{#snippet history(value)}{fmt(value)}{/snippet}',
+      '{#snippet history(o)}{o.value}{fmt({ value: 1 })}{/snippet}',
+      '{#snippet inner()}<p>x</p>{/snippet}\n{#snippet history()}{@render inner()}{/snippet}',
+      '{#snippet history(x: typeof value)}{1 as typeof value}{x}{/snippet}',
+      '{#snippet history()}{#snippet value()}x{/snippet}{@render value()}{/snippet}',
+      '{#snippet history()}<button onclick={() => { let n = $state(0); n += 1; }}>x</button>{/snippet}',
+      '{#snippet history()}<button onclick={() => (<typeof value>1)}>x</button>{/snippet}'
+    ])
+      expect(parseComponentFacts(withSnippets(snippets), 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
+  it('reads a rune-named $ reference in a top-level snippet as a store when a top-level binding of that name is not rune-initialized', () => {
+    const component = (script: string, snippet: string) =>
+      [
+        '<script module lang="ts">',
+        '  const exported = history;',
+        '</script>',
+        '<script lang="ts">',
+        script,
+        '</script>',
+        snippet
+      ].join('\n');
+    const handler = (rune: string) =>
+      `{#snippet history()}<button onclick={() => { const n = ${rune}; }}>x</button>{/snippet}`;
+    const moduleRef = [{ name: 'history', line: 2, context: 'module' }];
+    for (const [script, snippet] of [
+      ["  import { state } from './store.js';", '{#snippet history()}{$state}{/snippet}'],
+      ["  import { state } from './store.js';", handler('$state(0)')],
+      ['  let { state } = $props();', handler('$state(0)')],
+      ['  let { state } = $props() as { state: number };', handler('$state(0)')],
+      ['  let state = 0 as number;', handler('$state(0)')],
+      ["  import { derived } from './store.js';", handler('$derived(1)')],
+      ["  import { writable } from 'svelte/store';\n  import { derived } from './store.js';", handler('$derived(1)')]
+    ] as const)
+      expect(parseComponentFacts(component(script, snippet), 'C.svelte').browserGlobalRefs).toEqual(moduleRef);
+    const moduleImport = [
+      '<script module>',
+      "  import { state } from './store.js';",
+      '  const exported = history;',
+      '</script>',
+      '{#snippet history()}{$state}{/snippet}'
+    ].join('\n');
+    expect(parseComponentFacts(moduleImport, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'history', line: 3, context: 'module' }
+    ]);
+    for (const [script, snippet] of [
+      ['  let state = $state.raw(0);', handler('$state(0)')],
+      ['  let state = $state.raw(0) as number;', handler('$state(0)')],
+      ['  let state = $state.raw(0) as unknown as number;', handler('$state(0)')],
+      ['  let state = $state.raw(0) satisfies number;', handler('$state(0)')],
+      ['  let state = $state.raw(0)!;', handler('$state(0)')],
+      ['  let state = <number>$state.raw(0);', handler('$state(0)')],
+      ["  import { derived } from 'svelte/store';", handler('$derived(1)')]
+    ] as const)
+      expect(parseComponentFacts(component(script, snippet), 'C.svelte').browserGlobalRefs).toEqual([]);
+  });
+  it('still flags a name that no top-level snippet declares', () => {
+    const src = [
+      '<script>',
+      '  const parts = [{ body: history }];',
+      '</script>',
+      '{history}',
+      '{#if open}{#snippet history()}<p>x</p>{/snippet}{@render history()}{/if}'
+    ].join('\n');
+    expect(parseComponentFacts(src, 'C.svelte').browserGlobalRefs).toEqual([
+      { name: 'history', line: 2, context: 'instance' }
+    ]);
+  });
   it('does not flag a shadowed name in a top-level block', () => {
     const src = '{\n  const window = fake();\n  window.open();\n}';
     expect(refs(src)).toEqual([]);
