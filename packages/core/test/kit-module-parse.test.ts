@@ -252,6 +252,72 @@ describe('parseKitModuleFacts — a handle composed with sequence', () => {
   });
 });
 
+describe('parseKitModuleFacts — a handler exported as a name of the same file', () => {
+  const SEQUENCE = "import { sequence } from '@sveltejs/kit/hooks';\n";
+  const refs = (src: string, file = 'src/routes/api/+server.ts') => facts(src, file).browserGlobalRefs;
+
+  it('reads the function a handler name is bound to, once for several handlers', () => {
+    expect(refs('function h() {\n  document.title;\n}\nexport const GET = h;\nexport const POST = h;')).toEqual([
+      { name: 'document', line: 2, inHandler: true }
+    ]);
+    expect(
+      refs(
+        'const authHandle: Handle = async ({ event, resolve }) => {\n  window.x;\n  return resolve(event);\n};\nexport const handle = authHandle satisfies Handle;',
+        'src/hooks.server.ts'
+      )
+    ).toEqual([{ name: 'window', line: 2, inHandler: true }]);
+  });
+  it('follows a name bound to another name, through an alias export too, and stops at a cycle', () => {
+    expect(refs('const a = () => {\n  document.title;\n};\nconst b = a as Load;\nexport { b as load };')).toEqual([
+      { name: 'document', line: 2, inHandler: true }
+    ]);
+    expect(refs('const c = d;\nconst d = c;\nexport const GET = c;')).toEqual([]);
+  });
+  it('reads a handle bound to a sequence call and a sequence argument bound to another name', () => {
+    expect(
+      refs(
+        `${SEQUENCE}const a = () => {\n  document.title;\n};\nconst b = a;\nconst hooks = sequence(b);\nexport const handle = hooks;`,
+        'src/hooks.server.ts'
+      )
+    ).toEqual([{ name: 'document', line: 3, inHandler: true }]);
+  });
+  it('reads the actions object and the init hook a name is bound to', () => {
+    const actions =
+      'let n;\nconst acts = {\n  default: async () => {\n    n = 1;\n  }\n};\nexport const actions = acts;';
+    expect(facts(actions).moduleStateReassignments).toEqual([{ name: 'n', line: 4, inHandler: true }]);
+    const init = 'let db;\nconst start = async () => {\n  db = 1;\n};\nexport const init = start;';
+    expect(facts(init, 'src/hooks.server.ts').moduleStateReassignments).toEqual([]);
+    expect(
+      refs('const start = () => {\n  document.title;\n};\nexport const init = start;', 'src/hooks.server.ts')
+    ).toEqual([{ name: 'document', line: 2, inHandler: false, inInit: true }]);
+  });
+  it('reads an action given by a name of the same file, shorthand included', () => {
+    const src =
+      'let n;\nconst save = async () => {\n  n = 1;\n};\nconst load = save;\nexport const actions = { default: save, load };';
+    expect(facts(src).moduleStateReassignments).toEqual([{ name: 'n', line: 3, inHandler: true }]);
+  });
+  it('reports a lifecycle call in the function a handler name is bound to as a handler call', () => {
+    expect(
+      facts("import { getContext } from 'svelte';\nconst h = () => {\n  getContext('x');\n};\nexport const GET = h;")
+        .lifecycleCalls
+    ).toEqual([{ name: 'getContext', line: 3, inHandler: true }]);
+  });
+  it('reports a write in the function a handler name is bound to as a handler write', () => {
+    const f = facts(
+      "import { user } from '$lib/user';\nlet last;\nconst h = ({ event }) => {\n  last = event;\n  user.name = event;\n};\nexport const GET = h;",
+      'src/routes/api/+server.ts'
+    );
+    expect(f.moduleStateReassignments).toEqual([{ name: 'last', line: 4, inHandler: true }]);
+    expect(f.importedStateWrites).toEqual([{ name: 'user', line: 5, via: 'assignment' }]);
+    expect(f.importedStateWritesOutsideHandlers).toEqual([]);
+  });
+  it('does not read a name bound to a call result, an imported name, or a name exported as a non-handler', () => {
+    expect(refs('const h = withAuth(() => {\n  document.title;\n});\nexport const GET = h;')).toEqual([]);
+    expect(refs("import { h } from './h';\nexport const GET = h;")).toEqual([]);
+    expect(refs('function h() {\n  document.title;\n}\nexport const helper = h;')).toEqual([]);
+  });
+});
+
 describe('parseKitModuleFacts — imported-state writes (security/handler-state-write/security/shared-state-import)', () => {
   it('flags the docs NEVER example: store.set inside load', () => {
     const src =

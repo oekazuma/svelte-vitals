@@ -11,7 +11,7 @@ Svelte の lifecycle / context 関数（`onMount`、`onDestroy`、`beforeUpdate`
 
 - `.svelte.ts`/`.svelte.js` runes モジュールや `.svelte` の `<script module>` ブロックの**モジュールスコープ**（そこで宣言したクラスの static ブロック、static フィールドの初期化子、計算キーを含む）
 - **モジュールスコープでインスタンス化されるクラスの constructor** 内（同一ファイル）
-- SvelteKit の **`load` 関数、form action、エンドポイント/フック handler、`init` フック内、またはそれらのファイルのトップレベル**（典型は `load` 内での `getContext`）。`sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです。
+- SvelteKit の **`load` 関数、form action、エンドポイント/フック handler、`init` フック内、またはそれらのファイルのトップレベル**（典型は `load` 内での `getContext`）。同じファイルの名前で export した handler と `init` フック、`sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです。
 
 検出対象外:
 

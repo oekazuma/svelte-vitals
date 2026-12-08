@@ -79,11 +79,11 @@ export function collectTopLevelBindings(program: Node): Map<string, Node> {
   return bindings;
 }
 
-/** Add every function-valued member of an `export const actions = { … }` object to `handlers`. */
-function addActionsMembers(obj: Node, handlers: Set<Node>): void {
+/** Add every function-valued member of an `export const actions = { … }` object to `handlers`, a top-level name of the file included. */
+function addActionsMembers(obj: Node, bindings: Map<string, Node>, handlers: Set<Node>): void {
   for (const p of obj.properties ?? []) {
     if (p?.type !== 'Property') continue;
-    const v = unwrapTs(p.value);
+    const v = resolveTopLevel(unwrapTs(p.value), bindings);
     if (isFunctionNode(v)) handlers.add(v);
   }
 }
@@ -134,18 +134,31 @@ function forEachNamedExport(
 
 const SEQUENCE_NAMES = new Set(['sequence']);
 
+/** The value a top-level name of the file is bound to, through names bound to names (undefined if unbound); anything else as is. */
+function resolveTopLevel(value: Node, bindings: Map<string, Node>): Node {
+  const seen = new Set<string>();
+  while (value?.type === 'Identifier' && !seen.has(value.name)) {
+    seen.add(value.name);
+    value = bindings.get(value.name);
+  }
+  return value;
+}
+
 /**
  * Add the functions a `sequence(…)` call runs to `handlers`: a function passed to it inline or by a
  * top-level name of the file, and those of a `sequence(…)` passed the same way.
  */
-function addSequenceFunctions(program: Node, call: Node, isSequence: (n: Node) => boolean, handlers: Set<Node>): void {
-  const bindings = collectTopLevelBindings(program);
+function addSequenceFunctions(
+  call: Node,
+  isSequence: (n: Node) => boolean,
+  bindings: Map<string, Node>,
+  handlers: Set<Node>
+): void {
   // A Set so that calls naming each other end the loop.
   const calls = new Set<Node>([call]);
   for (const c of calls) {
     for (const a of c.arguments) {
-      const arg = unwrapTs(a);
-      const value = arg?.type === 'Identifier' ? bindings.get(arg.name) : arg;
+      const value = resolveTopLevel(unwrapTs(a), bindings);
       if (isFunctionNode(value)) handlers.add(value);
       else if (isSequence(value)) calls.add(value);
     }
@@ -158,18 +171,21 @@ function addSequenceFunctions(program: Node, call: Node, isSequence: (n: Node) =
  * every member of `export const actions = { … }`, and the functions of
  * `export const handle = sequence(…)`. A handler assigned any other non-function
  * expression (e.g. `export const GET = withAuth(…)`) is skipped — conservative.
- * Same-file alias exports (`export { load }`, `export { handler as GET }`, an
- * alias-exported `actions`) are resolved too; cross-file re-exports are not.
+ * Each may also be a top-level name of the file bound to one of those, inline
+ * (`export const GET = handler`) or through an alias export (`export { handler as GET }`);
+ * imported names and cross-file re-exports are not resolved.
  */
 function collectHandlerFunctions(program: Node): Set<Node> {
   const handlers = new Set<Node>();
   const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
   const isSequence = (n: Node): boolean =>
     n?.type === 'CallExpression' && n.callee?.type === 'Identifier' && sequence.has(n.callee.name);
-  forEachNamedExport(program, (name, value) => {
+  const bindings = collectTopLevelBindings(program);
+  forEachNamedExport(program, (name, exported) => {
+    const value = resolveTopLevel(exported, bindings);
     if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
-    else if (name === 'handle' && isSequence(value)) addSequenceFunctions(program, value, isSequence, handlers);
-    else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, handlers);
+    else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
+    else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
     return undefined;
   });
   return handlers;
@@ -179,12 +195,14 @@ function collectHandlerFunctions(program: Node): Set<Node> {
  * The function nodes of this file's SvelteKit startup hooks: exported `init`
  * (function or arrow, `satisfies` unwrapped). Kit calls `init` once at server
  * startup — semantically top-level initialisation, not a per-request handler, so
- * security/server-module-state should not flag assignments inside it. A same-file alias export
- * (`export { init }`) is resolved too; a cross-file re-export is not.
+ * security/server-module-state should not flag assignments inside it. A top-level name of the file
+ * bound to the function is resolved too, inline or through an alias export; a cross-file re-export is not.
  */
 function collectStartupFunctions(program: Node): Set<Node> {
   const startup = new Set<Node>();
-  forEachNamedExport(program, (name, value) => {
+  const bindings = collectTopLevelBindings(program);
+  forEachNamedExport(program, (name, exported) => {
+    const value = resolveTopLevel(exported, bindings);
     if (name === 'init' && isFunctionNode(value)) startup.add(value);
     return undefined;
   });
