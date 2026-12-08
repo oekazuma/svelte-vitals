@@ -250,7 +250,7 @@
     "basis": "read: BookDetailsModal.svelte:47-49 the effect only does book = viewingBook || {} (prop); the other write is a top-level reassignment (book = updateSingleObject(...) at 58), the writable-$derived override pattern (svelte ^5.55.9)"
   },
   {
-    "key": "arackaf/booklist:svelte-kit::correctness/instance-browser-global::src/lib/components/ModalContents.svelte:31::ResizeObserver is accessed during component initialisation — during SSR this runs on the server, where ResizeObserver is not defined",
+    "key": "arackaf/booklist:svelte-kit::correctness/instance-browser-global::src/lib/components/ModalContents.svelte:31::ResizeObserver is accessed during component initialisation — during SSR this runs on the server, where ResizeObserver is missing or behaves differently",
     "verdict": "design",
     "basis": "read: ModalContents.svelte:31 new ResizeObserver at instance top level (structurally true, SSR is on), but its only render site is Modal.svelte:47 inside bits-ui <Dialog.Content>, which renders only while the dialog is open; every <Modal isOpen> is user-toggled state that starts closed, so the component never runs on the server"
   },

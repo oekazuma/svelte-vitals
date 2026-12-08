@@ -1625,22 +1625,22 @@
     "basis": "read: src/routes/(app)/Timeline.svelte:424; body only returns a teardown that aborts controller (a plain let); nothing tracked, onDestroy equivalent"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/chat/ChatTiptap.svelte:49::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/chat/ChatTiptap.svelte:49::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/chat/ChatTiptap.svelte:49 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/editor/Tiptap.svelte:72::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/editor/Tiptap.svelte:72::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/editor/Tiptap.svelte:72 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/list/ListModal.svelte:19::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/list/ListModal.svelte:19::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/list/ListModal.svelte:19 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/list/ListModal.svelte:20::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/list/ListModal.svelte:20::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/list/ListModal.svelte:20 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
@@ -1655,22 +1655,22 @@
     "basis": "read: src/lib/components/thread/ThreadList.svelte:92 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/NotificationTimeline.svelte:62::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/NotificationTimeline.svelte:62::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(app)/NotificationTimeline.svelte:62 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/NotificationTimeline.svelte:63::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/NotificationTimeline.svelte:63::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(app)/NotificationTimeline.svelte:63 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/Publish.svelte:43::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/Publish.svelte:43::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(app)/Publish.svelte:43 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },
   {
-    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/Publish.svelte:53::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/routes/(app)/Publish.svelte:53::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/routes/(app)/Publish.svelte:53 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"
   },

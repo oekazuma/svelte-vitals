@@ -60,7 +60,7 @@
     "basis": "read: src/routes/words/[slug]/+page.svelte:83 '{#each e.syllables as s, i (i)}' keyed by its index; e.syllables of one word from the bundled language data; static list fixed at author time, not an exempt shape but never reorders (ledger convention)"
   },
   {
-    "key": "oddurs/calenha:web::correctness/instance-browser-global::src/routes/words/[slug]/+page.svelte:21::history is accessed during component initialisation — during SSR this runs on the server, where history is not defined",
+    "key": "oddurs/calenha:web::correctness/instance-browser-global::src/routes/words/[slug]/+page.svelte:21::history is accessed during component initialisation — during SSR this runs on the server, where history is missing or behaves differently",
     "verdict": "fp",
     "basis": "read: src/routes/words/[slug]/+page.svelte:21 `history` at :21 (body: history) is the page's own snippet, {#snippet history()} at :49, not window.history; the docs say own bindings are never flagged, and a top-level template snippet is not read as a binding here"
   },

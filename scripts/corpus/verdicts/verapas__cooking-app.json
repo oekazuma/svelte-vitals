@@ -125,7 +125,7 @@
     "basis": "read: src/lib/components/ChatPanel.svelte:360 '{#each preview.steps as step}' has no key; the steps of the one generated recipe preview, display-only <li>s; read-only parts of one record"
   },
   {
-    "key": "verapas/cooking-app::correctness/instance-browser-global::src/routes/offline/+page.svelte:5::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "verapas/cooking-app::correctness/instance-browser-global::src/routes/offline/+page.svelte:5::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "tp",
     "basis": "read: src/routes/offline/+page.svelte:5 `let isOnline = $state(navigator.onLine)` at instance top level, unguarded; no ssr export anywhere (root +layout.server.ts only loads data), /offline is a public path (hooks.server.ts:29) and the PWA navigateFallback (vite.config.ts:93), so it is server-rendered; ledger convention for unguarded navigator reads (note: the Dockerfile runs node:22, whose global navigator exists, so onLine is undefined there rather than a ReferenceError)"
   },

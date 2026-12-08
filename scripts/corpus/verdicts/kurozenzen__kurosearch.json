@@ -215,7 +215,7 @@
     "basis": "read: PostDetailsTab.svelte:21 window.location in a $derived rendered by the template (claim structurally true; routes/+layout.ts prerender = true, ssr = true), but its only render site SingleColumnPost is rendered from search results (+page.svelte {:else if $results.hasPage}, results-store.ts:20 hasPage false until a client fetch) or the IndexedDB favourites list (empty until getAllFavouritePosts resolves in the browser), so it never renders on the server"
   },
   {
-    "key": "kurozenzen/kurosearch::correctness/instance-browser-global::src/lib/components/kurosearch/post-fullscreen/Screen.svelte:22::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is not defined",
+    "key": "kurozenzen/kurosearch::correctness/instance-browser-global::src/lib/components/kurosearch/post-fullscreen/Screen.svelte:22::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is missing or behaves differently",
     "verdict": "design",
     "basis": "read: Screen.svelte:22 new IntersectionObserver at instance top level (structurally true, SSR on), but Screen is rendered only by FullscreenScroller inside FullscreenPost, which Results.svelte:114 opens from a result the client fetched ($results.hasPage false on the server, results-store.ts:20), so it never runs on the server"
   },
@@ -225,7 +225,7 @@
     "basis": "read: Sources.svelte:26 window.location in a $derived rendered by the template (structurally true, SSR on), but its only render site is PostDetailsTab inside SingleColumnPost, rendered only for client-fetched results or IndexedDB favourites (empty on the server), so it never renders on the server"
   },
   {
-    "key": "kurozenzen/kurosearch::correctness/instance-browser-global::src/lib/components/pure/intersection-detector/IntersectionDetector.svelte:10::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is not defined",
+    "key": "kurozenzen/kurosearch::correctness/instance-browser-global::src/lib/components/pure/intersection-detector/IntersectionDetector.svelte:10::IntersectionObserver is accessed during component initialisation — during SSR this runs on the server, where IntersectionObserver is missing or behaves differently",
     "verdict": "design",
     "basis": "read: IntersectionDetector.svelte:10 new IntersectionObserver at instance top level (structurally true, SSR on), but every render site (routes/+page.svelte:75, result-wrapper/ResultWrapper.svelte:45, FullscreenScroller:94) sits under {:else if $results.hasPage}, false on the server (results-store.ts:20, filled client-side) or inside the fullscreen view, so it never runs on the server"
   },

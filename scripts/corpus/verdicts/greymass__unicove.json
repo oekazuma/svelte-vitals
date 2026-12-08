@@ -935,7 +935,7 @@
     "basis": "read: src/lib/components/chart/line-chart.svelte:21-23; document is read inside a lazy $derived (tickColor) whose only read is inside the onMount Chart config (line 71), so the server never evaluates it; the docs don't list $derived as a guard, and the ledger labels browser globals inside a lazy $derived that SSR never reads as design"
   },
   {
-    "key": "greymass/unicove::correctness/instance-browser-global::src/routes/[[locale]]/[network]/(dev)/prototype/front-door/variant-a.svelte:22::matchMedia is accessed during component initialisation — during SSR this runs on the server, where matchMedia is not defined",
+    "key": "greymass/unicove::correctness/instance-browser-global::src/routes/[[locale]]/[network]/(dev)/prototype/front-door/variant-a.svelte:22::matchMedia is accessed during component initialisation — during SSR this runs on the server, where matchMedia is missing or behaves differently",
     "verdict": "fp",
     "basis": "read: variant-a.svelte:21-22 `typeof matchMedia === 'function' && matchMedia(...)` is a typeof-guarded short circuit that never throws on the server; the docs say typeof checks are guards, but isBrowserGuardTest (module-ast.ts:452) only accepts a comparison against 'undefined'"
   },

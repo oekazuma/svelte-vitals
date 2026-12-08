@@ -250,7 +250,7 @@
     "basis": "read: src/routes/(app)/users/manage/[[id]]/+page.svelte:17 the effect calls context.hydrate(), where context = Page.setContext(new Page.Context(() => params.id)) is a plain function return; hydrate() synchronously calls this.<entity>Id(), which reads the params prop (context.svelte.ts constructor + hydrate), so the effect re-runs when params.id changes; the docs-listed function-return limitation"
   },
   {
-    "key": "KK92-Inc/KKApp:App.Frontend::correctness/instance-browser-global::src/routes/(app)/settings/ssh/ssh-add.svelte:22::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is not defined",
+    "key": "KK92-Inc/KKApp:App.Frontend::correctness/instance-browser-global::src/routes/(app)/settings/ssh/ssh-add.svelte:22::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "tp",
     "basis": "read: src/routes/(app)/settings/ssh/ssh-add.svelte:22 `let agent = navigator.userAgent;` at instance top level, unguarded; ssh-add.svelte is rendered unconditionally by routes/(app)/settings/ssh/+page.svelte:34, no ssr export anywhere on that chain (only two unrelated +page.ts set ssr = true), so the SSR render throws as claimed"
   },

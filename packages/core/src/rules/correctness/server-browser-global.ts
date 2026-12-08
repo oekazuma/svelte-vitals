@@ -14,7 +14,7 @@ const RECOMMENDATION =
 
 const HOOKS_RE = /(^|\/)hooks\.server\.(ts|js)$/;
 
-const onServer = (name: string) =>
+export const onServer = (name: string) =>
   DOM_ONLY_GLOBALS.has(name) ? `where ${name} is not defined` : `where ${name} is missing or behaves differently`;
 
 const moduleMessage = (name: string) =>
