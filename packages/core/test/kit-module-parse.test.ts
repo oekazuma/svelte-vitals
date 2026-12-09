@@ -311,6 +311,33 @@ describe('parseKitModuleFacts — a handler exported as a name of the same file'
     expect(f.importedStateWrites).toEqual([{ name: 'user', line: 5, via: 'assignment' }]);
     expect(f.importedStateWritesOutsideHandlers).toEqual([]);
   });
+  it('reads a function exported both as a handler and as init as a handler', () => {
+    const src = (exports: string) =>
+      `let n = 0;\nconst shared = async (ctx) => {\n  n++;\n  return ctx.resolve(ctx.event);\n};\n${exports}`;
+    for (const exports of [
+      'export const handle = shared;\nexport const init = shared;',
+      'export { shared as handle, shared as init };'
+    ]) {
+      expect(facts(src(exports), 'src/hooks.server.ts').moduleStateReassignments).toEqual([
+        { name: 'n', line: 3, inHandler: true }
+      ]);
+    }
+  });
+  it('does not follow a name the file assigns again', () => {
+    const h = 'let h = () => {\n  document.title;\n};\n';
+    expect(refs(`${h}h = () => {};\nexport const GET = h;`)).toEqual([]);
+    expect(refs(`${h}h = () => {};\nexport { h as GET };`)).toEqual([]);
+    expect(refs(`${h}let g = h;\ng = () => {};\nexport const GET = g;`)).toEqual([]);
+    expect(refs(`${h}function reset() {\n  h = () => {};\n}\nexport const GET = h;`)).toEqual([]);
+    expect(refs(`${h}h = () => {};\nexport const init = h;`, 'src/hooks.server.ts')).toEqual([]);
+    expect(refs(`${h}h = () => {};\nexport { h as init };`, 'src/hooks.server.ts')).toEqual([]);
+  });
+  it('follows a name the file writes only a member of, or only a local of the same name', () => {
+    const h = 'let h = () => {\n  document.title;\n};\n';
+    const handler = [{ name: 'document', line: 2, inHandler: true }];
+    expect(refs(`${h}h.x = 1;\nexport const GET = h;`)).toEqual(handler);
+    expect(refs(`${h}function f() {\n  let h;\n  h = 1;\n}\nexport const GET = h;`)).toEqual(handler);
+  });
   it('does not read a name bound to a call result, an imported name, or a name exported as a non-handler', () => {
     expect(refs('const h = withAuth(() => {\n  document.title;\n});\nexport const GET = h;')).toEqual([]);
     expect(refs("import { h } from './h';\nexport const GET = h;")).toEqual([]);

@@ -46,6 +46,7 @@ import { splitTokens } from './a11y.js';
 import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
+  addReassigned,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
   collectDerivedGuardBindings,
@@ -594,20 +595,6 @@ function isObjectState(call: Node): boolean {
   const type = (call.typeArguments ?? call.typeParameters)?.params?.[0];
   if (type?.type === 'TSTypeReference') return OBJECT_TYPE_NAMES.has(type.typeName?.name);
   return OBJECT_TYPES.has(type?.type);
-}
-
-/** Add the names an assignment, update or loop rebinds (`d = …`, `d++`, `[d] = …`, `for (d of …)`); a member target rebinds none. */
-function addReassigned(n: Node, acc: Set<string>): void {
-  const loop = (n?.type === 'ForOfStatement' || n?.type === 'ForInStatement') && n.left?.type !== 'VariableDeclaration';
-  const target =
-    n?.type === 'AssignmentExpression'
-      ? n.left
-      : n?.type === 'UpdateExpression'
-        ? n.argument
-        : loop
-          ? n.left
-          : undefined;
-  addBoundNames(target, acc);
 }
 
 /** The root of the value a plain `x = y`, `x = y.z[i]`, `[x] = y` or `for (x of y)` rebinds a local to; undefined for any other rebinding. */

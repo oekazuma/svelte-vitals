@@ -18,7 +18,8 @@ import {
   collectProgramBindings,
   collectNamedImportAliases,
   walkEstree,
-  walkScoped
+  walkScoped,
+  addReassigned
 } from './module-ast.js';
 import { lineOf } from './svelte-ast.js';
 import { isRootRelativePath } from './base-path.js';
@@ -96,14 +97,15 @@ function addActionsMembers(obj: Node, bindings: Map<string, Node>, handlers: Set
  * through `collectTopLevelBindings` — type-only exports and cross-file re-exports
  * are skipped. `anchor` is the node whose `start` carries the export's source
  * position (the declarator/declaration inline, the resolved node for aliases).
- * A visitor returning `true` stops the walk (first-match finders). Bindings are
- * built lazily, once, and only when an alias specifier actually resolves a pass.
+ * A visitor returning `true` stops the walk (first-match finders). Unless the caller
+ * passes `bindings`, they are built lazily, once, and only when an alias specifier needs them.
  * Replaces the four hand-rolled copies that classified handlers, the `init`
  * hook, `ssr`/`csr` opt-outs, and the `load` function.
  */
 function forEachNamedExport(
   program: Node,
-  visit: (name: string, value: Node, anchor: Node) => boolean | undefined
+  visit: (name: string, value: Node, anchor: Node) => boolean | undefined,
+  bindings?: Map<string, Node>
 ): void {
   for (const stmt of program.body ?? []) {
     if (stmt?.type !== 'ExportNamedDeclaration' || !stmt.declaration) continue;
@@ -118,7 +120,6 @@ function forEachNamedExport(
       if (visit(d.id.name, unwrapTs(d.init), d)) return;
     }
   }
-  let bindings: Map<string, Node> | undefined;
   for (const stmt of program.body ?? []) {
     if (stmt?.type !== 'ExportNamedDeclaration' || !stmt.specifiers || stmt.source || stmt.exportKind === 'type')
       continue;
@@ -133,6 +134,17 @@ function forEachNamedExport(
 }
 
 const SEQUENCE_NAMES = new Set(['sequence']);
+
+/** `collectTopLevelBindings` without the names the file assigns again, whose value at the export is not known. */
+function unreassignedTopLevelBindings(program: Node): Map<string, Node> {
+  const bindings = collectTopLevelBindings(program);
+  walkScoped(program, (n, shadowed) => {
+    const names = new Set<string>();
+    addReassigned(n, names);
+    for (const name of names) if (!shadowed.has(name)) bindings.delete(name);
+  });
+  return bindings;
+}
 
 /** The value a top-level name of the file is bound to, through names bound to names (undefined if unbound); anything else as is. */
 function resolveTopLevel(value: Node, bindings: Map<string, Node>): Node {
@@ -173,21 +185,25 @@ function addSequenceFunctions(
  * expression (e.g. `export const GET = withAuth(…)`) is skipped — conservative.
  * Each may also be a top-level name of the file bound to one of those, inline
  * (`export const GET = handler`) or through an alias export (`export { handler as GET }`);
- * imported names and cross-file re-exports are not resolved.
+ * imported names, cross-file re-exports and names the file assigns again are not resolved.
  */
 function collectHandlerFunctions(program: Node): Set<Node> {
   const handlers = new Set<Node>();
   const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
   const isSequence = (n: Node): boolean =>
     n?.type === 'CallExpression' && n.callee?.type === 'Identifier' && sequence.has(n.callee.name);
-  const bindings = collectTopLevelBindings(program);
-  forEachNamedExport(program, (name, exported) => {
-    const value = resolveTopLevel(exported, bindings);
-    if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
-    else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
-    else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
-    return undefined;
-  });
+  const bindings = unreassignedTopLevelBindings(program);
+  forEachNamedExport(
+    program,
+    (name, exported) => {
+      const value = resolveTopLevel(exported, bindings);
+      if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
+      else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
+      else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
+      return undefined;
+    },
+    bindings
+  );
   return handlers;
 }
 
@@ -196,16 +212,21 @@ function collectHandlerFunctions(program: Node): Set<Node> {
  * (function or arrow, `satisfies` unwrapped). Kit calls `init` once at server
  * startup — semantically top-level initialisation, not a per-request handler, so
  * security/server-module-state should not flag assignments inside it. A top-level name of the file
- * bound to the function is resolved too, inline or through an alias export; a cross-file re-export is not.
+ * bound to the function is resolved too, inline or through an alias export; a cross-file re-export or a name
+ * the file assigns again is not.
  */
 function collectStartupFunctions(program: Node): Set<Node> {
   const startup = new Set<Node>();
-  const bindings = collectTopLevelBindings(program);
-  forEachNamedExport(program, (name, exported) => {
-    const value = resolveTopLevel(exported, bindings);
-    if (name === 'init' && isFunctionNode(value)) startup.add(value);
-    return undefined;
-  });
+  const bindings = unreassignedTopLevelBindings(program);
+  forEachNamedExport(
+    program,
+    (name, exported) => {
+      const value = resolveTopLevel(exported, bindings);
+      if (name === 'init' && isFunctionNode(value)) startup.add(value);
+      return undefined;
+    },
+    bindings
+  );
   return startup;
 }
 
@@ -1573,6 +1594,8 @@ export function parseKitModuleFacts(
 
   const handlerFns = collectHandlerFunctions(program);
   const startupFns = collectStartupFunctions(program);
+  // A function exported both as a handler and as `init` also runs per request: handler wins.
+  for (const fn of handlerFns) startupFns.delete(fn);
   const svelteImports = collectSvelteLifecycleImports(program);
 
   // correctness/server-browser-global — browser-global reads in server-executed positions. The scanner stops
@@ -1609,13 +1632,7 @@ export function parseKitModuleFacts(
     }
   };
   for (const fn of handlerFns) scanFn(fn, true);
-  for (const fn of startupFns) {
-    // A function aliased to BOTH a handler and `init` was already scanned above —
-    // scanning it again would duplicate the facts with a conflicting inHandler
-    // flag. Handler classification wins.
-    if (handlerFns.has(fn)) continue;
-    scanFn(fn, false);
-  }
+  for (const fn of startupFns) scanFn(fn, false);
 
   const envGuards = collectBrowserGuardImports(program);
   const browserOnly = browserOnlyRanges(program, envGuards);

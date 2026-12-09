@@ -116,6 +116,20 @@ export function addBoundNames(id: Node, acc: Set<string>): void {
   }
 }
 
+/** Add the names an assignment, update or loop rebinds (`d = …`, `d++`, `[d] = …`, `for (d of …)`); a member target rebinds none. */
+export function addReassigned(n: Node, acc: Set<string>): void {
+  const loop = (n?.type === 'ForOfStatement' || n?.type === 'ForInStatement') && n.left?.type !== 'VariableDeclaration';
+  const target =
+    n?.type === 'AssignmentExpression'
+      ? n.left
+      : n?.type === 'UpdateExpression'
+        ? n.argument
+        : loop
+          ? n.left
+          : undefined;
+  addBoundNames(target, acc);
+}
+
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
 export function rootObjectName(node: Node): string | undefined {
   let cur: Node = unwrapTs(node);
