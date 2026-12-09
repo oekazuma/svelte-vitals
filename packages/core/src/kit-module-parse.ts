@@ -157,6 +157,18 @@ function resolveTopLevel(value: Node, bindings: Map<string, Node>): Node {
 }
 
 /**
+ * `forEachNamedExport` with each value resolved through the top-level names of the file it does not
+ * assign again (`resolveTopLevel`); `visit` also gets those bindings.
+ */
+function forEachResolvedExport(
+  program: Node,
+  visit: (name: string, value: Node, bindings: Map<string, Node>) => boolean | undefined
+): void {
+  const bindings = unreassignedTopLevelBindings(program);
+  forEachNamedExport(program, (name, value) => visit(name, resolveTopLevel(value, bindings), bindings), bindings);
+}
+
+/**
  * Add the functions a `sequence(…)` call runs to `handlers`: a function passed to it inline or by a
  * top-level name of the file, and those of a `sequence(…)` passed the same way.
  */
@@ -192,18 +204,12 @@ function collectHandlerFunctions(program: Node): Set<Node> {
   const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
   const isSequence = (n: Node): boolean =>
     n?.type === 'CallExpression' && n.callee?.type === 'Identifier' && sequence.has(n.callee.name);
-  const bindings = unreassignedTopLevelBindings(program);
-  forEachNamedExport(
-    program,
-    (name, exported) => {
-      const value = resolveTopLevel(exported, bindings);
-      if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
-      else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
-      else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
-      return undefined;
-    },
-    bindings
-  );
+  forEachResolvedExport(program, (name, value, bindings) => {
+    if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
+    else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
+    else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
+    return undefined;
+  });
   return handlers;
 }
 
@@ -217,16 +223,10 @@ function collectHandlerFunctions(program: Node): Set<Node> {
  */
 function collectStartupFunctions(program: Node): Set<Node> {
   const startup = new Set<Node>();
-  const bindings = unreassignedTopLevelBindings(program);
-  forEachNamedExport(
-    program,
-    (name, exported) => {
-      const value = resolveTopLevel(exported, bindings);
-      if (name === 'init' && isFunctionNode(value)) startup.add(value);
-      return undefined;
-    },
-    bindings
-  );
+  forEachResolvedExport(program, (name, value) => {
+    if (name === 'init' && isFunctionNode(value)) startup.add(value);
+    return undefined;
+  });
   return startup;
 }
 
@@ -314,12 +314,13 @@ function exportsName(program: Node, name: string): boolean {
 
 /**
  * The exported `load` function node (inline `export function load` / `export const
- * load = …`, `satisfies`/`as` unwrapped) or a same-file alias export. Cross-file
- * re-exports stay unresolved, matching the other collectors' scope.
+ * load = …`, `satisfies`/`as` unwrapped), through a top-level name of the file bound to it, inline or
+ * through an alias export. Cross-file re-exports and names the file assigns again stay unresolved,
+ * matching the other collectors' scope.
  */
 function findLoadFunction(program: Node): Node | undefined {
   let load: Node | undefined;
-  forEachNamedExport(program, (name, value) => {
+  forEachResolvedExport(program, (name, value) => {
     if (name !== 'load' || !isFunctionNode(value)) return undefined;
     load = value;
     return true;
@@ -429,7 +430,7 @@ function callsOutsideFunctions(node: Node, name: string): boolean {
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
   let handle: Node | undefined;
-  forEachNamedExport(program, (name, value) => {
+  forEachResolvedExport(program, (name, value) => {
     if (name === 'handle' && isFunctionNode(value)) handle = value;
     return handle !== undefined;
   });
@@ -675,15 +676,18 @@ function leadingFlagGuard(
   return undefined;
 }
 
-/** The imported function `export const load = factory(…)` calls, for `collectKitModuleFacts` to read. */
+/**
+ * The imported function `export const load = factory(…)` calls, for `collectKitModuleFacts` to read;
+ * the call may be bound to a top-level name of the file the file does not assign again.
+ */
 function loadFactory(
   program: Node,
   imported: (local: string) => { resolved: string; name: string } | undefined
 ): KitModuleFacts['pendingLoadFactory'] {
   let call: Node;
-  forEachNamedExport(program, (name, value) => {
+  forEachResolvedExport(program, (name, value) => {
     if (name !== 'load') return undefined;
-    call = unwrapTs(value);
+    call = value;
     return true;
   });
   return call?.type === 'CallExpression' && call.callee?.type === 'Identifier' ? imported(call.callee.name) : undefined;
@@ -691,14 +695,15 @@ function loadFactory(
 
 /**
  * The exported functions of a module that return a function which redirects or errors on every call
- * (`createRedirect = (to) => () => redirect(307, to)`), read like a `load` that does.
+ * (`createRedirect = (to) => () => redirect(307, to)`), read like a `load` that does; a function bound
+ * to a top-level name of the file the file does not assign again counts too.
  */
 export function parseExitFactoryExports(source: string, filename: string): ReadonlySet<string> {
   const { program } = parseModuleProgram(source, filename);
   const exits = collectNamedImportAliases(program, '@sveltejs/kit', EXIT_NAMES);
   const names = new Set<string>();
   if (exits.size === 0) return names;
-  forEachNamedExport(program, (name, value) => {
+  forEachResolvedExport(program, (name, value) => {
     if (!isFunctionNode(value)) return undefined;
     const body =
       value.body?.type === 'BlockStatement' ? value.body.body : [{ type: 'ReturnStatement', argument: value.body }];

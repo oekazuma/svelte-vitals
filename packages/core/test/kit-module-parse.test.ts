@@ -1052,6 +1052,14 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       { op: 'eq', v: '/gone' }
     ]);
   });
+  it('reads a handle exported as a name bound in the same file, unless the file assigns the name again', () => {
+    const h =
+      "let h = async ({ event, resolve }) => {\n  if (event.url.pathname === '/') return new Response();\n  return resolve(event);\n};\n";
+    const paths = (src: string) => facts(src, 'src/hooks.server.ts').answeredPaths;
+    expect(paths(`${h}export const handle = h;`)).toEqual([{ op: 'eq', v: '/' }]);
+    expect(paths(`${h}h = null;\nexport const handle = h;`)).toBeUndefined();
+    expect(paths(`${h}h = null;\nexport { h as handle };`)).toBeUndefined();
+  });
 });
 
 describe('parseKitModuleFacts — pageChunkTokens (what a transformPageChunk replaces)', () => {
@@ -1123,6 +1131,14 @@ describe('parseKitModuleFacts — loadNeverRenders (routes whose load always red
         "export function load({ url }) {\n  if (url.search) {\n    const redirect = () => ({});\n    return redirect();\n  }\n  redirect(302, '/');\n}"
       )
     ).toBeUndefined();
+  });
+  it('reads a load exported as a name bound in the same file, unless the file assigns the name again', () => {
+    const go = "const go = () => {\n  redirect(301, '/');\n};\n";
+    expect(always(`${go}export const load = go;`)).toBe(true);
+    expect(always(`${go}export const load = go satisfies PageLoad;`)).toBe(true);
+    const moved = "let go = () => {\n  redirect(301, '/');\n};\ngo = () => ({});\n";
+    expect(always(`${moved}export const load = go;`)).toBeUndefined();
+    expect(always(`${moved}export { go as load };`)).toBeUndefined();
   });
   it("is set when every path throws SvelteKit's error(), and not for another error()", () => {
     const withError = "import { error } from '@sveltejs/kit';\n";
@@ -1793,6 +1809,17 @@ describe('parseKitModuleFacts — pendingLoadFactory', () => {
       "export const load = makeLoad('/x');"
     ].join('\n');
     expect(facts(src).pendingLoadFactory).toEqual({ resolved: 'src/lib/load', name: 'makeLoad' });
+  });
+
+  it('reads a load exported as a name bound in the same file to the call, unless the file assigns the name again', () => {
+    const imp = "import { makeLoad } from '$lib/load';\n";
+    expect(facts(`${imp}const l = makeLoad('/x');\nexport const load = l;`).pendingLoadFactory).toEqual({
+      resolved: 'src/lib/load',
+      name: 'makeLoad'
+    });
+    const moved = `${imp}let l = makeLoad('/x');\nl = () => ({});\n`;
+    expect(facts(`${moved}export const load = l;`).pendingLoadFactory).toBeUndefined();
+    expect(facts(`${moved}export { l as load };`).pendingLoadFactory).toBeUndefined();
   });
 });
 
