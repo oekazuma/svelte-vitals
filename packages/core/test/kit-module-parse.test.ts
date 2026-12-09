@@ -1514,6 +1514,20 @@ describe('parseKitModuleFacts — loadGated (loads that send a request without a
       )
     ).toBeUndefined();
   });
+  it('is not set when load binds its own redirect or error, inline or exported as a name', () => {
+    const own = [
+      'export const load = ({ locals }) => {\n  const redirect = () => ({});\n  if (!locals.user) return redirect();\n  return {};\n};',
+      'const go = ({ locals }) => {\n  const redirect = () => ({});\n  if (!locals.user) return redirect();\n  return {};\n};\nexport const load = go;',
+      'export function load({ locals }) {\n  if (!locals.user) error(401);\n  function error() {}\n}',
+      "export function load({ locals }) {\n  if (!locals.user) redirect(302, '/login');\n  if (locals.x) {\n    var redirect = () => {};\n  }\n}"
+    ];
+    for (const src of own) expect(gated(src), src).toBeUndefined();
+    expect(
+      gated(
+        "const go = ({ locals }) => {\n  const other = () => ({});\n  if (!locals.user) redirect(302, '/login');\n  return other();\n};\nexport const load = go;"
+      )
+    ).toBe(true);
+  });
   it('reads error() by its import, not by its local name', () => {
     const kit = (spec: string) => `import { ${spec} } from '@sveltejs/kit';\n`;
     const load = (call: string) => `export function load({ locals }) {\n  if (!locals.user) ${call};\n}`;

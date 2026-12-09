@@ -617,6 +617,21 @@ function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = ne
 }
 
 /**
+ * The names a load with a block body binds itself — its parameters, the declarations of its body and
+ * a `var` anywhere in it — each a different binding than an import of that name.
+ */
+function ownNames(load: Node): Set<string> {
+  const local = hoistedVarNames(load.body);
+  for (const param of load.params ?? []) addBoundNames(param, local);
+  for (const stmt of load.body.body) {
+    if (stmt?.type === 'VariableDeclaration') for (const d of stmt.declarations ?? []) addBoundNames(d?.id, local);
+    else if ((stmt?.type === 'FunctionDeclaration' || stmt?.type === 'ClassDeclaration') && stmt.id)
+      local.add(stmt.id.name);
+  }
+  return local;
+}
+
+/**
  * The binding a load's leading flag guard reads: a top-level `if (!FLAG) <exit>` (or `!NS.FLAG`) before
  * any `return`, where `FLAG` is imported from a repo-local module. When that export is the literal
  * `false`, every request takes the exit; `collectKitModuleFacts` reads the module to decide.
@@ -628,15 +643,7 @@ function leadingFlagGuard(
 ): KitModuleFacts['pendingFlagGuard'] {
   const load = exits.size > 0 ? findLoadFunction(program) : undefined;
   if (load?.body?.type !== 'BlockStatement') return undefined;
-  // A parameter, a declaration of the load's own body or a `var` anywhere in it is a different
-  // binding than the import.
-  const local = hoistedVarNames(load.body);
-  for (const param of load.params ?? []) addBoundNames(param, local);
-  for (const stmt of load.body.body) {
-    if (stmt?.type === 'VariableDeclaration') for (const d of stmt.declarations ?? []) addBoundNames(d?.id, local);
-    else if ((stmt?.type === 'FunctionDeclaration' || stmt?.type === 'ClassDeclaration') && stmt.id)
-      local.add(stmt.id.name);
-  }
+  const local = ownNames(load);
   const exitCall = (e: Node) => {
     const x = unwrapTs(e);
     return (
@@ -831,9 +838,10 @@ function loadGatesOnLocals(program: Node): boolean {
     if (t?.type === 'LogicalExpression') return t.operator === '||' && (negated(t.left) || negated(t.right));
     return t?.type === 'UnaryExpression' && t.operator === '!' && fromLocals(t.argument);
   };
+  const local = ownNames(load);
   const exitCall = (expr: Node): boolean => {
     const e = unwrapTs(expr);
-    if (e?.type !== 'CallExpression' || e.callee?.type !== 'Identifier') return false;
+    if (e?.type !== 'CallExpression' || e.callee?.type !== 'Identifier' || local.has(e.callee.name)) return false;
     if (redirects.has(e.callee.name)) return true;
     if (!errors.has(e.callee.name)) return false;
     const status = e.arguments?.[0];
