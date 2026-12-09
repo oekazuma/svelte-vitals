@@ -805,7 +805,7 @@
     "basis": "read src/lib/components/tour/ExplorerTour.svelte:281: value passed through sanitizeHTML/sanitizeBannerHTML (sanitize-html allowlist, lib/utilities/HTML.ts:19-51 / BannerHTML.ts:28) — sanitized, reported per docs"
   },
   {
-    "key": "hms-dbmi/PIC-SURE-Frontend::security/server-module-state::src/routes/api/v1/open/[...path]/+server.ts:29::module-scope variable \"warnedMissingKey\" is reassigned from a function — if it runs during a request, the value is shared across all requests on the server",
+    "key": "hms-dbmi/PIC-SURE-Frontend::security/server-module-state::src/routes/api/v1/open/[...path]/+server.ts:29::module-scope variable \"warnedMissingKey\" is reassigned from a request handler — its value is shared across all requests on the server",
     "verdict": "design",
     "basis": "read api/v1/open/[...path]/+server.ts:12,28-31: `warnedMissingKey` is a warn-once log flag for a missing env API key — process-wide by design, no request/user data (ledger log-throttle convention)"
   },

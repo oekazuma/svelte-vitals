@@ -10,7 +10,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 **必ずサーバーで実行されるコード**での browser 専用 global（`window`、`document`、`localStorage`、`sessionStorage`、`navigator`、`location`、`history`、`screen`、`matchMedia`、`requestAnimationFrame`、`cancelAnimationFrame`、`IntersectionObserver`、`ResizeObserver`、`MutationObserver`、`alert`、`confirm`、`prompt`）の読み取りを検出します。
 
 - `.svelte.ts`/`.svelte.js` runes モジュールや `.svelte` の `<script module>` ブロックのモジュールスコープ（サーバーで import された瞬間に実行）
-- SvelteKit のルート/フックファイル：トップレベル、`load`/action/エンドポイント handler 本体、`init` フック（import 時、リクエストごと、またはサーバー起動時に実行）
+- SvelteKit のルート/フックファイル：トップレベル、`load`/action/エンドポイント handler 本体、`init` フック（import 時、リクエストごと、またはサーバー起動時に実行）。同じファイルのトップレベルで定義した名前で export した handler、`actions` オブジェクト、`init` フック（`export const GET = handler`）と、その名前で渡した action（`{ default: save }`）も対象です。import した名前は辿りません。
 
 検出対象外:
 
