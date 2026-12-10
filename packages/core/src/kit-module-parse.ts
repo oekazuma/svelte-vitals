@@ -500,24 +500,17 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const writesUrl = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(writesUrl);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
-    // A block or function that binds its own `event` writes that one, not the handle's.
-    if (
-      n.type === 'BlockStatement'
-        ? blockNames(n.body, new Set()).has(event)
-        : isFunctionNode(n) && ownNames(n).has(event)
-    )
-      return false;
-    if (n.type === 'AssignmentExpression') {
-      const bound = new Set<string>();
-      addBoundNames(n.left, bound);
-      if (bound.has(event)) return true;
-    }
-    if (writtenMembers(n).some(isUrlWrite)) return true;
+    // A nested scope that binds its own `event` writes that one, not the handle's.
+    if (scopeIntroducedNames(n).has(event)) return false;
+    const bound = new Set<string>();
+    addReassigned(n, bound);
+    if (bound.has(event) || writtenMembers(n).some(isUrlWrite)) return true;
     return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && writesUrl(n[key]));
   };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
-    if (callsOutsideFunctions(stmt, resolve) || writesUrl(stmt)) break;
+    // A `var event` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
+    if (callsOutsideFunctions(stmt, resolve) || hoistedVarNames(stmt).has(event) || writesUrl(stmt)) break;
     if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const') {
       for (const d of stmt.declarations ?? []) {
         if (d.id?.type === 'Identifier' && isPath(d.init)) aliases.add(d.id.name);
