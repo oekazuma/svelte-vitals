@@ -425,7 +425,7 @@ function callsOutsideFunctions(node: Node, name: string): boolean {
  * The request paths the exported `handle` answers on every request, before calling `resolve`: an `if` on
  * the path alone (`pathname === '/x'`, `pathname.startsWith('/x')`, or an `||` of those, with `pathname`
  * read from the `event` parameter, directly or through a `const`) whose body returns or throws, among the
- * statements before the first one that calls `resolve`. A test that also reads anything else, a `sequence(…)`
+ * statements before the first one that calls `resolve` or writes `event.url`. A test that also reads anything else, a `sequence(…)`
  * handle and a guard in another function are not read.
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
@@ -490,9 +490,22 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
     );
   };
   const own = ownNames(handle);
+  const isUrlWrite = (m: Node): boolean => {
+    for (let e: Node = m; e?.type === 'MemberExpression'; e = unwrapTs(e.object)) {
+      const o: Node = unwrapTs(e.object);
+      if (o?.type === 'Identifier' && o.name === event) return e.computed || e.property?.name === 'url';
+    }
+    return false;
+  };
+  const writesUrl = (n: Node): boolean => {
+    if (Array.isArray(n)) return n.some(writesUrl);
+    if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    if (writtenMembers(n).some(isUrlWrite)) return true;
+    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && writesUrl(n[key]));
+  };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
-    if (callsOutsideFunctions(stmt, resolve)) break;
+    if (callsOutsideFunctions(stmt, resolve) || writesUrl(stmt)) break;
     if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const') {
       for (const d of stmt.declarations ?? []) {
         if (d.id?.type === 'Identifier' && isPath(d.init)) aliases.add(d.id.name);
