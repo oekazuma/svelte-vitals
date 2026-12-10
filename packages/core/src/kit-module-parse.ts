@@ -527,16 +527,23 @@ function loadNeverRenders(program: Node, locals: Set<string>, building = new Set
 /**
  * Whether `fn`, a function of `program`, redirects or errors on every call (see `loadNeverRenders`).
  * `building` holds the names `building` from `$app/environment` or `$app/env` is imported as: an `if` or `while` on one
- * of them is read with the test false, as it is on every request.
+ * of them is read with the test false, as it is on every request. `enclosing` holds the names the function
+ * around `fn` binds (a factory's, for the function it returns), which are not the import inside `fn` either.
  */
-function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = new Set<string>()): boolean {
+function alwaysExits(
+  program: Node,
+  fn: Node,
+  locals: Set<string>,
+  building = new Set<string>(),
+  enclosing = new Set<string>()
+): boolean {
   const topLevel = collectTopLevelBindings(program);
   // A parameter, a declaration in the body or a `var` anywhere in it named like the import is a
   // different function. A helper sees only its own scope, never its caller's; `seen` stops mutually
   // recursive helpers. `observed` says whether the caller awaits or returns what this function returns:
   // an async helper's redirect is a rejected promise, and one nobody awaits leaves `load` running on to render.
-  const fnRedirects = (fn: Node, seen: Set<Node>, observed: boolean): boolean => {
-    const shadow = hoistedVarNames(fn.body);
+  const fnRedirects = (fn: Node, seen: Set<Node>, observed: boolean, outer = new Set<string>()): boolean => {
+    const shadow = hoistedVarNames(fn.body, new Set(outer));
     for (const p of fn.params ?? []) addBoundNames(p, shadow);
     const frame: Frame = { seen: new Set([...seen, fn]), observed };
     return fn.body?.type === 'BlockStatement'
@@ -552,17 +559,6 @@ function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = ne
     const fn = topLevel.get(e.callee.name);
     if (!isFunctionNode(fn) || fn.generator || frame.seen.has(fn) || (fn.async && !awaited && !returned)) return false;
     return fnRedirects(fn, frame.seen, awaited || returned);
-  };
-  // A block's own declarations shadow the import for that block, as the load body's do for all of it.
-  const within = (body: Node[] | undefined, outer: Set<string>, param?: Node): Set<string> => {
-    const own = new Set<string>();
-    addBoundNames(param, own);
-    for (const stmt of body ?? []) {
-      if (stmt?.type === 'VariableDeclaration') for (const d of stmt.declarations ?? []) addBoundNames(d?.id, own);
-      else if ((stmt?.type === 'FunctionDeclaration' || stmt?.type === 'ClassDeclaration') && stmt.id)
-        addBoundNames(stmt.id, own);
-    }
-    return own.size === 0 ? outer : new Set([...outer, ...own]);
   };
   // `rethrow` is the enclosing catch parameter: rethrowing it passes on the redirect its try block threw.
   const redirects = (stmt: Node, shadow: Set<string>, rethrow: string | undefined, frame: Frame): boolean => {
@@ -584,7 +580,7 @@ function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = ne
       const param = stmt.handler?.param?.type === 'Identifier' ? stmt.handler.param.name : undefined;
       return (
         always(stmt.block?.body, shadow, undefined, frame) &&
-        (!stmt.handler || always(stmt.handler.body?.body, within([], shadow, stmt.handler.param), param, frame)) &&
+        (!stmt.handler || always(stmt.handler.body?.body, blockNames([], shadow, stmt.handler.param), param, frame)) &&
         !containsReturn(stmt.finalizer)
       );
     }
@@ -596,11 +592,11 @@ function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = ne
     if (!node || typeof node !== 'object' || typeof node.type !== 'string' || isFunctionNode(node)) return false;
     if (node.type === 'ReturnStatement') return !isRedirect(node.argument, shadow, frame, frame.observed);
     // A block's own `redirect` is not the import, so a return that calls it returns.
-    const scope = node.type === 'BlockStatement' ? within(node.body, shadow) : shadow;
+    const scope = node.type === 'BlockStatement' ? blockNames(node.body, shadow) : shadow;
     return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && plainReturn(node[key], scope, frame));
   };
   const always = (body: Node[] | undefined, outer: Set<string>, rethrow: string | undefined, frame: Frame): boolean => {
-    const shadow = within(body, outer);
+    const shadow = blockNames(body, outer);
     for (let stmt of body ?? []) {
       const test: Node =
         stmt?.type === 'IfStatement' || stmt?.type === 'WhileStatement' ? unwrapTs(stmt.test) : undefined;
@@ -613,22 +609,53 @@ function alwaysExits(program: Node, fn: Node, locals: Set<string>, building = ne
     }
     return false;
   };
-  return fnRedirects(fn, new Set(), true);
+  return fnRedirects(fn, new Set(), true, enclosing);
+}
+
+/** `outer` with the names a block's own statements (and a catch `param`) declare, which shadow an outer binding there. */
+function blockNames(body: Node[] | undefined, outer: Set<string>, param?: Node): Set<string> {
+  const own = new Set<string>();
+  addBoundNames(param, own);
+  for (const stmt of body ?? []) {
+    if (stmt?.type === 'VariableDeclaration') for (const d of stmt.declarations ?? []) addBoundNames(d?.id, own);
+    else if ((stmt?.type === 'FunctionDeclaration' || stmt?.type === 'ClassDeclaration') && stmt.id)
+      addBoundNames(stmt.id, own);
+  }
+  return own.size === 0 ? outer : new Set([...outer, ...own]);
 }
 
 /**
- * The names a load with a block body binds itself — its parameters, the declarations of its body and
- * a `var` anywhere in it — each a different binding than an import of that name.
+ * The names `fn` binds itself — its own name, its parameters, the declarations of its body and a `var`
+ * anywhere in it — each a different binding than an import of that name.
  */
-function ownNames(load: Node): Set<string> {
-  const local = hoistedVarNames(load.body);
-  for (const param of load.params ?? []) addBoundNames(param, local);
-  for (const stmt of load.body.body) {
-    if (stmt?.type === 'VariableDeclaration') for (const d of stmt.declarations ?? []) addBoundNames(d?.id, local);
-    else if ((stmt?.type === 'FunctionDeclaration' || stmt?.type === 'ClassDeclaration') && stmt.id)
-      local.add(stmt.id.name);
+function ownNames(fn: Node): Set<string> {
+  const local = hoistedVarNames(fn.body);
+  addBoundNames(fn.id, local);
+  for (const param of fn.params ?? []) addBoundNames(param, local);
+  return fn.body?.type === 'BlockStatement' ? blockNames(fn.body.body, local) : local;
+}
+
+/**
+ * Whether `stmt` calls an exit `isExit` accepts — as a statement, thrown or returned — before any
+ * `return`, through nested blocks; `shadow` holds the names that are not the import there.
+ */
+function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node) => boolean): boolean {
+  if (stmt?.type === 'BlockStatement') {
+    const inner = blockNames(stmt.body, shadow);
+    for (const s of stmt.body) {
+      if (exitsBeforeReturn(s, inner, isExit)) return true;
+      if (containsReturn(s)) return false;
+    }
+    return false;
   }
-  return local;
+  const e: Node = unwrapTs(
+    stmt?.type === 'ExpressionStatement'
+      ? stmt.expression
+      : stmt?.type === 'ThrowStatement' || stmt?.type === 'ReturnStatement'
+        ? stmt.argument
+        : undefined
+  );
+  return e?.type === 'CallExpression' && e.callee?.type === 'Identifier' && !shadow.has(e.callee.name) && isExit(e);
 }
 
 /**
@@ -644,30 +671,12 @@ function leadingFlagGuard(
   const load = exits.size > 0 ? findLoadFunction(program) : undefined;
   if (load?.body?.type !== 'BlockStatement') return undefined;
   const local = ownNames(load);
-  const exitCall = (e: Node) => {
-    const x = unwrapTs(e);
-    return (
-      x?.type === 'CallExpression' &&
-      x.callee?.type === 'Identifier' &&
-      exits.has(x.callee.name) &&
-      !local.has(x.callee.name)
-    );
-  };
-  const exitsFirst = (stmt: Node): boolean => {
-    if (stmt?.type === 'BlockStatement') {
-      for (const inner of stmt.body) {
-        if (exitsFirst(inner)) return true;
-        if (containsReturn(inner)) return false;
-      }
-      return false;
-    }
-    return (
-      (stmt?.type === 'ExpressionStatement' && exitCall(stmt.expression)) ||
-      ((stmt?.type === 'ThrowStatement' || stmt?.type === 'ReturnStatement') && exitCall(stmt.argument))
-    );
-  };
+  const isExit = (call: Node) => exits.has(call.callee.name);
   for (const stmt of load.body.body) {
-    const test: Node = stmt?.type === 'IfStatement' && exitsFirst(stmt.consequent) ? unwrapTs(stmt.test) : undefined;
+    const test: Node =
+      stmt?.type === 'IfStatement' && exitsBeforeReturn(stmt.consequent, local, isExit)
+        ? unwrapTs(stmt.test)
+        : undefined;
     if (test?.type === 'UnaryExpression' && test.operator === '!') {
       const arg: Node = unwrapTs(test.argument);
       const root: Node = arg?.type === 'MemberExpression' && !arg.computed ? unwrapTs(arg.object) : arg;
@@ -718,7 +727,7 @@ export function parseExitFactoryExports(source: string, filename: string): Reado
     // conditional return before it may hand back a function that renders.
     const first = body.find((stmt: Node) => containsReturn(stmt));
     const returned = first?.type === 'ReturnStatement' ? first.argument : undefined;
-    if (isFunctionNode(returned) && alwaysExits(program, returned, exits)) names.add(name);
+    if (isFunctionNode(returned) && alwaysExits(program, returned, exits, undefined, ownNames(value))) names.add(name);
     return undefined;
   });
   return names;
@@ -839,28 +848,15 @@ function loadGatesOnLocals(program: Node): boolean {
     return t?.type === 'UnaryExpression' && t.operator === '!' && fromLocals(t.argument);
   };
   const local = ownNames(load);
-  const exitCall = (expr: Node): boolean => {
-    const e = unwrapTs(expr);
-    if (e?.type !== 'CallExpression' || e.callee?.type !== 'Identifier' || local.has(e.callee.name)) return false;
-    if (redirects.has(e.callee.name)) return true;
-    if (!errors.has(e.callee.name)) return false;
-    const status = e.arguments?.[0];
+  const isExit = (call: Node): boolean => {
+    if (redirects.has(call.callee.name)) return true;
+    if (!errors.has(call.callee.name)) return false;
+    const status = call.arguments?.[0];
     return status?.type === 'Literal' && (status.value === 401 || status.value === 403);
   };
-  const exitsNow = (stmt: Node): boolean => {
-    if (stmt?.type !== 'BlockStatement')
-      return (
-        (stmt?.type === 'ExpressionStatement' && exitCall(stmt.expression)) ||
-        ((stmt?.type === 'ThrowStatement' || stmt?.type === 'ReturnStatement') && exitCall(stmt.argument))
-      );
-    for (const inner of stmt.body) {
-      if (exitsNow(inner)) return true;
-      if (containsReturn(inner)) return false;
-    }
-    return false;
-  };
   for (const stmt of load.body.body) {
-    if (stmt?.type === 'IfStatement' && negated(stmt.test) && exitsNow(stmt.consequent)) return true;
+    if (stmt?.type === 'IfStatement' && negated(stmt.test) && exitsBeforeReturn(stmt.consequent, local, isExit))
+      return true;
     if (containsReturn(stmt)) return false;
     if (stmt?.type === 'VariableDeclaration' && stmt.kind === 'const') {
       for (const d of stmt.declarations ?? []) if (d?.init && fromLocals(d.init)) addBoundNames(d.id, derived);

@@ -1528,6 +1528,18 @@ describe('parseKitModuleFacts — loadGated (loads that send a request without a
       )
     ).toBe(true);
   });
+  it('is not set when the branch binds its own redirect, which hides the import only inside that branch', () => {
+    expect(
+      gated(
+        "const go = ({ locals }) => {\n  if (!locals.user) {\n    const redirect = () => ({});\n    redirect(302, '/login');\n  }\n  return {};\n};\nexport const load = go;"
+      )
+    ).toBeUndefined();
+    expect(
+      gated(
+        "export function load({ locals }) {\n  if (locals.x) {\n    const redirect = () => ({});\n  }\n  if (!locals.user) redirect(302, '/login');\n}"
+      )
+    ).toBe(true);
+  });
   it('reads error() by its import, not by its local name', () => {
     const kit = (spec: string) => `import { ${spec} } from '@sveltejs/kit';\n`;
     const load = (call: string) => `export function load({ locals }) {\n  if (!locals.user) ${call};\n}`;
@@ -1787,6 +1799,19 @@ describe('parseKitModuleFacts — pendingFlagGuard (a load guarded by an importe
     expect(guard(named, "  const n = 1;\n  if (!ENABLED) { console.log('off'); error(404); }")).toEqual(hit);
   });
 
+  it("is absent when the flag's name or the exit's is bound by the load itself, by its own name or in the branch", () => {
+    const load = (fn: string) =>
+      facts(
+        `import { redirect } from '@sveltejs/kit';\n${named}\nconst go = ${fn};\nexport const load = go;`,
+        'src/routes/+page.server.ts'
+      ).pendingFlagGuard;
+    expect(load("function ENABLED() {\n  if (!ENABLED) redirect(307, '/');\n  return {};\n}")).toBeUndefined();
+    expect(load("function other() {\n  if (!ENABLED) redirect(307, '/');\n  return {};\n}")).toEqual(hit);
+    expect(
+      guard(named, '  if (!ENABLED) {\n    const redirect = () => ({});\n    redirect();\n  }\n  return {};')
+    ).toBeUndefined();
+  });
+
   it('names the export an aliased import reads, and the member a guard tests', () => {
     expect(guard("import { ENABLED as on } from '$lib/flags';", '  if (!on) error(404);')).toEqual(hit);
     expect(guard("import { flags } from '$lib/flags';", '  if (!flags.beta) error(404);')).toEqual({
@@ -1799,6 +1824,7 @@ describe('parseKitModuleFacts — pendingFlagGuard (a load guarded by an importe
   it('is absent for a namespace import, a branch that may not exit, or a guard after a return', () => {
     expect(guard("import * as flags from '$lib/flags';", '  if (!flags.BETA) error(404);')).toBeUndefined();
     expect(guard(named, "  if (!ENABLED) console.log('off');")).toBeUndefined();
+    expect(guard(named, "  if (!ENABLED) track('off');")).toBeUndefined();
     expect(guard(named, "  if (!ENABLED) { console.log('off'); }")).toBeUndefined();
     expect(guard(named, '  if (!ENABLED) { if (Math.random() > 0.5) return {}; error(404); }')).toBeUndefined();
     expect(guard(named, '  while (!ENABLED) await tick();')).toBeUndefined();

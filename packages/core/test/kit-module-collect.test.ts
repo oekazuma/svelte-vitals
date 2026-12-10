@@ -341,6 +341,18 @@ describe('collectKitModuleFacts — a load an imported factory builds', () => {
     expect(await never(`${moved}export { make as createRedirect };`)).toBeUndefined();
   });
 
+  it('renders when the returned function calls a binding of the factory named like the Kit import', async () => {
+    expect(
+      await never(`${kit}const f = (redirect) => () => redirect();\nexport const createRedirect = f;`)
+    ).toBeUndefined();
+    expect(await never(`${kit}export const createRedirect = (redirect) => () => redirect();`)).toBeUndefined();
+    expect(
+      await never(
+        `${kit}export function createRedirect(path) {\n  const redirect = () => ({});\n  return () => redirect(307, path);\n}`
+      )
+    ).toBeUndefined();
+  });
+
   it('renders when the returned function may return, or the factory is not a repo-local function', async () => {
     expect(
       await never(
