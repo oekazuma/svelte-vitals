@@ -1060,6 +1060,22 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
     expect(paths(`${h}h = null;\nexport const handle = h;`)).toBeUndefined();
     expect(paths(`${h}h = null;\nexport { h as handle };`)).toBeUndefined();
   });
+  it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
+    const kit = "import { redirect } from '@sveltejs/kit';\n";
+    const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;
+    const handle = (decl: string, branch: string) =>
+      `const h = ({ event, resolve }) => {\n  ${decl}\n  if (event.url.pathname === '/') ${branch}\n  return resolve(event);\n};\nexport const handle = h;`;
+    expect(paths(handle('const redirect = () => ({});', 'redirect();'))).toBeUndefined();
+    expect(paths(handle('', "track('/');"))).toBeUndefined();
+    expect(paths(handle('', '{ const redirect = () => ({}); redirect(); }'))).toBeUndefined();
+    expect(
+      paths(
+        "export const handle = function redirect({ event, resolve }) {\n  if (event.url.pathname === '/') redirect();\n  return resolve(event);\n};"
+      )
+    ).toBeUndefined();
+    expect(paths(handle('const other = () => ({});', "redirect(307, '/x');"))).toEqual([{ op: 'eq', v: '/' }]);
+    expect(paths(handle('{ const redirect = () => ({}); }', "redirect(307, '/x');"))).toEqual([{ op: 'eq', v: '/' }]);
+  });
 });
 
 describe('parseKitModuleFacts — pageChunkTokens (what a transformPageChunk replaces)', () => {

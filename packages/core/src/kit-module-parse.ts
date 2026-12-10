@@ -477,12 +477,19 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
       ? [{ op: 'starts', v }]
       : undefined;
   };
-  const exitsAlways = (s: Node): boolean => {
-    if (s?.type === 'BlockStatement') return s.body.length > 0 && exitsAlways(s.body[s.body.length - 1]);
+  const exitsAlways = (s: Node, shadow: Set<string>): boolean => {
+    if (s?.type === 'BlockStatement')
+      return s.body.length > 0 && exitsAlways(s.body[s.body.length - 1], blockNames(s.body, shadow));
     if (s?.type === 'ReturnStatement' || s?.type === 'ThrowStatement') return true;
     const call: Node = s?.type === 'ExpressionStatement' ? unwrapTs(s.expression) : undefined;
-    return call?.type === 'CallExpression' && call.callee?.type === 'Identifier' && exits.has(call.callee.name);
+    return (
+      call?.type === 'CallExpression' &&
+      call.callee?.type === 'Identifier' &&
+      !shadow.has(call.callee.name) &&
+      exits.has(call.callee.name)
+    );
   };
+  const own = ownNames(handle);
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
     if (callsOutsideFunctions(stmt, resolve)) break;
@@ -495,7 +502,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
         }
       }
     }
-    if (stmt.type !== 'IfStatement' || !exitsAlways(stmt.consequent)) continue;
+    if (stmt.type !== 'IfStatement' || !exitsAlways(stmt.consequent, own)) continue;
     const c = conds(stmt.test);
     if (c) out.push(...c);
   }
