@@ -1074,6 +1074,18 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       answered(`${health}\n  event.url.pathname = '/page';\n  if (event.url.pathname === '/x') return new Response();`)
     ).toEqual([{ op: 'eq', v: '/health' }]);
   });
+  it('stops at a reassignment of event, and not at a URL write to an event a block or function binds itself', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    expect(answered(`  event = { ...event, url: new URL('http://x/page') };${health}`)).toBeUndefined();
+    expect(answered(`  ({ event } = { event: other });${health}`)).toBeUndefined();
+    expect(answered(`  { const other = 1; event.url.pathname = '/page'; }${health}`)).toBeUndefined();
+    expect(
+      answered(`  { const event = { url: new URL('http://x') }; event.url.pathname = '/page'; }${health}`)
+    ).toEqual([{ op: 'eq', v: '/health' }]);
+    expect(answered(`  const f = (event) => { event.url.pathname = '/page'; };${health}`)).toEqual([
+      { op: 'eq', v: '/health' }
+    ]);
+  });
   it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
     const kit = "import { redirect } from '@sveltejs/kit';\n";
     const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;

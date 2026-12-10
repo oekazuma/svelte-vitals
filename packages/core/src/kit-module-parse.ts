@@ -425,8 +425,8 @@ function callsOutsideFunctions(node: Node, name: string): boolean {
  * The request paths the exported `handle` answers on every request, before calling `resolve`: an `if` on
  * the path alone (`pathname === '/x'`, `pathname.startsWith('/x')`, or an `||` of those, with `pathname`
  * read from the `event` parameter, directly or through a `const`) whose body returns or throws, among the
- * statements before the first one that calls `resolve` or writes `event.url`. A test that also reads anything else, a `sequence(…)`
- * handle and a guard in another function are not read.
+ * statements before the first one that calls `resolve`, writes `event.url` or assigns `event` again. A test
+ * that also reads anything else, a `sequence(…)` handle and a guard in another function are not read.
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
   let handle: Node | undefined;
@@ -500,6 +500,18 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const writesUrl = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(writesUrl);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    // A block or function that binds its own `event` writes that one, not the handle's.
+    if (
+      n.type === 'BlockStatement'
+        ? blockNames(n.body, new Set()).has(event)
+        : isFunctionNode(n) && ownNames(n).has(event)
+    )
+      return false;
+    if (n.type === 'AssignmentExpression') {
+      const bound = new Set<string>();
+      addBoundNames(n.left, bound);
+      if (bound.has(event)) return true;
+    }
     if (writtenMembers(n).some(isUrlWrite)) return true;
     return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && writesUrl(n[key]));
   };
