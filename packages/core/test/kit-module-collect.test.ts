@@ -348,6 +348,13 @@ describe('collectKitModuleFacts — a load an imported factory builds', () => {
     ).toBeUndefined();
   });
 
+  it('renders when the returned function calls a helper the file assigns again', async () => {
+    const helper = `${kit}let helper = (path) => redirect(307, path);\n`;
+    const factory = 'export const createRedirect = (path) => () => helper(path);';
+    expect(await never(helper + factory)).toBe(true);
+    expect(await never(`${helper}helper = () => ({});\n${factory}`)).toBeUndefined();
+  });
+
   it('renders when the returned function calls a binding of the factory named like the Kit import', async () => {
     expect(
       await never(`${kit}const f = (redirect) => () => redirect();\nexport const createRedirect = f;`)

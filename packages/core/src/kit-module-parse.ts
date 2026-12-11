@@ -548,8 +548,8 @@ type Frame = { seen: Set<Node>; observed: boolean };
  * Whether the exported `load` redirects or errors on every call: every path through its body reaches a
  * `redirect(…)` / `error(…)` (thrown or not) before any `return` — through both arms of an `if`/`else`,
  * through a `try` whose `catch` redirects or rethrows, and through a call to a top-level function
- * of the same file that itself always redirects. A redirect under an `if` without an `else`, in a
- * loop, or in a function declared inside `load` does not count.
+ * of the same file that itself always redirects and that the file does not assign again. A redirect
+ * under an `if` without an `else`, in a loop, or in a function declared inside `load` does not count.
  */
 function loadNeverRenders(program: Node, locals: Set<string>, building = new Set<string>()): boolean {
   const load = locals.size > 0 ? findLoadFunction(program) : undefined;
@@ -569,7 +569,7 @@ function alwaysExits(
   building = new Set<string>(),
   enclosing = new Set<string>()
 ): boolean {
-  const topLevel = collectTopLevelBindings(program);
+  const topLevel = unreassignedTopLevelBindings(program);
   // A parameter, a declaration in the body or a `var` anywhere in it named like the import is a
   // different function. A helper sees only its own scope, never its caller's; `seen` stops mutually
   // recursive helpers. `observed` says whether the caller awaits or returns what this function returns:

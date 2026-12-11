@@ -832,6 +832,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
   it('marks the alias-exported ssr = false form ssrFalse', () => {
     const src = 'const ssr = false;\nexport { ssr };\nconst w = window.innerWidth;';
     expect(facts(src, 'src/routes/+page.ts').ssrFalse).toBe(true);
+    expect(facts('let off = false;\noff = true;\nexport { off as ssr };', 'src/routes/+page.ts').ssrFalse).toBe(true);
   });
   it('stops scanning a handler after an early-return browser guard', () => {
     const src = [
@@ -1353,6 +1354,23 @@ describe('parseKitModuleFacts — loadNeverRenders (routes whose load always red
     expect(
       always('function a() {\n  b();\n}\nfunction b() {\n  a();\n}\nexport function load() {\n  a();\n}')
     ).toBeUndefined();
+  });
+  it('is absent when the file assigns the called function again', () => {
+    expect(
+      always(
+        "let helper = () => redirect(307, '/');\nhelper = () => ({});\nconst go = () => {\n  helper();\n  return {};\n};\nexport const load = go;"
+      )
+    ).toBeUndefined();
+    expect(
+      always(
+        "function go() {\n  redirect(301, '/');\n}\nfunction reset() {\n  go = () => {};\n}\nexport function load() {\n  go();\n}"
+      )
+    ).toBeUndefined();
+    expect(
+      always(
+        "function go() {\n  redirect(301, '/');\n}\nfunction f(go) {\n  go = 1;\n}\nexport function load() {\n  go();\n}"
+      )
+    ).toBe(true);
   });
   it('is absent when load shadows the imported redirect with its own binding', () => {
     expect(
