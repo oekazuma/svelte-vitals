@@ -1115,6 +1115,56 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       { op: 'eq', v: '/health' }
     ]);
   });
+  it('stops where the event or its URL reaches another binding', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      "const e = event;\n  e.url.pathname = '/page';",
+      "const { url } = event;\n  url.pathname = '/page';",
+      'const { ...rest } = event;',
+      'const { [key]: value } = event;',
+      'const { locals = keep(event) } = event;',
+      "const u = event.url;\n  u.pathname = '/page';",
+      'rewrite(event);',
+      'rewrite({ event });',
+      'audit(event).catch(() => {});',
+      'rewrite(event.url);',
+      'rewrite(event?.url);',
+      'rewrite(event[key]);',
+      'track(cache[key(event)]);',
+      'log({ [tag(event)]: 1 });',
+      "try { throw event; } catch (e) { e.url.pathname = '/page'; }",
+      "try { throw event; } catch (event) { event.url.pathname = '/page'; }",
+      'const later = () => rewrite(event);',
+      'if (rewrite(event)) return new Response();',
+      "if (event.url.pathname === '/x') return new Response();\n  else rewrite(event);"
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
+  });
+  it('reads past a use of the event that hands its URL to nothing, and past an escape in an answering branch', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'const { locals, cookies } = event;',
+      'const { pathname, searchParams } = event.url;',
+      'const { ...parts } = event.url;',
+      "log({ event: 'start' });",
+      'event.locals.user = await auth(event.cookies, event.request.headers);',
+      'track(event.url.pathname, event.url.searchParams.get("q"));',
+      'const f = (event) => rewrite(event);',
+      'try { track(); } catch (event) { rewrite(event); }'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
+    }
+    expect(answered("  if (event.url.pathname === '/health') return proxy(event);")).toEqual([
+      { op: 'eq', v: '/health' }
+    ]);
+    expect(answered("  if (event.url.pathname === '/health') { log(event.url); throw rewrite(event); }")).toEqual([
+      { op: 'eq', v: '/health' }
+    ]);
+    expect(answered(`${health}\n  rewrite(event);\n  if (event.url.pathname === '/x') return new Response();`)).toEqual(
+      [{ op: 'eq', v: '/health' }]
+    );
+  });
   it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
     const kit = "import { redirect } from '@sveltejs/kit';\n";
     const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;
