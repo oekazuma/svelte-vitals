@@ -1052,6 +1052,66 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       { op: 'eq', v: '/gone' }
     ]);
   });
+  it('reads a handle exported as a name bound in the same file, unless the file assigns the name again', () => {
+    const h =
+      "let h = async ({ event, resolve }) => {\n  if (event.url.pathname === '/') return new Response();\n  return resolve(event);\n};\n";
+    const paths = (src: string) => facts(src, 'src/hooks.server.ts').answeredPaths;
+    expect(paths(`${h}export const handle = h;`)).toEqual([{ op: 'eq', v: '/' }]);
+    expect(paths(`${h}h = null;\nexport const handle = h;`)).toBeUndefined();
+    expect(paths(`${h}h = null;\nexport { h as handle };`)).toBeUndefined();
+  });
+  it('stops at a statement that writes the event URL, and not at one that writes anything else', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    expect(answered(`  if (event.url.pathname === '/health') event.url.pathname = '/page';${health}`)).toBeUndefined();
+    expect(answered(`  event.url = new URL('http://x/page');${health}`)).toBeUndefined();
+    expect(answered(`  event[key].pathname = '/page';${health}`)).toBeUndefined();
+    expect(
+      answered(
+        `  event.locals.user = null;\n  const req = { url: new URL('http://x') };\n  req.url.pathname = '/page';${health}`
+      )
+    ).toEqual([{ op: 'eq', v: '/health' }]);
+    expect(
+      answered(`${health}\n  event.url.pathname = '/page';\n  if (event.url.pathname === '/x') return new Response();`)
+    ).toEqual([{ op: 'eq', v: '/health' }]);
+  });
+  it('stops at a reassignment of event, and not at a URL write to an event a nested scope binds itself', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    expect(answered(`  event = { ...event, url: new URL('http://x/page') };${health}`)).toBeUndefined();
+    expect(answered(`  ({ event } = { event: other });${health}`)).toBeUndefined();
+    expect(answered(`  for (event of [other]) track(event);${health}`)).toBeUndefined();
+    expect(answered(`  var event = { url: new URL('http://x/page') };${health}`)).toBeUndefined();
+    expect(answered(`  { var event; event.url.pathname = '/page'; }${health}`)).toBeUndefined();
+    expect(answered(`  for (var event of [other]) track(event);${health}`)).toBeUndefined();
+    expect(answered(`  { const other = 1; event.url.pathname = '/page'; }${health}`)).toBeUndefined();
+    expect(
+      answered(`  { const event = { url: new URL('http://x') }; event.url.pathname = '/page'; }${health}`)
+    ).toEqual([{ op: 'eq', v: '/health' }]);
+    expect(answered(`  const f = (event) => { event.url.pathname = '/page'; };${health}`)).toEqual([
+      { op: 'eq', v: '/health' }
+    ]);
+    expect(
+      answered(`  for (const event of [{ url: new URL('http://x') }]) event.url.pathname = '/page';${health}`)
+    ).toEqual([{ op: 'eq', v: '/health' }]);
+    expect(answered(`  try { track(); } catch (event) { event.url.pathname = '/page'; }${health}`)).toEqual([
+      { op: 'eq', v: '/health' }
+    ]);
+  });
+  it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
+    const kit = "import { redirect } from '@sveltejs/kit';\n";
+    const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;
+    const handle = (decl: string, branch: string) =>
+      `const h = ({ event, resolve }) => {\n  ${decl}\n  if (event.url.pathname === '/') ${branch}\n  return resolve(event);\n};\nexport const handle = h;`;
+    expect(paths(handle('const redirect = () => ({});', 'redirect();'))).toBeUndefined();
+    expect(paths(handle('', "track('/');"))).toBeUndefined();
+    expect(paths(handle('', '{ const redirect = () => ({}); redirect(); }'))).toBeUndefined();
+    expect(
+      paths(
+        "export const handle = function redirect({ event, resolve }) {\n  if (event.url.pathname === '/') redirect();\n  return resolve(event);\n};"
+      )
+    ).toBeUndefined();
+    expect(paths(handle('const other = () => ({});', "redirect(307, '/x');"))).toEqual([{ op: 'eq', v: '/' }]);
+    expect(paths(handle('{ const redirect = () => ({}); }', "redirect(307, '/x');"))).toEqual([{ op: 'eq', v: '/' }]);
+  });
 });
 
 describe('parseKitModuleFacts — pageChunkTokens (what a transformPageChunk replaces)', () => {
@@ -1123,6 +1183,14 @@ describe('parseKitModuleFacts — loadNeverRenders (routes whose load always red
         "export function load({ url }) {\n  if (url.search) {\n    const redirect = () => ({});\n    return redirect();\n  }\n  redirect(302, '/');\n}"
       )
     ).toBeUndefined();
+  });
+  it('reads a load exported as a name bound in the same file, unless the file assigns the name again', () => {
+    const go = "const go = () => {\n  redirect(301, '/');\n};\n";
+    expect(always(`${go}export const load = go;`)).toBe(true);
+    expect(always(`${go}export const load = go satisfies PageLoad;`)).toBe(true);
+    const moved = "let go = () => {\n  redirect(301, '/');\n};\ngo = () => ({});\n";
+    expect(always(`${moved}export const load = go;`)).toBeUndefined();
+    expect(always(`${moved}export { go as load };`)).toBeUndefined();
   });
   it("is set when every path throws SvelteKit's error(), and not for another error()", () => {
     const withError = "import { error } from '@sveltejs/kit';\n";
@@ -1498,6 +1566,32 @@ describe('parseKitModuleFacts — loadGated (loads that send a request without a
       )
     ).toBeUndefined();
   });
+  it('is not set when load binds its own redirect or error, inline or exported as a name', () => {
+    const own = [
+      'export const load = ({ locals }) => {\n  const redirect = () => ({});\n  if (!locals.user) return redirect();\n  return {};\n};',
+      'const go = ({ locals }) => {\n  const redirect = () => ({});\n  if (!locals.user) return redirect();\n  return {};\n};\nexport const load = go;',
+      'export function load({ locals }) {\n  if (!locals.user) error(401);\n  function error() {}\n}',
+      "export function load({ locals }) {\n  if (!locals.user) redirect(302, '/login');\n  if (locals.x) {\n    var redirect = () => {};\n  }\n}"
+    ];
+    for (const src of own) expect(gated(src), src).toBeUndefined();
+    expect(
+      gated(
+        "const go = ({ locals }) => {\n  const other = () => ({});\n  if (!locals.user) redirect(302, '/login');\n  return other();\n};\nexport const load = go;"
+      )
+    ).toBe(true);
+  });
+  it('is not set when the branch binds its own redirect, which hides the import only inside that branch', () => {
+    expect(
+      gated(
+        "const go = ({ locals }) => {\n  if (!locals.user) {\n    const redirect = () => ({});\n    redirect(302, '/login');\n  }\n  return {};\n};\nexport const load = go;"
+      )
+    ).toBeUndefined();
+    expect(
+      gated(
+        "export function load({ locals }) {\n  if (locals.x) {\n    const redirect = () => ({});\n  }\n  if (!locals.user) redirect(302, '/login');\n}"
+      )
+    ).toBe(true);
+  });
   it('reads error() by its import, not by its local name', () => {
     const kit = (spec: string) => `import { ${spec} } from '@sveltejs/kit';\n`;
     const load = (call: string) => `export function load({ locals }) {\n  if (!locals.user) ${call};\n}`;
@@ -1757,6 +1851,19 @@ describe('parseKitModuleFacts — pendingFlagGuard (a load guarded by an importe
     expect(guard(named, "  const n = 1;\n  if (!ENABLED) { console.log('off'); error(404); }")).toEqual(hit);
   });
 
+  it("is absent when the flag's name or the exit's is bound by the load itself, by its own name or in the branch", () => {
+    const load = (fn: string) =>
+      facts(
+        `import { redirect } from '@sveltejs/kit';\n${named}\nconst go = ${fn};\nexport const load = go;`,
+        'src/routes/+page.server.ts'
+      ).pendingFlagGuard;
+    expect(load("function ENABLED() {\n  if (!ENABLED) redirect(307, '/');\n  return {};\n}")).toBeUndefined();
+    expect(load("function other() {\n  if (!ENABLED) redirect(307, '/');\n  return {};\n}")).toEqual(hit);
+    expect(
+      guard(named, '  if (!ENABLED) {\n    const redirect = () => ({});\n    redirect();\n  }\n  return {};')
+    ).toBeUndefined();
+  });
+
   it('names the export an aliased import reads, and the member a guard tests', () => {
     expect(guard("import { ENABLED as on } from '$lib/flags';", '  if (!on) error(404);')).toEqual(hit);
     expect(guard("import { flags } from '$lib/flags';", '  if (!flags.beta) error(404);')).toEqual({
@@ -1769,6 +1876,7 @@ describe('parseKitModuleFacts — pendingFlagGuard (a load guarded by an importe
   it('is absent for a namespace import, a branch that may not exit, or a guard after a return', () => {
     expect(guard("import * as flags from '$lib/flags';", '  if (!flags.BETA) error(404);')).toBeUndefined();
     expect(guard(named, "  if (!ENABLED) console.log('off');")).toBeUndefined();
+    expect(guard(named, "  if (!ENABLED) track('off');")).toBeUndefined();
     expect(guard(named, "  if (!ENABLED) { console.log('off'); }")).toBeUndefined();
     expect(guard(named, '  if (!ENABLED) { if (Math.random() > 0.5) return {}; error(404); }')).toBeUndefined();
     expect(guard(named, '  while (!ENABLED) await tick();')).toBeUndefined();
@@ -1793,6 +1901,17 @@ describe('parseKitModuleFacts — pendingLoadFactory', () => {
       "export const load = makeLoad('/x');"
     ].join('\n');
     expect(facts(src).pendingLoadFactory).toEqual({ resolved: 'src/lib/load', name: 'makeLoad' });
+  });
+
+  it('reads a load exported as a name bound in the same file to the call, unless the file assigns the name again', () => {
+    const imp = "import { makeLoad } from '$lib/load';\n";
+    expect(facts(`${imp}const l = makeLoad('/x');\nexport const load = l;`).pendingLoadFactory).toEqual({
+      resolved: 'src/lib/load',
+      name: 'makeLoad'
+    });
+    const moved = `${imp}let l = makeLoad('/x');\nl = () => ({});\n`;
+    expect(facts(`${moved}export const load = l;`).pendingLoadFactory).toBeUndefined();
+    expect(facts(`${moved}export { l as load };`).pendingLoadFactory).toBeUndefined();
   });
 });
 

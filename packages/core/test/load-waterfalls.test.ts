@@ -317,6 +317,21 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
     expect(wf(src)).toEqual({ dependentLines: [], independentLines: [3] });
   });
 
+  it('resolves a load exported as a name bound in the same file, unless the file assigns the name again', () => {
+    const body = [
+      'let myLoad = async ({ fetch }) => {',
+      '  const a = await fetch("/api/a");',
+      '  const b = await fetch("/api/b");',
+      '  return { a, b };',
+      '};'
+    ];
+    expect(wf([...body, 'export const load = myLoad;'].join('\n'))).toEqual({
+      dependentLines: [],
+      independentLines: [3]
+    });
+    expect(wf([...body, 'myLoad = async () => ({});', 'export const load = myLoad;'].join('\n'))).toBeUndefined();
+  });
+
   it('is unset for single-await loads and no-load files', () => {
     expect(wf('export async function load({ fetch }) {\n  return { a: await fetch("/a") };\n}')).toBeUndefined();
     expect(wf('export const actions = {};')).toBeUndefined();
