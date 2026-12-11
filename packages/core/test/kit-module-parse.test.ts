@@ -332,6 +332,16 @@ describe('parseKitModuleFacts — a handler exported as a name of the same file'
     expect(refs(`${h}h = () => {};\nexport const init = h;`, 'src/hooks.server.ts')).toEqual([]);
     expect(refs(`${h}h = () => {};\nexport { h as init };`, 'src/hooks.server.ts')).toEqual([]);
   });
+  it('does not read an exported let or function the file assigns again', () => {
+    const body = ' () => {\n  document.title;\n};\n';
+    expect(refs(`export let GET =${body}GET = () => {};`)).toEqual([]);
+    expect(refs(`export let GET =${body}function reset() {\n  GET = () => {};\n}`)).toEqual([]);
+    expect(refs('export function GET() {\n  document.title;\n}\nGET = () => {};')).toEqual([]);
+    expect(refs(`export let init =${body}init = () => {};`, 'src/hooks.server.ts')).toEqual([]);
+    expect(refs(`export let GET =${body}function f(GET) {\n  GET = 1;\n}`)).toEqual([
+      { name: 'document', line: 2, inHandler: true }
+    ]);
+  });
   it('follows a name the file writes only a member of, or only a local of the same name', () => {
     const h = 'let h = () => {\n  document.title;\n};\n';
     const handler = [{ name: 'document', line: 2, inHandler: true }];
@@ -1060,6 +1070,14 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
     expect(paths(`${h}h = null;\nexport const handle = h;`)).toBeUndefined();
     expect(paths(`${h}h = null;\nexport { h as handle };`)).toBeUndefined();
   });
+  it('does not read an exported handle the file assigns again', () => {
+    expect(
+      facts(
+        "export let handle = async ({ event, resolve }) => {\n  if (event.url.pathname === '/') return new Response();\n  return resolve(event);\n};\nhandle = null;",
+        'src/hooks.server.ts'
+      ).answeredPaths
+    ).toBeUndefined();
+  });
   it('stops at a statement that writes the event URL, and not at one that writes anything else', () => {
     const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
     expect(answered(`  if (event.url.pathname === '/health') event.url.pathname = '/page';${health}`)).toBeUndefined();
@@ -1191,6 +1209,10 @@ describe('parseKitModuleFacts — loadNeverRenders (routes whose load always red
     const moved = "let go = () => {\n  redirect(301, '/');\n};\ngo = () => ({});\n";
     expect(always(`${moved}export const load = go;`)).toBeUndefined();
     expect(always(`${moved}export { go as load };`)).toBeUndefined();
+  });
+  it('is not set when the file assigns the exported load again', () => {
+    expect(always("export let load = () => {\n  redirect(301, '/');\n};\nload = () => ({});")).toBeUndefined();
+    expect(always("export function load() {\n  redirect(301, '/');\n}\nload = () => ({});")).toBeUndefined();
   });
   it("is set when every path throws SvelteKit's error(), and not for another error()", () => {
     const withError = "import { error } from '@sveltejs/kit';\n";
@@ -1912,6 +1934,10 @@ describe('parseKitModuleFacts — pendingLoadFactory', () => {
     const moved = `${imp}let l = makeLoad('/x');\nl = () => ({});\n`;
     expect(facts(`${moved}export const load = l;`).pendingLoadFactory).toBeUndefined();
     expect(facts(`${moved}export { l as load };`).pendingLoadFactory).toBeUndefined();
+  });
+  it('does not read a load export the file assigns again', () => {
+    const src = "import { makeLoad } from '$lib/load';\nexport let load = makeLoad('/x');\nload = () => ({});";
+    expect(facts(src).pendingLoadFactory).toBeUndefined();
   });
 });
 

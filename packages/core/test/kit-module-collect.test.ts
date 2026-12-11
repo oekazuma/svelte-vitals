@@ -340,6 +340,13 @@ describe('collectKitModuleFacts — a load an imported factory builds', () => {
     expect(await never(`${moved}export const createRedirect = make;`)).toBeUndefined();
     expect(await never(`${moved}export { make as createRedirect };`)).toBeUndefined();
   });
+  it('does not read an exported factory the file assigns again', async () => {
+    expect(
+      await never(
+        `${kit}export let createRedirect = (path) => () => redirect(307, path);\ncreateRedirect = () => () => ({});`
+      )
+    ).toBeUndefined();
+  });
 
   it('renders when the returned function calls a binding of the factory named like the Kit import', async () => {
     expect(
