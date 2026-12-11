@@ -90,13 +90,14 @@ function addActionsMembers(obj: Node, bindings: Map<string, Node>, handlers: Set
 }
 
 /**
- * Iterate the module's named exports, calling `visit(name, value, anchor)` for
+ * Iterate the module's named exports, calling `visit(name, value, anchor, local)` for
  * each: first inline `export` declarations (`export function f` yields the
  * declaration itself; `export const x = …` yields each declarator's TS-unwrapped
  * init), then same-file alias specifiers (`export { local as name }`) resolved
  * through `collectTopLevelBindings` — type-only exports and cross-file re-exports
  * are skipped. `anchor` is the node whose `start` carries the export's source
- * position (the declarator/declaration inline, the resolved node for aliases).
+ * position (the declarator/declaration inline, the resolved node for aliases); `local` is the
+ * file's own name for the export.
  * A visitor returning `true` stops the walk (first-match finders). Unless the caller
  * passes `bindings`, they are built lazily, once, and only when an alias specifier needs them.
  * Replaces the four hand-rolled copies that classified handlers, the `init`
@@ -104,20 +105,20 @@ function addActionsMembers(obj: Node, bindings: Map<string, Node>, handlers: Set
  */
 function forEachNamedExport(
   program: Node,
-  visit: (name: string, value: Node, anchor: Node) => boolean | undefined,
+  visit: (name: string, value: Node, anchor: Node, local: string) => boolean | undefined,
   bindings?: Map<string, Node>
 ): void {
   for (const stmt of program.body ?? []) {
     if (stmt?.type !== 'ExportNamedDeclaration' || !stmt.declaration) continue;
     const decl = stmt.declaration;
     if (decl.type === 'FunctionDeclaration' && decl.id?.type === 'Identifier') {
-      if (visit(decl.id.name, decl, decl)) return;
+      if (visit(decl.id.name, decl, decl, decl.id.name)) return;
       continue;
     }
     if (decl.type !== 'VariableDeclaration') continue;
     for (const d of decl.declarations ?? []) {
       if (d?.id?.type !== 'Identifier' || !d.init) continue;
-      if (visit(d.id.name, unwrapTs(d.init), d)) return;
+      if (visit(d.id.name, unwrapTs(d.init), d, d.id.name)) return;
     }
   }
   for (const stmt of program.body ?? []) {
@@ -128,7 +129,7 @@ function forEachNamedExport(
       bindings ??= collectTopLevelBindings(program);
       const resolved = bindings.get(s.local.name);
       if (resolved === undefined) continue;
-      if (visit(s.exported.name, resolved, resolved)) return;
+      if (visit(s.exported.name, resolved, resolved, s.local.name)) return;
     }
   }
 }
@@ -158,14 +159,20 @@ function resolveTopLevel(value: Node, bindings: Map<string, Node>): Node {
 
 /**
  * `forEachNamedExport` with each value resolved through the top-level names of the file it does not
- * assign again (`resolveTopLevel`); `visit` also gets those bindings.
+ * assign again (`resolveTopLevel`), skipping an export whose own name the file assigns again; `visit`
+ * also gets those bindings.
  */
 function forEachResolvedExport(
   program: Node,
   visit: (name: string, value: Node, bindings: Map<string, Node>) => boolean | undefined
 ): void {
   const bindings = unreassignedTopLevelBindings(program);
-  forEachNamedExport(program, (name, value) => visit(name, resolveTopLevel(value, bindings), bindings), bindings);
+  forEachNamedExport(
+    program,
+    (name, value, _anchor, local) =>
+      bindings.has(local) ? visit(name, resolveTopLevel(value, bindings), bindings) : undefined,
+    bindings
+  );
 }
 
 /**
