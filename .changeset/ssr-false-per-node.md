@@ -1,5 +1,0 @@
----
-'svelte-vitals': patch
----
-
-`correctness/server-browser-global` now decides as SvelteKit does whether a universal `+page.ts`/`+layout.ts` is imported on the server: never, when the nearest `ssr` export, in the file, the server file beside it or the layouts above, is `false` and every page option up to there is a bare literal. It no longer reports a layout's own `ssr = false` file when a page under it turns SSR back on, or module scope that inherits a literal `ssr = false`. `security/handler-state-write`, `security/server-module-state` and `security/shared-state-import` no longer report such a layout either. `correctness/server-browser-global` now reports (critical) the module scope of a file SvelteKit does import to read its options, such as one that exports `ssr = false as const`, or a `config` object next to `ssr = false`. Those findings can be new in your project. Suppression entries are keyed by rule, route and file, so a file that already has recorded entries for this rule has the new findings suppressed too.
