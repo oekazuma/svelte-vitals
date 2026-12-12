@@ -1120,11 +1120,13 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
     for (const before of [
       "const e = event;\n  e.url.pathname = '/page';",
       "const { url } = event;\n  url.pathname = '/page';",
+      "const { 'url': u } = event;\n  u.pathname = '/page';",
       'const { ...rest } = event;',
       'const { [key]: value } = event;',
       'const { locals = keep(event) } = event;',
       "const u = event.url;\n  u.pathname = '/page';",
       'rewrite(event);',
+      'rewrite(event as RequestEvent);',
       'rewrite({ event });',
       'audit(event).catch(() => {});',
       'rewrite(event.url);',
@@ -1151,7 +1153,12 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'event.locals.user = await auth(event.cookies, event.request.headers);',
       'track(event.url.pathname, event.url.searchParams.get("q"));',
       'const f = (event) => rewrite(event);',
-      'try { track(); } catch (event) { rewrite(event); }'
+      'try { track(); } catch (event) { rewrite(event); }',
+      'const options = {} as { event?: string };',
+      'const ctx = {} as Partial<typeof event>;',
+      'type Hook = { event: string };',
+      'class Helper { event() {} static event = 1; }',
+      'event: for (const x of xs) { if (x) continue event; break event; }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
     }

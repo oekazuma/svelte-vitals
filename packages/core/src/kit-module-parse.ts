@@ -8,6 +8,7 @@ import {
   scopeIntroducedNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
+  TS_VALUE_NODES,
   collectSvelteLifecycleImports,
   matchLifecycleCall,
   browserOnlyRanges,
@@ -529,6 +530,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const escapes = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(escapes);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return false;
     if (scopeIntroducedNames(n).has(event)) return false;
     if (n.type === 'Identifier') return n.name === event;
     if (n.type === 'MemberExpression') {
@@ -536,11 +538,12 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
       return (!isEventUrl(n.object) && escapes(n.object)) || (n.computed && escapes(n.property));
     }
     if (n.type === 'VariableDeclarator' && n.id?.type === 'ObjectPattern' && (isEvent(n.init) || isEventUrl(n.init))) {
-      const takesUrl = (p: Node) => p.type === 'RestElement' || p.computed || p.key?.name === 'url';
+      const takesUrl = (p: Node) => p.type === 'RestElement' || p.computed || (p.key?.name ?? p.key?.value) === 'url';
       return (isEvent(n.init) && n.id.properties.some(takesUrl)) || escapes(n.id);
     }
-    if (n.type === 'Property') return (n.computed && escapes(n.key)) || escapes(n.value);
-    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && escapes(n[key]));
+    // A plain member key and a statement label name no binding.
+    const named = (key: string) => (key === 'key' && !n.computed) || key === 'label';
+    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && escapes(n[key]));
   };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
