@@ -421,11 +421,16 @@ function pageChunkTokens(program: Node): string[] {
   return [...out];
 }
 
+// The handle scan walks runtime code under a TS node too: a read it misses records a path as answered and
+// drops that route's facts, so skipping it is not the safe side here as it is for the browser-global walk.
+const TS_RUNTIME_NODES = new Set([...TS_VALUE_NODES, 'TSParameterProperty', 'TSEnumDeclaration', 'TSEnumMember']);
+const isTypeOnly = (n: Node) => n.type.startsWith('TS') && !TS_RUNTIME_NODES.has(n.type);
+
 /** Whether `node` reads the binding `name`: a scope binding its own `name`, a type, a plain member key and a label do not. */
 function readsName(node: Node, name: string): boolean {
   if (Array.isArray(node)) return node.some((n) => readsName(n, name));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
-  if (node.type.startsWith('TS') && !TS_VALUE_NODES.has(node.type)) return false;
+  if (isTypeOnly(node)) return false;
   if (scopeIntroducedNames(node).has(name)) return false;
   if (node.type === 'Identifier') return node.name === name;
   if (node.type === 'MemberExpression' && !node.computed) return readsName(node.object, name);
@@ -534,7 +539,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const escapes = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(escapes);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
-    if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return false;
+    if (isTypeOnly(n)) return false;
     if (scopeIntroducedNames(n).has(event)) return false;
     if (n.type === 'Identifier') return n.name === event;
     if (n.type === 'MemberExpression') {
