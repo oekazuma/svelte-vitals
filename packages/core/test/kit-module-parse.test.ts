@@ -1172,6 +1172,35 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       [{ op: 'eq', v: '/health' }]
     );
   });
+  it('stops where resolve is handed on or aliased, in an answering branch too', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      "if (event.url.pathname === '/api') return api({ event, resolve });",
+      "if (event.url.pathname === '/api') return api(event, resolve);",
+      "if (event.url.pathname === '/api') return sequence(a, b)({ event, resolve });",
+      "if (event.url.pathname === '/api') return resolve.call(null, event);",
+      "if (event.url.pathname === '/api') { const r = resolve; return r(event); }",
+      "if (event.url.pathname === '/api') { var resolve = wrap(); return resolve(event); }",
+      'const r = resolve;',
+      'const handlers = { resolve };',
+      'track(cache[key(resolve)]);',
+      'log({ [tag(resolve)]: 1 });'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
+  });
+  it('reads past a name resolve that binds nothing the handle receives', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'await new Promise((resolve) => { setTimeout(resolve, 10); resolve(); });',
+      'log({ resolve: 1 });',
+      'track(options.resolve);',
+      'type R = typeof resolve;',
+      'resolve: for (const x of xs) { if (x) break resolve; }'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
+    }
+  });
   it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
     const kit = "import { redirect } from '@sveltejs/kit';\n";
     const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;

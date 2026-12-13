@@ -421,22 +421,26 @@ function pageChunkTokens(program: Node): string[] {
   return [...out];
 }
 
-/** Whether `node` calls `name` outside nested functions. */
-function callsOutsideFunctions(node: Node, name: string): boolean {
-  if (Array.isArray(node)) return node.some((n) => callsOutsideFunctions(n, name));
+/** Whether `node` reads the binding `name`: a scope binding its own `name`, a type, a plain member key and a label do not. */
+function readsName(node: Node, name: string): boolean {
+  if (Array.isArray(node)) return node.some((n) => readsName(n, name));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
-  if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' && node.callee.name === name) return true;
-  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && callsOutsideFunctions(node[key], name));
+  if (node.type.startsWith('TS') && !TS_VALUE_NODES.has(node.type)) return false;
+  if (scopeIntroducedNames(node).has(name)) return false;
+  if (node.type === 'Identifier') return node.name === name;
+  if (node.type === 'MemberExpression' && !node.computed) return readsName(node.object, name);
+  const named = (key: string) => (key === 'key' && !node.computed) || key === 'label';
+  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && readsName(node[key], name));
 }
 
 /**
  * The request paths the exported `handle` answers on every request, before calling `resolve`: an `if` on
  * the path alone (`pathname === '/x'`, `pathname.startsWith('/x')`, or an `||` of those, with `pathname`
  * read from the `event` parameter, directly or through a `const`) whose body returns or throws, among the
- * statements before the first one that calls `resolve`, writes `event.url`, assigns `event` again, or hands
- * `event` or `event.url` to anything else (an alias, a call, a `throw`) outside such a body. A test that also
- * reads anything else, a `sequence(…)` handle and a guard in another function are not read, and neither is a
- * write through `getRequestEvent()`.
+ * statements before the first one that calls `resolve` or hands it on (inside such a body too), writes
+ * `event.url`, assigns `event` again, or hands `event` or `event.url` to anything else (an alias, a call, a
+ * `throw`) outside such a body. A test that also reads anything else, a `sequence(…)` handle and a guard in
+ * another function are not read, and neither is a write through `getRequestEvent()`.
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
   let handle: Node | undefined;
@@ -547,8 +551,9 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
-    // A `var event` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
-    if (callsOutsideFunctions(stmt, resolve) || hoistedVarNames(stmt).has(event) || writesUrl(stmt)) break;
+    // A `var` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
+    const vars = hoistedVarNames(stmt);
+    if (readsName(stmt, resolve) || vars.has(resolve) || vars.has(event) || writesUrl(stmt)) break;
     const answers = stmt.type === 'IfStatement' && exitsAlways(stmt.consequent, own);
     // A branch that always exits ends its request, so what it hands on never reaches a later test.
     if (escapes(answers ? [stmt.test, stmt.alternate] : stmt)) break;
