@@ -1124,6 +1124,7 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'const { ...rest } = event;',
       'const { [key]: value } = event;',
       'const { locals = keep(event) } = event;',
+      'const { target = rewrite(event) } = options;',
       "const u = event.url;\n  u.pathname = '/page';",
       'rewrite(event);',
       'rewrite(event as RequestEvent);',
@@ -1158,7 +1159,8 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'const ctx = {} as Partial<typeof event>;',
       'type Hook = { event: string };',
       'class Helper { event() {} static event = 1; }',
-      'event: for (const x of xs) { if (x) continue event; break event; }'
+      'event: for (const x of xs) { if (x) continue event; break event; }',
+      'enum Code { event = 1 }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
     }
@@ -1183,6 +1185,7 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       "if (event.url.pathname === '/api') { var resolve = wrap(); return resolve(event); }",
       'const r = resolve;',
       'const handlers = { resolve };',
+      'const { render = resolve } = options;',
       'track(cache[key(resolve)]);',
       'log({ [tag(resolve)]: 1 });'
     ]) {
@@ -1196,7 +1199,8 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'log({ resolve: 1 });',
       'track(options.resolve);',
       'type R = typeof resolve;',
-      'resolve: for (const x of xs) { if (x) break resolve; }'
+      'resolve: for (const x of xs) { if (x) break resolve; }',
+      'enum Code { resolve = 1 }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
     }

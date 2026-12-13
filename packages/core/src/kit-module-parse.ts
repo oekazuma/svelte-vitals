@@ -425,8 +425,11 @@ function pageChunkTokens(program: Node): string[] {
 // drops that route's facts, so skipping it is not the safe side here as it is for the browser-global walk.
 const TS_RUNTIME_NODES = new Set([...TS_VALUE_NODES, 'TSParameterProperty', 'TSEnumDeclaration', 'TSEnumMember']);
 const isTypeOnly = (n: Node) => n.type.startsWith('TS') && !TS_RUNTIME_NODES.has(n.type);
+/** Whether `node[key]` is a name that refers to no binding: a plain member key, a statement label, an enum member. */
+const namesNoBinding = (node: Node, key: string) =>
+  (key === 'key' && !node.computed) || key === 'label' || (key === 'id' && node.type === 'TSEnumMember');
 
-/** Whether `node` reads the binding `name`: a scope binding its own `name`, a type, a plain member key and a label do not. */
+/** Whether `node` reads the binding `name`: a scope binding its own `name`, a type and a name `namesNoBinding` covers do not. */
 function readsName(node: Node, name: string): boolean {
   if (Array.isArray(node)) return node.some((n) => readsName(n, name));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
@@ -434,8 +437,9 @@ function readsName(node: Node, name: string): boolean {
   if (scopeIntroducedNames(node).has(name)) return false;
   if (node.type === 'Identifier') return node.name === name;
   if (node.type === 'MemberExpression' && !node.computed) return readsName(node.object, name);
-  const named = (key: string) => (key === 'key' && !node.computed) || key === 'label';
-  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && readsName(node[key], name));
+  return Object.keys(node).some(
+    (key) => !WALK_IGNORED_KEYS.has(key) && !namesNoBinding(node, key) && readsName(node[key], name)
+  );
 }
 
 /**
@@ -550,9 +554,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
       const takesUrl = (p: Node) => p.type === 'RestElement' || p.computed || (p.key?.name ?? p.key?.value) === 'url';
       return (isEvent(n.init) && n.id.properties.some(takesUrl)) || escapes(n.id);
     }
-    // A plain member key and a statement label name no binding.
-    const named = (key: string) => (key === 'key' && !n.computed) || key === 'label';
-    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && escapes(n[key]));
+    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !namesNoBinding(n, key) && escapes(n[key]));
   };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
