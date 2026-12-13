@@ -51,6 +51,18 @@ export function unwrapTs(expr: TsExpression | undefined): Expression | undefined
 /** AST metadata keys every walker skips — never traversed as child nodes. Shared with the Kit-module parser (the security kit-module rules). */
 export const WALK_IGNORED_KEYS = new Set(['type', 'start', 'end', 'loc', 'range']);
 
+/**
+ * TS nodes that wrap value-space code; every other `TS*` node is a type position. Enums,
+ * namespaces and parameter properties are left out: Svelte's own TS support rejects them.
+ */
+export const TS_VALUE_NODES = new Set([
+  'TSAsExpression',
+  'TSSatisfiesExpression',
+  'TSNonNullExpression',
+  'TSInstantiationExpression',
+  'TSTypeAssertion'
+]);
+
 /** Boundary set for the walkers that enter every node (walkEstree, walkScoped). */
 const NO_BOUNDARIES: Set<string> = new Set();
 const NO_BINDERS: ReadonlyMap<string, Node> = new Map();

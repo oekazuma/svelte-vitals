@@ -8,6 +8,7 @@ import {
   scopeIntroducedNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
+  TS_VALUE_NODES,
   collectSvelteLifecycleImports,
   matchLifecycleCall,
   browserOnlyRanges,
@@ -432,8 +433,10 @@ function callsOutsideFunctions(node: Node, name: string): boolean {
  * The request paths the exported `handle` answers on every request, before calling `resolve`: an `if` on
  * the path alone (`pathname === '/x'`, `pathname.startsWith('/x')`, or an `||` of those, with `pathname`
  * read from the `event` parameter, directly or through a `const`) whose body returns or throws, among the
- * statements before the first one that calls `resolve`, writes `event.url` or assigns `event` again. A test
- * that also reads anything else, a `sequence(…)` handle and a guard in another function are not read.
+ * statements before the first one that calls `resolve`, writes `event.url`, assigns `event` again, or hands
+ * `event` or `event.url` to anything else (an alias, a call, a `throw`) outside such a body. A test that also
+ * reads anything else, a `sequence(…)` handle and a guard in another function are not read, and neither is a
+ * write through `getRequestEvent()`.
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
   let handle: Node | undefined;
@@ -514,10 +517,41 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
     if (bound.has(event) || writtenMembers(n).some(isUrlWrite)) return true;
     return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && writesUrl(n[key]));
   };
+  const isEvent = (n: Node) => {
+    const e: Node = unwrapTs(n);
+    return e?.type === 'Identifier' && e.name === event;
+  };
+  const isEventUrl = (n: Node) => {
+    const e: Node = unwrapTs(n);
+    return e?.type === 'MemberExpression' && !e.computed && e.property?.name === 'url' && isEvent(e.object);
+  };
+  // Whether `n` hands the event or its URL object to another binding (an alias, a call, a `throw`),
+  // through which a write to the URL is not followed. A property read off either hands neither.
+  const escapes = (n: Node): boolean => {
+    if (Array.isArray(n)) return n.some(escapes);
+    if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return false;
+    if (scopeIntroducedNames(n).has(event)) return false;
+    if (n.type === 'Identifier') return n.name === event;
+    if (n.type === 'MemberExpression') {
+      if (isEvent(n.object)) return n.computed || n.property?.name === 'url';
+      return (!isEventUrl(n.object) && escapes(n.object)) || (n.computed && escapes(n.property));
+    }
+    if (n.type === 'VariableDeclarator' && n.id?.type === 'ObjectPattern' && (isEvent(n.init) || isEventUrl(n.init))) {
+      const takesUrl = (p: Node) => p.type === 'RestElement' || p.computed || (p.key?.name ?? p.key?.value) === 'url';
+      return (isEvent(n.init) && n.id.properties.some(takesUrl)) || escapes(n.id);
+    }
+    // A plain member key and a statement label name no binding.
+    const named = (key: string) => (key === 'key' && !n.computed) || key === 'label';
+    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && escapes(n[key]));
+  };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
     // A `var event` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
     if (callsOutsideFunctions(stmt, resolve) || hoistedVarNames(stmt).has(event) || writesUrl(stmt)) break;
+    const answers = stmt.type === 'IfStatement' && exitsAlways(stmt.consequent, own);
+    // A branch that always exits ends its request, so what it hands on never reaches a later test.
+    if (escapes(answers ? [stmt.test, stmt.alternate] : stmt)) break;
     if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const') {
       for (const d of stmt.declarations ?? []) {
         if (d.id?.type === 'Identifier' && isPath(d.init)) aliases.add(d.id.name);
@@ -527,7 +561,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
         }
       }
     }
-    if (stmt.type !== 'IfStatement' || !exitsAlways(stmt.consequent, own)) continue;
+    if (!answers) continue;
     const c = conds(stmt.test);
     if (c) out.push(...c);
   }

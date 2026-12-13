@@ -65,6 +65,7 @@ import {
   walkEvalScope,
   walkScoped,
   WALK_IGNORED_KEYS,
+  TS_VALUE_NODES,
   type TsExpression
 } from './module-ast.js';
 
@@ -199,18 +200,6 @@ function isIndexKey(each: AST.EachBlock): boolean {
   if (typeof each.index !== 'string' || each.key == null) return false;
   return isIndexExpression(each.key, each.index);
 }
-
-/**
- * TS nodes that wrap value-space code; every other `TS*` node is a type position. Enums,
- * namespaces and parameter properties are left out: Svelte's own TS support rejects them.
- */
-const TS_VALUE_NODES = new Set([
-  'TSAsExpression',
-  'TSSatisfiesExpression',
-  'TSNonNullExpression',
-  'TSInstantiationExpression',
-  'TSTypeAssertion'
-]);
 
 /** A value import a component iterates: `imported` is the export name, `'*'` for a namespace. */
 type ImportBinding = EachBlockFact['importedList'] & {};
