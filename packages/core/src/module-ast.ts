@@ -125,6 +125,9 @@ export function addBoundNames(id: Node, acc: Set<string>): void {
     case 'RestElement':
       addBoundNames(id.argument, acc);
       break;
+    case 'TSParameterProperty':
+      addBoundNames(id.parameter, acc);
+      break;
   }
 }
 
