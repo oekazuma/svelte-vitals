@@ -1162,6 +1162,7 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'event: for (const x of xs) { if (x) continue event; break event; }',
       'enum Code { event = 1 }',
       'enum Code { event = 1, Copy = event }',
+      "enum Code { 'event' = 1, Copy = event }",
       'class R { constructor(private event = 1) { track(event); } }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
@@ -1204,6 +1205,7 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'resolve: for (const x of xs) { if (x) break resolve; }',
       'enum Code { resolve = 1 }',
       'enum Code { resolve = 1, Copy = resolve }',
+      "enum Code { 'resolve' = 1, Copy = resolve }",
       'class R { constructor(public resolve: unknown) { use(resolve); } }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);

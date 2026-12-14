@@ -220,9 +220,11 @@ export function scopeIntroducedNames(node: Node): Set<string> {
       for (const d of decl.declarations ?? []) addBoundNames(d.id, introduced);
     }
   } else if (node.type === 'TSEnumDeclaration') {
-    // An initializer reads another member by bare name. A string-named member is left out, so if TS
-    // resolves a bare name to one too, a reader errs toward an outer read rather than missing one.
-    for (const m of node.members ?? []) if (typeof m.id?.name === 'string') introduced.add(m.id.name);
+    // An initializer reads another member by bare name, and TS resolves one to a string-named member too.
+    for (const m of node.members ?? []) {
+      const name = m.id?.name ?? m.id?.value;
+      if (typeof name === 'string') introduced.add(name);
+    }
   } else if (node.type === 'EachBlock' && node.context) {
     addBoundNames(node.context, introduced);
     if (typeof node.index === 'string') introduced.add(node.index);
