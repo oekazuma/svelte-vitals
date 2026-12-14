@@ -350,6 +350,11 @@ describe('scopeIntroducedNames', () => {
     expect(introduced(p, 'FunctionExpression')).toEqual([['a', 'b', 'c']]);
   });
 
+  it("binds an enum's member names, which its initializers read by bare name", () => {
+    const p = program("enum E { a = 1, 'b' = 2, c = a }");
+    expect(introduced(p, 'TSEnumDeclaration')).toEqual([['a', 'c']]);
+  });
+
   it("binds a named function or class expression's own name inside it, and a declaration's name outside it", () => {
     const p = program(
       ['const f = function self(a) {};', 'const C = class Own {};', 'const D = class {};', 'function decl() {}'].join(
