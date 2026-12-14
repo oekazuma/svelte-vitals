@@ -428,12 +428,16 @@ const isTypeOnly = (n: Node) => n.type.startsWith('TS') && !TS_RUNTIME_NODES.has
 /** Whether `node[key]` is a name that refers to no binding: a plain member key, a statement label, an enum member. */
 const namesNoBinding = (node: Node, key: string) =>
   (key === 'key' && !node.computed) || key === 'label' || (key === 'id' && node.type === 'TSEnumMember');
+/** A function's parameter decorators run outside it: neither its own bindings nor the parameter they sit on hide them. */
+const paramDecorators = (n: Node): Node[] =>
+  Array.isArray(n.params) ? n.params.flatMap((p: Node) => (p?.parameter ?? p)?.decorators ?? []) : [];
 
 /** Whether `node` reads the binding `name`: a scope binding its own `name`, a type and a name `namesNoBinding` covers do not. */
 function readsName(node: Node, name: string): boolean {
   if (Array.isArray(node)) return node.some((n) => readsName(n, name));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
   if (isTypeOnly(node)) return false;
+  if (readsName(paramDecorators(node), name)) return true;
   if (scopeIntroducedNames(node).has(name)) return false;
   if (node.type === 'Identifier') return node.name === name;
   if (node.type === 'MemberExpression' && !node.computed) return readsName(node.object, name);
@@ -523,6 +527,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const writesUrl = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(writesUrl);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    if (writesUrl(paramDecorators(n))) return true;
     // A nested scope that binds its own `event` writes that one, not the handle's.
     if (scopeIntroducedNames(n).has(event)) return false;
     const bound = new Set<string>();
@@ -544,6 +549,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
     if (Array.isArray(n)) return n.some(escapes);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
     if (isTypeOnly(n)) return false;
+    if (escapes(paramDecorators(n))) return true;
     if (scopeIntroducedNames(n).has(event)) return false;
     if (n.type === 'Identifier') return n.name === event;
     if (n.type === 'MemberExpression') {

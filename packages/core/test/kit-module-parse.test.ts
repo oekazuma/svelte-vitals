@@ -1218,6 +1218,18 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       expect(answered(`  ${before}${health}`), before).toBeUndefined();
     }
   });
+  it('stops at resolve or the event in a parameter decorator, though the function binds that name', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'class R { m(@d(resolve) x) {} }',
+      'class R { constructor(@d(resolve) private resolve: unknown) {} }',
+      'class R { m(@d(event) x) {} }',
+      'class R { m(@d(event) event) {} }',
+      "class R { constructor(@d(event.url.pathname = '/page') private event: unknown) {} }"
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
+  });
   it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
     const kit = "import { redirect } from '@sveltejs/kit';\n";
     const paths = (src: string) => facts(`${kit}${src}`, 'src/hooks.server.ts').answeredPaths;
