@@ -923,6 +923,129 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       { name: 'navigator', line: 9, inHandler: false, definedMember: 'language' }
     ]);
   });
+  it('reads the value of an assignment and the iterable and body of a loop whose target is no declaration', () => {
+    const src = [
+      'let ua, k, n;',
+      'ua = navigator.userAgent;',
+      'for (k of [navigator.languages]) {',
+      '  n = navigator.hardwareConcurrency;',
+      '}',
+      'for (k in window.list) {',
+      '  document.title;',
+      '}'
+    ].join('\n');
+    expect(refs(src)).toEqual([
+      { name: 'navigator', line: 2, inHandler: false, definedMember: 'userAgent' },
+      { name: 'navigator', line: 3, inHandler: false, definedMember: 'languages' },
+      { name: 'navigator', line: 4, inHandler: false, definedMember: 'hardwareConcurrency' },
+      { name: 'window', line: 6, inHandler: false },
+      { name: 'document', line: 7, inHandler: false }
+    ]);
+  });
+  it('marks a read whose value is used as is or only through string methods that never return null', () => {
+    const src = [
+      'const ua = navigator.userAgent;',
+      "if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) ua;",
+      '/Mac/.test(navigator.platform);',
+      'const l = `${navigator.language}`;',
+      "export const mac = navigator.userAgent.toLowerCase().includes('mac');",
+      "navigator.userAgent.includes?.('Mac');",
+      "(navigator.userAgent as string).startsWith('x');",
+      'const o = { n: navigator.hardwareConcurrency, l: [navigator.languages] };'
+    ].join('\n');
+    expect(refs(src).map((r) => r.definedMember)).toEqual([
+      'userAgent',
+      'platform',
+      'platform',
+      'language',
+      'userAgent',
+      'userAgent',
+      'userAgent',
+      'hardwareConcurrency',
+      'languages'
+    ]);
+  });
+  it('does not mark a read whose value is dereferenced, called, iterated or tested with in, where the server value can throw', () => {
+    const src = [
+      'navigator.userAgent.match(/Chrome\\/(\\d+)/)[1];',
+      'navigator.languages[1].toLowerCase();',
+      "navigator.languages.includes('ja');",
+      "navigator.locks.request('k', () => {});",
+      "navigator.userAgent.split(' ')[0];",
+      "navigator.userAgent.includes('x').toString();",
+      'navigator.userAgent.length;',
+      'navigator.hardwareConcurrency.toFixed();',
+      'navigator.language();',
+      'new navigator.userAgent();',
+      'navigator.userAgent`x`;',
+      'const s = [...navigator.languages];',
+      "const has = 'x' in navigator.userAgent;",
+      'const [first] = navigator.languages;',
+      'for (const c of navigator.userAgent) c;',
+      'new navigator.userAgent.slice();',
+      'f(navigator.userAgent.includes);',
+      'let a; [a] = navigator.languages;',
+      'a instanceof navigator.userAgent;',
+      "navigator.language.includes('x').slice();",
+      'navigator.userAgent[slice]();'
+    ].join('\n');
+    expect(refs(src)).toEqual(
+      Array.from({ length: 21 }, (_, i) => ({ name: 'navigator', line: i + 1, inHandler: false }))
+    );
+    expect(refs('export const load = () => navigator.language;')).toEqual([
+      { name: 'navigator', line: 1, inHandler: true }
+    ]);
+  });
+  it('marks a read through each string method that never returns null, and through each wrapper', () => {
+    const methods = ['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll'];
+    const tests = ['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf'];
+    const src = [
+      ...methods.map((m) => `navigator.platform.${m}().${tests[0]}('x');`),
+      ...tests.map((m) => `navigator.language.${m}('x');`),
+      "navigator.userAgent!.includes('x');",
+      'navigator.userAgent satisfies string;',
+      "navigator.userAgent['includes']('x');"
+    ].join('\n');
+    expect(refs(src).map((r) => r.definedMember ?? null)).toEqual([
+      ...methods.map(() => 'platform'),
+      ...tests.map(() => 'language'),
+      'userAgent',
+      'userAgent',
+      null
+    ]);
+  });
+  it('marks a read in every position that only reads its value', () => {
+    const src = [
+      'let a;',
+      'a = navigator.language;',
+      'f(navigator.language);',
+      'new F(navigator.language);',
+      "navigator.language === 'x';",
+      "'x' === navigator.language;",
+      "navigator.language || 'x';",
+      'a || navigator.language;',
+      'navigator.language ? navigator.platform : navigator.userAgent;',
+      '!navigator.language;',
+      '`${navigator.language}`;',
+      'const o = { k: navigator.language };',
+      '[navigator.language];',
+      'export default navigator.language;',
+      'if (navigator.language) a;',
+      'while (navigator.language) break;',
+      'do break; while (navigator.language);',
+      'for (; navigator.language; ) break;',
+      'switch (navigator.language) {',
+      '  case navigator.platform:',
+      '}',
+      'export function load() {',
+      '  return navigator.language;',
+      '}'
+    ].join('\n');
+    expect(refs(src).filter((r) => !r.definedMember)).toEqual([]);
+    expect(refs(src).map((r) => r.line)).toEqual([
+      2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23
+    ]);
+  });
   it('reports no read of a member through a navigator the file binds or a typeof guard covers', () => {
     expect(refs("const navigator = { userAgent: 'x' };\nexport const a = navigator.userAgent;")).toEqual([]);
     expect(refs('export function load({ navigator }) {\n  return { l: navigator.language };\n}')).toEqual([]);

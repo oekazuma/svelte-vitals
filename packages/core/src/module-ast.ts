@@ -615,6 +615,38 @@ const NODE_NAVIGATOR_MEMBERS = new Set([
   'platform',
   'userAgent'
 ]);
+const NODE_NAVIGATOR_STRINGS = new Set(['language', 'platform', 'userAgent']);
+// Called on a string member, these return a string (the first set) or a boolean or number, never null.
+const STRING_TO_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll']);
+const STRING_TO_VALUE = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf']);
+// Positions that only read a value. Anywhere else (a member, a call, iteration, `in`) the server's value can still throw.
+const VALUE_POSITIONS = new Set([
+  'VariableDeclarator:init',
+  'AssignmentExpression:right',
+  'CallExpression:arguments',
+  'NewExpression:arguments',
+  'BinaryExpression:left',
+  'BinaryExpression:right',
+  'LogicalExpression:left',
+  'LogicalExpression:right',
+  'ConditionalExpression:test',
+  'ConditionalExpression:consequent',
+  'ConditionalExpression:alternate',
+  'UnaryExpression:argument',
+  'TemplateLiteral:expressions',
+  'ReturnStatement:argument',
+  'Property:value',
+  'ArrayExpression:elements',
+  'ExpressionStatement:expression',
+  'ExportDefaultDeclaration:declaration',
+  'IfStatement:test',
+  'WhileStatement:test',
+  'DoWhileStatement:test',
+  'ForStatement:test',
+  'SwitchStatement:discriminant',
+  'SwitchCase:test'
+]);
+const VALUE_WRAPPERS = new Set(['ChainExpression', 'TSAsExpression', 'TSNonNullExpression', 'TSSatisfiesExpression']);
 
 type Env = 'browser' | 'server';
 /** The environment a test being truthy, or falsy, proves. */
@@ -740,6 +772,59 @@ export function collectBrowserGlobalRefs(
     visit(n, shadowed);
     writeDepth--;
   };
+  let parents: WeakMap<Node, { parent: Node; key: string }> | undefined;
+  const parentOf = (n: Node) => {
+    if (!parents) {
+      const map = new WeakMap<Node, { parent: Node; key: string }>();
+      const index = (node: Node): void => {
+        for (const key of Object.keys(node)) {
+          if (WALK_IGNORED_KEYS.has(key)) continue;
+          const v = node[key];
+          for (const c of Array.isArray(v) ? v : [v]) {
+            if (c && typeof c === 'object' && typeof c.type === 'string') {
+              map.set(c, { parent: node, key });
+              index(c);
+            }
+          }
+        }
+      };
+      index(program);
+      parents = map;
+    }
+    return parents.get(n);
+  };
+  const onlyReadAsValue = (member: Node): boolean => {
+    let cur = member;
+    let isString = NODE_NAVIGATOR_STRINGS.has(member.property.name);
+    for (;;) {
+      const up = parentOf(cur);
+      if (!up) return false;
+      const { parent: p, key } = up;
+      if (VALUE_WRAPPERS.has(p.type)) {
+        cur = p;
+        continue;
+      }
+      if (p.type === 'MemberExpression' && key === 'object') {
+        const method = !p.computed && p.property?.name;
+        const call = parentOf(p);
+        if (
+          !isString ||
+          call?.parent.type !== 'CallExpression' ||
+          call.key !== 'callee' ||
+          !(STRING_TO_STRING.has(method) || STRING_TO_VALUE.has(method))
+        )
+          return false;
+        cur = call.parent;
+        isString = STRING_TO_STRING.has(method);
+        continue;
+      }
+      if (!VALUE_POSITIONS.has(`${p.type}:${key}`)) return false;
+      if (p.type === 'VariableDeclarator') return p.id?.type === 'Identifier';
+      if (p.type === 'AssignmentExpression') return p.left?.type !== 'ArrayPattern';
+      if (p.type === 'BinaryExpression' && key === 'right') return p.operator !== 'in' && p.operator !== 'instanceof';
+      return true;
+    }
+  };
 
   const visit = (n: Node, shadowed: Set<string>): void => {
     if (!n) return;
@@ -806,7 +891,8 @@ export function collectBrowserGlobalRefs(
           n.object.name === 'navigator' &&
           NODE_NAVIGATOR_MEMBERS.has(n.property?.name) &&
           !bound.has('navigator') &&
-          !scope.has('navigator')
+          !scope.has('navigator') &&
+          onlyReadAsValue(n)
         ) {
           out.push({ name: 'navigator', line: lineOf(source, n.object.start), definedMember: n.property.name });
           return;
