@@ -616,33 +616,16 @@ const NODE_NAVIGATOR_MEMBERS = new Set([
   'userAgent'
 ]);
 const NODE_NAVIGATOR_STRINGS = new Set(['language', 'platform', 'userAgent']);
-// Called on a string member, these return a string (the first set) or a boolean or number, never null.
+// Called on a string, these return a string (the first set) or a boolean or number (the second), never null.
 const STRING_TO_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll']);
 const STRING_TO_VALUE = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf']);
-// Positions that only read a value. Anywhere else (a member, a call, iteration, `in`) the server's value can still throw.
-const VALUE_POSITIONS = new Set([
-  'VariableDeclarator:init',
-  'AssignmentExpression:right',
-  'CallExpression:arguments',
-  'NewExpression:arguments',
-  'BinaryExpression:left',
-  'BinaryExpression:right',
-  'LogicalExpression:left',
-  'LogicalExpression:right',
-  'ConditionalExpression:test',
-  'ConditionalExpression:consequent',
-  'ConditionalExpression:alternate',
-  'UnaryExpression:argument',
-  'TemplateLiteral:expressions',
-  'ReturnStatement:argument',
-  'Property:value',
-  'ArrayExpression:elements',
-  'ExpressionStatement:expression',
-  'ExportDefaultDeclaration:declaration',
+const COMPARISONS = new Set(['===', '!==', '==', '!=', '<', '<=', '>', '>=']);
+const TEST_POSITIONS = new Set([
   'IfStatement:test',
   'WhileStatement:test',
   'DoWhileStatement:test',
   'ForStatement:test',
+  'ConditionalExpression:test',
   'SwitchStatement:discriminant',
   'SwitchCase:test'
 ]);
@@ -765,13 +748,6 @@ export function collectBrowserGlobalRefs(
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
   const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
   for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
-  // Inside a write target nothing is marked as a defined member: a strict module throws on assigning a getter-only member.
-  let writeDepth = 0;
-  const visitWrite = (n: Node, shadowed: Set<string>): void => {
-    writeDepth++;
-    visit(n, shadowed);
-    writeDepth--;
-  };
   let parents: WeakMap<Node, { parent: Node; key: string }> | undefined;
   const parentOf = (n: Node) => {
     if (!parents) {
@@ -793,9 +769,10 @@ export function collectBrowserGlobalRefs(
     }
     return parents.get(n);
   };
-  const onlyReadAsValue = (member: Node): boolean => {
+  // A value stored, returned or passed on can reach code that throws on the server's value (`ua.match(re)[1]`), so only a value used up where it is read is marked.
+  const usedUpWhereRead = (member: Node): boolean => {
+    const isString = NODE_NAVIGATOR_STRINGS.has(member.property.name);
     let cur = member;
-    let isString = NODE_NAVIGATOR_STRINGS.has(member.property.name);
     for (;;) {
       const up = parentOf(cur);
       if (!up) return false;
@@ -804,25 +781,18 @@ export function collectBrowserGlobalRefs(
         cur = p;
         continue;
       }
-      if (p.type === 'MemberExpression' && key === 'object') {
+      if (p.type === 'MemberExpression') {
         const method = !p.computed && p.property?.name;
         const call = parentOf(p);
-        if (
-          !isString ||
-          call?.parent.type !== 'CallExpression' ||
-          call.key !== 'callee' ||
-          !(STRING_TO_STRING.has(method) || STRING_TO_VALUE.has(method))
-        )
-          return false;
+        if (!isString || call?.parent.type !== 'CallExpression' || call.key !== 'callee') return false;
+        if (STRING_TO_VALUE.has(method)) return true;
+        if (!STRING_TO_STRING.has(method)) return false;
         cur = call.parent;
-        isString = STRING_TO_STRING.has(method);
         continue;
       }
-      if (!VALUE_POSITIONS.has(`${p.type}:${key}`)) return false;
-      if (p.type === 'VariableDeclarator') return p.id?.type === 'Identifier';
-      if (p.type === 'AssignmentExpression') return p.left?.type !== 'ArrayPattern';
-      if (p.type === 'BinaryExpression' && key === 'right') return p.operator !== 'in' && p.operator !== 'instanceof';
-      return true;
+      if (p.type === 'BinaryExpression') return COMPARISONS.has(p.operator);
+      if (p.type === 'UnaryExpression') return p.operator === '!';
+      return TEST_POSITIONS.has(`${p.type}:${key}`);
     }
   };
 
@@ -864,35 +834,15 @@ export function collectBrowserGlobalRefs(
         return;
       case 'UnaryExpression':
         if (n.operator === 'typeof' && n.argument?.type === 'Identifier') return; // guard idiom — never throws
-        if (n.operator === 'delete') {
-          visitWrite(n.argument, scope);
-          return;
-        }
         break;
-      case 'AssignmentExpression':
-        visitWrite(n.left, scope);
-        visit(n.right, scope);
-        return;
-      case 'UpdateExpression':
-        visitWrite(n.argument, scope);
-        return;
-      case 'ForInStatement':
-      case 'ForOfStatement':
-        if (n.left?.type === 'VariableDeclaration') break;
-        visitWrite(n.left, scope);
-        visit(n.right, scope);
-        visit(n.body, scope);
-        return;
       case 'MemberExpression':
         if (
-          writeDepth === 0 &&
           !n.computed &&
-          n.object?.type === 'Identifier' &&
-          n.object.name === 'navigator' &&
+          n.object?.name === 'navigator' &&
           NODE_NAVIGATOR_MEMBERS.has(n.property?.name) &&
           !bound.has('navigator') &&
           !scope.has('navigator') &&
-          onlyReadAsValue(n)
+          usedUpWhereRead(n)
         ) {
           out.push({ name: 'navigator', line: lineOf(source, n.object.start), definedMember: n.property.name });
           return;

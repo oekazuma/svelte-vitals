@@ -95,7 +95,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there; a read of a navigator member Node defines, whose value is only read or passed through string methods that never return null, gets the value for the server instead of throwing, so it is a warning. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
+    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there; a read of a navigator member Node defines whose value is used up where it is read (compared, tested, or turned into a boolean or number by a string method) leaves only a boolean or number of the type a browser gets, so it is a warning. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {

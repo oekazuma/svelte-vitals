@@ -785,7 +785,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
     ].join('\n');
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
       { name: 'location', line: 3, inHandler: true },
-      { name: 'navigator', line: 4, inHandler: true, definedMember: 'userAgent' }
+      { name: 'navigator', line: 4, inHandler: true }
     ]);
   });
   it("reads G as guarded right of typeof G === 'undefined' ||, and every global only when G is DOM-only", () => {
@@ -866,30 +866,32 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       '}'
     ].join('\n');
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
-      { name: 'navigator', line: 2, inHandler: true, definedMember: 'language' }
+      { name: 'navigator', line: 2, inHandler: true }
     ]);
   });
 });
 
 describe('parseKitModuleFacts — a read of a navigator member Node defines', () => {
   const refs = (src: string) => facts(src, 'src/routes/+page.ts').browserGlobalRefs;
+  const unmarked = (lines: string[], inHandler = false) =>
+    lines.map((_, i) => ({ name: 'navigator', line: i + 1, inHandler }));
 
   it('marks a read of one of the members Node defines with the member, at the line of navigator', () => {
     const src = [
       "navigator.userAgent.includes('Mac');",
-      'navigator?.language;',
-      'navigator.clipboard;',
-      'navigator;',
-      "navigator['language'];",
-      'navigator',
+      'if (navigator?.language) 1;',
+      '!navigator.clipboard;',
+      '!navigator;',
+      "!navigator['language'];",
+      '!navigator',
       '  .platform;',
-      '(navigator as any).userAgent;',
-      'navigator!.hardwareConcurrency;',
+      '!(navigator as any).userAgent;',
+      '!navigator!.hardwareConcurrency;',
       'export function load() {',
-      '  return { l: navigator.languages, k: navigator.locks };',
+      '  return { l: !navigator.languages, k: !navigator.locks };',
       '}',
-      'navigator[userAgent];',
-      'window.language;'
+      '!navigator[userAgent];',
+      '!window.language;'
     ].join('\n');
     expect(refs(src)).toEqual([
       { name: 'navigator', line: 1, inHandler: false, definedMember: 'userAgent' },
@@ -906,95 +908,112 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       { name: 'window', line: 14, inHandler: false }
     ]);
   });
-  it('does not mark a member that is written, updated, deleted or assigned through a pattern or loop, but marks a read after one', () => {
+  it('marks a read whose value is used up where it is read: compared, tested, negated, or turned into a boolean or number by a string method', () => {
     const src = [
-      "navigator.userAgent = 'x';",
-      'navigator.hardwareConcurrency++;',
-      'delete navigator.language;',
-      "navigator.language ||= 'x';",
-      "({ a: navigator.language } = { a: 'x' });",
-      "[navigator.platform = 'x'] = [];",
-      "for (navigator.userAgent of ['x']);",
-      'for (navigator.userAgent in { x: 1 });',
-      'navigator.language;'
-    ].join('\n');
-    expect(refs(src)).toEqual([
-      ...[1, 2, 3, 4, 5, 6, 7, 8].map((line) => ({ name: 'navigator', line, inHandler: false })),
-      { name: 'navigator', line: 9, inHandler: false, definedMember: 'language' }
-    ]);
-  });
-  it('reads the value of an assignment and the iterable and body of a loop whose target is no declaration', () => {
-    const src = [
-      'let ua, k, n;',
-      'ua = navigator.userAgent;',
-      'for (k of [navigator.languages]) {',
-      '  n = navigator.hardwareConcurrency;',
-      '}',
-      'for (k in window.list) {',
-      '  document.title;',
-      '}'
-    ].join('\n');
-    expect(refs(src)).toEqual([
-      { name: 'navigator', line: 2, inHandler: false, definedMember: 'userAgent' },
-      { name: 'navigator', line: 3, inHandler: false, definedMember: 'languages' },
-      { name: 'navigator', line: 4, inHandler: false, definedMember: 'hardwareConcurrency' },
-      { name: 'window', line: 6, inHandler: false },
-      { name: 'document', line: 7, inHandler: false }
-    ]);
-  });
-  it('marks a read whose value is used as is or only through string methods that never return null', () => {
-    const src = [
-      'const ua = navigator.userAgent;',
-      "if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) ua;",
-      '/Mac/.test(navigator.platform);',
-      'const l = `${navigator.language}`;',
+      "if (navigator.platform.toUpperCase().indexOf('MAC') >= 0) 1;",
+      "navigator.language === 'en';",
+      "'x' !== navigator.userAgent;",
       "export const mac = navigator.userAgent.toLowerCase().includes('mac');",
       "navigator.userAgent.includes?.('Mac');",
       "(navigator.userAgent as string).startsWith('x');",
-      'const o = { n: navigator.hardwareConcurrency, l: [navigator.languages] };'
+      'const many = navigator.hardwareConcurrency > 4;',
+      'const none = !navigator.languages;',
+      "const s = navigator.language ? 'a' : 'b';",
+      "switch (navigator.platform) { case 'x': }",
+      "const t = (navigator.userAgent.trim() as string).endsWith('x');"
     ].join('\n');
     expect(refs(src).map((r) => r.definedMember)).toEqual([
-      'userAgent',
-      'platform',
       'platform',
       'language',
       'userAgent',
       'userAgent',
       'userAgent',
+      'userAgent',
       'hardwareConcurrency',
-      'languages'
+      'languages',
+      'language',
+      'platform',
+      'userAgent'
     ]);
   });
-  it('does not mark a read whose value is dereferenced, called, iterated or tested with in, where the server value can throw', () => {
-    const src = [
+  it('does not mark a read whose value is stored, returned, passed on, dereferenced, called, iterated or tested with in', () => {
+    const lines = [
+      'const ua = navigator.userAgent;',
+      'let a; a = navigator.language;',
+      'f(navigator.platform);',
+      '/Mac/.test(navigator.platform);',
+      '`${navigator.language}`;',
+      "'' + navigator.userAgent;",
+      "navigator.userAgent || '';",
+      '[navigator.languages];',
+      '({ n: navigator.hardwareConcurrency });',
+      'export default navigator.language;',
+      'navigator.userAgent;',
       'navigator.userAgent.match(/Chrome\\/(\\d+)/)[1];',
       'navigator.languages[1].toLowerCase();',
       "navigator.languages.includes('ja');",
       "navigator.locks.request('k', () => {});",
+      "navigator.userAgent.split(' ');",
       "navigator.userAgent.split(' ')[0];",
-      "navigator.userAgent.includes('x').toString();",
+      'navigator.userAgent.match(/x/);',
+      'navigator.userAgent.search(/x/);',
       'navigator.userAgent.length;',
+      'navigator.userAgent.slice().length;',
+      "(navigator.userAgent || '').includes('x');",
       'navigator.hardwareConcurrency.toFixed();',
       'navigator.language();',
       'new navigator.userAgent();',
+      'new navigator.userAgent.slice();',
       'navigator.userAgent`x`;',
+      'f(navigator.userAgent.includes);',
+      'navigator.userAgent[slice]();',
+      "navigator.userAgent[includes]('x');",
+      "new navigator.userAgent.includes('x');",
+      "navigator.userAgent.split(' ').includes('x');",
+      'navigator.userAgent.match(/x/) === null;',
+      "(0, navigator.language) === 'x';",
+      "`${navigator.language}` === 'x';",
+      'typeof navigator.language;',
+      '-navigator.hardwareConcurrency;',
+      "a ? navigator.language : '';",
+      "a ? '' : navigator.language;",
+      'for (navigator.language; ; ) break;',
+      'for (; ; navigator.platform) break;',
       'const s = [...navigator.languages];',
       "const has = 'x' in navigator.userAgent;",
-      'const [first] = navigator.languages;',
-      'for (const c of navigator.userAgent) c;',
-      'new navigator.userAgent.slice();',
-      'f(navigator.userAgent.includes);',
-      'let a; [a] = navigator.languages;',
+      'const i = navigator.userAgent in {};',
       'a instanceof navigator.userAgent;',
-      "navigator.language.includes('x').slice();",
-      'navigator.userAgent[slice]();'
-    ].join('\n');
-    expect(refs(src)).toEqual(
-      Array.from({ length: 21 }, (_, i) => ({ name: 'navigator', line: i + 1, inHandler: false }))
-    );
-    expect(refs('export const load = () => navigator.language;')).toEqual([
-      { name: 'navigator', line: 1, inHandler: true }
+      'const [first] = navigator.languages;',
+      'for (const c of navigator.userAgent) c;'
+    ];
+    expect(refs(lines.join('\n'))).toEqual(unmarked(lines));
+    expect(refs('export const load = () => navigator.language;')).toEqual(unmarked([''], true));
+    expect(refs('export function load() {\n  return navigator.language;\n}')).toEqual([
+      { name: 'navigator', line: 2, inHandler: true }
     ]);
+  });
+  it('marks a read in every position that uses its value up', () => {
+    const src = [
+      "navigator.language === 'x';",
+      "navigator.language !== 'x';",
+      "navigator.language == 'x';",
+      "navigator.language != 'x';",
+      'navigator.hardwareConcurrency < 2;',
+      'navigator.hardwareConcurrency <= 2;',
+      'navigator.hardwareConcurrency > 2;',
+      'navigator.hardwareConcurrency >= 2;',
+      '!navigator.language;',
+      'if (navigator.language) 1;',
+      'while (navigator.language) break;',
+      'do break; while (navigator.language);',
+      'for (; navigator.language; ) break;',
+      'navigator.language ? 1 : 2;',
+      'switch (navigator.language) {',
+      '  case navigator.platform:',
+      '}'
+    ].join('\n');
+    expect(refs(src).filter((r) => !r.definedMember)).toEqual([]);
+    expect(refs(src).map((r) => r.line)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
   });
   it('marks a read through each string method that never returns null, and through each wrapper', () => {
     const methods = ['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll'];
@@ -1003,7 +1022,7 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       ...methods.map((m) => `navigator.platform.${m}().${tests[0]}('x');`),
       ...tests.map((m) => `navigator.language.${m}('x');`),
       "navigator.userAgent!.includes('x');",
-      'navigator.userAgent satisfies string;',
+      "(navigator.userAgent satisfies string) === 'x';",
       "navigator.userAgent['includes']('x');"
     ].join('\n');
     expect(refs(src).map((r) => r.definedMember ?? null)).toEqual([
@@ -1014,45 +1033,49 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       null
     ]);
   });
-  it('marks a read in every position that only reads its value', () => {
+  it('does not mark a member that is written, updated, deleted or assigned through a pattern or loop', () => {
+    const lines = [
+      "navigator.userAgent = 'x';",
+      'navigator.hardwareConcurrency++;',
+      'delete navigator.language;',
+      "navigator.language ||= 'x';",
+      "({ a: navigator.language } = { a: 'x' });",
+      "[navigator.platform = 'x'] = [];",
+      "for (navigator.userAgent of ['x']);",
+      'for (navigator.userAgent in { x: 1 });',
+      "!(navigator.language = 'x');"
+    ];
+    expect(refs(lines.join('\n'))).toEqual(unmarked(lines));
+  });
+  it('marks a read nested in an assignment, an update and a loop', () => {
     const src = [
-      'let a;',
-      'a = navigator.language;',
-      'f(navigator.language);',
-      'new F(navigator.language);',
-      "navigator.language === 'x';",
-      "'x' === navigator.language;",
-      "navigator.language || 'x';",
-      'a || navigator.language;',
-      'navigator.language ? navigator.platform : navigator.userAgent;',
-      '!navigator.language;',
-      '`${navigator.language}`;',
-      'const o = { k: navigator.language };',
-      '[navigator.language];',
-      'export default navigator.language;',
-      'if (navigator.language) a;',
-      'while (navigator.language) break;',
-      'do break; while (navigator.language);',
-      'for (; navigator.language; ) break;',
-      'switch (navigator.language) {',
-      '  case navigator.platform:',
+      'let a, k;',
+      "a = navigator.userAgent === 'x';",
+      "a[navigator.language === 'x' ? 0 : 1]++;",
+      'for (k of [!navigator.languages]) {',
+      '  a = navigator.hardwareConcurrency > 1;',
       '}',
-      'export function load() {',
-      '  return navigator.language;',
+      'for (a[!navigator.platform] in window.list) {',
+      '  document.title;',
       '}'
     ].join('\n');
-    expect(refs(src).filter((r) => !r.definedMember)).toEqual([]);
-    expect(refs(src).map((r) => r.line)).toEqual([
-      2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23
+    expect(refs(src)).toEqual([
+      { name: 'navigator', line: 2, inHandler: false, definedMember: 'userAgent' },
+      { name: 'navigator', line: 3, inHandler: false, definedMember: 'language' },
+      { name: 'navigator', line: 4, inHandler: false, definedMember: 'languages' },
+      { name: 'navigator', line: 5, inHandler: false, definedMember: 'hardwareConcurrency' },
+      { name: 'navigator', line: 7, inHandler: false, definedMember: 'platform' },
+      { name: 'window', line: 7, inHandler: false },
+      { name: 'document', line: 8, inHandler: false }
     ]);
   });
   it('reports no read of a member through a navigator the file binds or a typeof guard covers', () => {
-    expect(refs("const navigator = { userAgent: 'x' };\nexport const a = navigator.userAgent;")).toEqual([]);
-    expect(refs('export function load({ navigator }) {\n  return { l: navigator.language };\n}')).toEqual([]);
-    expect(refs("export const a = typeof navigator === 'undefined' || navigator.userAgent;")).toEqual([]);
+    expect(refs("const navigator = { userAgent: 'x' };\nexport const a = navigator.userAgent === 'x';")).toEqual([]);
+    expect(refs('export function load({ navigator }) {\n  return { l: !navigator.language };\n}')).toEqual([]);
+    expect(refs("export const a = typeof navigator === 'undefined' || !navigator.userAgent;")).toEqual([]);
+    expect(refs("{\n  const navigator = { language: 'x' };\n  !navigator.language;\n}")).toEqual([]);
   });
 });
-
 describe('parseKitModuleFacts — ssrDisabled (seo/ssr-disabled)', () => {
   it('records the declaration line for an inline export const ssr = false', () => {
     const src = 'export const prerender = true;\nexport const ssr = false;';
@@ -2079,7 +2102,7 @@ describe('parseKitModuleFacts — collection edges', () => {
     expect(facts(src, 'src/routes/+server.ts').browserGlobalRefs).toEqual([
       { name: 'window', line: 2, inHandler: true },
       { name: 'document', line: 4, inHandler: false },
-      { name: 'navigator', line: 5, inHandler: false, definedMember: 'language' },
+      { name: 'navigator', line: 5, inHandler: false },
       { name: 'localStorage', line: 7, inHandler: true }
     ]);
   });
