@@ -616,8 +616,8 @@ const NODE_NAVIGATOR_MEMBERS = new Set([
   'userAgent'
 ]);
 const NODE_NAVIGATOR_STRINGS = new Set(['language', 'platform', 'userAgent']);
-// Called on a string, these return a string (the first set) or a boolean or number (the second), never null.
-const STRING_TO_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll']);
+// Called on a string, these return a string (the first set) or a boolean or number (the second), never null; none takes a callback that would see the server's string.
+const STRING_TO_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring']);
 const STRING_TO_VALUE = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf']);
 const COMPARISONS = new Set(['===', '!==', '==', '!=', '<', '<=', '>', '>=']);
 const TEST_POSITIONS = new Set([

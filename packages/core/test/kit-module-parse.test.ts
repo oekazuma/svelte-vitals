@@ -979,6 +979,9 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       "a ? '' : navigator.language;",
       'for (navigator.language; ; ) break;',
       'for (; ; navigator.platform) break;',
+      "navigator.userAgent.replace(/x/, (m) => m).includes('x');",
+      "navigator.language.replaceAll('a', 'b').includes('x');",
+      'navigator.hardwareConcurrency.includes(1);',
       'const s = [...navigator.languages];',
       "const has = 'x' in navigator.userAgent;",
       'const i = navigator.userAgent in {};',
@@ -1016,7 +1019,7 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
     expect(refs(src).map((r) => r.line)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
   });
   it('marks a read through each string method that never returns null, and through each wrapper', () => {
-    const methods = ['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring', 'replace', 'replaceAll'];
+    const methods = ['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring'];
     const tests = ['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf'];
     const src = [
       ...methods.map((m) => `navigator.platform.${m}().${tests[0]}('x');`),
@@ -1043,7 +1046,8 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
       "[navigator.platform = 'x'] = [];",
       "for (navigator.userAgent of ['x']);",
       'for (navigator.userAgent in { x: 1 });',
-      "!(navigator.language = 'x');"
+      "!(navigator.language = 'x');",
+      "[navigator.language] = ['x'];"
     ];
     expect(refs(lines.join('\n'))).toEqual(unmarked(lines));
   });

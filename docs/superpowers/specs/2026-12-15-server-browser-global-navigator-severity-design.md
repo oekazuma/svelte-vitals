@@ -21,7 +21,7 @@ being proven to crash) only where nothing of the server's string is left to thro
   value is used up where it is read: compared (`===`, `!==`, `==`, `!=`, `<`, `<=`, `>`, `>=`),
   negated with `!`, or tested (`if`, `while`, `do`, `for`, a ternary's test, `switch` and `case`).
   The string members `language`, `platform` and `userAgent` may also pass through `toLowerCase`,
-  `toUpperCase`, `trim`, `slice`, `substring`, `replace` or `replaceAll`, and are used up by
+  `toUpperCase`, `trim`, `slice` or `substring`, and are used up by
   `includes`, `startsWith`, `endsWith`, `indexOf` or `lastIndexOf`, which turn the string into a
   boolean or a number.
 - A read whose value is stored, returned, passed on, dereferenced any other way, called, iterated or
