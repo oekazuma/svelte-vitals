@@ -1,4 +1,4 @@
-# server-browser-global: a read of a navigator member Node defines is a warning
+# server-browser-global: a used-up read of a navigator member Node defines is a warning
 
 ## Intent
 
@@ -8,9 +8,10 @@ reports every listed browser global read in server-executed code as `critical`, 
 `navigator` member that Node defines does not throw. Node 24, the published `engines` floor
 (`>=24.16.0`), defines `navigator` with `hardwareConcurrency`, `language`, `languages`, `locks`,
 `platform` and `userAgent`, and a module-scope `navigator.language` builds and the page answers 200
-on SvelteKit 2 and 3. The read still yields the server's value rather than the visitor's, so it
-stays reported, at `warning`: the tier `correctness/instance-browser-global` already uses for code
-that misbehaves on the server without being proven to crash.
+on SvelteKit 2 and 3. The read still yields the server's value rather than the visitor's, and code
+that goes on to use that value can throw, so a read stays reported, and drops to `warning` (the tier
+`correctness/instance-browser-global` already uses for code that misbehaves on the server without
+being proven to crash) only where nothing of the server's string is left to throw later.
 
 ## Goals
 
