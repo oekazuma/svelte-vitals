@@ -1760,6 +1760,16 @@
     "basis": "read: src/lib/components/canvas/gpu/CoreFrames.svelte:644 $effect(() => () => crashes.stop()): body only returns a cleanup; reads nothing, runs once like onDestroy"
   },
   {
+    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/canvas/CanvasMenu.svelte:61::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: CanvasMenu.svelte:59-61 `typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)` at instance top level; it runs during SSR, where Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
+    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/canvas/CanvasShortcutHelp.svelte:7::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: CanvasShortcutHelp.svelte:7 `typeof navigator !== 'undefined' && MAC.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl'` at instance top level; it runs during SSR, where Node's platform gives 'Ctrl' on a Linux server (the fallback's value) and '⌘' only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
     "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/canvas/gpu/CoreFrames.svelte:86::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/canvas/gpu/CoreFrames.svelte:86 navigator.userAgent at instance top level (structurally true), but its only render site is GpuFlow, rendered under p/[projectId] (+layout.ts ssr = false) and on s/[token] only after an onMount import() (:23-24); never runs on the server"
@@ -1768,6 +1778,11 @@
     "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/lib/components/motion/TrackPanel.svelte:30::location is accessed during component initialisation — during SSR this runs on the server, where location is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/motion/TrackPanel.svelte:30 location.href in a $derived (structurally true), but its only render site is FrameTimeline inside GpuFlow, rendered under p/[projectId] (ssr = false) and on s/[token] only after an onMount import(); never runs on the server"
+  },
+  {
+    "key": "andreabuttarelli/feega::correctness/instance-browser-global::src/routes/render/[token]/+page.svelte:58::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: render/[token]/+page.svelte:58 `$derived(file !== null && typeof navigator !== 'undefined' && Boolean(navigator.canShare?.(…)))`; file starts null (:52), so the navigator read never runs during SSR, and Node's navigator has no canShare anyway; structurally reachable, as the rule documents"
   },
   {
     "key": "andreabuttarelli/feega::correctness/prop-mutation::src/lib/components/canvas/FrameDialogs.svelte:159::Prop \"session\" is mutated, but it is not declared $bindable",

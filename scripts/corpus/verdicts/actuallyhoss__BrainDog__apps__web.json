@@ -3115,6 +3115,11 @@
     "basis": "read: src/lib/ui/MentionPicker.svelte:110 `field.value = `${before}${said}${after.replace(/^ `: the field prop is an HTMLInputElement | HTMLTextAreaElement (:23-26), and writing field.value is an intended DOM side effect, not state (ledger DOM-element convention)"
   },
   {
+    "key": "actuallyhoss/BrainDog:apps/web::correctness/server-browser-global::src/lib/ui/Kbd.svelte:36::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: Kbd.svelte:34-36 `typeof navigator !== 'undefined' && /mac|…/i.test(… navigator.platform || '')` in <script module> (:11); SSR is off app-wide (src/routes/+layout.ts ssr = false, no other ssr export; hooks.ts only reroutes through lib/at.ts), as the comment at :31-32 says, so it never runs on the server"
+  },
+  {
     "key": "actuallyhoss/BrainDog:apps/web::correctness/unmutated-state::src/routes/signup/Signup.svelte:442::$state \"field\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/signup/Signup.svelte:442 field = $state<HTMLTextAreaElement | undefined>(undefined) (:442) is never assigned, bound or passed (the file has no bind:this={field}); it is only read (field.scrollTop, :632) and called through (field?.focus(), setSelectionRange, :863-864, :1017)"

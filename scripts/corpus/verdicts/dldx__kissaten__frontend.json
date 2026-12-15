@@ -910,6 +910,16 @@
     "basis": "read: src/lib/components/tasting/BeanSearchCombobox.svelte:72 window.innerWidth is read inside a lazy $derived, only after open || !!pageState.state?.searchOpenId; open starts false (60) and page.state is always empty during SSR, so the server short-circuits before the window read; claim structurally true (ledger history?.state convention)"
   },
   {
+    "key": "dldx/kissaten:frontend::correctness/instance-browser-global::src/routes/(main)/+error.svelte:21::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "tp",
+    "basis": "read: (main)/+error.svelte:20-22 `let isOffline = $state(typeof navigator !== \"undefined\" && !navigator.onLine)` at instance top level; no ssr export in the app, so the error page renders on the server, where Node's navigator has no onLine, isOffline is true, and offlineish (:43) renders \"You're offline\" (:54-59) into the SSR HTML of every server-side error"
+  },
+  {
+    "key": "dldx/kissaten:frontend::correctness/instance-browser-global::src/routes/+error.svelte:19::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "tp",
+    "basis": "read: +error.svelte:18-20 `let isOffline = $state(typeof navigator !== \"undefined\" && !navigator.onLine)` at instance top level; no ssr export in the app, so the root error page renders on the server, where Node's navigator has no onLine, isOffline is true, and offlineish (:39) renders \"You're offline\" (:54-56) into the SSR HTML of every server-side error outside (main)"
+  },
+  {
     "key": "dldx/kissaten:frontend::correctness/prop-mutation::src/lib/components/infinite-scroll/InfiniteLoader.svelte:110::Prop \"loaderState\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/infinite-scroll/InfiniteLoader.svelte:110 loaderState.status = ...; loaderState is a LoaderState class instance (search/+page.svelte:82 new LoaderState()) whose status is a $state field (loaderState.svelte.ts:10), so the write is reactive; the docs' class-instance limitation"
@@ -928,6 +938,16 @@
     "key": "dldx/kissaten:frontend::correctness/prop-mutation::src/lib/components/infinite-scroll/InfiniteLoader.svelte:160::Prop \"loaderState\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/infinite-scroll/InfiniteLoader.svelte:160 loaderState.mounted = true on a LoaderState class instance ($state field, loaderState.svelte.ts:11); reactive by design, the docs' class-instance limitation"
+  },
+  {
+    "key": "dldx/kissaten:frontend::correctness/server-browser-global::src/routes/(main)/roasters/[roaster_name]/[bean_name]/+page.ts:51::navigator is accessed in a load/handler — it runs on the server during SSR, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: +page.ts:49-51 in load's catch, `e instanceof OfflineError || (typeof navigator !== \"undefined\" && !navigator.onLine)`; the universal load runs on the server (no ssr export), where Node's navigator has no onLine, so isOffline is true and getBeanSnapshot runs, but it returns undefined without a browser DB (apiCache.ts:354), so the load ends in the same 404 the fallback path gives; not demonstrably a defect"
+  },
+  {
+    "key": "dldx/kissaten:frontend::correctness/server-browser-global::src/routes/(main)/varietals/[slug]/+page.ts:46::navigator is accessed in a load/handler — it runs on the server during SSR, where navigator is missing or behaves differently",
+    "verdict": "tp",
+    "basis": "read: +page.ts:44-46 in load's catch, `isOfflineError(error) || (typeof navigator !== 'undefined' && !navigator.onLine)`; the universal load runs on the server (no ssr export), where Node's navigator has no onLine, so any server-side API failure returns offline: true, logs a warning instead of the error (:48-53), and the page renders \"Not Available Offline\" (+page.svelte:396) instead of \"Varietal Not Found\""
   },
   {
     "key": "dldx/kissaten:frontend::correctness/unmutated-state::src/lib/components/flavours/Painting.svelte:12::$state \"tensorPassEnabled\" is never mutated — use const (or $state.raw if you only reassign it)",

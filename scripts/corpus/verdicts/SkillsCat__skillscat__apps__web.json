@@ -1433,5 +1433,15 @@
     "key": "SkillsCat/skillscat:apps/web::seo/single-h1::src/routes/user/+layout.svelte:74::Missing <h#>",
     "verdict": "tp",
     "basis": "read: /user renders user/+layout.svelte (sidebar <h2> at :74, no <h1>) and user/+page.svelte (a loading <p>, then onMount goto('/user/skills')); no <h1> in the chain or its imports, and the inline SVG icons are not headings; a client-redirect stub, labelled like the ledger's other ones (tp)"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/instance-browser-global::src/lib/components/dialog/InstallDialog.svelte:68::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: InstallDialog.svelte:66-69 `typeof navigator !== 'undefined' && /Android|webOS|iPhone|…/i.test(navigator.userAgent)`; on the server the test passes and the regex runs against Node's userAgent (`Node.js/24`), which matches none of the names, so isMobile is false there, the value the fallback gives; not demonstrably a defect"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/instance-browser-global::src/routes/skills/[owner]/[...name]/+page.svelte:180::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: +page.svelte:179-181 `typeof navigator !== 'undefined' && typeof navigator.share === 'function'`; Node's navigator has no share, so the server gets false, the value the fallback gives; not demonstrably a defect"
   }
 ]

@@ -945,6 +945,11 @@
     "basis": "read: FormularioServico.svelte:581 `() => (presenca.capturandoAssinatura = true),` writes presenca.capturandoAssinatura, where presenca is the usePresencaGise() object whose capturandoAssinatura is a get/set accessor over $state (usePresencaGise.svelte.ts:55, 427-431); a reactive setter call, the docs' class-instance limitation"
   },
   {
+    "key": "julioborgesigt/escalas::correctness/server-browser-global::src/lib/composables/useMobile.svelte.ts:45::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: useMobile.svelte.ts:43-45 module-scope `typeof navigator !== 'undefined' && /Android|webOS|iPhone|…/i.test(navigator.userAgent)`; on the server Node's userAgent (`Node.js/24`) matches none, so UA_MOBILE is false, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "julioborgesigt/escalas::performance/image-loading-hint::src/routes/aceitar-termo/+page.svelte:33::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "script-verified: <img> has no loading attribute, no spread; read: Ceará coat of arms at the top of the card header (aceitar-termo:33) - above the fold, where the docs keep the image eager"

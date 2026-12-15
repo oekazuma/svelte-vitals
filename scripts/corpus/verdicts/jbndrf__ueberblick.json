@@ -2803,5 +2803,10 @@
     "key": "jbndrf/ueberblick::seo/single-h1::/map::Missing <h#>",
     "verdict": "tp",
     "basis": "own import walk of (participant)/map/+page.svelte + (participant)/+layout.svelte + root layout finds no <h1>/svelte:element heading (consent-modal.svelte's <h1> is not mounted on /map); npm leaflet/bits-ui/vaul-svelte render none"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/server-browser-global::src/lib/participant-state/network.svelte.ts:15::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: network.svelte.ts:15 module-scope `online: typeof navigator !== 'undefined' ? navigator.onLine : true`; the module is imported during SSR ((participant)/+layout.svelte:12), so online is undefined on the server, but its only reader is SettingsSheet.svelte:128 (reachable), rendered at :319 inside the sheet bound to settingsSheetOpen (map/+page.svelte:2043-2044), which is closed during SSR"
   }
 ]

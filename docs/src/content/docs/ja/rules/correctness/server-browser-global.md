@@ -14,7 +14,7 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 検出対象外:
 
-- `$app/environment`（SvelteKit 3 では `$app/env`）の `browser`（エイリアス込み）や、`typeof window !== 'undefined'`、`typeof matchMedia === 'function'` のような `typeof` チェックでガードされたコード（early-return ガードを含む）。`typeof G === 'undefined' ||` の右辺では、`G` 自身だけをガード済みとみなします（`typeof localStorage === 'undefined' || localStorage.getItem('t')`）。サーバーでも `G` が定義されている場合があるためです。`G` が `window` か `document` なら右辺全体をガード済みとみなします。
+- `$app/environment`（SvelteKit 3 では `$app/env`）の `browser`（エイリアス込み）や、`typeof window !== 'undefined'`、`typeof matchMedia === 'function'` のような `typeof` チェックでガードされたコード（early-return ガードを含む）。ただし `navigator` と `sessionStorage` への `typeof` チェックはガードとみなしません。Node は `navigator` を（バージョン 25 からは `sessionStorage` も）定義しているので、ガードした先のコードもサーバーで実行されるためです。それ以外の `G` について、`typeof G === 'undefined' ||` の右辺では `G` 自身だけをガード済みとみなします（`typeof localStorage === 'undefined' || localStorage.getItem('t')`）。サーバーでも `G` が定義されている場合があるためです。`G` が `window` か `document` なら右辺全体をガード済みとみなします。
 - `onMount`/`$effect`/通常の関数内。モジュール評価時には実行されません。
 - 裸の `typeof window`（throw しない）。
 - 自分で import/宣言した名前（`const document = …`）。コンポーネントのテンプレートのトップレベルで宣言した snippet（`{#snippet history()}`）も含みます。ただし `<script module>` から読む場合は、`<script>` の import 以外もストアも読まない snippet に限ります。コンパイラがモジュールスコープへ移すのはこの種類だけです。

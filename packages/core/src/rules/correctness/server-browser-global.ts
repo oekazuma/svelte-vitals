@@ -10,7 +10,7 @@ const ID = 'correctness/server-browser-global';
 const DOCS_URL = docsUrlFor(ID);
 const LABEL = 'Server-safe module code';
 const RECOMMENDATION =
-  'Move browser-only code into onMount or $effect (they never run on the server), or guard it with browser from $app/environment ($app/env in SvelteKit 3) or a typeof check.';
+  'Move browser-only code into onMount or $effect (they never run on the server), or guard it with browser from $app/environment ($app/env in SvelteKit 3). A typeof check also works, except on navigator or sessionStorage, which Node defines.';
 
 const HOOKS_RE = /(^|\/)hooks\.server\.(ts|js)$/;
 

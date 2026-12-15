@@ -125,6 +125,11 @@
     "basis": "read: src/routes/(app)/+page.svelte:744 '{#each curated as song, slot (slot)}' keyed by its index binding; fixed-length slot arrays (artistSongs = $state(Array(6).fill(null)), curated = Array(30).fill(null)), where the slot index is the identity and entries are replaced per slot; positional slots"
   },
   {
+    "key": "t1stm/musicrain:Frontend::correctness/instance-browser-global::src/components/friends/InviteGate.svelte:26::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: InviteGate.svelte:26 `typeof navigator !== 'undefined' && 'share' in navigator` at instance top level; Node's navigator has no share, so canShare is false on the server, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "t1stm/musicrain:Frontend::performance/image-dimensions::src/routes/(app)/+page.svelte:413::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width and/or height, no spread; read: own class aspect-square w-full max-w-32 sm:max-w-44 lg:max-w-60 inside the sm:grid-cols-[11rem_1fr] hero grid - width plus aspect-ratio reserve the box"

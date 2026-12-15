@@ -1491,6 +1491,27 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
     const src = "const bad = typeof matchMedia !== 'function' && matchMedia('(x)').matches;";
     expect(refs(src).map((r) => r.name)).toEqual(['matchMedia']);
   });
+  it('does not read a typeof test on navigator or sessionStorage as a browser guard', () => {
+    const src = [
+      "export const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';",
+      "if (typeof sessionStorage === 'object') sessionStorage.getItem('k');",
+      "const hasNav = typeof navigator !== 'undefined';",
+      'if (hasNav) window.scrollTo(0, 0);',
+      "const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('k') : null;"
+    ].join('\n');
+    expect(refs(src).map((r) => [r.name, r.line])).toEqual([
+      ['navigator', 1],
+      ['sessionStorage', 2],
+      ['window', 4]
+    ]);
+    expect(
+      parseComponentFacts(`<script>${src}</script>`, 'C.svelte').browserGlobalRefs?.map((r) => [r.name, r.context])
+    ).toEqual([
+      ['navigator', 'instance'],
+      ['sessionStorage', 'instance'],
+      ['window', 'instance']
+    ]);
+  });
   it('does not flag reads inside functions, onMount, or $effect', () => {
     const src = [
       "import { onMount } from 'svelte';",

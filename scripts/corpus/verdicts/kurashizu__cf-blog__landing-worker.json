@@ -540,9 +540,29 @@
     "basis": "read: landing-worker/src/lib/components/chrome/ThemeBackgroundVideo.svelte:59 mounted = true, the mount-flag idiom the docs list as a known limitation (comment :53-57: deliberately client-only, the server can't know the theme)"
   },
   {
+    "key": "kurashizu/cf-blog:landing-worker::correctness/instance-browser-global::src/lib/components/chrome/ThemeBackgroundVideo.svelte:29::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: ThemeBackgroundVideo.svelte:27-30 `typeof navigator !== 'undefined' && /safari/i.test(navigator.userAgent) && …` at instance top level; on the server the userAgent (`Cloudflare-Workers` on Workers, `Node.js/24` on Node) does not match, so isSafari is false, the fallback's value; not demonstrably a defect"
+  },
+  {
+    "key": "kurashizu/cf-blog:landing-worker::correctness/instance-browser-global::src/lib/components/chrome/ThemeBackgroundVideo.svelte:30::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: ThemeBackgroundVideo.svelte:30 the second userAgent test runs only after `/safari/i.test(navigator.userAgent)` (:29) passes, which it never does on a server, so this read never runs during SSR; structurally reachable, as the rule documents"
+  },
+  {
     "key": "kurashizu/cf-blog:landing-worker::correctness/instance-browser-global::src/lib/components/utilities/GpuTest.svelte:356::document is accessed during component initialisation — during SSR this runs on the server, where document is not defined",
     "verdict": "design",
     "basis": "read: landing-worker/src/lib/components/utilities/GpuTest.svelte:356 document.addEventListener at instance top level (structurally true, root +layout.ts ssr = true), but its only render site is UtilitiesView.svelte:213 {:else if activeTool === 'gpu'}, where activeTool = $state('keyboard') (:98) changes only in the click handler select() (:100-102), so it never renders during SSR (ledger user-toggled render-site convention)"
+  },
+  {
+    "key": "kurashizu/cf-blog:landing-worker::correctness/instance-browser-global::src/lib/components/utilities/MidiMonitor.svelte:11::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: MidiMonitor.svelte:11 `typeof navigator !== 'undefined' && !!navigator.requestMIDIAccess`; no server runtime defines requestMIDIAccess, so supported is false there, the fallback's value; not demonstrably a defect"
+  },
+  {
+    "key": "kurashizu/cf-blog:landing-worker::correctness/instance-browser-global::src/lib/components/utilities/UsbHidTest.svelte:84::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: UsbHidTest.svelte:82-85 `typeof navigator !== 'undefined' ? (navigator as …) : undefined`; on the server nav is the runtime's navigator rather than undefined, but it has no usb, hid or serial, the members the component reads (:87-89), so they are undefined as with the fallback; not demonstrably a defect"
   },
   {
     "key": "kurashizu/cf-blog:landing-worker::performance/state-raw::src/lib/components/chatbot/ChatbotView.svelte:139::\"fileProgress\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",

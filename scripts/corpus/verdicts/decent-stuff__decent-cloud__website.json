@@ -1025,6 +1025,16 @@
     "basis": "read: src/lib/components/RentalRequestDialog.svelte:137 the effect only sets selectedOperatingSystem = availableOperatingSystems[0] ($derived, :126); the other write is the OS select (primitive), the writable-$derived override pattern (svelte ^5.41.0)"
   },
   {
+    "key": "decent-stuff/decent-cloud:website::correctness/instance-browser-global::src/routes/dashboard/rentals/+page.svelte:55::sessionStorage is accessed during component initialisation — during SSR this runs on the server, where sessionStorage is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: rentals/+page.svelte:54-56 `typeof sessionStorage !== 'undefined' && sessionStorage.getItem('pending_guidance_dismissed') === '1'` at instance top level; on Node 25+ the read runs during SSR against the process-wide sessionStorage, but the key is only written in a click handler (:595), so the server gets null and false, the fallback's value; not demonstrably a defect"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/instance-browser-global::src/routes/dashboard/rentals/[contract_id]/+page.svelte:152::sessionStorage is accessed during component initialisation — during SSR this runs on the server, where sessionStorage is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: [contract_id]/+page.svelte:151-153 `typeof sessionStorage !== 'undefined' && sessionStorage.getItem(WELCOME_BANNER_KEY) === '1'` at instance top level; on Node 25+ the read runs during SSR against the process-wide sessionStorage, where the key is only written in dismissWelcomeBanner (:154-158), so the result is false, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "decent-stuff/decent-cloud:website::correctness/unmutated-state::src/lib/components/RentalRequestDialog.svelte:108::$state \"sshKeyError\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/RentalRequestDialog.svelte:108 sshKeyError = $state(null) is declared and never mentioned again; never written or escaped"

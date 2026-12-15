@@ -14853,5 +14853,10 @@
     "key": "intuitem/ciso-assistant-community:frontend::seo/heading-level-skip::src/routes/(app)/(internal)/quantitative-risk-studies/[id=uuid]/+page.svelte:268::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "predecessor DetailView.svelte:574 <h3> sits in {#each data.data?.sync_mappings} (:572), which only IntegrationLinkSerializerMixin serializers populate (backend/core/serializers.py:689); backend/crq/serializers.py never does, and the (app) layout's title is a <div> -> on this crq detail route the widget <h5> has no rendered predecessor (the other page <h3> is the exclusive arm), no skip"
+  },
+  {
+    "key": "intuitem/ciso-assistant-community:frontend::correctness/instance-browser-global::src/lib/components/FrameworkBuilder/KeyboardHelp.svelte:15::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: KeyboardHelp.svelte:15 `typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)` at instance top level; it runs during SSR, where Node's platform is `Linux …` on a Linux server (false, the fallback's value) and `MacIntel` only on a macOS server; not demonstrably a defect in a production deployment"
   }
 ]

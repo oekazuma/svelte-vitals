@@ -1195,6 +1195,11 @@
     "basis": "read: src/routes/admin/webhooks/+page.svelte:234 '{#each knownEvents as event}' has no key and is not an exempt shape; runtime data (load/API records, props, $state/$derived of fetched or user-edited data): items can be inserted, removed or reordered"
   },
   {
+    "key": "qfiber/hybridsocial:frontend::correctness/instance-browser-global::src/lib/components/dm/MessageInput.svelte:145::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: MessageInput.svelte:143-146 `typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && …`; Node's navigator has no mediaDevices, so the server gets false, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "qfiber/hybridsocial:frontend::correctness/prop-mutation::src/lib/components/post/PostCard.svelte:458::Prop \"post\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: PostCard.svelte:458 post.<field> = updated.<field> after an edit writes a field of the non-bindable post prop; callers (FeedList.svelte:324, ThreadedReplies.svelte:94, post/[id]/+page.svelte:146) pass post objects owned by their lists, so the edit mutates the parent's data without $bindable (an ownership violation, or not reactive when the parent's list is not a proxy)"
