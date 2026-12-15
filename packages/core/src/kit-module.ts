@@ -42,6 +42,8 @@ export interface KitModuleFacts {
     line: number;
     inHandler: boolean;
     inInit?: true;
+    /** Set on a read of a `navigator` member Node defines, e.g. 'userAgent': it yields the server's value rather than throwing. */
+    definedMember?: string;
   }[];
   /** Root-relative `redirect()` literals in this Kit module (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];

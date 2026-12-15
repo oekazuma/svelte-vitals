@@ -3,7 +3,7 @@ title: correctness/server-browser-global · Browser global in server module code
 description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail or behave differently on the server.
 ---
 
-**Severity:** critical · **Category:** correctness
+**Severity:** critical, or warning for a read of a `navigator` member Node defines (see below) · **Category:** correctness
 
 ## What it checks
 
@@ -35,6 +35,8 @@ Server files (`+page.server.ts`, `+server.ts`, `hooks.server.ts`) and runes modu
 - A read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting. It fails the build of an app that prerenders a page.
 
 Node does define `navigator` and, in recent versions, `localStorage` and `sessionStorage`, but not as a browser does: `navigator` describes the server, and `sessionStorage` is one in-memory store per process (and per worker thread), so visitors share it. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
+
+A read of a `navigator` member that Node 24 defines (`hardwareConcurrency`, `language`, `languages`, `locks`, `platform` or `userAgent`) does not throw, so it is reported as a warning: it returns the value for the server, not for the visitor. Any other use of `navigator` stays critical: a member Node lacks, such as `clipboard`, which is `undefined` there and throws when used; a computed member; and an assignment to a member, which throws in a module.
 
 ## How to fix
 

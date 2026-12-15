@@ -606,6 +606,16 @@ export function collectDerivedGuardBindings(program: Node, guards: Set<string>):
 // Node defines `navigator`, and from 25 `localStorage`/`sessionStorage`, so `typeof` on those proves nothing.
 export const DOM_ONLY_GLOBALS = new Set(['window', 'document']);
 
+// The members Node 24, the published engines floor, defines on `navigator`: reading one yields the server's value instead of throwing.
+const NODE_NAVIGATOR_MEMBERS = new Set([
+  'hardwareConcurrency',
+  'language',
+  'languages',
+  'locks',
+  'platform',
+  'userAgent'
+]);
+
 type Env = 'browser' | 'server';
 /** The environment a test being truthy, or falsy, proves. */
 type Implies = { truthy?: Env; falsy?: Env };
@@ -718,11 +728,18 @@ export function collectBrowserGlobalRefs(
   program: Node,
   source: string,
   extra?: { guards?: Set<string>; bound?: Set<string> }
-): { name: string; line: number }[] {
-  const out: { name: string; line: number }[] = [];
+): { name: string; line: number; definedMember?: string }[] {
+  const out: { name: string; line: number; definedMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
   const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
   for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
+  // Inside a write target nothing is marked as a defined member: a strict module throws on assigning a getter-only member.
+  let writeDepth = 0;
+  const visitWrite = (n: Node, shadowed: Set<string>): void => {
+    writeDepth++;
+    visit(n, shadowed);
+    writeDepth--;
+  };
 
   const visit = (n: Node, shadowed: Set<string>): void => {
     if (!n) return;
@@ -762,8 +779,38 @@ export function collectBrowserGlobalRefs(
         return;
       case 'UnaryExpression':
         if (n.operator === 'typeof' && n.argument?.type === 'Identifier') return; // guard idiom — never throws
+        if (n.operator === 'delete') {
+          visitWrite(n.argument, scope);
+          return;
+        }
         break;
+      case 'AssignmentExpression':
+        visitWrite(n.left, scope);
+        visit(n.right, scope);
+        return;
+      case 'UpdateExpression':
+        visitWrite(n.argument, scope);
+        return;
+      case 'ForInStatement':
+      case 'ForOfStatement':
+        if (n.left?.type === 'VariableDeclaration') break;
+        visitWrite(n.left, scope);
+        visit(n.right, scope);
+        visit(n.body, scope);
+        return;
       case 'MemberExpression':
+        if (
+          writeDepth === 0 &&
+          !n.computed &&
+          n.object?.type === 'Identifier' &&
+          n.object.name === 'navigator' &&
+          NODE_NAVIGATOR_MEMBERS.has(n.property?.name) &&
+          !bound.has('navigator') &&
+          !scope.has('navigator')
+        ) {
+          out.push({ name: 'navigator', line: lineOf(source, n.object.start), definedMember: n.property.name });
+          return;
+        }
         visit(n.object, scope);
         if (n.computed) visit(n.property, scope);
         return;

@@ -3,7 +3,7 @@ title: correctness/server-browser-global · サーバー実行モジュールコ
 description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗するか、ブラウザと異なる動きをします。
 ---
 
-**重大度:** critical · **カテゴリ:** correctness
+**重大度:** critical（Node が定義する `navigator` のメンバーの読み取りは warning。後述） · **カテゴリ:** correctness
 
 ## チェック内容
 
@@ -35,6 +35,8 @@ description: サーバーで実行されるコード（モジュールスコー�
 - `hooks.server.ts` のトップレベルや `init` フック内での読み取りは、本番サーバーの起動を止めます。ページをプリレンダリングするアプリでは、ビルドも失敗します。
 
 Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス（worker スレッドではスレッド）ごとに 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
+
+Node 24 が定義する `navigator` のメンバー（`hardwareConcurrency`、`language`、`languages`、`locks`、`platform`、`userAgent`）の読み取りは例外を投げないので、warning として報告します。返るのは訪問者の値ではなく、サーバーの値です。それ以外の `navigator` の使い方は critical のままです。Node にないメンバー（`clipboard` など。Node では `undefined` なので、使うと例外になります）、計算プロパティでのアクセス、メンバーへの代入（モジュールでは例外になります）がこれにあたります。
 
 ## 修正方法
 

@@ -785,7 +785,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
     ].join('\n');
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
       { name: 'location', line: 3, inHandler: true },
-      { name: 'navigator', line: 4, inHandler: true }
+      { name: 'navigator', line: 4, inHandler: true, definedMember: 'userAgent' }
     ]);
   });
   it("reads G as guarded right of typeof G === 'undefined' ||, and every global only when G is DOM-only", () => {
@@ -866,8 +866,67 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       '}'
     ].join('\n');
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
-      { name: 'navigator', line: 2, inHandler: true }
+      { name: 'navigator', line: 2, inHandler: true, definedMember: 'language' }
     ]);
+  });
+});
+
+describe('parseKitModuleFacts — a read of a navigator member Node defines', () => {
+  const refs = (src: string) => facts(src, 'src/routes/+page.ts').browserGlobalRefs;
+
+  it('marks a read of one of the members Node defines with the member, at the line of navigator', () => {
+    const src = [
+      "navigator.userAgent.includes('Mac');",
+      'navigator?.language;',
+      'navigator.clipboard;',
+      'navigator;',
+      "navigator['language'];",
+      'navigator',
+      '  .platform;',
+      '(navigator as any).userAgent;',
+      'navigator!.hardwareConcurrency;',
+      'export function load() {',
+      '  return { l: navigator.languages, k: navigator.locks };',
+      '}',
+      'navigator[userAgent];',
+      'window.language;'
+    ].join('\n');
+    expect(refs(src)).toEqual([
+      { name: 'navigator', line: 1, inHandler: false, definedMember: 'userAgent' },
+      { name: 'navigator', line: 2, inHandler: false, definedMember: 'language' },
+      { name: 'navigator', line: 3, inHandler: false },
+      { name: 'navigator', line: 4, inHandler: false },
+      { name: 'navigator', line: 5, inHandler: false },
+      { name: 'navigator', line: 6, inHandler: false, definedMember: 'platform' },
+      { name: 'navigator', line: 8, inHandler: false },
+      { name: 'navigator', line: 9, inHandler: false },
+      { name: 'navigator', line: 11, inHandler: true, definedMember: 'languages' },
+      { name: 'navigator', line: 11, inHandler: true, definedMember: 'locks' },
+      { name: 'navigator', line: 13, inHandler: false },
+      { name: 'window', line: 14, inHandler: false }
+    ]);
+  });
+  it('does not mark a member that is written, updated, deleted or assigned through a pattern or loop, but marks a read after one', () => {
+    const src = [
+      "navigator.userAgent = 'x';",
+      'navigator.hardwareConcurrency++;',
+      'delete navigator.language;',
+      "navigator.language ||= 'x';",
+      "({ a: navigator.language } = { a: 'x' });",
+      "[navigator.platform = 'x'] = [];",
+      "for (navigator.userAgent of ['x']);",
+      'for (navigator.userAgent in { x: 1 });',
+      'navigator.language;'
+    ].join('\n');
+    expect(refs(src)).toEqual([
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((line) => ({ name: 'navigator', line, inHandler: false })),
+      { name: 'navigator', line: 9, inHandler: false, definedMember: 'language' }
+    ]);
+  });
+  it('reports no read of a member through a navigator the file binds or a typeof guard covers', () => {
+    expect(refs("const navigator = { userAgent: 'x' };\nexport const a = navigator.userAgent;")).toEqual([]);
+    expect(refs('export function load({ navigator }) {\n  return { l: navigator.language };\n}')).toEqual([]);
+    expect(refs("export const a = typeof navigator === 'undefined' || navigator.userAgent;")).toEqual([]);
   });
 });
 
@@ -1897,7 +1956,7 @@ describe('parseKitModuleFacts — collection edges', () => {
     expect(facts(src, 'src/routes/+server.ts').browserGlobalRefs).toEqual([
       { name: 'window', line: 2, inHandler: true },
       { name: 'document', line: 4, inHandler: false },
-      { name: 'navigator', line: 5, inHandler: false },
+      { name: 'navigator', line: 5, inHandler: false, definedMember: 'language' },
       { name: 'localStorage', line: 7, inHandler: true }
     ]);
   });
