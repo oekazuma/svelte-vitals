@@ -421,22 +421,39 @@ function pageChunkTokens(program: Node): string[] {
   return [...out];
 }
 
-/** Whether `node` calls `name` outside nested functions. */
-function callsOutsideFunctions(node: Node, name: string): boolean {
-  if (Array.isArray(node)) return node.some((n) => callsOutsideFunctions(n, name));
+// The handle scan walks runtime code under a TS node too: a read it misses records a path as answered and
+// drops that route's facts, so skipping it is not the safe side here as it is for the browser-global walk.
+const TS_RUNTIME_NODES = new Set([...TS_VALUE_NODES, 'TSParameterProperty', 'TSEnumDeclaration', 'TSEnumMember']);
+const isTypeOnly = (n: Node) => n.type.startsWith('TS') && !TS_RUNTIME_NODES.has(n.type);
+/** Whether `node[key]` is a name that refers to no binding: a plain member key, a statement label, an enum member. */
+const namesNoBinding = (node: Node, key: string) =>
+  (key === 'key' && !node.computed) || key === 'label' || (key === 'id' && node.type === 'TSEnumMember');
+/** A function's parameter decorators run outside it: neither its own bindings nor the parameter they sit on hide them. */
+const paramDecorators = (n: Node): Node[] =>
+  Array.isArray(n.params) ? n.params.flatMap((p: Node) => (p?.parameter ?? p)?.decorators ?? []) : [];
+
+/** Whether `node` reads the binding `name`: a scope binding its own `name`, a type and a name `namesNoBinding` covers do not. */
+function readsName(node: Node, name: string): boolean {
+  if (Array.isArray(node)) return node.some((n) => readsName(n, name));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return false;
-  if (node.type === 'CallExpression' && node.callee?.type === 'Identifier' && node.callee.name === name) return true;
-  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && callsOutsideFunctions(node[key], name));
+  if (isTypeOnly(node)) return false;
+  if (readsName(paramDecorators(node), name)) return true;
+  if (scopeIntroducedNames(node).has(name)) return false;
+  if (node.type === 'Identifier') return node.name === name;
+  if (node.type === 'MemberExpression' && !node.computed) return readsName(node.object, name);
+  return Object.keys(node).some(
+    (key) => !WALK_IGNORED_KEYS.has(key) && !namesNoBinding(node, key) && readsName(node[key], name)
+  );
 }
 
 /**
  * The request paths the exported `handle` answers on every request, before calling `resolve`: an `if` on
  * the path alone (`pathname === '/x'`, `pathname.startsWith('/x')`, or an `||` of those, with `pathname`
  * read from the `event` parameter, directly or through a `const`) whose body returns or throws, among the
- * statements before the first one that calls `resolve`, writes `event.url`, assigns `event` again, or hands
- * `event` or `event.url` to anything else (an alias, a call, a `throw`) outside such a body. A test that also
- * reads anything else, a `sequence(…)` handle and a guard in another function are not read, and neither is a
- * write through `getRequestEvent()`.
+ * statements before the first one that calls `resolve` or hands it on (inside such a body too), writes
+ * `event.url`, assigns `event` again, or hands `event` or `event.url` to anything else (an alias, a call, a
+ * `throw`) outside such a body. A test that also reads anything else, a `sequence(…)` handle and a guard in
+ * another function are not read, and neither is a write through `getRequestEvent()`.
  */
 function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 'starts'; v: string }[] {
   let handle: Node | undefined;
@@ -510,6 +527,7 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const writesUrl = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(writesUrl);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
+    if (writesUrl(paramDecorators(n))) return true;
     // A nested scope that binds its own `event` writes that one, not the handle's.
     if (scopeIntroducedNames(n).has(event)) return false;
     const bound = new Set<string>();
@@ -530,7 +548,8 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
   const escapes = (n: Node): boolean => {
     if (Array.isArray(n)) return n.some(escapes);
     if (!n || typeof n !== 'object' || typeof n.type !== 'string') return false;
-    if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return false;
+    if (isTypeOnly(n)) return false;
+    if (escapes(paramDecorators(n))) return true;
     if (scopeIntroducedNames(n).has(event)) return false;
     if (n.type === 'Identifier') return n.name === event;
     if (n.type === 'MemberExpression') {
@@ -541,14 +560,13 @@ function handleAnsweredPaths(program: Node, exits: Set<string>): { op: 'eq' | 's
       const takesUrl = (p: Node) => p.type === 'RestElement' || p.computed || (p.key?.name ?? p.key?.value) === 'url';
       return (isEvent(n.init) && n.id.properties.some(takesUrl)) || escapes(n.id);
     }
-    // A plain member key and a statement label name no binding.
-    const named = (key: string) => (key === 'key' && !n.computed) || key === 'label';
-    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !named(key) && escapes(n[key]));
+    return Object.keys(n).some((key) => !WALK_IGNORED_KEYS.has(key) && !namesNoBinding(n, key) && escapes(n[key]));
   };
   const out: { op: 'eq' | 'starts'; v: string }[] = [];
   for (const stmt of handle.body.body) {
-    // A `var event` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
-    if (callsOutsideFunctions(stmt, resolve) || hoistedVarNames(stmt).has(event) || writesUrl(stmt)) break;
+    // A `var` rebinds the handle's parameter, though `scopeIntroducedNames` takes it for a block's own.
+    const vars = hoistedVarNames(stmt);
+    if (readsName(stmt, resolve) || vars.has(resolve) || vars.has(event) || writesUrl(stmt)) break;
     const answers = stmt.type === 'IfStatement' && exitsAlways(stmt.consequent, own);
     // A branch that always exits ends its request, so what it hands on never reaches a later test.
     if (escapes(answers ? [stmt.test, stmt.alternate] : stmt)) break;

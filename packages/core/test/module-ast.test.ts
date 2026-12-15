@@ -345,6 +345,16 @@ describe('scopeIntroducedNames', () => {
     expect(introduced(p, 'BlockStatement').filter((names) => names.length > 0)).toEqual([['P', 'l', 'n', 'o', 'q']]);
   });
 
+  it('binds the name of a constructor parameter property, with or without a default', () => {
+    const p = program('class C { constructor(public a: number, private readonly b = 1, c) {} }');
+    expect(introduced(p, 'FunctionExpression')).toEqual([['a', 'b', 'c']]);
+  });
+
+  it("binds an enum's member names, string-named ones included, which its initializers read by bare name", () => {
+    const p = program("enum E { a = 1, 'b' = 2, c = a }");
+    expect(introduced(p, 'TSEnumDeclaration')).toEqual([['a', 'b', 'c']]);
+  });
+
   it("binds a named function or class expression's own name inside it, and a declaration's name outside it", () => {
     const p = program(
       ['const f = function self(a) {};', 'const C = class Own {};', 'const D = class {};', 'function decl() {}'].join(

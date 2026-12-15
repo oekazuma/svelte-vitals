@@ -1124,6 +1124,7 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'const { ...rest } = event;',
       'const { [key]: value } = event;',
       'const { locals = keep(event) } = event;',
+      'const { target = rewrite(event) } = options;',
       "const u = event.url;\n  u.pathname = '/page';",
       'rewrite(event);',
       'rewrite(event as RequestEvent);',
@@ -1158,7 +1159,11 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
       'const ctx = {} as Partial<typeof event>;',
       'type Hook = { event: string };',
       'class Helper { event() {} static event = 1; }',
-      'event: for (const x of xs) { if (x) continue event; break event; }'
+      'event: for (const x of xs) { if (x) continue event; break event; }',
+      'enum Code { event = 1 }',
+      'enum Code { event = 1, Copy = event }',
+      "enum Code { 'event' = 1, Copy = event }",
+      'class R { constructor(private event = 1) { track(event); } }'
     ]) {
       expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
     }
@@ -1171,6 +1176,63 @@ describe('parseKitModuleFacts — answeredPaths (paths the hooks handle answers 
     expect(answered(`${health}\n  rewrite(event);\n  if (event.url.pathname === '/x') return new Response();`)).toEqual(
       [{ op: 'eq', v: '/health' }]
     );
+  });
+  it('stops where resolve is handed on or aliased, in an answering branch too', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      "if (event.url.pathname === '/api') return api({ event, resolve });",
+      "if (event.url.pathname === '/api') return api(event, resolve);",
+      "if (event.url.pathname === '/api') return sequence(a, b)({ event, resolve });",
+      "if (event.url.pathname === '/api') return resolve.call(null, event);",
+      "if (event.url.pathname === '/api') { const r = resolve; return r(event); }",
+      "if (event.url.pathname === '/api') { var resolve = wrap(); return resolve(event); }",
+      'const r = resolve;',
+      'const handlers = { resolve };',
+      'const { render = resolve } = options;',
+      'track(cache[key(resolve)]);',
+      'log({ [tag(resolve)]: 1 });'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
+  });
+  it('reads past a name resolve that binds nothing the handle receives', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'await new Promise((resolve) => { setTimeout(resolve, 10); resolve(); });',
+      'log({ resolve: 1 });',
+      'track(options.resolve);',
+      'type R = typeof resolve;',
+      'resolve: for (const x of xs) { if (x) break resolve; }',
+      'enum Code { resolve = 1 }',
+      'enum Code { resolve = 1, Copy = resolve }',
+      "enum Code { 'resolve' = 1, Copy = resolve }",
+      'class R { constructor(public resolve: unknown) { use(resolve); } }'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toEqual([{ op: 'eq', v: '/health' }]);
+    }
+  });
+  it('stops at resolve or the event in a parameter property default or an enum initializer', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'class R { constructor(public response = resolve(event)) {} }',
+      'class R { constructor(private readonly target = rewrite(event)) {} }',
+      'enum Code { Ok = check(resolve) }',
+      'enum Code { Ok = check(event) }'
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
+  });
+  it('stops at resolve or the event in a parameter decorator, though the function binds that name', () => {
+    const health = "\n  if (event.url.pathname === '/health') return new Response('ok');";
+    for (const before of [
+      'class R { m(@d(resolve) x) {} }',
+      'class R { constructor(@d(resolve) private resolve: unknown) {} }',
+      'class R { m(@d(event) x) {} }',
+      'class R { m(@d(event) event) {} }',
+      "class R { constructor(@d(event.url.pathname = '/page') private event: unknown) {} }"
+    ]) {
+      expect(answered(`  ${before}${health}`), before).toBeUndefined();
+    }
   });
   it('does not read a branch whose exit call is a name the handle or the branch binds itself', () => {
     const kit = "import { redirect } from '@sveltejs/kit';\n";
