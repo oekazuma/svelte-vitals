@@ -82,6 +82,11 @@
       "allowedVersions": "<25"
     },
     {
+      "description": "html-spec 5.9.0 adds content-model conditions the evaluator cannot decide (`:is(select, optgroup, option) div`, `:display-size()`); an undecidable `div` arm makes every `<div>` transparent and silences correct findings. Lift once conditionApplies reads them, verified against the corpus.",
+      "matchPackageNames": ["@markuplint/html-spec"],
+      "allowedVersions": "<5.7.0"
+    },
+    {
       "description": "matchUpdateTypes keeps this rule off the lockFileMaintenance update type — without it, the group rename splits lock file maintenance into a second, permanently-conflicting -catalog twin PR.",
       "groupName": "catalog",
       "matchFileNames": ["pnpm-workspace.yaml"],
