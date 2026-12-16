@@ -1144,6 +1144,20 @@ describe('parseKitModuleFacts — a read of a navigator member Node lacks', () =
       { name: 'navigator', line: 8, inHandler: false, definedMember: 'userAgent' }
     ]);
   });
+  it('marks a used-up read of a member every object inherits as one Node defines', () => {
+    const src = [
+      'if (navigator.toString) 1;',
+      '!navigator.constructor;',
+      'navigator.hasOwnProperty === 1;',
+      '!navigator.valueOf;'
+    ].join('\n');
+    expect(refs(src).map((r) => [r.definedMember, r.absentMember])).toEqual([
+      ['toString', undefined],
+      ['constructor', undefined],
+      ['hasOwnProperty', undefined],
+      ['valueOf', undefined]
+    ]);
+  });
   it('does not mark a member Node lacks that is dereferenced, called, stored, passed on, written or given a string method', () => {
     const lines = [
       "navigator.clipboard.writeText('x');",

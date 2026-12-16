@@ -847,10 +847,12 @@ export function collectBrowserGlobalRefs(
           usedUpWhereRead(n)
         ) {
           const m = n.property.name;
+          // Node's navigator inherits Object.prototype's members (`toString`, `constructor`) too.
+          const defined = NODE_NAVIGATOR_MEMBERS.has(m) || Object.hasOwn(Object.prototype, m);
           out.push({
             name: 'navigator',
             line: lineOf(source, n.object.start),
-            ...(NODE_NAVIGATOR_MEMBERS.has(m) ? { definedMember: m } : { absentMember: m })
+            ...(defined ? { definedMember: m } : { absentMember: m })
           });
           return;
         }
