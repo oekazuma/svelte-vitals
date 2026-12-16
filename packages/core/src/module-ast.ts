@@ -746,8 +746,8 @@ export function collectBrowserGlobalRefs(
   program: Node,
   source: string,
   extra?: { guards?: Set<string>; bound?: Set<string> }
-): { name: string; line: number; definedMember?: string }[] {
-  const out: { name: string; line: number; definedMember?: string }[] = [];
+): { name: string; line: number; definedMember?: string; absentMember?: string }[] {
+  const out: { name: string; line: number; definedMember?: string; absentMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
   const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
   for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
@@ -842,12 +842,16 @@ export function collectBrowserGlobalRefs(
         if (
           !n.computed &&
           n.object?.name === 'navigator' &&
-          NODE_NAVIGATOR_MEMBERS.has(n.property?.name) &&
           !bound.has('navigator') &&
           !scope.has('navigator') &&
           usedUpWhereRead(n)
         ) {
-          out.push({ name: 'navigator', line: lineOf(source, n.object.start), definedMember: n.property.name });
+          const m = n.property.name;
+          out.push({
+            name: 'navigator',
+            line: lineOf(source, n.object.start),
+            ...(NODE_NAVIGATOR_MEMBERS.has(m) ? { definedMember: m } : { absentMember: m })
+          });
           return;
         }
         visit(n.object, scope);

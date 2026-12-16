@@ -1440,7 +1440,7 @@
     "basis": "read: BarcodeScanner.svelte:25 `$state(typeof navigator !== 'undefined' ? navigator.onLine : true)` would be undefined on the server, but its render sites are `{#if scannerOpen}` blocks (AddItemBar.svelte:525, AddComponentSheet.svelte:840) and scannerOpen only turns true in onMount or a click (AddItemBar.svelte:79-81, :484), so it never renders during SSR"
   },
   {
-    "key": "peterthepeter/groly::correctness/server-browser-global::src/lib/stores/online.svelte.ts:1::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "key": "peterthepeter/groly::correctness/server-browser-global::src/lib/stores/online.svelte.ts:1::navigator.onLine is accessed at module scope — importing this file during SSR runs it on the server, where navigator.onLine is undefined",
     "verdict": "design",
     "basis": "read: online.svelte.ts:1 module-scope `$state(typeof navigator !== 'undefined' ? navigator.onLine !== false : true)`; the module is imported during SSR (AppHeader.svelte:2), but Node's navigator has no onLine, and `undefined !== false` is true, the fallback's value; not demonstrably a defect"
   },

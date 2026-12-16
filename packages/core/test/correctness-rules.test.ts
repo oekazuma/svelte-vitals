@@ -741,6 +741,41 @@ describe('correctness/server-browser-global browser global in server module code
       ]
     ]);
   });
+  it('reports a used-up read of a navigator member Node lacks as a warning that says the member is undefined there', async () => {
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([
+        comp({
+          file: 'src/lib/online.svelte.ts',
+          browserGlobalRefs: [{ name: 'navigator', line: 1, context: 'module', absentMember: 'onLine' }]
+        })
+      ]),
+      kitModules: [
+        kitFacts({
+          file: 'src/routes/+page.ts',
+          browserGlobalRefs: [{ name: 'navigator', line: 3, inHandler: true, absentMember: 'onLine' }]
+        }),
+        kitFacts({
+          file: 'src/hooks.server.ts',
+          kind: 'server',
+          browserGlobalRefs: [{ name: 'navigator', line: 2, inHandler: false, inInit: true, absentMember: 'share' }]
+        })
+      ]
+    });
+    expect(fails(rs).map((r) => [r.severity, r.message])).toEqual([
+      [
+        'warning',
+        'navigator.onLine is accessed at module scope — importing this file during SSR runs it on the server, where navigator.onLine is undefined'
+      ],
+      [
+        'warning',
+        'navigator.onLine is accessed in a load/handler — it runs on the server during SSR, where navigator.onLine is undefined'
+      ],
+      [
+        'warning',
+        'navigator.share is accessed in the init hook — it runs on the server at startup, where navigator.share is undefined'
+      ]
+    ]);
+  });
   it('keeps the passing result critical when the only read is a suppressed navigator member', async () => {
     const rs = await correctnessServerBrowserGlobal.check(
       ctx([

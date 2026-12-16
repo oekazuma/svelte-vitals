@@ -277,7 +277,7 @@ describe('browser-global scan — read positions', () => {
       '}'
     ].join('\n');
     expect(parseKitModuleFacts(src, 'src/routes/api/+server.ts').browserGlobalRefs).toEqual([
-      { name: 'navigator', line: 4, inHandler: true },
+      { name: 'navigator', line: 4, inHandler: true, absentMember: 'onLine' },
       { name: 'location', line: 5, inHandler: true },
       { name: 'screen', line: 6, inHandler: true },
       { name: 'document', line: 7, inHandler: true },

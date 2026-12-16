@@ -1713,7 +1713,8 @@ export function parseKitModuleFacts(
       name: r.name,
       line: shiftLine(r.line),
       inHandler: false,
-      ...(r.definedMember ? { definedMember: r.definedMember } : {})
+      ...(r.definedMember ? { definedMember: r.definedMember } : {}),
+      ...(r.absentMember ? { absentMember: r.absentMember } : {})
     });
   }
   const scanFn = (fn: Node, inHandler: boolean) => {
@@ -1726,7 +1727,8 @@ export function parseKitModuleFacts(
         line: shiftLine(r.line),
         inHandler,
         ...(inHandler ? {} : { inInit: true }),
-        ...(r.definedMember ? { definedMember: r.definedMember } : {})
+        ...(r.definedMember ? { definedMember: r.definedMember } : {}),
+        ...(r.absentMember ? { absentMember: r.absentMember } : {})
       });
     }
   };

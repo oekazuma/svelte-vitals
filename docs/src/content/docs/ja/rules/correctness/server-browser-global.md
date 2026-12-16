@@ -3,7 +3,7 @@ title: correctness/server-browser-global · サーバー実行モジュールコ
 description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗するか、ブラウザと異なる動きをします。
 ---
 
-**重大度:** critical（Node が定義する `navigator` のメンバーの読み取りの一部は warning。後述） · **カテゴリ:** correctness
+**重大度:** critical（`navigator` のメンバーの読み取りの一部は warning。後述） · **カテゴリ:** correctness
 
 ## チェック内容
 
@@ -36,12 +36,14 @@ description: サーバーで実行されるコード（モジュールスコー�
 
 Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス（worker スレッドではスレッド）ごとに 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
 
-Node 24 が定義する `navigator` のメンバー（`hardwareConcurrency`、`language`、`languages`、`locks`、`platform`、`userAgent`）の読み取りは例外を投げません。返るのは訪問者の値ではなく、サーバーの値です。その値を読んだ場所で使い切る場合は warning として報告します。
+Node 24 が定義する `navigator` のメンバー（`hardwareConcurrency`、`language`、`languages`、`locks`、`platform`、`userAgent`）の読み取りは例外を投げません。返るのは訪問者の値ではなく、サーバーの値です。それ以外のメンバー（`onLine`、`share`、`serviceWorker` など）の読み取りも例外を投げません。Node ではそのメンバーが `undefined` です。どちらも、その値を読んだ場所で使い切る場合は warning として報告します。
 
-- 比較する（`navigator.language === 'en'`、`navigator.hardwareConcurrency > 4`）、`!` で否定する、条件に使う（`if`、`while`、`for`、三項演算子の条件、`switch`）
+- 比較する（`navigator.language === 'en'`、`navigator.onLine === false`）、`!` で否定する（`!navigator.onLine`）、条件に使う（`if (navigator.share)`、`while`、`for`、三項演算子の条件、`switch`）
 - `language`、`platform`、`userAgent` を、`includes`、`startsWith`、`endsWith`、`indexOf`、`lastIndexOf` で真偽値か数値にする（`navigator.userAgent.includes('Mac')` など）。その前に `toLowerCase`、`toUpperCase`、`trim`、`slice`、`substring` を通してもかまいません
 
-値を変数に入れる、返す、別の場所へ渡す場合は critical のままです。サーバーの値で例外になるコードに届くことがあるためです。たとえば `navigator.userAgent.match(/Chrome\/(\d+)/)[1]` は、Node では `match` が `null` を返すので例外になります。`const ua = navigator.userAgent` のあとで `ua.match(/Chrome\/(\d+)/)[1]` と書いても同じです。`const ua = navigator.userAgent` を `includes` にしか使わない場合のように、例外にならないものも critical のままです。Node にないメンバー（`clipboard` など。Node では `undefined` です）、計算プロパティでのアクセス、`navigator` の分割代入、書き込み先のメンバー（`navigator.userAgent = 'x'` はモジュールでは例外になります）も critical のままです。
+こうした読み取りでも、コードが誤った分岐に進むことはあるため、報告からは外しません。Node にないメンバーを読むコードは、サーバーでは常に値がない場合の分岐に進みます。たとえば `!navigator.onLine` は、サーバーでレンダリングするたびにオフラインと判定されます。その分岐で例外を投げる場合（`if (!navigator.serviceWorker) throw new Error('unsupported')`）は、サーバーでレンダリングするたびに例外になりますが、報告は warning のままです。
+
+値を変数に入れる、返す、別の場所へ渡す場合は critical のままです。サーバーの値で例外になるコードに届くことがあるためです。たとえば `navigator.userAgent.match(/Chrome\/(\d+)/)[1]` は、Node では `match` が `null` を返すので例外になります。`const ua = navigator.userAgent` のあとで `ua.match(/Chrome\/(\d+)/)[1]` と書いても同じです。`const ua = navigator.userAgent` を `includes` にしか使わない場合のように、例外にならないものも critical のままです。Node にないメンバーをさらに参照する場合や呼び出す場合も、Node では `TypeError` になるので critical のままです（`navigator.clipboard.writeText('x')`、`navigator.vendor.includes('Apple')`）。`?.` を通す場合（`navigator.clipboard?.writeText('x')`）は例外になりませんが、これも critical のままです。計算プロパティでのアクセス、`navigator` の分割代入、書き込み先のメンバー（`navigator.userAgent = 'x'` はモジュールでは例外になります）も critical のままです。
 
 ## 修正方法
 

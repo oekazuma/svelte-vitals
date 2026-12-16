@@ -1443,6 +1443,14 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       { name: 'navigator', line: 1, context: 'module', definedMember: 'platform' }
     ]);
   });
+  it('marks a module-scope read of a navigator member Node lacks with the member, in a runes module and in <script module>', () => {
+    expect(refs('export const offline = !navigator.onLine;')).toEqual([
+      { name: 'navigator', line: 1, context: 'module', absentMember: 'onLine' }
+    ]);
+    expect(
+      refs('<script module>\n  export const canShare = !!navigator.share;\n</script>', 'src/lib/Share.svelte')
+    ).toEqual([{ name: 'navigator', line: 2, context: 'module', absentMember: 'share' }]);
+  });
   it('does not flag typeof operands, property keys, or member property names', () => {
     const src =
       'const ok = typeof window;\nconst o = { window: 1, document: 2 };\nconst x = o.window;\napi.localStorage.get();';

@@ -17,11 +17,16 @@ const HOOKS_RE = /(^|\/)hooks\.server\.(ts|js)$/;
 export const onServer = (name: string) =>
   DOM_ONLY_GLOBALS.has(name) ? `where ${name} is not defined` : `where ${name} is missing or behaves differently`;
 
-type Ref = { name: string; definedMember?: string };
-const subject = (r: Ref) => (r.definedMember ? `${r.name}.${r.definedMember}` : r.name);
+type Ref = { name: string; definedMember?: string; absentMember?: string };
+const member = (r: Ref) => r.definedMember ?? r.absentMember;
+const subject = (r: Ref) => (member(r) ? `${r.name}.${member(r)}` : r.name);
 const serverClause = (r: Ref) =>
-  r.definedMember ? "where it reads the server's value, not the browser's" : onServer(r.name);
-const severityOf = (r: Ref): Severity => (r.definedMember ? 'warning' : 'critical');
+  r.definedMember
+    ? "where it reads the server's value, not the browser's"
+    : r.absentMember
+      ? `where ${subject(r)} is undefined`
+      : onServer(r.name);
+const severityOf = (r: Ref): Severity => (member(r) ? 'warning' : 'critical');
 
 const moduleMessage = (r: Ref) =>
   `${subject(r)} is accessed at module scope — ${
@@ -95,7 +100,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there; a read of a navigator member Node defines whose value is used up where it is read (compared, tested, or turned into a boolean or number by a string method) leaves only a boolean or number of the type a browser gets, so it is a warning. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
+    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there; a read of a navigator member whose value is used up where it is read (compared, negated, tested, or, for a string member Node defines, turned into a boolean or number by a string method) leaves nothing that can throw, only a value read on the server, or undefined, steering a branch, so it is a warning. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {
