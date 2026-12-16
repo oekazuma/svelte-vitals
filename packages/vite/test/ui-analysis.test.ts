@@ -401,3 +401,137 @@ describe('createAnalysisRunner integration: real analyzeProject reuses the parse
     }
   }, 15000);
 });
+
+describe('createAnalysisRunner lifecycle', () => {
+  const deferred = () => {
+    let resolve!: () => void;
+    const promise = new Promise<void>((r) => (resolve = r));
+    return { promise, resolve };
+  };
+
+  it('waits 500ms before re-analyzing when no debounce is configured', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [] }));
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults: vi.fn(), onError: vi.fn() });
+    runner.notifyChange('/proj/src/a.svelte');
+    await vi.advanceTimersByTimeAsync(499);
+    expect(analyze).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(analyze).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs once for a burst of changes inside the debounce window', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [] }));
+    const runner = createAnalysisRunner({
+      root: '/proj',
+      analyze,
+      onResults: vi.fn(),
+      onError: vi.fn(),
+      debounceMs: 100
+    });
+    runner.notifyChange('/proj/src/a.svelte');
+    await vi.advanceTimersByTimeAsync(60);
+    runner.notifyChange('/proj/src/b.svelte');
+    await vi.advanceTimersByTimeAsync(60);
+    expect(analyze).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(analyze).toHaveBeenCalledTimes(1);
+  });
+
+  it('stop() cancels a scheduled re-analysis and leaves no timer behind', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [] }));
+    const runner = createAnalysisRunner({
+      root: '/proj',
+      analyze,
+      onResults: vi.fn(),
+      onError: vi.fn(),
+      debounceMs: 100
+    });
+    runner.notifyChange('/proj/src/a.svelte');
+    expect(vi.getTimerCount()).toBe(1);
+    runner.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('notifyChange() after stop() schedules no timer and runs no analysis', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [] }));
+    const runner = createAnalysisRunner({
+      root: '/proj',
+      analyze,
+      onResults: vi.fn(),
+      onError: vi.fn(),
+      debounceMs: 100
+    });
+    runner.stop();
+    runner.notifyChange('/proj/src/a.svelte');
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('does not report an error from a run that rejects after stop()', async () => {
+    const gate = deferred();
+    const analyze = vi.fn<AnalyzeFn>(async () => {
+      await gate.promise;
+      throw new Error('late failure');
+    });
+    const onError = vi.fn();
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults: vi.fn(), onError });
+    runner.start();
+    await vi.advanceTimersByTimeAsync(0);
+    runner.stop();
+    gate.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('start() after stop() does not analyze', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [] }));
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults: vi.fn(), onError: vi.fn() });
+    runner.stop();
+    runner.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('delivers neither results nor warnings from a run that finishes after stop()', async () => {
+    const gate = deferred();
+    const analyze = vi.fn<AnalyzeFn>(async () => {
+      await gate.promise;
+      return { results: [R('seo/title-presence')], warnings: ['w'] };
+    });
+    const onResults = vi.fn();
+    const onWarnings = vi.fn();
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults, onError: vi.fn(), onWarnings });
+    runner.start();
+    await vi.advanceTimersByTimeAsync(0);
+    runner.stop();
+    gate.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onResults).not.toHaveBeenCalled();
+    expect(onWarnings).not.toHaveBeenCalled();
+  });
+
+  it('does not call onWarnings when the run has no warnings', async () => {
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [], warnings: [] }));
+    const onWarnings = vi.fn();
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults: vi.fn(), onError: vi.fn(), onWarnings });
+    runner.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(analyze).toHaveBeenCalledTimes(1);
+    expect(onWarnings).not.toHaveBeenCalled();
+  });
+
+  it('reports warnings again when a run splits them into different lines than the last run', async () => {
+    const sets = [['a', 'b'], ['ab']];
+    const analyze = vi.fn<AnalyzeFn>(async () => ({ results: [], warnings: sets.shift() }));
+    const onWarnings = vi.fn();
+    const runner = createAnalysisRunner({ root: '/proj', analyze, onResults: vi.fn(), onError: vi.fn(), onWarnings });
+    runner.start();
+    await vi.advanceTimersByTimeAsync(0);
+    runner.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onWarnings.mock.calls).toEqual([[['a', 'b']], [['ab']]]);
+  });
+});

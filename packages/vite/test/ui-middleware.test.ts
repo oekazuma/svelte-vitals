@@ -436,3 +436,289 @@ describe('installUiMiddleware', () => {
     expect(afterScore).not.toBe(beforeScore);
   });
 });
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+const validResult = (extra: Record<string, unknown> = {}) => ({
+  id: 'seo/title-presence',
+  message: 'Missing <title>',
+  severity: 'critical',
+  detection: { presence: 'none', value: 'absent' },
+  ...extra
+});
+
+async function ingest(call: (req: IncomingMessage, res: ServerResponse) => void, payload: unknown) {
+  const ireq = postReq('/ingest');
+  const ir = res();
+  call(ireq, ir);
+  ireq.emit('data', Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload)));
+  ireq.emit('end');
+  await tick();
+  return ir;
+}
+
+describe('ingest validation', () => {
+  const malformed: [string, unknown][] = [
+    ['null', null],
+    ['a string', 'seo/title-presence'],
+    ['a non-string id', validResult({ id: 5 })],
+    ['a non-string message', validResult({ message: 5 })],
+    ['a non-string severity', validResult({ severity: 5 })],
+    ['an unknown severity', validResult({ severity: 'bogus' })],
+    ['no detection', validResult({ detection: undefined })],
+    ['a null detection', validResult({ detection: null })],
+    ['a non-string detection.presence', validResult({ detection: { presence: 1, value: 'absent' } })],
+    ['a non-string detection.value', validResult({ detection: { presence: 'none', value: 1 } })],
+    ['a non-string category', validResult({ category: 5 })],
+    ['an unknown category', validResult({ category: 'bogus' })],
+    ['a non-string location', validResult({ location: 5 })],
+    ['a non-string recommendation', validResult({ recommendation: 5 })],
+    ['a non-string docsUrl', validResult({ docsUrl: 5 })],
+    ['a null fix', validResult({ fix: null })],
+    ['a string fix', validResult({ fix: 'do it' })],
+    ['a fix without description', validResult({ fix: { snippet: 'x' } })],
+    ['a non-string fix.snippet', validResult({ fix: { description: 'd', snippet: 5 } })],
+    ['a non-string fix.lang', validResult({ fix: { description: 'd', lang: 5 } })],
+    ['a non-number line', validResult({ line: '3' })],
+    ['a non-string route', validResult({ route: 5 })]
+  ];
+
+  it.each(malformed)('drops a finding with %s', async (_name, bad) => {
+    const { call, store } = setup();
+    await ingest(call, { route: '/x', results: [bad, validResult({ id: 'seo/canonical-url' })] });
+    expect(store.snapshot().map((r) => r.id)).toEqual(['seo/canonical-url']);
+  });
+
+  it('keeps a fully populated finding and every severity', async () => {
+    const { call, store } = setup();
+    const full = validResult({
+      category: 'seo',
+      location: 'src/a.svelte',
+      recommendation: 'add one',
+      docsUrl: 'https://example.test/docs',
+      fix: { description: 'd', snippet: '<title>x</title>', lang: 'html' },
+      line: 3,
+      route: '/x'
+    });
+    const warning = validResult({ id: 'seo/w', severity: 'warning' });
+    const info = validResult({ id: 'seo/i', severity: 'info' });
+    await ingest(call, { route: '/x', results: [full, warning, info] });
+    expect(store.snapshot()).toEqual([full, { ...warning, route: '/x' }, { ...info, route: '/x' }]);
+  });
+
+  it('stores nothing when the route is not a string', async () => {
+    const { call, store } = setup();
+    await ingest(call, { route: 5, results: [validResult()] });
+    expect(store.snapshot()).toEqual([]);
+    expect(store.badges()).toEqual({});
+  });
+
+  it('stores nothing when results is not an array', async () => {
+    const { call, store } = setup();
+    await ingest(call, { route: '/x', results: 'nope' });
+    expect(store.badges()).toEqual({});
+  });
+
+  it('keeps only string ids from failedRuleIds', async () => {
+    const { call, store } = setup();
+    await ingest(call, { route: '/x', results: [], failedRuleIds: ['seo/title-presence', 5, null] });
+    expect(store.failedRuleIds()).toEqual(['seo/title-presence']);
+  });
+
+  it('treats a non-array failedRuleIds as no failures', async () => {
+    const { call, store } = setup();
+    await ingest(call, { route: '/x', results: [validResult()], failedRuleIds: 'nonsense' });
+    expect(store.failedRuleIds()).toEqual([]);
+  });
+
+  it('answers 204 and ends the response after an ingest', async () => {
+    const { call } = setup();
+    const ir = await ingest(call, { route: '/x', results: [validResult()] });
+    expect(ir.statusCode).toBe(204);
+    expect(ir.ended).toBe(true);
+  });
+
+  it('answers 204 for an unparseable ingest body', async () => {
+    const { call, store } = setup();
+    const ir = await ingest(call, '{not json');
+    expect(ir.statusCode).toBe(204);
+    expect(ir.ended).toBe(true);
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it('accepts a body of exactly the size cap', async () => {
+    const { call, store } = setup();
+    const json = JSON.stringify({ route: '/x', results: [validResult()] });
+    const padded = json + ' '.repeat(4 * 1024 * 1024 - Buffer.byteLength(json));
+    const ir = await ingest(call, padded);
+    expect(ir.statusCode).toBe(204);
+    expect(store.snapshot()).toHaveLength(1);
+  });
+
+  it('ends and destroys the request once when the body crosses the cap', () => {
+    const { call } = setup();
+    const ireq = postReq('/ingest');
+    let destroyed = 0;
+    ireq.destroy = (() => {
+      destroyed += 1;
+    }) as IncomingMessage['destroy'];
+    const ir = res();
+    call(ireq, ir);
+    ireq.emit('data', Buffer.alloc(4 * 1024 * 1024 + 1, 0x20));
+    ireq.emit('data', Buffer.alloc(10, 0x20));
+    expect(ir.statusCode).toBe(413);
+    expect(ir.ended).toBe(true);
+    expect(destroyed).toBe(1);
+  });
+});
+
+describe('request routing', () => {
+  it('serves the dashboard when the request has no url', () => {
+    const { call } = setup();
+    const gr = res();
+    const req = getReq('/');
+    req.url = undefined;
+    call(req, gr);
+    expect(gr.chunks.join('').startsWith('<!doctype html>')).toBe(true);
+  });
+
+  it('serves the dashboard for a GET to /ingest', () => {
+    const { call } = setup();
+    const gr = res();
+    call(getReq('/ingest'), gr);
+    expect(gr.ended).toBe(true);
+    expect(gr.chunks.join('').startsWith('<!doctype html>')).toBe(true);
+  });
+
+  it('serves the dashboard for a POST to /', () => {
+    const { call } = setup();
+    const gr = res();
+    call(postReq('/'), gr);
+    expect(gr.ended).toBe(true);
+    expect(gr.chunks.join('').startsWith('<!doctype html>')).toBe(true);
+  });
+
+  it('ingests a POST to /ingest with a query string', async () => {
+    const { call, store } = setup();
+    const ireq = postReq('/ingest?t=1');
+    call(ireq, res());
+    ireq.emit('data', Buffer.from(ingestBody));
+    ireq.emit('end');
+    await tick();
+    expect(store.snapshot()).toHaveLength(1);
+  });
+
+  it('serves /data.json with a query string', () => {
+    const { call } = setup();
+    const jr = res();
+    call(getReq('/data.json?t=1'), jr);
+    expect(jr.headers['Content-Type']).toBe('application/json');
+  });
+
+  it.each(['127.0.0.1:5173', '[::1]:5173', 'localhost:5173'])('serves the dashboard on Host %s', (host) => {
+    const { call } = setup();
+    const gr = res();
+    call(getReq('/', { host }), gr);
+    expect(gr.statusCode).not.toBe(403);
+    expect(gr.chunks.join('').startsWith('<!doctype html>')).toBe(true);
+  });
+
+  it('rejects a request without a Host header', () => {
+    const { call } = setup();
+    const gr = res();
+    call(getReq('/', {}), gr);
+    expect(gr.statusCode).toBe(403);
+  });
+
+  it('answers a rejected request with an explanation, drains its body and ends it', () => {
+    const { call } = setup();
+    const req = getReq('/', { host: 'evil.example' });
+    let drained = false;
+    req.resume = (() => {
+      drained = true;
+      return req;
+    }) as IncomingMessage['resume'];
+    const gr = res();
+    call(req, gr);
+    expect(drained).toBe(true);
+    expect(gr.ended).toBe(true);
+    expect(gr.chunks.join('')).toBe('svelte-vitals dev UI is only available from localhost');
+  });
+});
+
+describe('SSE stream and error responses', () => {
+  const failingStore = (what: 'snapshot'): FindingsStore => ({
+    ...createStore(),
+    [what]() {
+      throw new Error('boom');
+    }
+  });
+
+  it('opens with the event-stream headers and an initial blank line, for a query-string URL too', () => {
+    const { call } = setup();
+    const sse = res();
+    call(getReq('/events?x=1'), sse);
+    expect(sse.statusCode).toBe(200);
+    expect(sse.headers).toEqual({
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive'
+    });
+    expect(sse.chunks).toEqual(['\n']);
+  });
+
+  it('stops writing to a client once its request closes', () => {
+    const { call, store } = setup();
+    const sse = res();
+    const req = getReq('/events');
+    call(req, sse);
+    req.emit('close');
+    store.set('/a', []);
+    expect(sse.chunks).toEqual(['\n']);
+  });
+
+  it('keeps notifying other clients when one client socket throws, and drops the dead one', () => {
+    const { call, store } = setup();
+    const dead = res();
+    let attempts = 0;
+    dead.write = (() => {
+      attempts += 1;
+      if (attempts > 1) throw new Error('socket closed');
+      return true;
+    }) as ServerResponse['write'];
+    const live = res();
+    call(getReq('/events'), dead);
+    call(getReq('/events'), live);
+    store.set('/a', []);
+    store.set('/b', []);
+    expect(live.chunks.filter((c) => c.startsWith('event: update'))).toHaveLength(2);
+    expect(attempts).toBe(2);
+  });
+
+  it('stops notifying clients after the dev server closes', () => {
+    const { call, closeServer, store } = setup();
+    const sse = res();
+    call(getReq('/events'), sse);
+    closeServer();
+    store.set('/a', []);
+    expect(sse.chunks).toEqual(['\n']);
+  });
+
+  it('answers /data.json with a 500 and an empty object when the snapshot cannot be built', () => {
+    const { call } = setup(undefined, undefined, failingStore('snapshot'));
+    const jr = res();
+    call(getReq('/data.json'), jr);
+    expect(jr.statusCode).toBe(500);
+    expect(jr.chunks.join('')).toBe('{}');
+    expect(jr.ended).toBe(true);
+  });
+
+  it('answers the dashboard with a plain-text 500 when rendering fails', () => {
+    const { call } = setup(undefined, undefined, failingStore('snapshot'));
+    const gr = res();
+    call(getReq('/'), gr);
+    expect(gr.statusCode).toBe(500);
+    expect(gr.chunks.join('')).toBe('svelte-vitals dashboard failed to render');
+    expect(gr.ended).toBe(true);
+  });
+});

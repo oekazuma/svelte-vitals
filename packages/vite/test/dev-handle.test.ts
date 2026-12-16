@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import { defineConfig, type Result } from '@svelte-vitals/core';
-import { allRules, isPenalized } from '@svelte-vitals/core/internal';
+import { allRules, formatFailedRuleWarning, isPenalized } from '@svelte-vitals/core/internal';
 import { svelteVitalsHandle } from '../src/hooks/index.js';
 
 // A minimal fake RequestEvent carrying only what the handle reads (single boundary cast).
@@ -497,5 +497,304 @@ describe('svelteVitalsHandle', () => {
       vi.doUnmock('../src/providers/rendered/parse-html.js');
       vi.resetModules();
     }
+  });
+});
+
+function debugWarnings() {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const prev = process.env.SVELTE_VITALS_DEBUG;
+  delete process.env.SVELTE_VITALS_DEBUG;
+  return {
+    on: () => {
+      process.env.SVELTE_VITALS_DEBUG = '1';
+    },
+    lines: () => warn.mock.calls.map((c) => String(c[0])),
+    restore: () => {
+      // Assigning `undefined` would coerce to the string 'undefined'.
+      if (prev === undefined) delete process.env.SVELTE_VITALS_DEBUG;
+      else process.env.SVELTE_VITALS_DEBUG = prev;
+    }
+  };
+}
+
+function fakeEventAt(origin: string, routeId: string) {
+  return { route: { id: routeId }, url: new URL(`${origin}${routeId}`) } as RequestEvent;
+}
+
+describe('svelteVitalsHandle ingest request', () => {
+  it('POSTs JSON to the visited origin’s ingest endpoint with the route, results and failed ids', async () => {
+    const fetchMock = setup();
+    const handle = svelteVitalsHandle();
+    await handle({ event: fakeEvent('/none', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+    await flush();
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('http://localhost/__svelte-vitals/ingest');
+    expect(init?.method).toBe('POST');
+    expect(init?.headers).toEqual({ 'content-type': 'application/json' });
+    const body = JSON.parse(String(init?.body));
+    expect(body.route).toBe('/none');
+    expect(body.failedRuleIds).toEqual([]);
+    expect(Array.isArray(body.results)).toBe(true);
+  });
+
+  it('leaves no pending timer behind once the ingest settles', async () => {
+    setup();
+    vi.useFakeTimers();
+    try {
+      const handle = svelteVitalsHandle();
+      await handle({ event: fakeEvent('/none', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('retries on a later loopback render after a render from a non-loopback origin was skipped', async () => {
+    const fetchMock = setup();
+    const handle = svelteVitalsHandle();
+    await handle({ event: fakeEventAt('http://example.com', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await handle({ event: fakeEventAt('http://localhost:5173', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a later ingest for a route queued behind a still-running one after an earlier one settled', async () => {
+    const fetchMock = setup();
+    let releaseFirst!: () => void;
+    let releaseSecond!: () => void;
+    fetchMock
+      .mockImplementationOnce(async () => {
+        await new Promise<void>((r) => (releaseFirst = r));
+        return { ok: true } as Response;
+      })
+      .mockImplementationOnce(async () => {
+        await new Promise<void>((r) => (releaseSecond = r));
+        return { ok: true } as Response;
+      })
+      .mockImplementation(async () => ({ ok: true }) as Response);
+    const handle = svelteVitalsHandle();
+    const visit = (page: string) => handle({ event: fakeEvent('/none', '/none'), resolve: resolveWith([page]) });
+    await visit(PAGE_NO_TITLE);
+    await flush();
+    await visit(PAGE_TWO_H1);
+    await flush();
+    releaseFirst();
+    await flush();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(2); // second is now in flight
+    await visit(PAGE_BAD_IMG);
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(2); // third waits for the second
+    releaseSecond();
+    await flush();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('svelteVitalsHandle debug output', () => {
+  it('says why a non-loopback origin was skipped, only when debugging', async () => {
+    setup();
+    const dbg = debugWarnings();
+    try {
+      const handle = svelteVitalsHandle();
+      await handle({ event: fakeEventAt('http://192.168.1.5:5173', '/a'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+      dbg.on();
+      await handle({ event: fakeEventAt('http://192.168.1.5:5173', '/b'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([
+        'svelte-vitals: live UI ingest skipped for non-loopback origin http://192.168.1.5:5173 — open the dashboard via localhost'
+      ]);
+    } finally {
+      dbg.restore();
+    }
+  });
+
+  it('reports a rejected ingest with its HTTP status, only when debugging', async () => {
+    const fetchMock = setup();
+    fetchMock.mockImplementation(async () => ({ ok: false, status: 403 }) as Response);
+    const dbg = debugWarnings();
+    try {
+      const handle = svelteVitalsHandle();
+      await handle({ event: fakeEvent('/a', '/a'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+      dbg.on();
+      await handle({ event: fakeEvent('/b', '/b'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual(['svelte-vitals: live UI ingest for /b rejected with HTTP 403']);
+    } finally {
+      dbg.restore();
+    }
+  });
+
+  it('stays quiet about an accepted ingest while debugging', async () => {
+    setup();
+    const dbg = debugWarnings();
+    try {
+      dbg.on();
+      const handle = svelteVitalsHandle();
+      await handle({ event: fakeEvent('/a', '/a'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+    } finally {
+      dbg.restore();
+    }
+  });
+
+  it.each([
+    ['an Error', new Error('ECONNREFUSED'), 'ECONNREFUSED'],
+    ['a non-Error value', 'socket hang up', 'socket hang up']
+  ])('reports a failed ingest rejected with %s, only when debugging', async (_name, reason, text) => {
+    const fetchMock = setup();
+    fetchMock.mockImplementation(async () => {
+      throw reason;
+    });
+    const dbg = debugWarnings();
+    try {
+      const handle = svelteVitalsHandle();
+      await handle({ event: fakeEvent('/a', '/a'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+      dbg.on();
+      await handle({ event: fakeEvent('/b', '/b'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([`svelte-vitals: live UI ingest for /b failed: ${text}`]);
+    } finally {
+      dbg.restore();
+    }
+  });
+
+  it('stays silent about a swallowed analysis error when not debugging', async () => {
+    vi.resetModules();
+    vi.doMock('../src/providers/rendered/parse-html.js', () => ({
+      parseHtmlHead: () => {
+        throw new Error('boom');
+      }
+    }));
+    const dbg = debugWarnings();
+    try {
+      const { svelteVitalsHandle: h } = await import('../src/hooks/index.js');
+      await h()({ event: fakeEvent('/none', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+    } finally {
+      dbg.restore();
+      vi.doUnmock('../src/providers/rendered/parse-html.js');
+      vi.resetModules();
+    }
+  });
+});
+
+describe('svelteVitalsHandle with crashing rules', () => {
+  async function handleWithFailures(failures: () => string[]) {
+    vi.resetModules();
+    vi.doMock('@svelte-vitals/core/internal', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@svelte-vitals/core/internal')>();
+      return {
+        ...actual,
+        runAnalysis: async (...args: Parameters<typeof actual.runAnalysis>) => {
+          const ids = failures();
+          return {
+            ...(await actual.runAnalysis(...args)),
+            failedRules: ids.map((id) => ({ id, message: `${id} exploded\nstack line` })),
+            failedRuleIds: ids
+          };
+        }
+      };
+    });
+    const { svelteVitalsHandle: h } = await import('../src/hooks/index.js');
+    return h();
+  }
+  const cleanup = () => {
+    vi.doUnmock('@svelte-vitals/core/internal');
+    vi.resetModules();
+  };
+  const visit = (handle: Awaited<ReturnType<typeof handleWithFailures>>) =>
+    handle({ event: fakeEvent('/none', '/none'), resolve: resolveWith([PAGE_NO_TITLE]) });
+
+  it('prints each crashed rule when debugging, and nothing otherwise', async () => {
+    let ids = ['seo/title-presence', 'seo/canonical-url'];
+    const handle = await handleWithFailures(() => ids);
+    setup();
+    const dbg = debugWarnings();
+    try {
+      await visit(handle);
+      await flush();
+      expect(dbg.lines()).toEqual([]);
+      dbg.on();
+      ids = ['seo/title-presence', 'seo/canonical-url', 'seo/html-lang'];
+      await visit(handle);
+      await flush();
+      expect(dbg.lines()).toEqual(
+        ['seo/title-presence', 'seo/canonical-url', 'seo/html-lang'].map((id) =>
+          expect.stringContaining(formatFailedRuleWarning({ id, message: `${id} exploded` }))
+        )
+      );
+    } finally {
+      dbg.restore();
+      cleanup();
+    }
+  });
+
+  it('does not re-send a route whose failed rules are the same set in another order', async () => {
+    let ids = ['seo/title-presence', 'seo/canonical-url'];
+    const handle = await handleWithFailures(() => ids);
+    const fetchMock = setup();
+    try {
+      await visit(handle);
+      await flush();
+      ids = ['seo/canonical-url', 'seo/title-presence'];
+      await visit(handle);
+      await flush();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('re-sends a route when its failed rules change to a different set of ids', async () => {
+    let ids = ['a', 'b'];
+    const handle = await handleWithFailures(() => ids);
+    const fetchMock = setup();
+    try {
+      await visit(handle);
+      await flush();
+      ids = ['ab'];
+      await visit(handle);
+      await flush();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      cleanup();
+    }
+  });
+});
+
+describe('svelteVitalsHandle accessibility facts from rendered HTML', () => {
+  const page = (body: string) => PAGE_OK.replace(/<body>.*<\/body>/, `<body><h1>Quality Widgets</h1>${body}</body>`);
+  const idsFor = async (body: string) => {
+    const fetchMock = setup();
+    const handle = svelteVitalsHandle();
+    await handle({ event: fakeEvent('/a11y', '/a11y'), resolve: resolveWith([page(body)]) });
+    await flush();
+    return penalizedIds(sentResults(fetchMock));
+  };
+
+  it('reports duplicate landmarks and duplicate ids', async () => {
+    const ids = await idsFor('<main>a</main><main>b</main><div id="x"></div><div id="x"></div>');
+    expect(ids).toContain('a11y/duplicate-landmark');
+    expect(ids).toContain('a11y/id-duplication');
+  });
+
+  it('reports a reference to an id the page does not define, but not one it does', async () => {
+    const missing = await idsFor('<label for="nope">a</label><input id="real">');
+    expect(missing).toContain('a11y/no-missing-id-ref');
+    const present = await idsFor('<label for="real">a</label><input id="real">');
+    expect(present).not.toContain('a11y/no-missing-id-ref');
   });
 });

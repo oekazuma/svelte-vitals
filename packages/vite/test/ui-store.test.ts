@@ -32,6 +32,12 @@ describe('createStore', () => {
     expect(s.snapshot().map((x) => x.id)).toEqual(['seo/description-presence']);
   });
 
+  it("keeps a result's own route when it already has one", () => {
+    const s = createStore();
+    s.set('/a', [r('seo/title-presence', '/other')]);
+    expect(s.snapshot()[0]!.route).toBe('/other');
+  });
+
   it('stamps the route onto results missing one', () => {
     const s = createStore();
     s.set('/a', [r('seo/title-presence')]); // no route on the result

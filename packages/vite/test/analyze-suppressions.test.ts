@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { analyze } from '../src/analyze.js';
+import { applySourceSuppressions } from '../src/suppressions.js';
 import { svelteVitals } from '../src/index.js';
 import { createAnalysisRunner, type AnalyzeFn } from '../src/ui/analysis.js';
 import { isRelevant } from '../src/plugin.js';
@@ -158,5 +159,49 @@ describe('dev dashboard: svelte-vitals-suppressions.json', () => {
 
   it('re-analyzes when the file changes (--update-suppressions rewrites it)', () => {
     expect(isRelevant(join('/proj', 'svelte-vitals-suppressions.json'), '/proj')).toBe(true);
+  });
+});
+
+describe('applySourceSuppressions', () => {
+  const result = (route: string, location: string): Result =>
+    ({
+      id: 'correctness/each-key',
+      route,
+      location,
+      message: 'x',
+      category: 'correctness',
+      detection: { presence: 'none', value: 'absent' },
+      severity: 'warning'
+    }) as Result;
+  const entry = (route: string) => ({ id: 'correctness/each-key', route, location: 'src/lib/List.svelte' });
+
+  it('skips a route-level entry and says so', () => {
+    const r = applySourceSuppressions([result('/about', 'src/lib/List.svelte')], [entry('/about')], defaultConfig);
+    expect(r.results).toHaveLength(1);
+    expect(r.notices).toEqual([
+      '1 route-level entry does not apply to the plugin (svelte-vitals-suppressions.json) — ' +
+        'rendered route findings anchor to the built HTML; use `overrides` for those.'
+    ]);
+  });
+
+  it('applies a source-scan entry', () => {
+    const r = applySourceSuppressions([result('src/lib/', 'src/lib/List.svelte')], [entry('src/lib/')], defaultConfig);
+    expect(r.results).toHaveLength(0);
+    expect(r.notices).toEqual(['1 finding(s) suppressed by svelte-vitals-suppressions.json.']);
+  });
+
+  it('pluralizes several route-level entries and stays silent when nothing applies', () => {
+    const r = applySourceSuppressions([], [entry('/a'), entry('/b')], defaultConfig);
+    expect(r.notices).toEqual([
+      '2 route-level entries do not apply to the plugin (svelte-vitals-suppressions.json) — ' +
+        'rendered route findings anchor to the built HTML; use `overrides` for those.'
+    ]);
+    expect(applySourceSuppressions([], [], defaultConfig).notices).toEqual([]);
+  });
+
+  it('reports no suppression notice when a source entry matches no finding', () => {
+    const r = applySourceSuppressions([result('src/lib/', 'src/lib/Other.svelte')], [entry('src/lib/')], defaultConfig);
+    expect(r.results).toHaveLength(1);
+    expect(r.notices).toEqual([]);
   });
 });

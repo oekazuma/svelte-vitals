@@ -415,3 +415,130 @@ describe('parse-html: elementTags (a11y/required-element)', () => {
     expect([...parseHtmlHead(doc).elementTags].sort()).toEqual(['div', 'h1', 'main', 'template']);
   });
 });
+
+describe('parse-html: whitespace-only and absent attribute values', () => {
+  it('treats whitespace-only title, description, JSON-LD and href as absent', () => {
+    const { tags } = parseHtmlHead(
+      '<html><head><title>   </title><meta name="description" content="  ">' +
+        '<meta name="keywords" content=" ">' +
+        '<link rel="canonical" href="  ">' +
+        '<script type="application/ld+json">   </script></head><body></body></html>'
+    );
+    expect(tags).toMatchObject([
+      { kind: 'title', presence: 'own', value: 'absent' },
+      { kind: 'meta', name: 'description', presence: 'own', value: 'absent' },
+      { kind: 'meta', name: 'keywords', presence: 'own', value: 'absent' },
+      { kind: 'link', rel: 'canonical', presence: 'own', value: 'absent' },
+      { kind: 'jsonld', presence: 'own', value: 'absent' }
+    ]);
+    expect(tags.map((t) => ('text' in t ? t.text : undefined))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined
+    ]);
+    expect(tags.map((t) => ('jsonld' in t ? t.jsonld : undefined))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined
+    ]);
+  });
+
+  it('skips a meta with neither name, property nor charset, and a link without rel', () => {
+    const { tags } = parseHtmlHead(
+      '<html><head><meta http-equiv="refresh" content="5"><link href="/x.css"></head><body></body></html>'
+    );
+    expect(tags).toEqual([]);
+  });
+
+  it('skips an inline <script> in the head, keeps one with a src', () => {
+    const { tags } = parseHtmlHead(
+      '<html><head><script>var a = 1;</script><script src="/a.js"></script></head><body></body></html>'
+    );
+    expect(tags).toEqual([{ kind: 'script', presence: 'own', value: 'static', href: '/a.js', blocking: true }]);
+  });
+
+  it('reads an <html> without lang as lang none, and an empty lang as own but absent', () => {
+    expect(parseHtmlHead('<html><head></head><body></body></html>').htmlLang).toEqual({
+      presence: 'none',
+      value: 'absent'
+    });
+    expect(parseHtmlHead('<html lang=""><head></head><body></body></html>').htmlLang).toEqual({
+      presence: 'own',
+      value: 'absent'
+    });
+  });
+});
+
+describe('parse-html: robots directive matching', () => {
+  const noindexOf = (content: string, name = 'robots') =>
+    parseHtmlHead(`<html><head><meta name="${name}" content="${content}"></head><body></body></html>`).tags.find(
+      (t) => t.kind === 'meta'
+    )!.noindex;
+
+  it('finds noindex or none anywhere in a comma/space separated list, in any case', () => {
+    expect(noindexOf('index,noindex')).toBe(true);
+    expect(noindexOf('noindex,follow')).toBe(true);
+    expect(noindexOf('follow, none')).toBe(true);
+    expect(noindexOf('NoIndex')).toBe(true);
+  });
+
+  it('does not find a directive that is only part of a longer word', () => {
+    expect(noindexOf('xnoindex')).toBeUndefined();
+    expect(noindexOf('noindexed')).toBeUndefined();
+    expect(noindexOf('nonexistent')).toBeUndefined();
+  });
+
+  it('reads noindex only from the robots meta', () => {
+    expect(noindexOf('noindex', 'googlebot')).toBeUndefined();
+    expect(noindexOf('noindex', 'description')).toBeUndefined();
+  });
+});
+
+describe('parse-html: JSON-LD placement', () => {
+  it('reports a body JSON-LD once when the document has no <head>', () => {
+    const { tags } = parseHtmlHead(
+      '<html lang="en"><body><script type="application/ld+json">{"@type":"Thing"}</script></body></html>'
+    );
+    expect(tags).toEqual([{ kind: 'jsonld', presence: 'own', value: 'static', jsonld: '{"@type":"Thing"}' }]);
+  });
+});
+
+describe('parse-html: headings by element name and aria-level', () => {
+  const levels = (body: string) => parseHtmlHead(`<html><head></head><body>${body}</body></html>`).headings;
+
+  it('reads an upper-case heading tag by its level', () => {
+    expect(levels('<H2>t</H2>')).toEqual([{ level: 2 }]);
+  });
+
+  it('does not take a custom element whose name merely ends or starts like a heading for one', () => {
+    expect(levels('<custh1 role="heading" aria-level="3">t</custh1>')).toEqual([{ level: 3, aria: true }]);
+    expect(levels('<h1x role="heading" aria-level="4">t</h1x>')).toEqual([{ level: 4, aria: true }]);
+  });
+
+  it('keeps aria-level 1 and maps a value that is not a positive integer to 0', () => {
+    expect(levels('<div role="heading" aria-level="1">t</div>')).toEqual([{ level: 1, aria: true }]);
+    expect(levels('<div role="heading" aria-level="1.5">t</div>')).toEqual([{ level: 0, aria: true }]);
+    expect(levels('<div role="heading" aria-level="-2">t</div>')).toEqual([{ level: 0, aria: true }]);
+    expect(levels('<div role="heading" aria-level="abc">t</div>')).toEqual([{ level: 0, aria: true }]);
+    expect(levels('<div role="heading" aria-level="0">t</div>')).toEqual([{ level: 0, aria: true }]);
+  });
+});
+
+describe('parse-html: image srcset through <picture>', () => {
+  const imgs = (body: string) => parseHtmlHead(`<html><head></head><body>${body}</body></html>`).images;
+
+  it('does not take a sibling that is not a <source> as the srcset provider', () => {
+    const [first] = imgs('<picture><img src="/a.png"><img src="/b.png" srcset="/b-2x.png 2x"></picture>');
+    expect(first!.hasSrcset).toBe(false);
+  });
+
+  it('reads an <img> that sits at the top level of a fragment', () => {
+    expect(parseHtmlHead('<img src="/a.png">').images).toEqual([
+      { hasWidth: false, hasHeight: false, hasLoading: false, hasAlt: false, lazy: false, hasSrcset: false, line: 0 }
+    ]);
+  });
+});

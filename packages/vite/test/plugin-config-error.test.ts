@@ -106,7 +106,11 @@ describe('svelteVitals dev — invalid config file', () => {
     // Server setup must complete (not reject / crash) despite the invalid config file.
     await expect((hook as (s: ViteDevServer) => void | Promise<void>).call({}, server)).resolves.toBeUndefined();
 
-    expect(warnSpy.mock.calls.some((args: unknown[]) => String(args[0]).includes('config file invalid'))).toBe(true);
+    expect(
+      warnSpy.mock.calls.some((args: unknown[]) =>
+        String(args[0]).startsWith('svelte-vitals: config file invalid — dashboard using plugin options/defaults: ')
+      )
+    ).toBe(true);
 
     // Seed a real 'seo' finding via /ingest so computeHealth's `weights` map (which only
     // contains categories present in the results) includes 'seo' (same technique as

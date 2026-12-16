@@ -50,4 +50,20 @@ describe('isRelevant (dev-dashboard watcher filter)', () => {
   it('is irrelevant for a path outside the project root', () => {
     expect(isRelevant('/elsewhere/src/routes/+page.svelte', root)).toBe(false);
   });
+
+  it('excludes node_modules, .svelte-kit, build and dist directories at any depth', () => {
+    for (const dir of ['node_modules', '.svelte-kit', 'build', 'dist']) {
+      expect(isRelevant(join(root, 'src', dir, 'x.ts'), root)).toBe(false);
+    }
+  });
+
+  it('is irrelevant for the project root itself, even when its name looks like a config file', () => {
+    expect(isRelevant(root, root)).toBe(false);
+    expect(isRelevant('/proj/vite.config.ts', '/proj/vite.config.ts')).toBe(false);
+  });
+
+  it('is irrelevant for a config file outside the project root', () => {
+    expect(isRelevant('/elsewhere/vite.config.ts', root)).toBe(false);
+    expect(isRelevant('/proj/../vite.config.ts', root)).toBe(false);
+  });
 });
