@@ -814,7 +814,7 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       '}'
     ].join('\n');
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
-      { name: 'navigator', line: 2, inHandler: true },
+      { name: 'navigator', line: 2, inHandler: true, absentMember: 'onLine' },
       { name: 'navigator', line: 3, inHandler: true },
       { name: 'sessionStorage', line: 4, inHandler: true },
       { name: 'navigator', line: 6, inHandler: true }
@@ -931,7 +931,7 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
     expect(refs(src)).toEqual([
       { name: 'navigator', line: 1, inHandler: false, definedMember: 'userAgent' },
       { name: 'navigator', line: 2, inHandler: false, definedMember: 'language' },
-      { name: 'navigator', line: 3, inHandler: false },
+      { name: 'navigator', line: 3, inHandler: false, absentMember: 'clipboard' },
       { name: 'navigator', line: 4, inHandler: false },
       { name: 'navigator', line: 5, inHandler: false },
       { name: 'navigator', line: 6, inHandler: false, definedMember: 'platform' },
@@ -1118,6 +1118,61 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
     expect(refs("export const a = typeof navigator === 'undefined' || !navigator.userAgent;")).toEqual([
       { name: 'navigator', line: 1, inHandler: false, definedMember: 'userAgent' }
     ]);
+  });
+});
+describe('parseKitModuleFacts — a read of a navigator member Node lacks', () => {
+  const refs = (src: string) => facts(src, 'src/routes/+page.ts').browserGlobalRefs;
+  const unmarked = (lines: string[]) => lines.map((_, i) => ({ name: 'navigator', line: i + 1, inHandler: false }));
+
+  it('marks a used-up read of a member Node lacks with the member, apart from the members Node defines', () => {
+    const src = [
+      'export function load() {',
+      '  return { offline: !navigator.onLine };',
+      '}',
+      'navigator.onLine === false;',
+      'if (navigator.share) 1;',
+      'const sw = !!navigator.serviceWorker;',
+      "const touch = navigator.maxTouchPoints > 0 ? 'touch' : 'mouse';",
+      '!navigator.userAgent;'
+    ].join('\n');
+    expect(refs(src)).toEqual([
+      { name: 'navigator', line: 2, inHandler: true, absentMember: 'onLine' },
+      { name: 'navigator', line: 4, inHandler: false, absentMember: 'onLine' },
+      { name: 'navigator', line: 5, inHandler: false, absentMember: 'share' },
+      { name: 'navigator', line: 6, inHandler: false, absentMember: 'serviceWorker' },
+      { name: 'navigator', line: 7, inHandler: false, absentMember: 'maxTouchPoints' },
+      { name: 'navigator', line: 8, inHandler: false, definedMember: 'userAgent' }
+    ]);
+  });
+  it('marks a used-up read of a member every object inherits as one Node defines', () => {
+    const src = [
+      'if (navigator.toString) 1;',
+      '!navigator.constructor;',
+      'navigator.hasOwnProperty === 1;',
+      '!navigator.valueOf;'
+    ].join('\n');
+    expect(refs(src).map((r) => [r.definedMember, r.absentMember])).toEqual([
+      ['toString', undefined],
+      ['constructor', undefined],
+      ['hasOwnProperty', undefined],
+      ['valueOf', undefined]
+    ]);
+  });
+  it('does not mark a member Node lacks that is dereferenced, called, stored, passed on, written or given a string method', () => {
+    const lines = [
+      "navigator.clipboard.writeText('x');",
+      'navigator.clipboard?.writeText();',
+      'navigator.share();',
+      '!navigator.mediaDevices.getUserMedia;',
+      'const online = navigator.onLine;',
+      'f(navigator.onLine);',
+      "navigator.vendor.includes('Apple');",
+      "navigator.vendor.toLowerCase() === 'x';",
+      'typeof navigator.share;',
+      "const has = 'x' in navigator.serviceWorker;",
+      'navigator.onLine = true;'
+    ];
+    expect(refs(lines.join('\n'))).toEqual(unmarked(lines));
   });
 });
 describe('parseKitModuleFacts — ssrDisabled (seo/ssr-disabled)', () => {

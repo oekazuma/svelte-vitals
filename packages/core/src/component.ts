@@ -65,6 +65,8 @@ export interface BrowserGlobalRefFact {
   context: 'module' | 'instance';
   /** Set on a read of a `navigator` member Node defines whose value is used up where it is read, e.g. 'userAgent': it yields the server's value and leaves none of the server's string to throw on. */
   definedMember?: string;
+  /** Set on a read of any other `navigator` member whose value is used up where it is read, e.g. 'onLine': it is `undefined` on Node, and nothing is left of it to throw on. */
+  absentMember?: string;
 }
 
 /** A flagged source position in a component (e.g. an `{@html}` tag or a `javascript:` URL). */
