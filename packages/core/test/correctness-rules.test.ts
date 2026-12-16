@@ -683,9 +683,95 @@ describe('correctness/server-browser-global browser global in server module code
       'src/routes/c/+server.ts:3'
     ]);
   });
+  it("reports a read of a navigator member Node defines as a warning that names the server's value", async () => {
+    const rs = await correctnessServerBrowserGlobal.check(
+      ctx([
+        comp({
+          file: 'src/lib/store.svelte.ts',
+          browserGlobalRefs: [
+            { name: 'navigator', line: 1, context: 'module', definedMember: 'userAgent' },
+            { name: 'window', line: 2, context: 'module' }
+          ]
+        })
+      ])
+    );
+    expect(fails(rs).map((r) => [r.severity, r.message])).toEqual([
+      [
+        'warning',
+        "navigator.userAgent is accessed at module scope — importing this file during SSR runs it on the server, where it reads the server's value, not the browser's"
+      ],
+      [
+        'critical',
+        'window is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with "window is not defined"'
+      ]
+    ]);
+  });
+  it('reports such a read as a warning in a load, at module scope of a server file and in the init hook', async () => {
+    const rs = await correctnessServerBrowserGlobal.check({
+      ...ctx([]),
+      kitModules: [
+        kitFacts({
+          file: 'src/routes/+page.ts',
+          browserGlobalRefs: [{ name: 'navigator', line: 3, inHandler: true, definedMember: 'language' }]
+        }),
+        kitFacts({
+          file: 'src/routes/+page.server.ts',
+          kind: 'server',
+          browserGlobalRefs: [{ name: 'navigator', line: 1, inHandler: false, definedMember: 'language' }]
+        }),
+        kitFacts({
+          file: 'src/hooks.server.ts',
+          kind: 'server',
+          browserGlobalRefs: [{ name: 'navigator', line: 2, inHandler: false, inInit: true, definedMember: 'platform' }]
+        })
+      ]
+    });
+    expect(fails(rs).map((r) => [r.severity, r.message])).toEqual([
+      [
+        'warning',
+        "navigator.language is accessed in a load/handler — it runs on the server during SSR, where it reads the server's value, not the browser's"
+      ],
+      [
+        'warning',
+        "navigator.language is accessed at module scope — server files always run on the server, where it reads the server's value, not the browser's"
+      ],
+      [
+        'warning',
+        "navigator.platform is accessed in the init hook — it runs on the server at startup, where it reads the server's value, not the browser's"
+      ]
+    ]);
+  });
+  it('keeps the passing result critical when the only read is a suppressed navigator member', async () => {
+    const rs = await correctnessServerBrowserGlobal.check(
+      ctx([
+        comp({
+          browserGlobalRefs: [{ name: 'navigator', line: 2, context: 'module', definedMember: 'userAgent' }],
+          suppressions: [{ line: 2, ruleIds: ['correctness/server-browser-global'] }]
+        })
+      ])
+    );
+    expect(fails(rs)).toHaveLength(0);
+    expect(rs.map((r) => r.severity)).toEqual(['critical']);
+  });
 });
 
 describe('correctness/instance-browser-global browser global during component initialisation', () => {
+  it('keeps its message for a read of a navigator member Node defines', async () => {
+    const rs = await correctnessInstanceBrowserGlobal.check(
+      ctx([
+        comp({
+          file: 'src/lib/Widget.svelte',
+          browserGlobalRefs: [{ name: 'navigator', line: 4, context: 'instance', definedMember: 'userAgent' }]
+        })
+      ])
+    );
+    expect(fails(rs).map((r) => [r.severity, r.message])).toEqual([
+      [
+        'warning',
+        'navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently'
+      ]
+    ]);
+  });
   it('flags an instance-context read as warning', async () => {
     const rs = await correctnessInstanceBrowserGlobal.check(
       ctx([

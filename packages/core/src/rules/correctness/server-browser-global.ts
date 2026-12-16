@@ -1,4 +1,4 @@
-import type { Result } from '../../types.js';
+import type { Result, Severity } from '../../types.js';
 import { docsUrlFor, type Rule, type RuleContext } from '../../rule.js';
 import type { SuppressionDirective } from '../../component.js';
 import { isSuppressed } from '../component-rule.js';
@@ -17,29 +17,35 @@ const HOOKS_RE = /(^|\/)hooks\.server\.(ts|js)$/;
 export const onServer = (name: string) =>
   DOM_ONLY_GLOBALS.has(name) ? `where ${name} is not defined` : `where ${name} is missing or behaves differently`;
 
-const moduleMessage = (name: string) =>
-  `${name} is accessed at module scope — ${
-    DOM_ONLY_GLOBALS.has(name)
-      ? `it does not exist on the server, so importing this file crashes SSR with "${name} is not defined"`
-      : `importing this file during SSR runs it on the server, ${onServer(name)}`
+type Ref = { name: string; definedMember?: string };
+const subject = (r: Ref) => (r.definedMember ? `${r.name}.${r.definedMember}` : r.name);
+const serverClause = (r: Ref) =>
+  r.definedMember ? "where it reads the server's value, not the browser's" : onServer(r.name);
+const severityOf = (r: Ref): Severity => (r.definedMember ? 'warning' : 'critical');
+
+const moduleMessage = (r: Ref) =>
+  `${subject(r)} is accessed at module scope — ${
+    DOM_ONLY_GLOBALS.has(r.name)
+      ? `it does not exist on the server, so importing this file crashes SSR with "${r.name} is not defined"`
+      : `importing this file during SSR runs it on the server, ${serverClause(r)}`
   }`;
 
 function kitMessage(m: KitModuleFacts, r: KitModuleFacts['browserGlobalRefs'][number]): string {
   const always = 'server files always run on the server';
   if (r.inHandler)
-    return `${r.name} is accessed in a load/handler — ${m.kind === 'server' ? always : 'it runs on the server during SSR'}, ${onServer(r.name)}`;
+    return `${subject(r)} is accessed in a load/handler — ${m.kind === 'server' ? always : 'it runs on the server during SSR'}, ${serverClause(r)}`;
   if (r.inInit || HOOKS_RE.test(m.file))
-    return `${r.name} is accessed ${r.inInit ? 'in the init hook' : 'at module scope'} — it runs on the server at startup, ${onServer(r.name)}`;
+    return `${subject(r)} is accessed ${r.inInit ? 'in the init hook' : 'at module scope'} — it runs on the server at startup, ${serverClause(r)}`;
   return m.kind === 'server'
-    ? `${r.name} is accessed at module scope — ${always}, ${onServer(r.name)}`
-    : moduleMessage(r.name);
+    ? `${subject(r)} is accessed at module scope — ${always}, ${serverClause(r)}`
+    : moduleMessage(r);
 }
 
 /** Emit one file's PASS/PENALIZED results — same shapes as componentRule/kitModuleRule. */
 function emitFile(
   out: Result[],
   file: string,
-  issues: { line: number; message: string }[],
+  issues: { line: number; message: string; severity: Severity }[],
   suppressions: SuppressionDirective[] | undefined
 ): void {
   const bad = issues.filter((b) => !(b.line > 0 && isSuppressed(suppressions, ID, b.line)));
@@ -63,7 +69,7 @@ function emitFile(
     out.push({
       id: ID,
       category: 'correctness',
-      severity: 'critical',
+      severity: b.severity,
       detection: PENALIZED,
       route: file,
       location: file,
@@ -89,7 +95,7 @@ export const correctnessServerBrowserGlobal: Rule = {
   severity: 'critical',
   scope: 'component',
   rationale:
-    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
+    'window, document and most other browser globals do not exist on the server, and the few a server runtime defines, such as navigator, behave differently there; a read of a navigator member Node defines whose value is used up where it is read (compared, tested, or turned into a boolean or number by a string method) leaves only a boolean or number of the type a browser gets, so it is a warning. The compiler does not catch a read in code the server runs — module scope, a load, action or endpoint, or a hook. Left uncaught, a read that throws fails every request that runs it with a 500, one at module scope of a route file usually fails the build, and one at the top level of hooks.server.ts or in its init hook stops the server from starting.',
   async check(ctx: RuleContext): Promise<Result[]> {
     const out: Result[] = [];
     for (const c of ctx.components ?? []) {
@@ -98,7 +104,7 @@ export const correctnessServerBrowserGlobal: Rule = {
       emitFile(
         out,
         c.file,
-        refs.map((r) => ({ line: r.line, message: moduleMessage(r.name) })),
+        refs.map((r) => ({ line: r.line, message: moduleMessage(r), severity: severityOf(r) })),
         c.suppressions
       );
     }
@@ -114,7 +120,7 @@ export const correctnessServerBrowserGlobal: Rule = {
       emitFile(
         out,
         m.file,
-        refs.map((r) => ({ line: r.line, message: kitMessage(m, r) })),
+        refs.map((r) => ({ line: r.line, message: kitMessage(m, r), severity: severityOf(r) })),
         m.suppressions
       );
     }

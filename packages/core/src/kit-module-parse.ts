@@ -1709,7 +1709,12 @@ export function parseKitModuleFacts(
   const guards = new Set([...browserImports, ...collectDerivedGuardBindings(program, browserImports)]);
   const bound = collectProgramBindings(program);
   for (const r of collectBrowserGlobalRefs(program, wrapped, { guards, bound })) {
-    browserGlobalRefs.push({ name: r.name, line: shiftLine(r.line), inHandler: false });
+    browserGlobalRefs.push({
+      name: r.name,
+      line: shiftLine(r.line),
+      inHandler: false,
+      ...(r.definedMember ? { definedMember: r.definedMember } : {})
+    });
   }
   const scanFn = (fn: Node, inHandler: boolean) => {
     if (!fn?.body) return;
@@ -1720,7 +1725,8 @@ export function parseKitModuleFacts(
         name: r.name,
         line: shiftLine(r.line),
         inHandler,
-        ...(inHandler ? {} : { inInit: true })
+        ...(inHandler ? {} : { inInit: true }),
+        ...(r.definedMember ? { definedMember: r.definedMember } : {})
       });
     }
   };

@@ -1438,6 +1438,11 @@ describe('parseComponentFacts — browser-global refs (correctness/server-browse
       { name: 'document', line: 3, context: 'module' }
     ]);
   });
+  it('marks a module-scope read of a navigator member Node defines with the member', () => {
+    expect(refs('export const isMac = navigator.platform.startsWith("Mac");')).toEqual([
+      { name: 'navigator', line: 1, context: 'module', definedMember: 'platform' }
+    ]);
+  });
   it('does not flag typeof operands, property keys, or member property names', () => {
     const src =
       'const ok = typeof window;\nconst o = { window: 1, document: 2 };\nconst x = o.window;\napi.localStorage.get();';

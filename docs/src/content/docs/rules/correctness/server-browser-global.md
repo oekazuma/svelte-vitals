@@ -3,7 +3,7 @@ title: correctness/server-browser-global · Browser global in server module code
 description: Reads of window, document or localStorage in code the server runs (module scope, a load, an action, an endpoint or a hook) fail or behave differently on the server.
 ---
 
-**Severity:** critical · **Category:** correctness
+**Severity:** critical, or warning for some reads of a `navigator` member Node defines (see below) · **Category:** correctness
 
 ## What it checks
 
@@ -35,6 +35,13 @@ Server files (`+page.server.ts`, `+server.ts`, `hooks.server.ts`) and runes modu
 - A read at the top level of `hooks.server.ts` or in its `init` hook stops a production server from starting. It fails the build of an app that prerenders a page.
 
 Node does define `navigator` and, in recent versions, `localStorage` and `sessionStorage`, but not as a browser does: `navigator` describes the server, and `sessionStorage` is one in-memory store per process (and per worker thread), so visitors share it. `localStorage` is unusable unless Node runs with `--localstorage-file`, and how it fails without the flag differs between Node versions; with the flag, every visitor shares one store.
+
+A read of a `navigator` member that Node 24 defines (`hardwareConcurrency`, `language`, `languages`, `locks`, `platform` or `userAgent`) does not throw: it returns the value for the server, not for the visitor. It is reported as a warning when that value is used up where it is read:
+
+- compared (`navigator.language === 'en'`, `navigator.hardwareConcurrency > 4`), negated with `!`, or tested (`if`, `while`, `for`, a ternary's test, `switch`)
+- for `language`, `platform` or `userAgent`, turned into a boolean or a number by `includes`, `startsWith`, `endsWith`, `indexOf` or `lastIndexOf`, optionally after `toLowerCase`, `toUpperCase`, `trim`, `slice` or `substring`, as in `navigator.userAgent.includes('Mac')`
+
+A value that is stored, returned or passed on stays critical, because it can reach code that throws on the server's value. `navigator.userAgent.match(/Chrome\/(\d+)/)[1]` throws on Node, where the match is `null`, and so does `const ua = navigator.userAgent` followed by `ua.match(/Chrome\/(\d+)/)[1]`. Some of these never throw, such as `const ua = navigator.userAgent` used only with `includes`; they stay critical all the same. So do a member Node lacks, such as `clipboard`, which is `undefined` there; a computed member; destructuring `navigator`; and a member that is written to (`navigator.userAgent = 'x'` throws in a module).
 
 ## How to fix
 

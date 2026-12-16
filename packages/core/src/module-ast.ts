@@ -606,6 +606,31 @@ export function collectDerivedGuardBindings(program: Node, guards: Set<string>):
 // Node defines `navigator`, and from 25 `localStorage`/`sessionStorage`, so `typeof` on those proves nothing.
 export const DOM_ONLY_GLOBALS = new Set(['window', 'document']);
 
+// The members Node 24, the published engines floor, defines on `navigator`: reading one yields the server's value instead of throwing.
+const NODE_NAVIGATOR_MEMBERS = new Set([
+  'hardwareConcurrency',
+  'language',
+  'languages',
+  'locks',
+  'platform',
+  'userAgent'
+]);
+const NODE_NAVIGATOR_STRINGS = new Set(['language', 'platform', 'userAgent']);
+// Called on a string, these return a string (the first set) or a boolean or number (the second), never null; none takes a callback that would see the server's string.
+const STRING_TO_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'substring']);
+const STRING_TO_VALUE = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf']);
+const COMPARISONS = new Set(['===', '!==', '==', '!=', '<', '<=', '>', '>=']);
+const TEST_POSITIONS = new Set([
+  'IfStatement:test',
+  'WhileStatement:test',
+  'DoWhileStatement:test',
+  'ForStatement:test',
+  'ConditionalExpression:test',
+  'SwitchStatement:discriminant',
+  'SwitchCase:test'
+]);
+const VALUE_WRAPPERS = new Set(['ChainExpression', 'TSAsExpression', 'TSNonNullExpression', 'TSSatisfiesExpression']);
+
 type Env = 'browser' | 'server';
 /** The environment a test being truthy, or falsy, proves. */
 type Implies = { truthy?: Env; falsy?: Env };
@@ -718,11 +743,58 @@ export function collectBrowserGlobalRefs(
   program: Node,
   source: string,
   extra?: { guards?: Set<string>; bound?: Set<string> }
-): { name: string; line: number }[] {
-  const out: { name: string; line: number }[] = [];
+): { name: string; line: number; definedMember?: string }[] {
+  const out: { name: string; line: number; definedMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
   const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
   for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
+  let parents: WeakMap<Node, { parent: Node; key: string }> | undefined;
+  const parentOf = (n: Node) => {
+    if (!parents) {
+      const map = new WeakMap<Node, { parent: Node; key: string }>();
+      const index = (node: Node): void => {
+        for (const key of Object.keys(node)) {
+          if (WALK_IGNORED_KEYS.has(key)) continue;
+          const v = node[key];
+          for (const c of Array.isArray(v) ? v : [v]) {
+            if (c && typeof c === 'object' && typeof c.type === 'string') {
+              map.set(c, { parent: node, key });
+              index(c);
+            }
+          }
+        }
+      };
+      index(program);
+      parents = map;
+    }
+    return parents.get(n);
+  };
+  // A value stored, returned or passed on can reach code that throws on the server's value (`ua.match(re)[1]`), so only a value used up where it is read is marked.
+  const usedUpWhereRead = (member: Node): boolean => {
+    const isString = NODE_NAVIGATOR_STRINGS.has(member.property.name);
+    let cur = member;
+    for (;;) {
+      const up = parentOf(cur);
+      if (!up) return false;
+      const { parent: p, key } = up;
+      if (VALUE_WRAPPERS.has(p.type)) {
+        cur = p;
+        continue;
+      }
+      if (p.type === 'MemberExpression') {
+        const method = !p.computed && p.property?.name;
+        const call = parentOf(p);
+        if (!isString || call?.parent.type !== 'CallExpression' || call.key !== 'callee') return false;
+        if (STRING_TO_VALUE.has(method)) return true;
+        if (!STRING_TO_STRING.has(method)) return false;
+        cur = call.parent;
+        continue;
+      }
+      if (p.type === 'BinaryExpression') return COMPARISONS.has(p.operator);
+      if (p.type === 'UnaryExpression') return p.operator === '!';
+      return TEST_POSITIONS.has(`${p.type}:${key}`);
+    }
+  };
 
   const visit = (n: Node, shadowed: Set<string>): void => {
     if (!n) return;
@@ -764,6 +836,17 @@ export function collectBrowserGlobalRefs(
         if (n.operator === 'typeof' && n.argument?.type === 'Identifier') return; // guard idiom — never throws
         break;
       case 'MemberExpression':
+        if (
+          !n.computed &&
+          n.object?.name === 'navigator' &&
+          NODE_NAVIGATOR_MEMBERS.has(n.property?.name) &&
+          !bound.has('navigator') &&
+          !scope.has('navigator') &&
+          usedUpWhereRead(n)
+        ) {
+          out.push({ name: 'navigator', line: lineOf(source, n.object.start), definedMember: n.property.name });
+          return;
+        }
         visit(n.object, scope);
         if (n.computed) visit(n.property, scope);
         return;

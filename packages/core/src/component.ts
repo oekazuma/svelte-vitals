@@ -63,6 +63,8 @@ export interface BrowserGlobalRefFact {
   line: number;
   /** 'module' = module evaluation (script module / runes module — correctness/server-browser-global); 'instance' = component-init top level (runs on the server during SSR — correctness/instance-browser-global). */
   context: 'module' | 'instance';
+  /** Set on a read of a `navigator` member Node defines whose value is used up where it is read, e.g. 'userAgent': it yields the server's value and leaves none of the server's string to throw on. */
+  definedMember?: string;
 }
 
 /** A flagged source position in a component (e.g. an `{@html}` tag or a `javascript:` URL). */

@@ -3,7 +3,7 @@ title: correctness/server-browser-global · サーバー実行モジュールコ
 description: サーバーで実行されるコード（モジュールスコープ、load、action、エンドポイント、フック）で window や document、localStorage を参照すると、サーバーで失敗するか、ブラウザと異なる動きをします。
 ---
 
-**重大度:** critical · **カテゴリ:** correctness
+**重大度:** critical（Node が定義する `navigator` のメンバーの読み取りの一部は warning。後述） · **カテゴリ:** correctness
 
 ## チェック内容
 
@@ -35,6 +35,13 @@ description: サーバーで実行されるコード（モジュールスコー�
 - `hooks.server.ts` のトップレベルや `init` フック内での読み取りは、本番サーバーの起動を止めます。ページをプリレンダリングするアプリでは、ビルドも失敗します。
 
 Node は `navigator` と、最近のバージョンでは `localStorage` と `sessionStorage` も定義しますが、ブラウザと同じではありません。`navigator` はサーバー自身の情報を返し、`sessionStorage` はプロセス（worker スレッドではスレッド）ごとに 1 つのメモリ上のストアなので、訪問者どうしで共有されます。`localStorage` は Node を `--localstorage-file` 付きで起動しない限り使えず、そのときの失敗の仕方は Node のバージョンによって異なります。付けて起動すると、すべての訪問者が 1 つのストアを共有します。
+
+Node 24 が定義する `navigator` のメンバー（`hardwareConcurrency`、`language`、`languages`、`locks`、`platform`、`userAgent`）の読み取りは例外を投げません。返るのは訪問者の値ではなく、サーバーの値です。その値を読んだ場所で使い切る場合は warning として報告します。
+
+- 比較する（`navigator.language === 'en'`、`navigator.hardwareConcurrency > 4`）、`!` で否定する、条件に使う（`if`、`while`、`for`、三項演算子の条件、`switch`）
+- `language`、`platform`、`userAgent` を、`includes`、`startsWith`、`endsWith`、`indexOf`、`lastIndexOf` で真偽値か数値にする（`navigator.userAgent.includes('Mac')` など）。その前に `toLowerCase`、`toUpperCase`、`trim`、`slice`、`substring` を通してもかまいません
+
+値を変数に入れる、返す、別の場所へ渡す場合は critical のままです。サーバーの値で例外になるコードに届くことがあるためです。たとえば `navigator.userAgent.match(/Chrome\/(\d+)/)[1]` は、Node では `match` が `null` を返すので例外になります。`const ua = navigator.userAgent` のあとで `ua.match(/Chrome\/(\d+)/)[1]` と書いても同じです。`const ua = navigator.userAgent` を `includes` にしか使わない場合のように、例外にならないものも critical のままです。Node にないメンバー（`clipboard` など。Node では `undefined` です）、計算プロパティでのアクセス、`navigator` の分割代入、書き込み先のメンバー（`navigator.userAgent = 'x'` はモジュールでは例外になります）も critical のままです。
 
 ## 修正方法
 
