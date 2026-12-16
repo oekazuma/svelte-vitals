@@ -995,6 +995,11 @@
     "basis": "read: src/lib/widgets/ContractSearch.svelte:72 the effect only assigns results = searchContracts(searchQuery) (synchronous) and resets selectedIndex; later writes are top-level reassignments, the writable-$derived override pattern (svelte ^5.48.2)"
   },
   {
+    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/instance-browser-global::src/lib/widgets/ChainSearch.svelte:33::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: ChainSearch.svelte:33 `typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)` at instance top level; it runs during SSR, where Node's platform is `Linux …` on a Linux server (false, the fallback's value) and `MacIntel` only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
     "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/prop-mutation::src/lib/widgets/WalletSweepAddToken.svelte:27::Prop \"store\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/widgets/WalletSweepAddToken.svelte:27 store is a WalletSweepStore class instance whose addTokenError is a $state field (pda-apps/wallet-sweep/store.svelte.ts:100), so the write is reactive; the docs' class-instance limitation (reported by design)"

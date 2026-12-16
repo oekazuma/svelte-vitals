@@ -220,6 +220,11 @@
     "basis": "read: src/lib/components/ui/range-calendar/range-calendar.svelte:82 '{#each weekdays as weekday, i (i)}' keyed by its index binding; positional list (calendar grid/weekday cells) (bits-ui range-calendar weekdays, ledger convention)"
   },
   {
+    "key": "ubeann/vmb:apps/web::correctness/instance-browser-global::src/lib/components/ShortcutsSheet.svelte:21::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: ShortcutsSheet.svelte:20-22 `$derived(typeof navigator !== \"undefined\" && /Mac|iPhone|iPad/.test(navigator.platform))`; wherever it is read during SSR, Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
     "key": "ubeann/vmb:apps/web::correctness/prop-mutation::src/lib/components/list/ViewPanel.svelte:232::Prop \"columns\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: ViewPanel.svelte:232 columns.set(id, on) on the columns prop typed ColumnVisibility<Id> (a named type with type arguments, so still checked); ColumnVisibility (column-visibility.svelte.ts:17-45) keeps #shown as a $state field, so the call mutates reactively through the class: the docs-listed class-instance limitation (ledger design)"

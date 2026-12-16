@@ -1510,6 +1510,11 @@
     "basis": "read: Modal.svelte:29-30 controller is a plain handle object created by modal.js:27 and read back there (controller.close() at 54); writing its close/modalElement is the intended imperative hand-back, not render state; reported per the rule's member-write semantics"
   },
   {
+    "key": "koder-cog/kepce:webapp::correctness/server-browser-global::src/state.svelte.js:9::navigator.userAgent is accessed at module scope — importing this file during SSR runs it on the server, where it reads the server's value, not the browser's",
+    "verdict": "design",
+    "basis": "read: state.svelte.js:9 module-scope `typeof navigator !== 'undefined' ? navigator.userAgent.includes('KepceMobileApp') : false`; on the server Node's userAgent (`Node.js/24`) does not include it, so initialIsApp is false, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "koder-cog/kepce:webapp::correctness/unmutated-state::src/components/features/AuthGateModal.svelte:26::$state \"isPasswordlessMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w isPasswordlessMode): AuthGateModal.svelte:26 (read only at 37-190); no reassignment, mutation, bind:, call argument, getter or directive, so the $state is never written as claimed"

@@ -703,7 +703,7 @@ Measured on 662 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-246458 of 246483 corpus findings have a verdict.
+246500 of 246525 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -753,12 +753,12 @@ Measured on 662 apps, each pinned to a commit:
 | [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20727           | 425  | 13977 / 1 / 6748 / 1                  | 100% (13977/13978) | 33% (6748/20727)  |
 | [`correctness/effect-as-derived`](../../docs/src/content/docs/rules/correctness/effect-as-derived.md)                 | 1048            | 289  | 861 / 0 / 187 / 0                     | 100% (861/861)     | 18% (187/1048)    |
 | [`correctness/effect-as-onmount`](../../docs/src/content/docs/rules/correctness/effect-as-onmount.md)                 | 310             | 130  | 226 / 2 / 82 / 0                      | 99% (226/228)      | 26% (82/310)      |
-| [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 59              | 36   | 5 / 0 / 54 / 0                        | 100% (5/5)         | 92% (54/59)       |
+| [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 92              | 51   | 7 / 0 / 85 / 0                        | 100% (7/7)         | 92% (85/92)       |
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 44              | 30   | 33 / 0 / 11 / 0                       | 100% (33/33)       | 25% (11/44)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/orphan-lifecycle`](../../docs/src/content/docs/rules/correctness/orphan-lifecycle.md)                   | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/prop-mutation`](../../docs/src/content/docs/rules/correctness/prop-mutation.md)                         | 1242            | 173  | 519 / 6 / 717 / 0                     | 99% (519/525)      | 58% (717/1242)    |
-| [`correctness/server-browser-global`](../../docs/src/content/docs/rules/correctness/server-browser-global.md)         | 15              | 7    | 0 / 0 / 15 / 0                        | —                  | 100% (15/15)      |
+| [`correctness/server-browser-global`](../../docs/src/content/docs/rules/correctness/server-browser-global.md)         | 24              | 15   | 1 / 0 / 23 / 0                        | 100% (1/1)         | 96% (23/24)       |
 | [`correctness/stale-prop-derivation`](../../docs/src/content/docs/rules/correctness/stale-prop-derivation.md)         | 316             | 112  | 73 / 0 / 243 / 0                      | 100% (73/73)       | 77% (243/316)     |
 | [`correctness/unmutated-state`](../../docs/src/content/docs/rules/correctness/unmutated-state.md)                     | 717             | 209  | 715 / 2 / 0 / 0                       | 100% (715/717)     | 0% (0/717)        |
 | [`performance/font-preload-crossorigin`](../../docs/src/content/docs/rules/performance/font-preload-crossorigin.md)   | 0               | 0    | —                                     | —                  | —                 |

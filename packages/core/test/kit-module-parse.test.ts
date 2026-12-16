@@ -803,6 +803,41 @@ describe('parseKitModuleFacts — browser-global refs (correctness/server-browse
       { name: 'document', line: 5, inHandler: true }
     ]);
   });
+  it('does not read a typeof test on navigator or sessionStorage as a guard in any form', () => {
+    const src = [
+      'export function load() {',
+      "  const offline = typeof navigator !== 'undefined' && !navigator.onLine;",
+      "  const lang = typeof navigator === 'undefined' || navigator.language;",
+      "  const s = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('k') : null;",
+      "  if (typeof navigator === 'undefined') return {};",
+      '  return { offline, lang, s, n: navigator.hardwareConcurrency };',
+      '}'
+    ].join('\n');
+    expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
+      { name: 'navigator', line: 2, inHandler: true },
+      { name: 'navigator', line: 3, inHandler: true },
+      { name: 'sessionStorage', line: 4, inHandler: true },
+      { name: 'navigator', line: 6, inHandler: true }
+    ]);
+  });
+  it("reads a typeof navigator or sessionStorage === 'undefined' test in || as leaving the guard to the other side", () => {
+    const src = [
+      'export function load() {',
+      "  if (typeof window === 'undefined' || typeof navigator === 'undefined') return {};",
+      '  return { w: window.innerWidth };',
+      '}',
+      'export const actions = {',
+      '  default() {',
+      "    if (typeof sessionStorage === 'undefined' || typeof document === 'undefined') return {};",
+      '    return { t: document.title };',
+      '  }',
+      '};',
+      "export const lang = typeof navigator === 'undefined' || typeof sessionStorage === 'undefined' ? '' : navigator.language;"
+    ].join('\n');
+    expect(facts(src, 'src/routes/+page.server.ts').browserGlobalRefs).toEqual([
+      { name: 'navigator', line: 11, inHandler: false }
+    ]);
+  });
   it("does not read typeof window === 'undefined' || … as a guard when the file binds window itself", () => {
     const src = "const window = globalThis.win;\nexport const t = typeof window === 'undefined' || document.title;";
     expect(facts(src, 'src/routes/+page.ts').browserGlobalRefs).toEqual([
@@ -1076,8 +1111,13 @@ describe('parseKitModuleFacts — a read of a navigator member Node defines', ()
   it('reports no read of a member through a navigator the file binds or a typeof guard covers', () => {
     expect(refs("const navigator = { userAgent: 'x' };\nexport const a = navigator.userAgent === 'x';")).toEqual([]);
     expect(refs('export function load({ navigator }) {\n  return { l: !navigator.language };\n}')).toEqual([]);
-    expect(refs("export const a = typeof navigator === 'undefined' || !navigator.userAgent;")).toEqual([]);
+    expect(refs("export const a = typeof window === 'undefined' || !navigator.userAgent;")).toEqual([]);
     expect(refs("{\n  const navigator = { language: 'x' };\n  !navigator.language;\n}")).toEqual([]);
+  });
+  it('marks a used-up read behind a typeof test on navigator with the member', () => {
+    expect(refs("export const a = typeof navigator === 'undefined' || !navigator.userAgent;")).toEqual([
+      { name: 'navigator', line: 1, inHandler: false, definedMember: 'userAgent' }
+    ]);
   });
 });
 describe('parseKitModuleFacts — ssrDisabled (seo/ssr-disabled)', () => {

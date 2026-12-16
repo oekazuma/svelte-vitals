@@ -115,6 +115,11 @@
     "basis": "read: '{#each i18nConfig.supportedLangs …}' has no key; supportedLangs is a member of the imported i18nConfig object (not a documented exempt shape); the app's fixed language list; static list"
   },
   {
+    "key": "dahisea/GF-HOME-NEXT::correctness/instance-browser-global::src/routes/[lang]/+layout.svelte:19::sessionStorage is accessed during component initialisation — during SSR this runs on the server, where sessionStorage is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: [lang]/+layout.svelte:18-20 `typeof sessionStorage !== 'undefined' && sessionStorage.getItem('gf-announce.dismissed') === '1'` at instance top level; on Node 25+ the read runs during SSR against the process-wide sessionStorage, but the key is only written in dismissAnnounce (:22-25), so the server gets null and false, the fallback's value; not demonstrably a defect"
+  },
+  {
     "key": "dahisea/GF-HOME-NEXT::performance/image-dimensions::src/routes/[lang]/(pages)/+page.svelte:75::Missing <img> width/height",
     "verdict": "design",
     "basis": "<img src=/img/gforkg.svg> ([lang]/(pages)/+page.svelte:75) lacks width/height, no spread; style height:180px reserves the line, and it sits alone in a text-align:center card, so its width moves nothing"

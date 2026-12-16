@@ -19208,5 +19208,15 @@
     "key": "Zahara-Nour/ubumaths::seo/single-h1::src/routes/(protected)/dashboard/AdminDashboard.svelte:232::Multiple <h#> (#); a single <h#> is the conventional signal",
     "verdict": "tp",
     "basis": "/dashboard: (protected)/dashboard/+layout.svelte:345 zone-title <h1> (unconditional) plus, in the admin arm of +page.svelte's role {#if}/{:else if}, AdminDashboard.svelte:232 <h1>Tableau de Bord Administrateur</h1> (outside any block) -> two <h1>s for an admin; same shape as the ledger's tp admin-page keys; root Header <h1> correctly left out ({#if !isDashboardRoute})"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/instance-browser-global::src/lib/components/bug-reports/BugReportDialog.svelte:72::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: BugReportDialog.svelte:72 `$derived(typeof navigator !== 'undefined' ? navigator.userAgent : '')` is lazy; its reads are the submit payload (:130) and :311 inside Dialog.Content (:193-329), which renders only while the dialog is open, never during SSR"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/instance-browser-global::src/lib/components/notebook/KeyboardShortcutsHelp.svelte:19::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: KeyboardShortcutsHelp.svelte:19 `typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)` at instance top level; it runs during SSR, where Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"
   }
 ]

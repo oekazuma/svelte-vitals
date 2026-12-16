@@ -290,6 +290,21 @@
     "basis": "read: FeedLane.svelte:41 `$effect(() => () => player?.pause())` only returns a cleanup; player is a plain let, so the effect reads nothing reactive and acts as onDestroy, as claimed"
   },
   {
+    "key": "Danieldotcomcoder/fastpitstop:apps/web::correctness/instance-browser-global::src/lib/desk/WakeToggle.svelte:17::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: WakeToggle.svelte:16-19 `typeof navigator !== 'undefined' && 'wakeLock' in navigator ? … : null` at instance top level; Node's navigator has no wakeLock, so api is null on the server, the fallback's value; not demonstrably a defect"
+  },
+  {
+    "key": "Danieldotcomcoder/fastpitstop:apps/web::correctness/instance-browser-global::src/lib/desk/WakeToggle.svelte:18::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: WakeToggle.svelte:18 `navigator.wakeLock` is the consequent of `'wakeLock' in navigator` (:17), which is false on every server runtime, so this read never runs during SSR; structurally reachable, as the rule documents"
+  },
+  {
+    "key": "Danieldotcomcoder/fastpitstop:apps/web::correctness/instance-browser-global::src/lib/desk/WakeToggle.svelte:20::document is accessed during component initialisation — during SSR this runs on the server, where document is not defined",
+    "verdict": "design",
+    "basis": "read: WakeToggle.svelte:20 `api ? new ScreenWake(api, document) : null`; api derives from the navigator typeof test (:16-19), which no longer counts as a guard, but api is null on every server runtime (no wakeLock), so document is never read during SSR; structurally reachable, as the rule documents"
+  },
+  {
     "key": "Danieldotcomcoder/fastpitstop:apps/web::performance/sequential-awaits::src/routes/circuits/[slug]/+page.server.ts:25::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/circuits/[slug]/+page.server.ts:25 + lib/server/circuits.ts:16,25-55: circuitList() is the single-key '/circuits' entry of a 10-minute in-process cache (errors swallowed to []) — a cache hit on a warm process, nothing real serialized (ledger in-memory-cache convention)"

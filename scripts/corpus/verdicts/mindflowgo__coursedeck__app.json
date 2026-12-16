@@ -500,6 +500,11 @@
     "basis": "read: src/lib/components/PromptCard.svelte:78 the effect only copies the prompt prop into localPrompt/initialPrompt; localPrompt is then reassigned by the editor (:136, :142), the writable-$derived override pattern (svelte 5.57.2 in bun.lock)"
   },
   {
+    "key": "mindflowgo/coursedeck:app::correctness/server-browser-global::src/lib/syncState.svelte.ts:16::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: syncState.svelte.ts:16 module-scope `isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true` would be undefined on the server, but SSR is off app-wide (src/routes/+layout.ts ssr = false, no other ssr export) and neither hooks.server.ts nor any other server file imports the module, so it never runs on the server"
+  },
+  {
     "key": "mindflowgo/coursedeck:app::performance/iframe-loading::src/lib/components/DocumentViewerModal.svelte:136::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe src={url}> has no loading attribute and no spread; it is the full-size document viewer of DocumentViewerModal (non-image documents, :136-141), created when the user opens a document - the visible content, not offscreen"

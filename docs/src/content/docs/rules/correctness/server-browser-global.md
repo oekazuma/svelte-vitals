@@ -14,7 +14,7 @@ Flags reads of browser-only globals (`window`, `document`, `localStorage`, `sess
 
 Not flagged:
 
-- Code guarded by `browser` from `$app/environment` (or SvelteKit 3's `$app/env`; aliases included) or a `typeof` check such as `typeof window !== 'undefined'` or `typeof matchMedia === 'function'` (early-return guards included). Right of `typeof G === 'undefined' ||` only `G` itself counts as guarded (`typeof localStorage === 'undefined' || localStorage.getItem('t')`), since a server may define `G` too, unless `G` is `window` or `document`.
+- Code guarded by `browser` from `$app/environment` (or SvelteKit 3's `$app/env`; aliases included) or a `typeof` check such as `typeof window !== 'undefined'` or `typeof matchMedia === 'function'` (early-return guards included). A `typeof` check on `navigator` or `sessionStorage` is no guard: Node defines `navigator` (and, from version 25, `sessionStorage`), so the code it guards still runs on the server. Right of `typeof G === 'undefined' ||` with any other `G`, only `G` itself counts as guarded (`typeof localStorage === 'undefined' || localStorage.getItem('t')`), since a server may define `G` too, unless `G` is `window` or `document`.
 - Code inside `onMount`, `$effect`, or ordinary functions, since none of them run at module evaluation.
 - A bare `typeof window`, which never throws.
 - Names you imported or declared yourself (`const document = …`), a snippet at the top level of a component's template (`{#snippet history()}`) included. From `<script module>`, only a snippet that reads nothing from `<script>` but its imports, and no store, counts: the compiler moves only that kind to module scope.

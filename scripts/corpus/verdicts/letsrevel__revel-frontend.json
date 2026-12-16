@@ -9413,5 +9413,10 @@
     "key": "letsrevel/revel-frontend::seo/heading-level-skip::src/routes/(auth)/org/[slug]/admin/billing/attendee-invoices/+page.svelte:484::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "flagged {#if isEditing} <h3> (:484) is inside the closed-by-default detail DialogContent after <DialogTitle> (:446); revel's ui/dialog/dialog-title.svelte wraps bits-ui 2.19.0 Dialog.Title, which renders <div role=\"heading\" aria-level=2> (level=2 default); only StatusBadge between -> h1 -> level 2 -> h3, no skip (dialog title role=heading unseen; damoang convention)"
+  },
+  {
+    "key": "letsrevel/revel-frontend::correctness/instance-browser-global::src/lib/components/tokens/TokenShareDialog.svelte:52::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: TokenShareDialog.svelte:52 `$derived(typeof navigator !== 'undefined' && !!navigator.share)`; the typeof test no longer counts as a guard and the read runs wherever the derived is read during SSR, but Node's navigator has no share, so the server gets false, the value the fallback gives; not demonstrably a defect"
   }
 ]

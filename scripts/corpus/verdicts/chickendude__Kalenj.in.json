@@ -880,6 +880,11 @@
     "basis": "read: src/lib/components/LessonHeader.svelte:75 the effect only adds/removes window mousedown/keydown listeners bound to local functions; reads nothing reactive, runs once like onMount"
   },
   {
+    "key": "chickendude/Kalenj.in::correctness/instance-browser-global::src/lib/components/SentenceTokenAnnotations.svelte:190::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: SentenceTokenAnnotations.svelte:188-190 `typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform ?? navigator.userAgent ?? '')` at instance top level; it runs during SSR, where Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
     "key": "chickendude/Kalenj.in::correctness/stale-prop-derivation::src/lib/components/learn/ReviewSession.svelte:41::\"totalPlanned\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/learn/ReviewSession.svelte:41 totalPlanned = cards.length at init (structurally true), annotated 'initial session size, intentionally frozen' (:40) beside a queue seeded once from the same prop (:39); a deliberate snapshot, not a stale-UI defect"

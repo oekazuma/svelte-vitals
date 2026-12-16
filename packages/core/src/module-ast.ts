@@ -468,6 +468,15 @@ export function collectNamedImportAliases(program: Node, moduleSource: string, n
 
 const BROWSER_GUARD_NAMES = new Set(['browser']);
 
+// Node 24 defines `navigator` and Node 25 `sessionStorage`, so `typeof` on either never proves a browser. `localStorage`
+// stays a guard: Node 24 and 26 leave it undefined unless run with `--localstorage-file`.
+const SERVER_DEFINED_GLOBALS = new Set(['navigator', 'sessionStorage']);
+const isTypeofGlobal = (s: Node): boolean =>
+  s?.type === 'UnaryExpression' &&
+  s.operator === 'typeof' &&
+  s.argument?.type === 'Identifier' &&
+  BROWSER_GLOBALS.has(s.argument.name);
+
 /** Local names of `names` value-imported from '$app/environment' or its SvelteKit 3 name '$app/env'. */
 export function collectKitEnvImports(program: Node, names: Set<string>): Set<string> {
   return new Set([
@@ -534,12 +543,17 @@ function guardTerminates(consequent: Node): boolean {
  * Whether a guard-clause test establishes a browser environment: it references the
  * `$app/environment` `browser` binding, or contains a
  * `typeof <tracked-global>` comparison against any type string (`'undefined'`, `'function'`, …)
+ * on a tracked global outside `SERVER_DEFINED_GLOBALS`
  * (correctness/server-browser-global, correctness/instance-browser-global).
  * Over-matching here only widens the skip — a conservative miss, never a false positive.
  */
 function isBrowserGuardTest(test: Node, guardBindings: Set<string>): boolean {
   // `a || b` is truthy on the server whenever `b` is, so it only guards when both sides do.
   if (test?.type === 'LogicalExpression' && test.operator !== '&&') {
+    // `typeof navigator === 'undefined'` is false in a browser and on a server that defines it: the other side decides.
+    const neutral = (side: Node) => SERVER_DEFINED_GLOBALS.has(missingGlobalOf(side) ?? '');
+    if (neutral(test.right)) return isBrowserGuardTest(test.left, guardBindings);
+    if (neutral(test.left)) return isBrowserGuardTest(test.right, guardBindings);
     return isBrowserGuardTest(test.left, guardBindings) && isBrowserGuardTest(test.right, guardBindings);
   }
   let guarded = false;
@@ -548,11 +562,7 @@ function isBrowserGuardTest(test: Node, guardBindings: Set<string>): boolean {
     if (n.type === 'BinaryExpression' && ['===', '!==', '==', '!='].includes(n.operator)) {
       const sides = [n.left, n.right];
       const hasTypeofGlobal = sides.some(
-        (s: Node) =>
-          s?.type === 'UnaryExpression' &&
-          s.operator === 'typeof' &&
-          s.argument?.type === 'Identifier' &&
-          BROWSER_GLOBALS.has(s.argument.name)
+        (s: Node) => isTypeofGlobal(s) && !SERVER_DEFINED_GLOBALS.has(s.argument.name)
       );
       const type = sides.find((s: Node) => s?.type === 'Literal' && typeof s.value === 'string')?.value;
       // `'undefined'` guards either way (`if (typeof window === 'undefined') return;`); any other type only
@@ -569,14 +579,7 @@ function missingGlobalOf(n: Node): string | undefined {
   if (n?.type !== 'BinaryExpression' || (n.operator !== '===' && n.operator !== '==')) return undefined;
   const sides = [n.left, n.right];
   if (!sides.some((s: Node) => s?.type === 'Literal' && s.value === 'undefined')) return undefined;
-  const t = sides.find(
-    (s: Node) =>
-      s?.type === 'UnaryExpression' &&
-      s.operator === 'typeof' &&
-      s.argument?.type === 'Identifier' &&
-      BROWSER_GLOBALS.has(s.argument.name)
-  );
-  return t?.argument.name;
+  return sides.find(isTypeofGlobal)?.argument.name;
 }
 
 /**
@@ -817,7 +820,7 @@ export function collectBrowserGlobalRefs(
     // `typeof G === 'undefined' || x` evaluates `x` only where `G` is defined: a browser when `G` is DOM-only,
     // otherwise perhaps a server that defines `G` too (Node's `localStorage`), so only `G` is safe in `x`.
     const missing = n.type === 'LogicalExpression' && n.operator === '||' ? missingGlobalOf(n.left) : undefined;
-    if (missing && !bound.has(missing) && !shadowed.has(missing)) {
+    if (missing && !SERVER_DEFINED_GLOBALS.has(missing) && !bound.has(missing) && !shadowed.has(missing)) {
       visit(n.left, shadowed);
       if (!DOM_ONLY_GLOBALS.has(missing)) visit(n.right, new Set([...shadowed, missing]));
       return;

@@ -1055,6 +1055,11 @@
     "basis": "read: src/lib/components/VenueAutocomplete.svelte:32 the effect only does inputValue = value (prop); later writes are top-level reassignments (56) and bind:value={inputValue} (95), the writable-$derived override pattern (svelte ^5.43.4)"
   },
   {
+    "key": "vtes-biased/archon-vibe:frontend::correctness/server-browser-global::src/lib/stores/connectivity.svelte.ts:3::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
+    "verdict": "design",
+    "basis": "read: connectivity.svelte.ts:3 module-scope `$state(typeof navigator !== \"undefined\" ? navigator.onLine : true)` would be undefined on the server, but SSR is off app-wide (src/routes/+layout.ts ssr = false, no other ssr export, no hooks) and only components import the module, so it never runs on the server"
+  },
+  {
     "key": "vtes-biased/archon-vibe:frontend::correctness/stale-prop-derivation::src/lib/components/CommunityLinkEditor.svelte:30::\"original\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/CommunityLinkEditor.svelte:30 `const original = link;` under `svelte-ignore state_referenced_locally` with the comment 'Snapshot at open: an SSE frame must not rewrite the form mid-edit' (28-29): a deliberate snapshot, reported per docs but not a defect"
