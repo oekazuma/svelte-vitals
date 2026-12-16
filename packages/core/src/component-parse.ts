@@ -1793,13 +1793,20 @@ function isDndZone(a: Node): boolean {
   );
 }
 
-function collectAriaElements(node: Node, source: string, acc: AriaElementFact[], parentIsDndZone = false): void {
+function collectAriaElements(
+  node: Node,
+  source: string,
+  acc: AriaElementFact[],
+  parentIsDndZone = false,
+  parentTag?: string
+): void {
   if (Array.isArray(node)) {
-    for (const child of node) collectAriaElements(child, source, acc, parentIsDndZone);
+    for (const child of node) collectAriaElements(child, source, acc, parentIsDndZone, parentTag);
     return;
   }
   if (!node || typeof node !== 'object') return;
   let inDndZone = parentIsDndZone;
+  let nextParentTag = typeof node.type === 'string' && CHAIN_BREAKS.has(node.type) ? undefined : parentTag;
   if (
     typeof node.type === 'string' &&
     (node.type.endsWith('Element') || node.type === 'Component' || node.type.startsWith('Svelte')) &&
@@ -1807,6 +1814,9 @@ function collectAriaElements(node: Node, source: string, acc: AriaElementFact[],
     node.type !== 'SvelteBoundary'
   ) {
     inDndZone = Array.isArray(node.attributes) && node.attributes.some(isDndZone);
+  }
+  if (node.type === 'RegularElement' && typeof node.name === 'string') {
+    nextParentTag = isCustomElement(node) ? undefined : node.name.toLowerCase();
   }
   if (node.type === 'RegularElement' && Array.isArray(node.attributes)) {
     // HTML attribute names are case-insensitive, so `ARIA-LABEL` and `ROLE` become `aria-label` and
@@ -1838,6 +1848,7 @@ function collectAriaElements(node: Node, source: string, acc: AriaElementFact[],
         ...(hasList ? { hasList: true as const } : {}),
         ...(selectKind ? { selectKind } : {}),
         ...(hasSpread ? { hasSpread: true as const } : {}),
+        ...(parentTag !== undefined ? { parentTag } : {}),
         aria: ariaAttrs.map((a: Node) => ({
           name: String(a.name).toLowerCase(),
           line: lineOf(source, a.start ?? node.start),
@@ -1847,7 +1858,7 @@ function collectAriaElements(node: Node, source: string, acc: AriaElementFact[],
     }
   }
   for (const key of CHILD_NODE_KEYS) {
-    if (key in node) collectAriaElements(node[key], source, acc, inDndZone);
+    if (key in node) collectAriaElements(node[key], source, acc, inDndZone, nextParentTag);
   }
 }
 
@@ -2045,7 +2056,9 @@ function scanAccessibleNameSubtree(node: Node, skip?: Node): AccessibleNameScan 
     node.type === 'SlotElement' ||
     node.type === 'SvelteFragment' ||
     COMPONENT_LIKE_TYPES.has(node.type) ||
-    isCustomElement(node)
+    isCustomElement(node) ||
+    // A customizable select clones the chosen <option>'s content into it at runtime.
+    (node.type === 'RegularElement' && String(node.name).toLowerCase() === 'selectedcontent')
   ) {
     return { named: false, unknowable: true };
   }

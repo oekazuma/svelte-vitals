@@ -109,7 +109,7 @@ describe('content-model evaluation', () => {
       '<table><colgroup><div></div></colgroup></table>',
       '<table><colgroup span="2"><col /></colgroup></table>',
       '<dl><div><p>x</p></div></dl>',
-      '<select><div>x</div></select>',
+      '<select><span>x</span></select>',
       '<details><summary>s</summary><td>x</td></details>'
     ].join('\n');
     expect(await reasons(src)).toEqual([
@@ -117,9 +117,44 @@ describe('content-model evaluation', () => {
       '2 warning `<colgroup>` admits only `<col>`, `<template>`',
       '3 warning `<colgroup>` admits no element children',
       '4 warning `<div>` admits only `<dt>`, `<dd>` and script-supporting elements',
-      '5 warning `<select>` admits only `<option>`, `<optgroup>`, `<hr>` and script-supporting elements',
+      '5 warning `<select>` admits only `<button>`, `<option>`, `<optgroup>`, `<hr>`, `<noscript>`, `<div>` and script-supporting elements',
       "6 warning `<details>`'s content model is flow content"
     ]);
+  });
+
+  it('reads a div under select, optgroup or option as transparent, from its literal ancestors', async () => {
+    expect(await lines('<select>\n  <div><li>x</li></div>\n</select>')).toEqual([2]);
+    expect(await lines('<select>\n  <div><option>x</option></div>\n</select>')).toEqual([]);
+    // No listed ancestor up to the boundary: the div admits flow content or what a listed element
+    // admits in a slot a div could fill, which is not optgroup's leading legend.
+    expect(
+      await lines('<div><option>x</option><optgroup></optgroup></div>\n<div><li>x</li><legend>l</legend></div>')
+    ).toEqual([2, 2]);
+    // An ancestor no listed element admits rules them out, so the div's own model decides.
+    expect(
+      await lines(
+        '<section><div><option>x</option></div></section>\n<fieldset><div><legend>l</legend></div></fieldset>'
+      )
+    ).toEqual([1, 2]);
+  });
+
+  it('decides the drop-down select arm from multiple and a literal size', async () => {
+    expect(await lines('<select><button>b</button><option>o</option></select>')).toEqual([]);
+    expect(await lines('<select size="1"><button>b</button></select>')).toEqual([]);
+    expect(
+      await lines('<select multiple><button>b</button></select>\n<select size="4"><button>b</button></select>')
+    ).toEqual([1, 2]);
+    expect(
+      await lines('<select size=" 2"><button>b</button></select>\n<select size="\u00a02"><button>b</button></select>')
+    ).toEqual([1]);
+    expect(
+      await lines('<script>\n  let { n } = $props();\n</script>\n<select size={n}><button>b</button></select>')
+    ).toEqual([]);
+    expect(
+      await reasons(
+        '<select><button><selectedcontent></selectedcontent></button></select>\n<div><button><selectedcontent></selectedcontent></button></div>'
+      )
+    ).toEqual(["2 info `<button>`'s content model excludes `<selectedcontent>`"]);
   });
 
   it('admits optional entries and anything inside an element whose model is open', async () => {

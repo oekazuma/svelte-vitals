@@ -14,7 +14,10 @@ HTML のコンテンツモデル（他の要素系ルールと同じ vendored sp
 数えます。transparent な要素
 （`<a>`、`<ins>`、`<del>` など）は問いを上に渡します: `<ul><a href="…"><strong>` の `<strong>` は
 `<ul>` のモデルで判定されます。`dl > div` のスタイリングラッパーをはじめ、spec が定義する条件付き
-モデルはすべて尊重します。
+モデルはすべて尊重します。`<select>`、`<optgroup>`、`<option>` の中の `<div>`（customizable select）は
+その祖先に対して transparent です。`<div>` がそれらの中にあるかをリテラルな祖先から判断できないときは、
+それらの要素が許す `<option>` と `<optgroup>` も許します。ただし `<section>` や
+`<fieldset>` のように、それらのどれも許さない祖先があれば、その可能性はないものとして扱います。
 
 重大度は帰結で分かれます。
 

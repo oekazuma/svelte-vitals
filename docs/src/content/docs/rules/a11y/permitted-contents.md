@@ -14,7 +14,10 @@ impossible to judge statically, and a child inside a control-flow block still co
 enclosing element's child. Transparent
 elements (`<a>`, `<ins>`, `<del>`, …) pass the question up: `<ul><a href="…"><strong>` judges the
 `<strong>` against `<ul>`'s model. The `dl > div` styling wrapper and every other conditional
-model the spec defines is honoured.
+model the spec defines is honoured. A `<div>` inside `<select>`, `<optgroup>` or `<option>` (a
+customizable select) is transparent to that ancestor. Where no literal ancestor shows whether a
+`<div>` sits inside one, it may also hold the `<option>` and `<optgroup>` they admit, unless an
+ancestor none of them admits, such as `<section>` or `<fieldset>`, rules that out.
 
 Two severities, split by consequence:
 
