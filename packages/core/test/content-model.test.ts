@@ -145,6 +145,9 @@ describe('content-model evaluation', () => {
       await lines('<select multiple><button>b</button></select>\n<select size="4"><button>b</button></select>')
     ).toEqual([1, 2]);
     expect(
+      await lines('<select size=" 2"><button>b</button></select>\n<select size="\u00a02"><button>b</button></select>')
+    ).toEqual([1]);
+    expect(
       await lines('<script>\n  let { n } = $props();\n</script>\n<select size={n}><button>b</button></select>')
     ).toEqual([]);
     expect(

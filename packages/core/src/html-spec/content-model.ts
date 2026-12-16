@@ -137,7 +137,7 @@ class Evaluator {
     let n: number | undefined;
     if (size.present) {
       if (size.value === undefined) return 'unknown';
-      const parsed = /^\s*\+?(\d+)/.exec(size.value);
+      const parsed = /^[\t\n\f\r ]*\+?(\d+)/.exec(size.value);
       if (parsed) n = Number(parsed[1]);
     }
     if (n === undefined) {
