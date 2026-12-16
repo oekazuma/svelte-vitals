@@ -13,8 +13,8 @@ export const PNPM_SETUP_SHA = '731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1';
 export const PNPM_SETUP_VERSION = 'v3.2.0';
 
 // No counterpart in this repo's own workflows, so no lockstep test; Renovate's workflow.ts manager keeps it fresh.
-export const SETUP_NODE_SHA = '949feb2413d6458794dcd2491c4babbbce0c15c1';
-export const SETUP_NODE_VERSION = 'v7.1.0';
+export const SETUP_NODE_SHA = '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce';
+export const SETUP_NODE_VERSION = 'v7.2.0';
 
 interface WorkflowPlan {
   status: 'created' | 'exists' | 'updated';
