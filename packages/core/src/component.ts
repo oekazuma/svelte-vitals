@@ -145,6 +145,8 @@ export interface AriaElementFact {
   inputType?: string;
   /** an `<input>` carrying a `list` attribute — its implicit role is `combobox` and the host supplies `aria-expanded` */
   hasList?: true;
+  /** The nearest literal ancestor element's tag, under the same chain breaks as `ElementFact.parent`; absent where those break it. */
+  parentTag?: string;
   /**
    * A `<select>`'s native role: `combobox` with no `multiple` and no `size` above 1, `listbox`
    * otherwise; absent for a non-select or when a dynamic `size` leaves it unknowable.
