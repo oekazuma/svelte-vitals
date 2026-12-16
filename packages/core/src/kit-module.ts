@@ -44,6 +44,8 @@ export interface KitModuleFacts {
     inInit?: true;
     /** Set on a read of a `navigator` member Node defines whose value is used up where it is read, e.g. 'userAgent': it yields the server's value and leaves none of the server's string to throw on. */
     definedMember?: string;
+    /** Set on a read of any other `navigator` member whose value is used up where it is read, e.g. 'onLine': it is `undefined` on Node, and nothing is left of it to throw on. */
+    absentMember?: string;
   }[];
   /** Root-relative `redirect()` literals in this Kit module (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];

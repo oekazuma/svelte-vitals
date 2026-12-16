@@ -32,9 +32,10 @@ being proven to crash) only where nothing of the server's string is left to thro
   member (`clipboard`, `serviceWorker`, `geolocation` and the like are `undefined` on Node, so
   using one throws a `TypeError`). A member written to (an assignment or `for…in`/`for…of` target,
   an update, a `delete`) is not used up either; assigning one of the six throws in a module, since
-  ES modules are strict and they are getter-only.
+  ES modules are strict and they are getter-only. A used-up read of any other member is a `warning`
+  since the 2026-12-16 amendment below.
 - A downgraded finding's message says the read gets the server's value. It does not say the global
-  is undefined or that the import crashes.
+  is undefined or that the import crashes. For a member Node lacks, see the 2026-12-16 amendment.
 - `sessionStorage` stays `critical`: Node 24 throws a `ReferenceError` on it. No other global
   changes.
 
@@ -71,7 +72,7 @@ being proven to crash) only where nothing of the server's string is left to thro
 - The member table is judged on Node, the `engines` floor. Another server runtime may lack a member
   (a Workers deployment without `navigator.platform`), and dereferencing it throws there; the
   finding still appears, at `warning`. A member Node adds later stays `critical` until it is added
-  to the table, the over-report the rule makes today.
+  to the table, the over-report the rule makes today. The 2026-12-16 amendment changes this.
 - What is left is a boolean or number of the same type the browser gets. Its value can still
   differ and steer code into a throw (`if (!isMac) …`), and dereferencing it further
   (`ua.includes('x').foo.bar`) throws in the browser as well; neither is a difference in shape.
@@ -87,3 +88,41 @@ being proven to crash) only where nothing of the server's string is left to thro
 - The message wording, within the goal above.
 - Whether the kitchen-sink gallery gains a downgraded sample beside its `critical` `localStorage`
   one.
+
+## Amendment: members Node lacks (2026-12-16)
+
+A used-up read of a `navigator` member Node does not define is a `warning` too, in the same shapes as
+the six: compared, negated or tested. String methods still apply only to the string members among
+the six. Such a member (`onLine`, `share`, `serviceWorker` and the like) is `undefined` on Node
+24.16, 25.9 and 26.15, so a used-up read of it never throws. The message names the member and says
+it is undefined on the server. A member every object inherits from `Object.prototype` (`toString`,
+`constructor`) counts as one Node defines. Dereferencing or calling such a member, or calling a
+string method on it, stays `critical` (`navigator.clipboard.writeText()` and
+`navigator.vendor.includes('x')` throw a `TypeError`), and so does the same through `?.`, which does
+not throw.
+
+The shapes were weighed on the pinned corpus (662 apps). Three `server-browser-global` findings have
+them, all `navigator.onLine`: `!navigator.onLine` in two universal loads (one `tp`, the load
+reporting offline on every server-side failure, and one `design`) and `navigator.onLine !== false`
+in a runes module (`design`). None is feature detection.
+
+- Keeping them `critical` holds a logic defect, not a crash, at the crash tier, while
+  `correctness/instance-browser-global` reports the identical `!navigator.onLine` in the same app as
+  `tp` at `warning`.
+- **Picked.** `warning` for every member, in the same shapes as the six.
+- `warning` only for feature detection (`if (navigator.share)`), with state reads such as `onLine`
+  kept `critical`, matches no finding in this corpus. Whether `undefined` lands on the fallback
+  branch depends on the member's meaning, not the shape: `!navigator.onLine` reads as offline and
+  `navigator.onLine === false` as online. So it would need a member list that no measurement backs.
+
+Accepted costs:
+
+- Code that reads a member Node lacks always takes the branch for a missing value on the server:
+  `!navigator.onLine` reads as offline on every server render. That is the logic defect `warning`
+  covers, and the finding says the member is undefined there. When that branch throws
+  (`if (!navigator.serviceWorker) throw …`), it throws on every server render and is still a
+  `warning`: telling a branch that throws from one that does not needs reading the branch, and no
+  corpus finding has that shape.
+- A member Node adds later keeps the undefined message until it is added to the table. A compared,
+  negated or tested read has the same severity either way; one through a string method stays
+  `critical` until then.
