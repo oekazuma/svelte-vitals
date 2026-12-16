@@ -37,7 +37,8 @@ export interface RoleCandidates {
  * (`resolveRole`); an expression role, or a spread or `use:` action with no literal role, makes the role unknowable
  * and yields `undefined`. Otherwise the element's implicit role — never one role but the set of
  * candidates the dataset's conditional outcomes leave open, since the selectors that decide between
- * them are not evaluated (design 2026-08-19-aria-role-table-rules, "Which role an element has").
+ * them are not evaluated (design 2026-08-19-aria-role-table-rules, "Which role an element has") —
+ * beyond a `parent > …` selector's parent tag, which the element's literal parent can rule out.
  */
 export function roleCandidates(e: AriaElementFact): RoleCandidates | undefined {
   if (e.role?.expression) return undefined;
@@ -55,7 +56,10 @@ export function roleCandidates(e: AriaElementFact): RoleCandidates | undefined {
   const override = Object.hasOwn(ELEMENT_FACT_OVERRIDES, e.tag) ? ELEMENT_FACT_OVERRIDES[e.tag] : undefined;
   const aria: Pick<typeof el.aria, 'implicitRole' | 'namingProhibited' | 'conditions'> = override ?? el.aria;
   const roles: (string | false)[] = [aria.implicitRole ?? false];
-  for (const c of Object.values(aria.conditions ?? {})) {
+  for (const [selector, c] of Object.entries(aria.conditions ?? {})) {
+    // `select > button:first-child`: a known parent of another tag rules the outcome out.
+    const parent = /^([a-z]+) > [^\s,>]+$/.exec(selector)?.[1];
+    if (parent !== undefined && e.parentTag !== undefined && e.parentTag !== parent) continue;
     if ('implicitRole' in c) roles.push(c.implicitRole ?? false);
   }
   // A condition can only add a prohibition (the dataset writes no `namingProhibited: false`), and an

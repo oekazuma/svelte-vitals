@@ -2335,7 +2335,7 @@ describe('parseComponentFacts — unnamedInteractive (a11y/accessible-name)', ()
     ].join('\n');
     expect(parseComponentFacts(src, 'C.svelte').unnamedInteractive ?? []).toEqual([]);
   });
-  it('accepts an expression alt, the two label routes, slots, custom elements and preprocessor tags', () => {
+  it('accepts an expression alt, the two label routes, slots, custom elements, preprocessor tags and selectedcontent', () => {
     const src = [
       '<a href="/about"><img src="/l.png" alt={siteName} /></a>',
       '<input type="image" src="/s.png" alt={t} />',
@@ -2344,7 +2344,8 @@ describe('parseComponentFacts — unnamedInteractive (a11y/accessible-name)', ()
       '<button><slot /></button>',
       '<a href="/x"><svelte:fragment /></a>',
       '<button><my-icon></my-icon></button>',
-      '<a href="/s"><enhanced:img src="./s.png" alt="Survey" /></a>'
+      '<a href="/s"><enhanced:img src="./s.png" alt="Survey" /></a>',
+      '<select><button><selectedcontent></selectedcontent></button></select>'
     ].join('\n');
     expect(parseComponentFacts(src, 'C.svelte').unnamedInteractive ?? []).toEqual([]);
   });

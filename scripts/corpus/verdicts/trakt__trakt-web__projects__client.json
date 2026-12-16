@@ -5,6 +5,11 @@
     "basis": "read ActivityHeatmap.svelte:50-56: future-day padding <div role=\"gridcell\" aria-hidden=\"true\"> with no tabindex; reported per the docs, which count a literal interactive role as focusable, but a div without tabindex is not in the tab order (ledger MonthCalendarGridRich gridcell precedent)"
   },
   {
+    "key": "trakt/trakt-web:projects/client::a11y/deprecated-attr::src/lib/features/player/YoutubePlayerProvider.svelte:134::`allowtransparency` on <iframe> is a deprecated attribute",
+    "verdict": "tp",
+    "basis": "read lib/features/player/YoutubePlayerProvider.svelte:134-140: the YouTube embed <iframe> carries a bare literal allowtransparency, a non-standard legacy attribute with no effect in current browsers, as reported"
+  },
+  {
     "key": "trakt/trakt-web:projects/client::a11y/disallowed-aria-props::src/lib/sections/summary/components/soundtrack/_internal/SoundtrackTrackRow.svelte:53::`aria-label` is prohibited on <span> — its role does not take a name",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler parse): src/lib/sections/summary/components/soundtrack/_internal/SoundtrackTrackRow.svelte:53 <span> carries aria-label with no role, spread or use: action (span[aria-label={…}]), so its implicit role takes no name and the label is not exposed (ledger bare-element precedent)"

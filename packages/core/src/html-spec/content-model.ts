@@ -128,6 +128,26 @@ class Evaluator {
     return undefined;
   }
 
+  /** `:display-size(<= n)`: a parsable literal `size`, else 4 with `multiple` and 1 without (HTML's display size). */
+  private displaySizeAtMost(idx: number, arg: string): Tri {
+    const bound = /^<=\s*(\d+)$/.exec(arg.trim());
+    if (!bound) return 'unknown';
+    const size = this.attr(idx, 'size');
+    if (size === 'unknown') return 'unknown';
+    let n: number | undefined;
+    if (size.present) {
+      if (size.value === undefined) return 'unknown';
+      const parsed = /^\s*\+?(\d+)/.exec(size.value);
+      if (parsed) n = Number(parsed[1]);
+    }
+    if (n === undefined) {
+      const multiple = this.attr(idx, 'multiple');
+      if (multiple === 'unknown') return 'unknown';
+      n = multiple.present ? 4 : 1;
+    }
+    return n <= Number(bound[1]);
+  }
+
   /** Certain only when an unconditional sibling precedes, or nothing unseen or conditional can. */
   private firstChild(idx: number): Tri {
     const el = this.els[idx]!;
@@ -208,6 +228,10 @@ class Evaluator {
             if (r === false) return false;
             if (r === 'unknown') unknown = true;
           }
+        } else if (fn === 'display-size') {
+          const r = this.displaySizeAtMost(idx, arg);
+          if (r === false) return false;
+          if (r === 'unknown') unknown = true;
         } else return 'unknown';
       } else return 'unknown';
     }
@@ -355,9 +379,8 @@ export function judgeContent(
     // An undecidable conditional's filters only widen the transparency check below; they bind nothing.
     let binding = [...filters];
     if (cm.conditional) {
-      const grandparent = i >= 1 ? els[ancestors[i - 1]!] : undefined;
       for (const cond of cm.conditional) {
-        const applies = conditionApplies(ev, cond.condition, ancestors[i]!, holder, grandparent?.tag);
+        const applies = conditionApplies(ev, els, cond.condition, ancestors[i]!);
         if (applies === true) {
           // A decidable conditional replaces the base model, its filters included; first match wins.
           if (cond.contents === true) return undefined;
@@ -369,8 +392,7 @@ export function judgeContent(
         }
         if (applies === 'unknown') {
           // Undecidable: the laxest reading — the union of every branch.
-          if (cond.contents === true) return undefined;
-          if (cond.contents !== false) flatten(cond.contents, entries, filters);
+          if (flattenLaxest(ev, ancestors[i]!, cond, entries, filters)) return undefined;
         }
       }
     }
@@ -398,27 +420,92 @@ export function judgeContent(
   return undefined;
 }
 
-/** Decide a `conditional` arm's condition against the holder element (and its literal parent). */
-function conditionApplies(
+/** `:is(a, b) x` — `x` with a listed ancestor anywhere above it. */
+const IS_DESCENDANT = /^:is\(([^()]+)\) ([a-z]+)$/;
+
+/**
+ * Every top-level slot of every branch of the listed elements' models, each flattened to its entry
+ * selectors; `true` when a branch admits anything.
+ */
+function modelSlots(tags: readonly string[]): string[][] | true {
+  const out: string[][] = [];
+  for (const t of tags) {
+    const cm = HTML_SPEC.elements[t]?.contentModel as
+      | { contents?: unknown; conditional?: { contents: unknown }[] }
+      | undefined;
+    for (const c of [cm?.contents, ...(cm?.conditional ?? []).map((x) => x.contents)]) {
+      if (c === true) return true;
+      for (const slot of Array.isArray(c) ? c : [c]) {
+        const entries: string[] = [];
+        flatten(slot, entries, []);
+        out.push(entries);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Flatten an undecided arm into `entries`/`filters`; `true` when it admits anything. An undecided
+ * `:is(a, b) x` arm whose `x` is transparent (`*`) hands `x`'s children to an ancestor that may not
+ * exist. Read laxest, they may be what a listed ancestor admits in a slot `x` itself could fill —
+ * not `<optgroup>`'s leading `<legend>` or `<select>`'s leading `<button>`, and not anything, which
+ * the bare `*` would say, silencing every `x` whose chain starts at a boundary.
+ */
+function flattenLaxest(
   ev: Evaluator,
-  condition: string,
   holderIdx: number,
-  holder: ElementFact,
-  grandparentTag: string | undefined
-): Tri {
-  const ancestorForm = /^([a-z]+) > (\[.*\]|[a-z]*(?:\[.*\])?)$/.exec(condition);
+  cond: { condition: string; contents: unknown },
+  entries: string[],
+  filters: string[]
+): boolean {
+  const is = IS_DESCENDANT.exec(cond.condition);
+  const c = cond.contents;
+  const pureTransparent =
+    Array.isArray(c) && c.length === 1 && (c[0] as { transparent?: unknown } | null)?.transparent === '*';
+  if (is && pureTransparent) {
+    const slots = modelSlots(splitTop(is[1]!));
+    if (slots === true) return true;
+    for (const slot of slots) if (slot.some((e) => ev.matchSelector(e, holderIdx) !== false)) entries.push(...slot);
+    return false;
+  }
+  if (c === true) return true;
+  if (c !== false) flatten(c, entries, filters);
+  return false;
+}
+
+/** Decide a `conditional` arm's condition against the holder element and its literal ancestors. */
+function conditionApplies(ev: Evaluator, els: readonly ElementFact[], condition: string, holderIdx: number): Tri {
+  const holder = els[holderIdx]!;
+  const is = IS_DESCENDANT.exec(condition);
+  if (is) {
+    if (is[2] !== holder.tag) return false;
+    const listed = new Set(splitTop(is[1]!));
+    const slots = modelSlots([...listed]);
+    const entries = slots === true ? [] : slots.flat();
+    // The chain ends at a boundary a listed ancestor may sit beyond — unless some literal ancestor
+    // could never be inside one (a `<section>`, `<ul>`, `<fieldset>`: matched by no listed model).
+    let reachable = true;
+    for (let a = holder.parent; a !== undefined; a = els[a]!.parent) {
+      if (listed.has(els[a]!.tag)) return true;
+      if (slots !== true && entries.every((e) => e === '#text' || ev.matchSelector(e, a!) === false)) {
+        reachable = false;
+      }
+    }
+    return reachable ? 'unknown' : false;
+  }
+  const ancestorForm = /^([a-z]+) > ([^\s,>]+)$/.exec(condition);
   if (ancestorForm) {
     const [, anc, selfSel] = ancestorForm;
-    const self =
-      selfSel === '' || selfSel === holder.tag
-        ? true
-        : ev.matchSelector(selfSel!.startsWith('[') ? holder.tag + selfSel! : selfSel!, holderIdx);
+    const own = selfSel!.replace(/^:scope/, '');
+    const self = ev.matchSelector(/^[a-z]/.test(own) ? own : holder.tag + own, holderIdx);
     if (self === false) return false;
-    if (grandparentTag === undefined) return 'unknown';
-    if (grandparentTag !== anc) return false;
+    if (holder.parent === undefined) return 'unknown';
+    if (els[holder.parent]!.tag !== anc) return false;
     return self;
   }
-  if (condition.startsWith('[')) return ev.matchSelector(holder.tag + condition, holderIdx);
+  if (condition.startsWith('[') || condition.startsWith(':'))
+    return ev.matchSelector(holder.tag + condition, holderIdx);
   if (/^[a-z-]+$/.test(condition)) return ev.matchSelector(`${holder.tag}[${condition}]`, holderIdx);
   if (/^[a-z]+\[/.test(condition)) return ev.matchSelector(condition, holderIdx);
   return 'unknown';

@@ -28,6 +28,16 @@ describe('roleCandidates', () => {
     });
   });
 
+  it("drops a parent-scoped outcome only when the element's literal parent rules it out", () => {
+    const roles = (src: string) =>
+      parseComponentFacts(src, 'C.svelte').ariaElements!.map((e) => roleCandidates(e)?.roles);
+    expect(
+      roles(
+        '<th><button aria-sort="ascending">s</button></th>\n<select><button aria-label="b">b</button></select>\n<button aria-pressed="true">p</button>\n<Comp><button aria-pressed="true">p</button></Comp>\n<th>{#if a}<button aria-pressed="true">p</button>{/if}</th>'
+      )
+    ).toEqual([['button'], ['button', false], ['button', false], ['button', false], ['button']]);
+  });
+
   it('is undefined for an expression role, and for a spread with no literal role', () => {
     expect(roleCandidates(el('<div role={r} aria-label="x">x</div>'))).toBeUndefined();
     expect(roleCandidates(el('<div {...p} aria-label="x">x</div>'))).toBeUndefined();
