@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { analyze } from '../src/analyze.js';
+import { analyze, mergeConfig, resolveConfig } from '../src/analyze.js';
 
 describe('analyze', () => {
   let cwd: string;
@@ -276,5 +276,228 @@ describe('analyze — svelte-vitals.config.*', () => {
     } finally {
       await rm(cwd, { recursive: true, force: true });
     }
+  });
+});
+
+describe('mergeConfig / resolveConfig', () => {
+  it('falls back to the built-in defaults, leaving optional fields out', () => {
+    const config = mergeConfig({}, undefined);
+    expect(config).toEqual({ treatDynamicAs: 'pass', metaComponents: [], rules: {}, failOn: 'critical' });
+  });
+
+  it('takes each field from the config file when no option sets it', () => {
+    const config = mergeConfig(
+      {},
+      {
+        treatDynamicAs: 'warn',
+        metaComponents: ['Seo'],
+        rules: { 'seo/viewport': 'off' },
+        failOn: 'info',
+        weights: { seo: 3 },
+        overrides: [{ route: '/', rules: { seo: 'off' } }],
+        seo: { indexable: true }
+      }
+    );
+    expect(config).toEqual({
+      treatDynamicAs: 'warn',
+      metaComponents: ['Seo'],
+      rules: { 'seo/viewport': 'off' },
+      failOn: 'info',
+      weights: { seo: 3 },
+      overrides: [{ route: '/', rules: { seo: 'off' } }],
+      seo: { indexable: true }
+    });
+  });
+
+  it('lets each option win over the config file, field by field', () => {
+    const config = mergeConfig(
+      {
+        treatDynamicAs: 'fail',
+        metaComponents: ['Head'],
+        failOn: 'warning',
+        weights: { seo: 1 },
+        overrides: [{ route: '/a', rules: { seo: 'off' } }],
+        seo: { indexable: true }
+      },
+      {
+        treatDynamicAs: 'warn',
+        metaComponents: ['Seo'],
+        failOn: 'info',
+        weights: { seo: 3 },
+        overrides: [{ route: '/b', rules: { seo: 'off' } }],
+        seo: { indexable: false }
+      }
+    );
+    expect(config.treatDynamicAs).toBe('fail');
+    expect(config.metaComponents).toEqual(['Head']);
+    expect(config.failOn).toBe('warning');
+    expect(config.weights).toEqual({ seo: 1 });
+    expect(config.overrides).toEqual([{ route: '/a', rules: { seo: 'off' } }]);
+    expect(config.seo).toEqual({ indexable: true });
+  });
+
+  it('turns the search-result rules off for seo.indexable false from either source', () => {
+    expect(mergeConfig({ seo: { indexable: false } }, undefined).rules['seo/canonical-url']).toBe('off');
+    expect(mergeConfig({}, { seo: { indexable: false } }).rules['seo/canonical-url']).toBe('off');
+    expect(mergeConfig({ seo: { indexable: true } }, { seo: { indexable: false } }).rules).toEqual({});
+  });
+
+  it('resolves to the defaults with no warnings in a directory without a config file', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'sv-resolve-'));
+    try {
+      const { config, warnings } = await resolveConfig(cwd, {});
+      expect(warnings).toEqual([]);
+      expect(config).toEqual({ treatDynamicAs: 'pass', metaComponents: [], rules: {}, failOn: 'critical' });
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('analyze — report text and warnings', () => {
+  const PAGE = `<html lang="en"><head><title>Home</title><meta name="description" content="d"/></head><body><main><h1>Home</h1></main></body></html>`;
+  const SHELL = `<html lang="en"><head><meta charset="utf-8"/></head><body><div style="display: contents"></div></body></html>`;
+  const dirs: string[] = [];
+  async function fixture(files: Record<string, string>) {
+    const cwd = await mkdtemp(join(tmpdir(), 'sv-analyze-text-'));
+    dirs.push(cwd);
+    const pages = join(cwd, '.svelte-kit/output/prerendered/pages');
+    for (const [rel, content] of Object.entries(files)) {
+      const path = rel.endsWith('.html') ? join(pages, rel) : join(cwd, rel);
+      await mkdir(join(path, '..'), { recursive: true });
+      await writeFile(path, content);
+    }
+    await mkdir(pages, { recursive: true });
+    return { cwd, pages };
+  }
+  afterAll(async () => {
+    for (const d of dirs) await rm(d, { recursive: true, force: true });
+  });
+
+  it('ends the console report with the coverage note on its own lines', async () => {
+    const { cwd, pages } = await fixture({ 'index.html': PAGE, 'src/lib/A.svelte': '<p>a</p>' });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(
+      r.consoleReport.endsWith(
+        'Analyzed 1 prerendered route(s). SSR/dynamic routes are not covered — run `npx svelte-vitals` for those.\n' +
+          'Scanned 1 component(s) under src/ for Correctness/Security/Architecture/Accessibility/Bundle findings.\n'
+      )
+    ).toBe(true);
+  });
+
+  it('lists the first ten skipped shell routes and counts the rest', async () => {
+    const { cwd, pages } = await fixture({
+      'src/routes/+layout.ts': 'export const ssr = false;\n',
+      ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`r${String(i).padStart(2, '0')}.html`, SHELL]))
+    });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(r.warnings).toContain(
+      'skipped 12 prerendered route(s) with ssr = false — their HTML is the app shell, not the page; ' +
+        'run `npx svelte-vitals` to check them from source: ' +
+        '/r00, /r01, /r02, /r03, /r04, /r05, /r06, /r07, /r08, /r09, … and 2 more'
+    );
+    expect(r.consoleReport).toContain('Analyzed 0 prerendered route(s) (skipped 12 with ssr = false).');
+  });
+
+  it('lists exactly ten skipped shell routes in full', async () => {
+    const { cwd, pages } = await fixture({
+      'src/routes/+layout.ts': 'export const ssr = false;\n',
+      ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`r${i}.html`, SHELL]))
+    });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(r.warnings).toContain(
+      'skipped 10 prerendered route(s) with ssr = false — their HTML is the app shell, not the page; ' +
+        'run `npx svelte-vitals` to check them from source: /r0, /r1, /r2, /r3, /r4, /r5, /r6, /r7, /r8, /r9'
+    );
+  });
+
+  it('does not mention skipped routes when none were skipped', async () => {
+    const { cwd, pages } = await fixture({ 'index.html': PAGE });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(r.warnings).toEqual([]);
+    expect(r.consoleReport).not.toContain('skipped');
+  });
+
+  it('checks <html lang> for rendered pages, and leaves the rule out when no page was read', async () => {
+    const noLang = await fixture({
+      'index.html': '<html><head><title>Home</title></head><body></body></html>'
+    });
+    const flagged = await analyze(noLang.pages, noLang.cwd, { report: false });
+    expect(flagged.results.some((x) => x.id === 'seo/html-lang' && x.detection.presence === 'none')).toBe(true);
+    expect(Object.hasOwn(JSON.parse(flagged.jsonReport).rules, 'seo/html-lang')).toBe(true);
+
+    const empty = await fixture({});
+    const none = await analyze(empty.pages, empty.cwd, { report: false });
+    expect(none.routeCount).toBe(0);
+    expect(none.results.some((x) => x.id === 'seo/html-lang')).toBe(false);
+    expect(Object.hasOwn(JSON.parse(none.jsonReport).rules, 'seo/html-lang')).toBe(false);
+  });
+
+  it('applies an inline disable directive in a component, and reports one naming an unknown rule', async () => {
+    const { cwd, pages } = await fixture({
+      'index.html': PAGE,
+      'src/lib/Silenced.svelte':
+        '<!-- svelte-vitals-disable-next-line correctness/each-key -->\n{#each items as item}<li>{item}</li>{/each}',
+      'src/lib/Typo.svelte': '<!-- svelte-vitals-disable-next-line correctness/no-such-rule -->\n<p>x</p>'
+    });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(r.results.filter((x) => x.id === 'correctness/each-key' && x.detection.presence === 'none')).toEqual([]);
+    expect(r.warnings).toEqual([
+      'src/lib/Typo.svelte:1 disables unknown rule "correctness/no-such-rule" — run `svelte-vitals explain --list` for the ids.'
+    ]);
+  });
+
+  it('applies an inline disable directive in the Vite config to performance/minify-disabled', async () => {
+    const { cwd, pages } = await fixture({ 'index.html': PAGE });
+    const r = await analyze(
+      pages,
+      cwd,
+      { report: false },
+      {
+        viteMinifyDisabled: {
+          file: 'vite.config.ts',
+          line: 3,
+          suppressions: [{ line: 3, ruleIds: ['performance/minify-disabled'] }]
+        }
+      }
+    );
+    expect(r.results.some((x) => x.id === 'performance/minify-disabled' && x.detection.presence === 'none')).toBe(
+      false
+    );
+    expect(r.warnings).toEqual([]);
+  });
+
+  it('warns about component and Kit-module files that could not be parsed', async () => {
+    const { cwd, pages } = await fixture({
+      'index.html': PAGE,
+      'src/lib/Broken.svelte': '{#each items as item}<li>{item}</li>',
+      'src/routes/+page.ts': 'export const = ;'
+    });
+    const r = await analyze(pages, cwd, { report: false });
+    expect(r.warnings).toContain(
+      'skipped 2 file(s) that could not be parsed: src/lib/Broken.svelte, src/routes/+page.ts'
+    );
+  });
+
+  it('reads a constant list imported through a declared alias as constant', async () => {
+    const files = (declared: boolean) => ({
+      'index.html': PAGE,
+      'svelte.config.js': declared
+        ? "export default { kit: { alias: { '$data': 'src/data' } } };\n"
+        : 'export default { kit: {} };\n',
+      'src/data/items.ts': "export const items = ['a', 'b'];\n",
+      'src/lib/List.svelte':
+        "<script>\n  import { items } from '$data/items';\n</script>\n{#each items as item}<li>{item}</li>{/each}"
+    });
+    const withAlias = await fixture(files(true));
+    const resolved = await analyze(withAlias.pages, withAlias.cwd, { report: false });
+    expect(resolved.results.filter((x) => x.id === 'correctness/each-key' && x.detection.presence === 'none')).toEqual(
+      []
+    );
+    const without = await fixture(files(false));
+    const unresolved = await analyze(without.pages, without.cwd, { report: false });
+    expect(
+      unresolved.results.filter((x) => x.id === 'correctness/each-key' && x.detection.presence === 'none')
+    ).toHaveLength(1);
   });
 });

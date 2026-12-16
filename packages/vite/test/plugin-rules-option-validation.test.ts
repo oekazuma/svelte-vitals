@@ -132,3 +132,74 @@ describe('svelteVitals overrides option validation', () => {
     );
   });
 });
+
+describe('svelteVitals option error messages', () => {
+  const message = (options: Parameters<typeof svelteVitals>[0]): string => {
+    try {
+      svelteVitals(options);
+    } catch (err) {
+      return (err as Error).message;
+    }
+    throw new Error('expected svelteVitals to throw');
+  };
+
+  it('lists every unknown rule id, then the known ids, comma-separated', () => {
+    expect(message({ ui: false, rules: { 'seo/a-typo': 'off', 'seo/b-typo': 'off' } })).toMatch(
+      /^svelte-vitals: invalid `rules` option — unknown rule id\(s\): seo\/a-typo, seo\/b-typo\. Known rule ids \([^)]+\): a11y\/[\w-]+, [\w-]+\/[\w-]+/
+    );
+  });
+
+  it('joins several invalid rule settings into one message separated by a space', () => {
+    expect(
+      message({
+        ui: false,
+        rules: { 'seo/title-length': 'error' as never, 'seo/title-presence': 'fatal' as never }
+      })
+    ).toBe(
+      "svelte-vitals: invalid `rules` option — rules.seo/title-length: invalid setting 'error'; expected off|critical|warning|info. " +
+        "rules.seo/title-presence: invalid setting 'fatal'; expected off|critical|warning|info."
+    );
+  });
+
+  it('lists every unknown override id, the known categories and the known ids', () => {
+    expect(
+      message({ ui: false, overrides: [{ route: '/x', rules: { 'seo/a-typo': 'off', 'seo/b-typo': 'off' } }] })
+    ).toMatch(
+      /^svelte-vitals: invalid `overrides` option — overrides\[0\]: unknown rule id\(s\) or categories: seo\/a-typo, seo\/b-typo\. Known categories: seo, performance, correctness, security, architecture, a11y\. Known rule ids \([^)]+\): a11y\/[\w-]+, [\w-]+\/[\w-]+/
+    );
+  });
+
+  it('joins several invalid override settings into one message separated by a space', () => {
+    expect(
+      message({
+        ui: false,
+        overrides: [
+          { route: '/x', rules: { 'seo/title-length': 'error' as never } },
+          { route: '/y', rules: { seo: 'fatal' as never } }
+        ]
+      })
+    ).toBe(
+      "svelte-vitals: invalid `overrides` option — overrides[0].rules.seo/title-length: invalid setting 'error'; expected off|critical|warning|info. " +
+        "overrides[1].rules.seo: invalid setting 'fatal'; expected off|critical|warning|info."
+    );
+  });
+
+  it('rejects a seo option that is not an object', () => {
+    for (const seo of ['no', null, ['indexable'], 1]) {
+      expect(message({ ui: false, seo: seo as never })).toBe(
+        'svelte-vitals: invalid `seo` option — must be an object, e.g. { indexable: false }.'
+      );
+    }
+  });
+
+  it('lists every unknown seo key and the known keys', () => {
+    expect(message({ ui: false, seo: { a: 1, b: 2 } as never })).toBe(
+      'svelte-vitals: invalid `seo` option — unknown key(s): a, b. Known keys: indexable.'
+    );
+  });
+
+  it('accepts a seo object that leaves indexable unset', () => {
+    expect(() => svelteVitals({ ui: false, seo: {} })).not.toThrow();
+    expect(() => svelteVitals({ ui: false, seo: { indexable: undefined } })).not.toThrow();
+  });
+});

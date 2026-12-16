@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { EventEmitter } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
 
@@ -9,13 +12,15 @@ type MiddlewareHandler = (req: IncomingMessage, res: ServerResponse, next: () =>
 // assert on `notifyChange` calls directly, without a real analysis run in the loop.
 // `vi.hoisted` gives the mock factory a safe reference to a variable declared here,
 // since `vi.mock` factories are hoisted above regular imports/consts.
-const { mockNotifyChange } = vi.hoisted(() => ({ mockNotifyChange: vi.fn() }));
+const { mockNotifyChange, mockStart, mockStop, runner } = vi.hoisted(() => {
+  const runner: import('../src/ui/analysis.js').AnalysisRunnerOptions[] = [];
+  return { mockNotifyChange: vi.fn(), mockStart: vi.fn(), mockStop: vi.fn(), runner };
+});
 vi.mock('../src/ui/analysis.js', () => ({
-  createAnalysisRunner: () => ({
-    start: vi.fn(),
-    notifyChange: mockNotifyChange,
-    stop: vi.fn()
-  })
+  createAnalysisRunner: (options: import('../src/ui/analysis.js').AnalysisRunnerOptions) => {
+    runner.push(options);
+    return { start: mockStart, notifyChange: mockNotifyChange, stop: mockStop };
+  }
 }));
 
 import { svelteVitals } from '../src/index.js';
@@ -44,6 +49,8 @@ function applies(
 afterEach(() => {
   delete process.env.SVELTE_VITALS_UI;
   mockNotifyChange.mockClear();
+  mockStart.mockClear();
+  mockStop.mockClear();
 });
 
 describe('svelteVitals({ ui })', () => {
@@ -222,5 +229,218 @@ describe('svelteVitals({ ui })', () => {
     const hook = typeof ui.configureServer === 'function' ? ui.configureServer : ui.configureServer!.handler;
     // Rejecting here would fail the test the same way `.not.toThrow()` would for sync code.
     await (hook as (s: ViteDevServer) => void | Promise<void>).call({}, server);
+  });
+
+  it('does not apply to a build, even outside vitest', () => {
+    const ui = (svelteVitals({}) as Plugin[]).find((p) => p.name === 'svelte-vitals:ui')!;
+    expect(applies(ui, { command: 'build', mode: 'production' }, {})).toBe(false);
+  });
+});
+
+describe('svelteVitals dev dashboard wiring', () => {
+  const root = '/tmp/does-not-exist-svelte-vitals-ui-plugin-test';
+
+  function fakeRes() {
+    const chunks: string[] = [];
+    const r = {
+      statusCode: 200,
+      setHeader: (_k: string, _v: string) => {},
+      writeHead: (c: number) => {
+        r.statusCode = c;
+      },
+      write: (c: string) => {
+        chunks.push(c);
+      },
+      end: (c?: string) => {
+        if (c) chunks.push(c);
+      }
+    };
+    return { res: r as ServerResponse, body: () => chunks.join('') };
+  }
+
+  async function start(options: Record<string, unknown> = {}, extra: Record<string, unknown> = {}, serverRoot = root) {
+    const ui = (svelteVitals({ ui: true, ...options }) as Plugin[]).find((p) => p.name === 'svelte-vitals:ui')!;
+    let handler: MiddlewareHandler = () => {};
+    let watchedEvent: string | undefined;
+    let watcherCb: ((event: string, file: string) => void) | undefined;
+    const server = {
+      config: { root: serverRoot },
+      watcher: {
+        on: (event: string, cb: (event: string, file: string) => void) => {
+          watchedEvent = event;
+          watcherCb = cb;
+        }
+      },
+      middlewares: { use: (_path: string, fn: MiddlewareHandler) => (handler = fn) },
+      ...extra
+    } as ViteDevServer;
+    const hook = typeof ui.configureServer === 'function' ? ui.configureServer : ui.configureServer!.handler;
+    await (hook as (s: ViteDevServer) => void | Promise<void>).call({}, server);
+    const data = (): { report: { rules: Record<string, unknown>; score: number }; analyzing: boolean } => {
+      const { res, body } = fakeRes();
+      handler(
+        Object.assign(new EventEmitter(), {
+          method: 'GET',
+          url: '/data.json',
+          headers: { host: 'localhost:5173' },
+          resume: () => {}
+        }) as IncomingMessage,
+        res,
+        () => {}
+      );
+      return JSON.parse(body());
+    };
+    return { server, watcher: { event: watchedEvent, cb: watcherCb }, data };
+  }
+
+  const finding = {
+    id: 'seo/title-presence',
+    message: 'Missing <title>',
+    category: 'seo',
+    detection: { presence: 'none', value: 'absent' },
+    route: '/a',
+    severity: 'critical'
+  };
+
+  it('subscribes to every watcher event', async () => {
+    const { watcher } = await start();
+    expect(watcher.event).toBe('all');
+  });
+
+  it('starts the whole-project runner once', async () => {
+    await start();
+    expect(mockStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('scores a rule the runner reports as crashed as not run', async () => {
+    const { data } = await start();
+    // 'warning' so the critical cap does not mask the denominator shift.
+    const warning = { ...finding, id: 'seo/canonical-url', severity: 'warning' } as never;
+    runner.at(-1)!.onResults([warning]);
+    const control = data().report.score;
+    runner.at(-1)!.onResults([warning], ['seo/title-presence']);
+    expect(data().report.score).not.toBe(control);
+    runner.at(-1)!.onResults([warning], undefined);
+    expect(data().report.score).toBe(control);
+  });
+
+  it('shows the dashboard as analyzing while the runner reports it is', async () => {
+    const { data } = await start();
+    expect(data().analyzing).toBe(false);
+    runner.at(-1)!.onStatusChange!(true);
+    expect(data().analyzing).toBe(true);
+    runner.at(-1)!.onStatusChange!(false);
+    expect(data().analyzing).toBe(false);
+  });
+
+  it('warns with the svelte-vitals prefix when the dev analysis fails', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await start();
+      runner.at(-1)!.onError!(new Error('boom'));
+      runner.at(-1)!.onError!('plain failure');
+      expect(warnSpy.mock.calls.map((c: unknown[]) => c[0])).toEqual([
+        'svelte-vitals: dev analysis failed: boom',
+        'svelte-vitals: dev analysis failed: plain failure'
+      ]);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('prints runner warnings except those already printed for the config file', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'sv-ui-warn-'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await writeFile(join(cwd, 'svelte-vitals.config.js'), `export default { failOn: 'nope' };\n`);
+      await start({ cwd }, {}, cwd);
+      const printed = warnSpy.mock.calls.map((c: unknown[]) => String(c[0]));
+      expect(printed).toHaveLength(1);
+      expect(printed[0]).toMatch(/^svelte-vitals: .*failOn/);
+      warnSpy.mockClear();
+      runner.at(-1)!.onWarnings!([printed[0]!.replace(/^svelte-vitals: /, ''), 'another warning']);
+      expect(warnSpy.mock.calls.map((c: unknown[]) => c[0])).toEqual(['svelte-vitals: another warning']);
+    } finally {
+      warnSpy.mockRestore();
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it('notifies the runner once for a burst of config-file events', async () => {
+    vi.useFakeTimers();
+    try {
+      const { watcher } = await start();
+      const configFile = join(root, 'svelte-vitals.config.js');
+      watcher.cb!('change', configFile);
+      await vi.advanceTimersByTimeAsync(200);
+      watcher.cb!('change', configFile);
+      await vi.advanceTimersByTimeAsync(499);
+      expect(mockNotifyChange).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await vi.waitFor(() => expect(mockNotifyChange).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(mockNotifyChange).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops the runner, clears the UI flag and drops a pending config re-resolve when the dev server closes', async () => {
+    const closers: (() => void)[] = [];
+    const { watcher } = await start(
+      {},
+      { httpServer: { once: (event: string, cb: () => void) => event === 'close' && closers.push(cb) } }
+    );
+    expect(process.env.SVELTE_VITALS_UI).toBe('1');
+    vi.useFakeTimers();
+    try {
+      watcher.cb!('change', join(root, 'svelte-vitals.config.js'));
+      for (const cb of closers) cb();
+      expect(process.env.SVELTE_VITALS_UI).toBeUndefined();
+      expect(mockStop).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(800);
+      expect(mockNotifyChange).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('announces the network URL when there is no local one', async () => {
+    const { server } = await start(
+      {},
+      { printUrls: vi.fn(), resolvedUrls: { local: [], network: ['http://192.168.0.2:5173/'] } }
+    );
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      server.printUrls();
+      expect(logSpy).toHaveBeenCalledWith('  ➜  svelte-vitals: http://192.168.0.2:5173/__svelte-vitals/');
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+
+  const printed = async (resolvedUrls: Record<string, string[]>) => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const { server } = await start({}, { printUrls: vi.fn(), resolvedUrls });
+      server.printUrls();
+      return logSpy.mock.calls.map((c: unknown[]) => c[0]);
+    } finally {
+      logSpy.mockRestore();
+    }
+  };
+
+  it('announces nothing when Vite resolved empty local and network lists', async () => {
+    expect(await printed({ local: [], network: [] })).toEqual([]);
+  });
+
+  it('announces nothing when the local list is empty and there is no network list', async () => {
+    expect(await printed({ local: [] })).toEqual([]);
+  });
+
+  it('announces the network URL when there is no local list at all', async () => {
+    expect(await printed({ network: ['http://192.168.0.2:5173/'] })).toEqual([
+      '  ➜  svelte-vitals: http://192.168.0.2:5173/__svelte-vitals/'
+    ]);
   });
 });

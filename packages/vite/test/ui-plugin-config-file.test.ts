@@ -222,7 +222,11 @@ describe('svelteVitals dev dashboard — svelte-vitals.config.* wiring', () => {
         fireWatcher(configPath);
         await vi.waitFor(
           () => {
-            expect(warnSpy.mock.calls.some((args) => String(args[0]).includes('config file invalid'))).toBe(true);
+            expect(
+              warnSpy.mock.calls.some((args) =>
+                String(args[0]).startsWith('svelte-vitals: config file invalid — dashboard using the previous config: ')
+              )
+            ).toBe(true);
           },
           { timeout: 2000 }
         );

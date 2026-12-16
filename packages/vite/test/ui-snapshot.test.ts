@@ -31,6 +31,7 @@ describe('buildSnapshot', () => {
     expect(snapshot.analyzing).toBe(true);
     expect(snapshot.sequence).toBe(store.sequence());
     expect(snapshot.meta).toEqual({ version: '9.9.9', coreVersion: '0.21.0' });
+    expect(snapshot.live).toBe(true);
   });
 
   it('drops a docsUrl using an unsafe scheme while keeping a safe https:// one', () => {

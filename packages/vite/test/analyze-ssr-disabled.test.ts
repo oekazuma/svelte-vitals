@@ -124,6 +124,67 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(is('/settings')).toBe(true);
     expect(is('/about')).toBe(false);
   });
+
+  it('matches literal dots in a directory name literally, every one of them', () => {
+    const is = ssrDisabledRouteMatcher([facts('src/routes/v1.2.3/+page.ts')], []);
+    expect(is('/v1.2.3')).toBe(true);
+    expect(is('/v1x2x3')).toBe(false);
+    expect(is('/v1.2x3')).toBe(false);
+  });
+
+  it('anchors a partly-dynamic segment to the path it describes', () => {
+    const rest = ssrDisabledRouteMatcher([facts('src/routes/a[...b]/+page.ts')], []);
+    expect(rest('/ax')).toBe(true);
+    expect(rest('/b')).toBe(false);
+    const restTail = ssrDisabledRouteMatcher([facts('src/routes/[...b]x/+page.ts')], []);
+    expect(restTail('/qx')).toBe(true);
+    expect(restTail('/q')).toBe(false);
+  });
+
+  it('keeps a directory that only contains parentheses as a URL segment', () => {
+    const inner = ssrDisabledRouteMatcher([facts('src/routes/x(g)/+page.ts')], []);
+    expect(inner('/x(g)')).toBe(true);
+    expect(inner('/')).toBe(false);
+    const tail = ssrDisabledRouteMatcher([facts('src/routes/(g)x/+page.ts')], []);
+    expect(tail('/(g)x')).toBe(true);
+    expect(tail('/')).toBe(false);
+  });
+
+  it('reads only page files that sit directly under the app src/routes', () => {
+    const modules = [facts('src/routes/about/+page.ts')];
+    expect(ssrDisabledRouteMatcher(modules, ['packages/x/src/routes/about/+page.svelte'])('/about')).toBe(true);
+    expect(ssrDisabledRouteMatcher(modules, ['src/routes/about/+page.svelte.orig'])('/about')).toBe(true);
+  });
+
+  it("reads a page with a layout reset in its name as that route's page", () => {
+    const modules = [facts('src/routes/+layout.ts'), facts('src/routes/about/+page.ts', 'on')];
+    expect(ssrDisabledRouteMatcher(modules, ['src/routes/about/+page@item.svelte'])('/about')).toBe(false);
+    expect(ssrDisabledRouteMatcher(modules, ['src/routes/about/+page.svelte'])('/about')).toBe(false);
+  });
+
+  it('reads only +page/+layout option modules that sit directly under the app src/routes', () => {
+    const is = (file: string) => ssrDisabledRouteMatcher([facts(file)], [])('/about');
+    expect(is('src/routes/about/+page.ts')).toBe(true);
+    expect(is('lib/src/routes/about/+page.ts')).toBe(false);
+    expect(is('src/routes/about/+page.js.map')).toBe(false);
+  });
+
+  it('is not a shell under a layout that leaves SSR on', () => {
+    const is = ssrDisabledRouteMatcher([facts('src/routes/+layout.ts', 'on')], []);
+    expect(is('/anything')).toBe(false);
+  });
+
+  it('is a shell when any page whose path can match the route is one', () => {
+    const is = ssrDisabledRouteMatcher([facts('src/routes/docs/[slug]/+page.ts')], pages('docs/[slug]', 'docs/intro'));
+    expect(is('/docs/intro')).toBe(true);
+    expect(is('/docs/other')).toBe(true);
+    const reverse = ssrDisabledRouteMatcher(
+      [facts('src/routes/docs/intro/+page.ts')],
+      pages('docs/[slug]', 'docs/intro')
+    );
+    expect(reverse('/docs/intro')).toBe(true);
+    expect(reverse('/docs/other')).toBe(false);
+  });
 });
 
 describe('analyze: routes with ssr = false', () => {

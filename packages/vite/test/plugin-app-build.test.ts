@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -65,5 +65,32 @@ describe('svelteVitals under an app build', () => {
 
   it('does nothing in buildApp without an app builder', async () => {
     await expect(handlerOf(plugin({}).buildApp)(builder)).resolves.toBeUndefined();
+  });
+
+  it('copes with an app builder that has no ssr environment', async () => {
+    const p = svelteVitals({ cwd, ui: false, report: false, failOn: 'critical' }) as Plugin;
+    handlerOf(p.configResolved)({ root: cwd, builder: {}, build: { outDir: 'dist' } });
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await expect(handlerOf(p.buildApp)({ environments: {} })).resolves.toBeUndefined();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('warns that route analysis was skipped when the app build prerendered nothing', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'sv-app-build-empty-'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const p = svelteVitals({ cwd: empty, ui: false, report: false }) as Plugin;
+      handlerOf(p.configResolved)({ root: empty, builder: {}, build: { outDir: 'dist' } });
+      await handlerOf(p.buildApp)({ environments: {} });
+      expect(warnSpy.mock.calls.map((c: unknown[]) => String(c[0])).join('\n')).toContain(
+        'no prerendered pages found in .svelte-kit/output/prerendered/pages'
+      );
+    } finally {
+      warnSpy.mockRestore();
+      await rm(empty, { recursive: true, force: true });
+    }
   });
 });

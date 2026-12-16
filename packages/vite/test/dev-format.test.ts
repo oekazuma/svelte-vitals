@@ -65,4 +65,39 @@ describe('findingSignature', () => {
     ];
     expect(findingSignature(missing, config)).not.toBe(findingSignature(empty, config));
   });
+
+  it('tells one finding apart from several whose fields run together into the same characters', () => {
+    const finding = (id: string): Result => ({
+      id,
+      severity: 'critical',
+      detection: { presence: 'none', value: 'absent' },
+      route: '/p',
+      message: 'm'
+    });
+    const two = [finding('a'), finding('b')];
+    const one = [finding('a:critical:none:absentb')];
+    expect(findingSignature(one, config)).not.toBe(findingSignature(two, config));
+  });
+
+  it('gives equal signatures to identical sets and different ones when any single field differs', () => {
+    const base = (over: Partial<Result>): Result[] => [
+      {
+        id: 'seo/title-presence',
+        severity: 'critical',
+        detection: { presence: 'none', value: 'absent' },
+        route: '/p',
+        message: 'm',
+        ...over
+      }
+    ];
+    expect(findingSignature(base({}), config)).toBe(findingSignature(base({ message: 'other' }), config));
+    const variants = [
+      base({ id: 'seo/canonical-url' }),
+      base({ severity: 'warning' }),
+      base({ detection: { presence: 'own', value: 'absent' } }),
+      base({ detection: { presence: 'none', value: 'dynamic' } })
+    ];
+    const sigs = new Set([base({}), ...variants].map((r) => findingSignature(r, config)));
+    expect(sigs.size).toBe(5);
+  });
 });
