@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -99,8 +99,8 @@ describe('getChangedFiles', () => {
     }
   });
 
-  function git(args: string[], cwd: string): void {
-    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  function git(args: string[], cwd: string): string {
+    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   }
 
   function makeRepo(): string {
@@ -220,5 +220,33 @@ describe('getChangedFiles', () => {
 
     const changed = getChangedFiles(repo, { base: 'HEAD' });
     expect(changed).toEqual(new Set(['src/routes/café/+page.svelte']));
+  });
+
+  describe('while GIT_DIR names another repository', () => {
+    let other = '';
+    let otherHead = '';
+
+    // Set before the setup file's beforeEach runs, so that hook is what has to remove it.
+    beforeAll(() => {
+      other = makeRepo();
+      git(['commit', '--allow-empty', '-m', 'other'], other);
+      otherHead = git(['rev-parse', 'HEAD'], other);
+      process.env.GIT_DIR = join(other, '.git');
+    });
+    afterAll(() => {
+      delete process.env.GIT_DIR;
+    });
+
+    it('commits the fixture and diffs it in the temp repo, leaving the other repository’s HEAD unchanged', () => {
+      const repo = makeRepo();
+      writeFileSync(join(repo, 'page.svelte'), '<h1>hello</h1>\n');
+      writeFileSync(join(repo, 'layout.svelte'), '<slot />\n');
+      git(['add', '.'], repo);
+      git(['commit', '-m', 'init'], repo);
+      writeFileSync(join(repo, 'page.svelte'), '<h1>changed</h1>\n');
+
+      expect(getChangedFiles(repo, { base: 'HEAD' })).toEqual(new Set(['page.svelte']));
+      expect(git(['rev-parse', 'HEAD'], other)).toBe(otherHead);
+    });
   });
 });
