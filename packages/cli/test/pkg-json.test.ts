@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { join } from 'node:path';
 import { hasDep, parsePkg, readPkg } from '../src/pkg-json.js';
 
 describe('parsePkg', () => {
@@ -16,7 +17,7 @@ describe('readPkg', () => {
   it('reads package.json inside the given directory', () => {
     const seen: string[] = [];
     const pkg = readPkg((p) => (seen.push(p), '{"devDependencies":{"b":"2"}}'), 'apps/web');
-    expect(seen).toEqual(['apps/web/package.json']);
+    expect(seen).toEqual([join('apps/web', 'package.json')]);
     expect(pkg).toEqual({ devDependencies: { b: '2' } });
   });
 });

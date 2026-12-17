@@ -75,9 +75,11 @@ describe('parse: where images sit in render order', () => {
   });
 
   it('counts the children a snippet renders at each render of it, and only those', () => {
-    expect(
-      before('<img src="a" />{@render children()}{#snippet s()}<img src="b" />{/snippet}{@render s()}{@render s()}')
-    ).toBe(1);
+    const parsed = parse(
+      '<img src="a" />{@render children()}{#snippet s()}<img src="b" />{/snippet}{@render s()}{@render s()}'
+    );
+    expect(parsed.images).toHaveLength(2);
+    expect(parsed.imagesBeforeChildren).toBe(1);
   });
 });
 
@@ -137,7 +139,10 @@ describe('parse: the literals a component passes on', () => {
       '<script>let { title } = $props();</script><C a="{title} x" b="{title}" c={title} d="x{title}" e="{title}{title}" {title} />'
     );
     const args = argsOf(parent, parent.components[0]!, new Map([['title', [text('Hi')]]]));
-    expect([...args.keys()]).toStrictEqual(['b', 'c', 'title']);
-    expect(args.get('b')!.map((t) => t.data)).toStrictEqual(['Hi']);
+    expect([...args].map(([name, nodes]) => [name, nodes.map((t) => t.data)])).toStrictEqual([
+      ['b', ['Hi']],
+      ['c', ['Hi']],
+      ['title', ['Hi']]
+    ]);
   });
 });
