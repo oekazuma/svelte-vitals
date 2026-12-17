@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parse } from 'svelte/compiler';
-import { collectImports } from '../src/providers/source/imports.js';
+import { collectComponentBindings, collectImports, importOf } from '../src/providers/source/imports.js';
 
 function imports(src: string) {
   return collectImports(parse(src, { modern: true }));
@@ -26,5 +26,114 @@ describe('collectImports', () => {
 
   it('returns an empty map when there is no script', () => {
     expect(imports('<title>x</title>').size).toBe(0);
+  });
+});
+
+describe('importOf', () => {
+  it('does not read a plain name as a member of a namespace import that its prefix names', () => {
+    const map = imports(`<script>import * as Fo from 'm';</script>`);
+    expect(importOf(map, 'Foo')).toBeUndefined();
+    expect(importOf(map, 'Fo.Foo')).toEqual({ source: 'm', imported: 'Foo' });
+  });
+});
+
+describe('collectComponentBindings', () => {
+  const bindings = (src: string) => collectComponentBindings(parse(src, { modern: true }));
+  const dyn = (source: string) => ({ source, imported: 'default' });
+
+  it('reads undefined as no component', () => {
+    expect(bindings(`<script>const C = cond ? A : undefined;</script>`).get('C')).toEqual(['A', '']);
+  });
+
+  it('reads the operands of a logical expression', () => {
+    const map = bindings(`<script>const C = flag && B; const D = flag || E; const F = flag ?? G;</script>`);
+    expect(map.get('C')).toEqual(['', 'B']);
+    expect(map.get('D')).toEqual(['flag', 'E']);
+    expect(map.get('F')).toEqual(['flag', 'G']);
+  });
+
+  it('reads any other expression as an unknown value', () => {
+    expect(bindings(`<script>const C = cond ? foo() : B;</script>`).get('C')).toEqual(['', 'B']);
+  });
+
+  it('follows a let only when it holds $derived and nothing assigns it', () => {
+    expect(bindings(`<script>let C = cond ? A : B;</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>let C = $derived(cond ? A : B);</script>`).get('C')).toEqual(['A', 'B']);
+    expect(bindings(`<script>let C = $derived(cond ? A : B); C = D;</script>`).has('C')).toBe(false);
+  });
+
+  it('reads a {@const} binding even when a script let of the same name holds a call', () => {
+    const map = bindings(`<script>let C = foo();</script>{#if x}{@const C = A}{/if}`);
+    expect(map.get('C')).toEqual(['A']);
+  });
+
+  it('unwraps $derived only for a single argument', () => {
+    expect(bindings(`<script>const C = foo(A);</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>const C = $derived(A, B);</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>const C = $derived(cond ? A : B);</script>`).get('C')).toEqual(['A', 'B']);
+  });
+
+  it('keeps a binding that may hold a component and drops one that never does', () => {
+    const map = bindings(`<script>const C = foo(); const D = cond ? A : foo();</script>`);
+    expect(map.has('C')).toBe(false);
+    expect(map.get('D')).toEqual(['A', '']);
+  });
+
+  it('follows a $: assignment only for an undeclared name assigned once, with =', () => {
+    expect(bindings(`<script>$: C = cond ? A : B;</script>`).get('C')).toEqual(['A', 'B']);
+    expect(bindings(`<script>let C = X; $: C = cond ? A : B;</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>$: C = cond ? A : B; function f() { C = D; }</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>$: C ||= cond ? A : B;</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>foo: C = cond ? A : B;</script>`).has('C')).toBe(false);
+  });
+
+  it('follows a component a function loads with import() into a let', () => {
+    const map = bindings(
+      `<script>
+        let C = $state(null);
+        let D = $state(null);
+        let E = $state(null);
+        async function load() { C = (await import('./a.svelte')).default; }
+        const g = async function () { D = (await import('./b.svelte')).default; };
+        onMount(async () => { E = (await import('./c.svelte')).default; });
+      </script>`
+    );
+    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
+  });
+
+  it('follows a module a function loads with Promise.all', () => {
+    const map = bindings(
+      `<script>
+        let C = $state(null);
+        onMount(async () => {
+          const [M] = await Promise.all([import('./a.svelte')]);
+          C = M.default;
+        });
+      </script>`
+    );
+    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+  });
+
+  it('does not read other calls as Promise.all', () => {
+    for (const call of ['Other.all([import("./a.svelte")])', 'Promise.race([import("./a.svelte")])']) {
+      const map = bindings(
+        `<script>let C = $state(null); onMount(async () => { const [M] = await ${call}; C = M.default; });</script>`
+      );
+      expect(map.has('C')).toBe(false);
+    }
+    expect(
+      bindings(
+        `<script>let C = $state(null); onMount(async () => { const [M] = await Promise.all(list); C = M.default; });</script>`
+      ).has('C')
+    ).toBe(false);
+  });
+
+  it('follows only a let that a plain assignment fills', () => {
+    const load = `(await import('./a.svelte')).default`;
+    expect(bindings(`<script>var C = null; onMount(async () => { C = ${load}; });</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>let C = null; onMount(async () => { C ??= ${load}; });</script>`).has('C')).toBe(false);
+    expect(bindings(`<script>let C = null; onMount(async () => { Y = ${load}; });</script>`).has('Y')).toBe(false);
   });
 });

@@ -11,6 +11,12 @@ describe('parse: title/description text capture (static)', () => {
   it('leaves title text undefined when dynamic', () => {
     expect(find(head('<title>{data.title}</title>'), 'title').text).toBeUndefined();
   });
+  it('leaves description text undefined when content is empty or blank', () => {
+    for (const content of ['content=""', 'content', 'content="  "']) {
+      const t = find(head(`<meta name="description" ${content} />`), 'meta');
+      expect(t.text, content).toBeUndefined();
+    }
+  });
   it('captures static description content', () => {
     const t = find(head('<meta name="description" content="A concise summary." />'), 'meta');
     expect(t.text).toBe('A concise summary.');

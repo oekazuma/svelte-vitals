@@ -27,7 +27,8 @@ async function ci(args: string[], files: Record<string, string> = {}) {
     cwd: '/proj',
     isTTY: false,
     log: (l) => out.push(l),
-    errorLog: (l) => err.push(l)
+    errorLog: (l) => err.push(l),
+    discoverApps: async () => []
   };
   const code = await runCiCliGunshi(args, io);
   return { code, out: out.join('\n'), err: err.join('\n'), wrote: Object.keys(writes).length > 0 };
@@ -84,5 +85,120 @@ describe('did-you-mean: ci <bogus sub-subcommand>', () => {
   it('a bare `ci` has no typed token to suggest against — no hint', async () => {
     const { err } = await ci([]);
     expect(err).not.toContain('did you mean');
+  });
+});
+
+const WF = '/proj/.github/workflows/svelte-vitals.yml';
+
+async function ciIO(args: string[], files: Record<string, string> = {}, locale: 'en' | 'ja' = 'en') {
+  const writes: Record<string, string> = {};
+  const out: string[] = [];
+  const err: string[] = [];
+  const io: InstallIO = {
+    readFile: (p) => files[p],
+    writeFile: (p, c) => {
+      writes[p] = c;
+    },
+    cwd: '/proj',
+    isTTY: false,
+    log: (l) => out.push(l),
+    errorLog: (l) => err.push(l),
+    discoverApps: async () => []
+  };
+  const code = await runCiCliGunshi(args, io, locale);
+  return { code, out, err, writes };
+}
+
+describe('ci install — flags', () => {
+  it('prints the plan and the done line around the written file', async () => {
+    const r = await ciIO(['install'], { '/proj/package-lock.json': '{}' });
+    expect(r.code).toBe(0);
+    expect(r.out).toEqual([
+      'Plan:',
+      `  .github/workflows/svelte-vitals.yml  [created]`,
+      '✓ created .github/workflows/svelte-vitals.yml',
+      'Done. Commit the workflow file and open a PR to see it in action.'
+    ]);
+    expect(Object.keys(r.writes)).toEqual([WF]);
+  });
+  it('prints the notes after a dry run and writes nothing', async () => {
+    const clean = await ciIO(['install', '--dry-run'], { '/proj/package-lock.json': '{}' });
+    expect(clean.out).toEqual([
+      'Plan:',
+      '  .github/workflows/svelte-vitals.yml  [created]',
+      'Dry run — no files written.'
+    ]);
+    expect(clean.writes).toEqual({});
+    const noted = await ciIO(['install', '--dry-run']);
+    expect(noted.out).toHaveLength(4);
+    expect(noted.out[2]).toContain('Add an install step');
+  });
+  it.each(['--dry-run=false', '--force=false'])('treats %s as not set', async (flag) => {
+    const files = { '/proj/package-lock.json': '{}', [WF]: 'existing' };
+    const r = await ciIO(['install', flag], files);
+    expect(r.writes).toEqual({});
+    expect(r.out[1]).toBe('  .github/workflows/svelte-vitals.yml  [exists]');
+    const fresh = await ciIO(['install', flag], { '/proj/package-lock.json': '{}' });
+    expect(Object.keys(fresh.writes)).toEqual([WF]);
+  });
+  it('--force regenerates an existing workflow', async () => {
+    const r = await ciIO(['install', '--force'], { '/proj/package-lock.json': '{}', [WF]: 'existing' });
+    expect(r.out[1]).toBe('  .github/workflows/svelte-vitals.yml  [updated]');
+    expect(r.out[2]).toBe('✓ updated .github/workflows/svelte-vitals.yml');
+    expect(r.writes[WF]).not.toBe('existing');
+  });
+  it('leaves an existing workflow alone and says so', async () => {
+    const r = await ciIO(['install'], { [WF]: 'existing' });
+    expect(r.out).toEqual([
+      'Plan:',
+      '  .github/workflows/svelte-vitals.yml  [exists]',
+      '= already installed (.github/workflows/svelte-vitals.yml) — use --force to regenerate.',
+      'Done. Commit the workflow file and open a PR to see it in action.'
+    ]);
+  });
+  it('--help=false still installs', async () => {
+    const r = await ciIO(['install', '--help=false'], { '/proj/package-lock.json': '{}' });
+    expect(Object.keys(r.writes)).toEqual([WF]);
+  });
+  it.each(['install -h', 'install --help', '-h', '--help'])('`%s` prints the help and writes nothing', async (argv) => {
+    const r = await ciIO(argv.split(' '));
+    expect(r.code).toBe(0);
+    expect(r.writes).toEqual({});
+    expect(r.out).toHaveLength(1);
+    expect(r.out[0]).toMatch(
+      /^svelte-vitals ci — scaffold CI integration\n\nUsage:\n {2}svelte-vitals ci install \[options\]\n/
+    );
+    expect(r.out[0]).toContain('--force                Overwrite an existing workflow file');
+  });
+  it('localizes the help only for ja', async () => {
+    const en = await ciIO(['install', '--help']);
+    const ja = await ciIO(['install', '--help'], {}, 'ja');
+    expect(en.out[0]).not.toContain('使用方法');
+    expect(ja.out[0]).toContain('使用方法');
+    expect(ja.out[0]).toContain('既存のワークフローファイルを上書き');
+    expect(ja.out[0]).not.toContain('Overwrite an existing workflow file');
+  });
+  it('reports a failed write and exits 2', async () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const io: InstallIO = {
+      readFile: () => undefined,
+      writeFile: () => {
+        throw new Error('disk full');
+      },
+      cwd: '/proj',
+      isTTY: false,
+      log: (l) => out.push(l),
+      errorLog: (l) => err.push(l),
+      discoverApps: async () => []
+    };
+    expect(await runCiCliGunshi(['install'], io)).toBe(2);
+    expect(err).toEqual(['svelte-vitals: failed to write .github/workflows/svelte-vitals.yml: disk full']);
+    expect(out).not.toContain('Done. Commit the workflow file and open a PR to see it in action.');
+  });
+  it('does not echo gunshi usage or version lines', async () => {
+    const r = await ciIO(['install', '--dry-run', '--bogus'], { '/proj/package-lock.json': '{}' });
+    expect(r.code).toBe(0);
+    expect(r.out).toEqual(['Plan:', '  .github/workflows/svelte-vitals.yml  [created]', 'Dry run — no files written.']);
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   mascotStateFor,
   mascotFitsWidth,
@@ -104,5 +104,120 @@ describe('startMascotSpinner', () => {
     expect(writes[0]).toContain('Analyzing…');
     expect(writes[0]).not.toContain('\n\n'); // no mascot block, single line
     spin.stop();
+  });
+});
+
+const fg = (r: number, g: number, b: number) => `\x1b[38;2;${r};${g};${b}m`;
+const ORANGE = fg(255, 62, 0);
+const RESET = '\x1b[0m';
+const face = (lines: string[]) => lines.map((l) => `${ORANGE}${l}${RESET}`).join('\n');
+const TOP = '╭──────────╮';
+const BOTTOM = '╰──────────╯';
+const erase = (rows: number) => `\x1b[2K${'\x1b[1A\x1b[2K'.repeat(rows)}\x1b[G`;
+
+describe('mascot faces', () => {
+  it('draws each pose exactly, one orange-wrapped line per row', () => {
+    expect(renderMascotAnticipating()).toBe(face([TOP, '│  ●    ●  │', '│    ──    │', BOTTOM]));
+    expect(renderMascotReaction('content')).toBe(face([TOP, '│  ●    ●  │', '│    ◡◡    │', BOTTOM]));
+    expect(renderMascotReaction('happy')).toBe(face([TOP, '│  ●    ●  │', '│   ╰──╯   │', BOTTOM]));
+    expect(renderMascotReaction('ecstatic')).toBe(face([TOP, '│  ^    ^  │', '│   ╰──╯   │', BOTTOM]));
+  });
+
+  it('idles open-eyed, blinks on tick 4, winks with both eyes on tick 12 and with one on tick 23', () => {
+    expect(renderMascotIdleFrame(0)).toBe(face([TOP, '│  ●    ●  │', '│    ──    │', BOTTOM]));
+    expect(renderMascotIdleFrame(4)).toBe(face([TOP, '│  ─    ─  │', '│    ──    │', BOTTOM]));
+    expect(renderMascotIdleFrame(12)).toBe(face([TOP, '│  >    <  │', '│    ──    │', BOTTOM]));
+    expect(renderMascotIdleFrame(23)).toBe(face([TOP, '│  ●    <  │', '│    ──    │', BOTTOM]));
+  });
+
+  it('repeats the idle cycle every 24 ticks', () => {
+    expect(renderMascotIdleFrame(24 + 4)).toBe(renderMascotIdleFrame(4));
+    expect(renderMascotIdleFrame(48 + 23)).toBe(renderMascotIdleFrame(23));
+  });
+});
+
+describe('renderConfettiFrame', () => {
+  const pink = fg(255, 145, 175);
+  const gold = fg(255, 214, 0);
+  const white = fg(255, 255, 255);
+  const p = (color: string, glyph: string) => `${color}${glyph}${RESET}`;
+
+  it('places a coloured glyph on every fifth column of a 24-column row, offset by the frame', () => {
+    const block = renderMascotReaction('ecstatic');
+    const row0 = [p(ORANGE, '*'), p(pink, '.'), p(gold, '·'), p(white, '+'), p(ORANGE, '*')]
+      .map((cell, i) => (i === 0 ? cell : `    ${cell}`))
+      .join('')
+      .concat('   ');
+    const row2 = `   ${p(pink, '.')}    ${p(gold, '·')}    ${p(white, '+')}    ${p(ORANGE, '*')}    ${p(pink, '.')}`;
+    expect(renderConfettiFrame(0, block)).toBe([row0, block, row2].join('\n'));
+  });
+
+  it('shifts the pattern with the offset and stays inside 24 columns', () => {
+    const rows = renderConfettiFrame(1, 'x').split('\n');
+    // columns 4, 9, 14, 19 carry glyphs; column 24 would be outside the row
+    expect(rows[0]).toBe(`    ${p(pink, '.')}    ${p(gold, '·')}    ${p(white, '+')}    ${p(ORANGE, '*')}    `);
+    // offset 3: columns 2, 7, 12, 17, 22
+    expect(rows[2]).toBe(
+      `  ${p(pink, '.')}    ${p(gold, '·')}    ${p(white, '+')}    ${p(ORANGE, '*')}    ${p(pink, '.')} `
+    );
+  });
+});
+
+describe('startMascotSpinner animation', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('shows the mascot by default and swaps in the blink frame after 640ms', () => {
+    vi.useFakeTimers();
+    const { writes, stream } = fakeStream();
+    const spin = startMascotSpinner('Analyzing…', { enabled: true, stream });
+    expect(writes).toEqual([`${renderMascotIdleFrame(0)}\nAnalyzing…\n`]);
+
+    vi.advanceTimersByTime(639);
+    expect(writes).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(writes).toEqual([
+      `${renderMascotIdleFrame(0)}\nAnalyzing…\n`,
+      `${erase(5)}${renderMascotIdleFrame(4)}\nAnalyzing…\n`
+    ]);
+    spin.stop();
+  });
+
+  it('cycles the plain braille spinner every 80ms and wraps after ten frames', () => {
+    vi.useFakeTimers();
+    const { writes, stream } = fakeStream();
+    const spin = startMascotSpinner('Analyzing…', { enabled: true, stream, mascot: false });
+    vi.advanceTimersByTime(79);
+    expect(writes).toHaveLength(1);
+    vi.advanceTimersByTime(80 * 10 - 79);
+    const glyphs = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏', '⠋'];
+    expect(writes).toEqual(glyphs.map((g, i) => `${i === 0 ? '' : erase(1)}${g} Analyzing…\n`));
+    spin.stop();
+  });
+
+  it('stops animating once stopped and erases its frame', () => {
+    vi.useFakeTimers();
+    const { writes, stream } = fakeStream();
+    const spin = startMascotSpinner('Analyzing…', { enabled: true, stream, mascot: false });
+    spin.stop();
+    expect(writes).toEqual(['⠋ Analyzing…\n', erase(1)]);
+    vi.advanceTimersByTime(1000);
+    expect(writes).toHaveLength(2);
+  });
+
+  it('does not keep the process alive for its timer', () => {
+    const unref = vi.fn();
+    vi.spyOn(globalThis, 'setInterval').mockReturnValue({ unref } as never);
+    vi.spyOn(globalThis, 'clearInterval').mockImplementation(() => {});
+    startMascotSpinner('Analyzing…', { enabled: true, stream: fakeStream().stream }).stop();
+    expect(unref).toHaveBeenCalledOnce();
+  });
+
+  it('tolerates a timer handle without unref', () => {
+    vi.spyOn(globalThis, 'setInterval').mockReturnValue(7 as never);
+    vi.spyOn(globalThis, 'clearInterval').mockImplementation(() => {});
+    expect(() => startMascotSpinner('Analyzing…', { enabled: true, stream: fakeStream().stream }).stop()).not.toThrow();
   });
 });

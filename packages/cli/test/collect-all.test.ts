@@ -774,3 +774,152 @@ describe('collectAll — {#each} over an imported constant list', () => {
     ]);
   });
 });
+
+describe('collectAll — selections that match nothing', () => {
+  const withOverrides = (overrides: NonNullable<typeof defaultConfig.overrides>) => ({ ...defaultConfig, overrides });
+  const off = { 'seo/title-presence': 'off' } as const;
+  const empties = async (config = defaultConfig, opts = {}, files: Record<string, string> = PROJECT) =>
+    (await collectAll(createMemoryRuntime(files), '', config, opts)).emptySelections;
+
+  it('reports a --route glob that matches none of the routes found', async () => {
+    expect(await empties(defaultConfig, { route: '/nope/**' })).toEqual([
+      "--route '/nope/**' matched none of the 2 route(s) found — routes are URL paths, e.g. --route '/blog/**'; list them with --reporter json → routes."
+    ]);
+  });
+
+  it('stays quiet for a --route glob that selects a route, or when the project has no routes', async () => {
+    expect(await empties(defaultConfig, { route: '/a' })).toEqual([]);
+    expect(await empties(defaultConfig, { route: '/nope' }, { 'src/app.html': PROJECT['src/app.html'] })).toEqual([]);
+  });
+
+  it('counts a --route glob that selects only a route that never renders as a match', async () => {
+    const files = {
+      ...PROJECT,
+      'src/routes/old/+page.svelte': '<h1>old</h1>',
+      'src/routes/old/+page.ts': `import { redirect } from '@sveltejs/kit';\nexport function load() {\n  redirect(301, '/a');\n}\n`
+    };
+    expect(await empties(defaultConfig, { route: '/old' }, files)).toEqual([]);
+  });
+
+  it('reports an overrides route glob, given as a string or in a list, that matches no route', async () => {
+    const config = withOverrides([
+      { route: '/zz', rules: off },
+      { route: ['/a', '/yy/**'], rules: off }
+    ]);
+    expect(await empties(config)).toEqual([
+      "overrides entry for route '/zz' matched no route — route globs are URL paths, e.g. '/blog/**'; see `svelte-vitals docs show config`.",
+      "overrides entry for route '/yy/**' matched no route — route globs are URL paths, e.g. '/blog/**'; see `svelte-vitals docs show config`."
+    ]);
+    expect(await empties(withOverrides([{ route: ['/a', '/b'], rules: off }]))).toEqual([]);
+  });
+
+  it('reports an overrides files glob, given as a string or in a list, that matches no file', async () => {
+    const config = withOverrides([
+      { files: 'src/nowhere/**', rules: off },
+      { files: ['src/lib/**', 'docs/**'], rules: off }
+    ]);
+    expect(await empties(config)).toEqual([
+      "overrides entry for files 'src/nowhere/**' matched no file — file globs are project-relative, e.g. 'src/lib/**'; see `svelte-vitals docs show config`.",
+      "overrides entry for files 'docs/**' matched no file — file globs are project-relative, e.g. 'src/lib/**'; see `svelte-vitals docs show config`."
+    ]);
+  });
+
+  it('counts the project-scoped targets, such as the Vite config, as files an override can match', async () => {
+    expect(await empties(withOverrides([{ files: 'vite.config.ts', rules: off }]))).toEqual([]);
+    expect(await empties(withOverrides([{ files: 'static/robots.txt', rules: off }]))).toEqual([]);
+  });
+
+  it('does not judge overrides on a --route run or in a project without routes', async () => {
+    const config = withOverrides([{ route: '/zz', rules: off }]);
+    expect(await empties(config, { route: '/a' })).toEqual([]);
+    expect(await empties(config, {}, { 'src/app.html': PROJECT['src/app.html'] })).toEqual([]);
+  });
+});
+
+describe('collectAll — suppression directives', () => {
+  const directive = '<!-- svelte-vitals-disable-next-line seo/title-presence -->';
+
+  it('indexes every scanned file, with the directives it holds', async () => {
+    const rt = createMemoryRuntime({
+      ...PROJECT,
+      'src/routes/a/+page.svelte': `${directive}\n<h1>A</h1>`
+    });
+    const { directives } = await collectAll(rt, '', defaultConfig);
+    expect(directives.get('src/routes/a/+page.svelte')).toEqual([{ line: 2, ruleIds: ['seo/title-presence'] }]);
+    expect(directives.get('src/routes/b/+page.svelte')).toEqual([]);
+  });
+
+  it('indexes the files of a run scoped with --route as well', async () => {
+    const rt = createMemoryRuntime({ ...PROJECT, 'src/routes/a/+page.svelte': `${directive}\n<h1>A</h1>` });
+    const { directives } = await collectAll(rt, '', defaultConfig, { route: '/a' });
+    expect(directives.get('src/routes/a/+page.svelte')?.length).toBe(1);
+  });
+
+  it('skips a cache entry that was rejected, and a barrel that holds only re-exports', async () => {
+    const rt = createMemoryRuntime({
+      ...PROJECT,
+      'src/lib/index.ts': `export { x } from './x';\n`,
+      'src/lib/x.ts': 'export const x = 1;\n',
+      'src/routes/a/+page.svelte': `<script>import { x } from '$lib';</script>\n<h1>{x}</h1>`
+    });
+    const parseCache = new Map<string, Promise<never>>();
+    const rejected = Promise.reject(new Error('stale'));
+    rejected.catch(() => {});
+    parseCache.set('src/gone.svelte', rejected);
+    const { directives } = await collectAll(rt, '', defaultConfig, { parseCache });
+    expect(directives.has('src/gone.svelte')).toBe(false);
+    expect(directives.has('src/lib/index.ts')).toBe(false);
+    expect(directives.has('src/routes/a/+page.svelte')).toBe(true);
+  });
+});
+
+describe('collectAll — hooks that answer before resolve', () => {
+  const hooks = `export const handle = async ({ event, resolve }) => {
+  if (event.url.pathname === '/') return new Response(null, { status: 302 });
+  return resolve(event);
+};
+`;
+  const files = { ...PROJECT, 'src/hooks.server.ts': hooks, 'src/routes/+page.svelte': '<h1>home</h1>' };
+  const run = async (extra: Record<string, string>, opts = {}) => {
+    const facts = await collectAll(createMemoryRuntime({ ...files, ...extra }), '', defaultConfig, opts);
+    return { routes: facts.heads.map((h) => h.route).sort() };
+  };
+
+  it('keeps the route of a --route run when a universal hooks file sits in src/', async () => {
+    expect((await run({}, { route: '/' })).routes).toEqual([]);
+    expect((await run({ 'src/hooks.ts': 'export const reroute = () => {};' }, { route: '/' })).routes).toEqual(['/']);
+  });
+
+  it('does not take a nested hooks file for the universal one', async () => {
+    expect((await run({ 'src/lib/src/hooks.ts': '', 'src/hooks.tsx': '' })).routes).not.toContain('/');
+  });
+
+  it('keeps a route a hook answers when the hook answers no path or paths.base is set', async () => {
+    const quiet = { 'src/hooks.server.ts': 'export const handle = ({ event, resolve }) => resolve(event);' };
+    const base = { 'svelte.config.js': "export default { kit: { paths: { base: '/app' } } };" };
+    expect((await run({}, { route: '/' })).routes).toEqual([]);
+    expect((await run(quiet, { route: '/' })).routes).toEqual(['/']);
+    expect((await run(base, { route: '/' })).routes).toEqual(['/']);
+  });
+});
+
+describe('collectAll — a hook-filled head', () => {
+  it('adds the fill once to a route and not again for tags the route already carries', async () => {
+    const files = {
+      ...PROJECT,
+      'src/app.html': `<!doctype html><html lang="en"><head><!--seo-head-->%sveltekit.head%</head><body></body></html>`,
+      'src/hooks.server.ts': `export const handle = ({ event, resolve }) =>\n  resolve(event, { transformPageChunk: ({ html }) => html.replace('<!--seo-head-->', seo()) });\n`,
+      'src/routes/a/+page.svelte': `<svelte:head><title>A</title><link rel="canonical" href="https://x.dev/a" /></svelte:head><h1>A</h1>`
+    };
+    const { heads } = await collectAll(createMemoryRuntime(files), '', defaultConfig);
+    const a = heads.find((h) => h.route === '/a')!;
+    const b = heads.find((h) => h.route === '/b')!;
+    expect(a.tags.filter((t) => t.kind === 'link' && t.rel === 'canonical')).toHaveLength(1);
+    expect(a.tags.filter((t) => t.kind === 'title')).toHaveLength(1);
+    expect(b.tags.filter((t) => t.kind === 'link' && t.rel === 'canonical')).toHaveLength(1);
+    expect(b.tags.find((t) => t.kind === 'link' && t.rel === 'canonical')).toMatchObject({
+      presence: 'inherited',
+      file: 'src/app.html'
+    });
+  });
+});

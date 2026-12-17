@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseRunArgs, resolveArgs } from '../src/resolve-args.js';
+import { VALUE_FLAGS, parseRunArgs, resolveArgs } from '../src/resolve-args.js';
 
 /** Parse CLI args the same way `main` does, then normalize them. */
 function resolve(...args: string[]) {
@@ -103,20 +103,30 @@ describe('resolveArgs', () => {
     expect(resolve('--diff', 'main').options?.diffBase).toBe('main');
   });
 
-  it('leaves every optional field undefined when no flag is passed', () => {
+  it('leaves every optional option unset when no flag is passed', () => {
     const { options } = resolve();
-    expect(options?.diffBase).toBeUndefined();
-    expect(options?.staged).toBeUndefined();
-    expect(options?.updateSuppressions).toBeUndefined();
-    expect(options?.noSuppressions).toBeUndefined();
-    expect(options?.rules).toBeUndefined();
-    expect(options?.allowRules).toBeUndefined();
-    expect(options?.ignoreRules).toBeUndefined();
-    expect(options?.categories).toBeUndefined();
-    expect(options?.score).toBeUndefined();
-    expect(options?.verbose).toBeUndefined();
-    expect(options?.noColor).toBeUndefined();
-    expect(options?.noAnimation).toBeUndefined();
+    for (const key of ['allowRules', 'ignoreRules', 'weights', 'categories', 'diffBase', 'baseline']) {
+      expect(options).not.toHaveProperty(key);
+    }
+    for (const key of [
+      'diffBase',
+      'staged',
+      'updateSuppressions',
+      'noSuppressions',
+      'rules',
+      'allowRules',
+      'ignoreRules',
+      'categories',
+      'score',
+      'verbose',
+      'noColor',
+      'noAnimation',
+      'metaComponents',
+      'weights',
+      'baseline'
+    ]) {
+      expect((options as Record<string, unknown>)[key]).toBeUndefined();
+    }
   });
 
   it('maps --baseline <ref> to options.baseline', () => {
@@ -374,4 +384,119 @@ describe('resolveArgs', () => {
     expect(options).toBeNull();
     expect(errors.some((e) => e.includes('--out-file requires a value'))).toBe(true);
   });
+});
+
+describe('resolveArgs diagnostics and option shape', () => {
+  const KNOWN_CATEGORIES = 'Known categories: seo, performance, correctness, security, architecture, a11y';
+
+  it('reports a whitespace-only --weights as a missing value and nothing else', () => {
+    expect(resolveArgs({ _: [], weights: '  ' }).errors).toEqual(['svelte-vitals: --weights requires a value.']);
+  });
+
+  it('reports a whitespace-only --category as a missing value and nothing else', () => {
+    expect(resolveArgs({ _: [], category: '  ' }).errors).toEqual(['svelte-vitals: --category requires a value.']);
+  });
+
+  it('lists every unknown --weights category, comma-separated, with the known categories', () => {
+    expect(resolve('--weights', 'foo=1,bar=2').errors).toEqual([
+      'svelte-vitals: unknown category(ies) in --weights: foo, bar',
+      KNOWN_CATEGORIES
+    ]);
+  });
+
+  it('lists every invalid --weights entry, comma-separated, and nothing else', () => {
+    expect(resolve('--weights', 'seo=x,performance=-1,security').errors).toEqual([
+      'svelte-vitals: invalid --weights entry(ies): seo=x, performance=-1, security; expected category=number with a finite number >= 0.'
+    ]);
+  });
+
+  it('tolerates spaces around the category, the equals sign and the value in --weights', () => {
+    expect(resolve('--weights', ' SEO = 2 , performance=0').options?.weights).toEqual({ seo: 2, performance: 0 });
+  });
+
+  it('lists every unknown --category entry, comma-separated, with the known categories', () => {
+    expect(resolve('--category', 'foo,bar').errors).toEqual([
+      'svelte-vitals: unknown category(ies) in --category: foo, bar',
+      KNOWN_CATEGORIES
+    ]);
+  });
+
+  it('lists every unknown rule id, comma-separated, followed by the known ids', () => {
+    const { errors } = resolve('--rules', 'nope,nada');
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toBe('svelte-vitals: unknown rule id(s) in --rules/--ignore: nope, nada');
+    expect(errors[1]).toMatch(/^Known rule ids: [\w/-]+(, [\w/-]+){5,}$/);
+  });
+
+  it('does not add a category conflict when --category itself is empty', () => {
+    expect(resolve('--rules', 'seo/title-presence', '--category', ',').errors).toEqual([
+      'svelte-vitals: --category was passed but contains no categories.'
+    ]);
+  });
+
+  it('does not report an unknown --rules id as excluded by --category', () => {
+    expect(resolve('--rules', 'nope', '--category', 'performance').errors.join('\n')).not.toContain('excluded by');
+  });
+
+  it('lists every --rules id excluded by --category and says how to fix it', () => {
+    expect(
+      resolve('--rules', 'seo/title-presence,seo/canonical-url', '--category', 'performance,security').errors
+    ).toEqual([
+      'svelte-vitals: --rules id(s) excluded by --category performance, security: seo/title-presence, seo/canonical-url',
+      "Add the rule's category to --category, or drop the rule from --rules."
+    ]);
+  });
+
+  it.each(VALUE_FLAGS.filter((flag) => flag !== 'out-file'))('rejects "-" as the value of --%s', (flag) => {
+    expect(resolveArgs({ _: [], [flag]: '-' }).errors).toContain(`svelte-vitals: --${flag} requires a value.`);
+  });
+
+  it('rejects a whitespace-only value for a value flag', () => {
+    expect(resolveArgs({ _: [], config: '  ' }).errors).toEqual(['svelte-vitals: --config requires a value.']);
+  });
+
+  it('reports a negative --min-health as out of range', () => {
+    expect(resolveArgs({ _: [], 'min-health': '-5' }).errors).toContain(
+      "svelte-vitals: invalid --min-health '-5'; expected a number 0-100."
+    );
+  });
+
+  it('falls back to HEAD for an explicit empty --diff=', () => {
+    expect(resolve('--diff=').options?.diffBase).toBe('HEAD');
+  });
+
+  it.each(['  ', ''])('reports a blank --baseline (%j) as missing its git ref', (value) => {
+    expect(resolveArgs({ _: [], baseline: value }).errors).toEqual([
+      'svelte-vitals: --baseline requires a git ref (e.g. --baseline origin/main).'
+    ]);
+  });
+
+  it('carries --by-route into options.byRoute', () => {
+    expect(resolve('--by-route').options?.byRoute).toBe(true);
+    expect(resolve().options?.byRoute).toBe(false);
+  });
+});
+
+describe('parseRunArgs flag table', () => {
+  it.each([
+    'by-route',
+    'staged',
+    'score',
+    'verbose',
+    'update-suppressions',
+    'no-suppressions',
+    'no-color',
+    'no-animation'
+  ])('treats --%s=false as off, not as a string', (flag) => {
+    expect(parseRunArgs([`--${flag}=false`])[flag]).toBe(false);
+  });
+
+  it.each(['meta-components', 'route', 'min-health', 'fail-on', 'treat-dynamic-as', 'config', 'weights'])(
+    'consumes the next token as the value of --%s',
+    (flag) => {
+      const parsed = parseRunArgs([`--${flag}`, 'val', 'target']);
+      expect(parsed[flag]).toBe('val');
+      expect(parsed._).toEqual(['target']);
+    }
+  );
 });

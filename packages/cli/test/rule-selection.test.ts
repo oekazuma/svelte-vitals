@@ -111,4 +111,17 @@ describe('defaultOff materialization', () => {
     const out = resolveRuleSelection({ allowRules: ['a11y/no-missing-id-ref'] });
     expect(out['a11y/no-missing-id-ref']).toBeUndefined();
   });
+
+  it('keeps a configured severity for a defaultOff rule instead of replacing it with the rule default', () => {
+    const out = resolveRuleSelection({
+      fileRules: { 'a11y/unverified-id-ref': 'warning' },
+      allowRules: ['a11y/unverified-id-ref']
+    });
+    expect(out['a11y/unverified-id-ref']).toBe('warning');
+  });
+
+  it('keeps an object setting that has a non-off severity when its rule is named', () => {
+    const setting = { severity: 'warning', options: { max: 3 } } as const;
+    expect(resolveRuleSelection({ fileRules: { [X]: setting }, allowRules: [X] })[X]).toEqual(setting);
+  });
 });

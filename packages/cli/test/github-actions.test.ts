@@ -170,3 +170,15 @@ describe('workspaceLocationMapper', () => {
     expect(workspaceLocationMapper({ GITHUB_WORKSPACE: '/ws' }, '/ws')).toBeUndefined();
   });
 });
+
+describe('workspaceLocationMapper boundaries', () => {
+  it('maps nothing when the project is the workspace parent (relative path exactly "..")', () => {
+    expect(workspaceLocationMapper({ GITHUB_WORKSPACE: '/work/repo' }, '/work')).toBeUndefined();
+  });
+
+  it('leaves a location that climbs exactly out of the workspace untouched', () => {
+    const map = workspaceLocationMapper({ GITHUB_WORKSPACE: '/work' }, '/work/app')!;
+    expect(map('../..')).toBe('../..');
+    expect(map('src/a.ts')).toBe('app/src/a.ts');
+  });
+});

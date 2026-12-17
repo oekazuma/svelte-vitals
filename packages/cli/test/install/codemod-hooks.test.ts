@@ -57,4 +57,100 @@ export const handle = sequence(authHandle, svelteVitalsHandle());
     expect(() => codemodHooksServer(src)).not.toThrow();
     expect(codemodHooksServer(src).status).toBe('manual');
   });
+
+  const SEQ_IMPORT = "import { sequence } from '@sveltejs/kit/hooks';";
+  const HANDLE_IMPORT = "import { svelteVitalsHandle } from '@svelte-vitals/vite/hooks';";
+
+  it('creates the exact fresh hooks file', () => {
+    expect(codemodHooksServer(undefined)).toEqual({
+      status: 'created',
+      content: `${HANDLE_IMPORT}\n${SEQ_IMPORT}\n\nexport const handle = sequence(svelteVitalsHandle());\n`
+    });
+  });
+
+  it('adds both imports and a single-quoted handle when the file has no handle export', () => {
+    expect(codemodHooksServer('export function handleError() {}').content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport function handleError() {}\nexport const handle = sequence(svelteVitalsHandle());`
+    );
+  });
+
+  it('does not repeat imports the file already has when it adds a handle', () => {
+    const src = `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const x = 1;\n`;
+    expect(codemodHooksServer(src).content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const x = 1;\nexport const handle = sequence(svelteVitalsHandle());`
+    );
+  });
+
+  it('keeps an existing sequence import and adds only the missing handle import', () => {
+    const src = `${SEQ_IMPORT}\nexport const handle = sequence(a());\n`;
+    expect(codemodHooksServer(src).content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const handle = sequence(a(), svelteVitalsHandle());`
+    );
+  });
+
+  it('does not repeat the handle import when sequence(...) just lacks the call', () => {
+    const src = `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const handle = sequence(a());\n`;
+    const result = codemodHooksServer(src);
+    expect(result.status).toBe('added');
+    expect(result.content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const handle = sequence(a(), svelteVitalsHandle());`
+    );
+  });
+
+  it('wraps a call to some other function instead of appending to its arguments', () => {
+    const src = "import { other } from 'o';\nexport const handle = other(x);\n";
+    expect(codemodHooksServer(src)).toEqual({
+      status: 'updated',
+      content: `import { other } from 'o';\n${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const handle = sequence(other(x), svelteVitalsHandle());`
+    });
+  });
+
+  it('adds the call when sequence(...) only mentions svelteVitalsHandle without calling it', () => {
+    const src = `${SEQ_IMPORT}\nexport const handle = sequence(a, svelteVitalsHandle);\n`;
+    expect(codemodHooksServer(src).status).toBe('added');
+    expect(codemodHooksServer(`${SEQ_IMPORT}\nexport const handle = sequence(other(), a);\n`).status).toBe('added');
+  });
+
+  it('wraps a bare handle with single-quoted imports', () => {
+    expect(codemodHooksServer('export const handle = async ({ event, resolve }) => resolve(event);').content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport const handle = sequence(async ({ event, resolve }) => resolve(event), svelteVitalsHandle());`
+    );
+  });
+
+  it('lets a syntax error in the file propagate instead of calling it a manual edit', () => {
+    expect(() => codemodHooksServer('export const handle = ;')).toThrow(SyntaxError);
+  });
+
+  it('shows the exact hand-edit snippet for a handle shape it cannot rewrite', () => {
+    expect(codemodHooksServer('export const handle = (() => async (e) => e.resolve())();')).toEqual({
+      status: 'manual',
+      snippet: `${HANDLE_IMPORT}\n${SEQ_IMPORT}\n// wrap your existing \`handle\` in sequence(yourHandle, svelteVitalsHandle())`
+    });
+  });
+
+  it('keeps an existing sequence import pointing at its own module', () => {
+    const src = "import { sequence } from 'my-lib';\nexport function handleError() {}\n";
+    const content = codemodHooksServer(src).content!;
+    expect(content.match(/import \{ sequence \}/g)).toHaveLength(1);
+    expect(content).toContain("from 'my-lib'");
+  });
+
+  it('keeps an existing svelteVitalsHandle import pointing at its own module', () => {
+    const noHandle = codemodHooksServer(
+      "import { svelteVitalsHandle } from 'my-fork';\nexport const x = 1;\n"
+    ).content!;
+    expect(noHandle.match(/import \{ svelteVitalsHandle \}/g)).toHaveLength(1);
+    expect(noHandle).toContain("from 'my-fork'");
+    const withSequence = codemodHooksServer(
+      "import { svelteVitalsHandle } from 'my-fork';\nimport { sequence } from '@sveltejs/kit/hooks';\nexport const handle = sequence(a());\n"
+    ).content!;
+    expect(withSequence.match(/import \{ svelteVitalsHandle \}/g)).toHaveLength(1);
+    expect(withSequence).toContain("from 'my-fork'");
+  });
+
+  it('writes a single-quoted import with spaced braces into a sequence(...) file that has no string literals', () => {
+    expect(codemodHooksServer('export const handle = sequence(a());').content).toBe(
+      `${HANDLE_IMPORT}\nexport const handle = sequence(a(), svelteVitalsHandle());`
+    );
+  });
 });

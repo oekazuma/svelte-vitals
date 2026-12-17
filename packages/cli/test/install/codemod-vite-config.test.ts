@@ -65,4 +65,51 @@ export default { plugins: [sveltekit()] };
     expect(() => codemodViteConfig(src)).not.toThrow();
     expect(codemodViteConfig(src).status).toBe('manual');
   });
+
+  const MANUAL = {
+    status: 'manual',
+    snippet: "import { svelteVitals } from '@svelte-vitals/vite';\n// add svelteVitals() to your `plugins` array"
+  };
+
+  it.each([
+    ['no default export', 'export const a = 1;'],
+    ['defineConfig() with no argument', 'export default defineConfig();'],
+    ['defineConfig(identifier)', 'export default defineConfig(cfg);'],
+    ['defineConfig(() => ({ ... }))', 'export default defineConfig(() => ({ plugins: [] }));'],
+    ['an object without plugins', 'export default { a: 1 };'],
+    ['plugins that is not an array', 'export default { plugins: somePlugins };']
+  ])('%s → manual', (_name, src) => {
+    expect(codemodViteConfig(src)).toEqual(MANUAL);
+  });
+
+  it('adds the import with spaced braces and unshifts the plugin call', () => {
+    expect(codemodViteConfig('export default { plugins: [] };').content).toMatch(
+      /^import \{ svelteVitals \} from ["']@svelte-vitals\/vite["'];\nexport default \{ plugins: \[svelteVitals\(\)\] \};$/
+    );
+  });
+
+  it('puts the plugin first and does not repeat an import the file already has', () => {
+    const src = "import { svelteVitals } from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n";
+    expect(codemodViteConfig(src)).toEqual({
+      status: 'added',
+      content:
+        "import { svelteVitals } from '@svelte-vitals/vite';\nexport default { plugins: [svelteVitals(), other()] };"
+    });
+  });
+
+  it('treats a plugin that only mentions svelteVitals without calling it as unregistered', () => {
+    expect(codemodViteConfig('export default { plugins: [svelteVitals, other()] };').status).toBe('added');
+    expect(codemodViteConfig('export default { plugins: [other()] };').status).toBe('added');
+  });
+
+  it('lets a syntax error in the file propagate instead of calling it a manual edit', () => {
+    expect(() => codemodViteConfig('export default {')).toThrow(SyntaxError);
+  });
+
+  it('keeps an existing svelteVitals import pointing at its own module', () => {
+    const src = "import { svelteVitals } from 'my-fork';\nexport default { plugins: [other()] };\n";
+    const content = codemodViteConfig(src).content!;
+    expect(content.match(/import \{ svelteVitals \}/g)).toHaveLength(1);
+    expect(content).toContain("from 'my-fork'");
+  });
 });

@@ -11,6 +11,43 @@ describe('svelteMetaTagsAdapter', () => {
     expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags', imported: 'MetaTags' })).toBe(true);
     expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags', imported: 'JsonLd' })).toBe(false);
     expect(svelteMetaTagsAdapter.match({ source: 'other', imported: 'MetaTags' })).toBe(false);
+    expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags', imported: 'default' })).toBe(false);
+  });
+
+  it('matches the MetaTags.svelte subpath only as a default import', () => {
+    expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags/MetaTags.svelte', imported: 'default' })).toBe(true);
+    expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags/MetaTags.svelte', imported: 'MetaTags' })).toBe(
+      false
+    );
+    expect(svelteMetaTagsAdapter.match({ source: 'svelte-meta-tags/Other.svelte', imported: 'default' })).toBe(false);
+  });
+
+  it('emits exactly the title, description, canonical and robots tags a dynamic prop yields', () => {
+    const r = svelteMetaTagsAdapter.resolve(useOf('<MetaTags title={a} description={b} canonical={c} robots={d} />'));
+    expect(r.tags).toStrictEqual([
+      { kind: 'title', value: 'dynamic' },
+      { kind: 'meta', name: 'description', value: 'dynamic' },
+      { kind: 'link', rel: 'canonical', value: 'dynamic' },
+      { kind: 'meta', name: 'robots', value: 'dynamic' }
+    ]);
+  });
+
+  it('carries no text for an empty title or description', () => {
+    expect(svelteMetaTagsAdapter.resolve(useOf('<MetaTags title="" description="" />')).tags).toStrictEqual([
+      { kind: 'title', value: 'absent' },
+      { kind: 'meta', name: 'description', value: 'absent' }
+    ]);
+  });
+
+  it('emits exactly the tags a static canonical, robots and description yield', () => {
+    const r = svelteMetaTagsAdapter.resolve(
+      useOf('<MetaTags canonical="https://x.dev/" robots="noindex" description="d" />')
+    );
+    expect(r.tags).toStrictEqual([
+      { kind: 'meta', name: 'description', value: 'static', text: 'd' },
+      { kind: 'link', rel: 'canonical', value: 'static' },
+      { kind: 'meta', name: 'robots', value: 'static' }
+    ]);
   });
 
   it('maps a literal title prop to a static title tag with captured text', () => {
@@ -92,9 +129,28 @@ describe('svelteMetaTagsAdapter', () => {
         `<MetaTags additionalMetaTags={[{ property: 'og:image', property: 'og:title', content: t }, { 'property': 'og:image', 'content': '/o.png' }]} />`
       )
     );
-    expect(r.tags).toEqual([
+    expect(r.tags).toStrictEqual([
       { kind: 'meta', property: 'og:title', value: 'dynamic' },
       { kind: 'meta', property: 'og:image', value: 'static' }
+    ]);
+  });
+
+  it('treats an additionalMetaTags entry with a spread, a computed key, or a key that is not a literal as any-key', () => {
+    const anyMeta = { kind: 'meta', value: 'dynamic', dynamicKey: { name: true, property: true } };
+    const tags = (entry: string) =>
+      svelteMetaTagsAdapter.resolve(useOf(`<MetaTags additionalMetaTags={[${entry}]} />`)).tags;
+    expect(tags('{ ...x, property: "og:image", content: "a" }')).toStrictEqual([anyMeta]);
+    expect(tags('{ [k]: 1, property: "og:image", content: "a" }')).toStrictEqual([anyMeta]);
+    expect(tags('{ name: n, content: "a" }')).toStrictEqual([anyMeta]);
+    expect(tags('{ name: "", property: p, content: "a" }')).toStrictEqual([anyMeta]);
+  });
+
+  it('keeps a name-only or property-only additionalMetaTags entry free of the other key', () => {
+    const tags = (entry: string) =>
+      svelteMetaTagsAdapter.resolve(useOf(`<MetaTags additionalMetaTags={[${entry}]} />`)).tags;
+    expect(tags('{ name: "A", content: x }')).toStrictEqual([{ kind: 'meta', name: 'a', value: 'dynamic' }]);
+    expect(tags('{ property: "og:x", content: x }')).toStrictEqual([
+      { kind: 'meta', property: 'og:x', value: 'dynamic' }
     ]);
   });
 

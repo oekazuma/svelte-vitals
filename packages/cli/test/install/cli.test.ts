@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { join } from 'node:path';
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { realIO } from '../../src/install/cli.js';
 
@@ -57,5 +58,107 @@ describe('realIO().isTTY', () => {
       if (stdout) Object.defineProperty(process.stdout, 'isTTY', stdout);
       else delete (process.stdout as { isTTY?: boolean }).isTTY;
     }
+  });
+});
+
+describe('realIO().writeFile', () => {
+  it('creates missing parent directories and writes the content', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'svelte-vitals-write-'));
+    try {
+      const file = join(dir, 'a', 'b', 'c.txt');
+      realIO().writeFile(file, 'hello');
+      expect(readFileSync(file, 'utf8')).toBe('hello');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('realIO().runCommand', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('returns the exit status of the command', () => {
+    expect(realIO().runCommand!(process.execPath, ['-e', 'process.exit(3)'], tmpdir())).toBe(3);
+    expect(realIO().runCommand!(process.execPath, ['-e', ''], tmpdir())).toBe(0);
+  });
+
+  it('runs the command in the given directory', () => {
+    // realpathSync: macOS reports /private/var for a /var temp directory.
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), 'svelte-vitals-run-')));
+    try {
+      const probe = 'process.exit(process.cwd() === process.argv[1] ? 0 : 7)';
+      expect(realIO().runCommand!(process.execPath, ['-e', probe, dir], dir)).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('passes arguments without a shell on non-Windows platforms', () => {
+    expect(realIO().runCommand!(process.execPath, ['-e', 'process.exit((1 + 2))'], tmpdir())).toBe(3);
+  });
+
+  it('reports a command that cannot start and returns 1', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(realIO().runCommand!('svelte-vitals-no-such-command', [], tmpdir())).toBe(1);
+    expect(spy).toHaveBeenCalledOnce();
+    expect(String(spy.mock.calls[0]![0])).toMatch(/^svelte-vitals: svelte-vitals-no-such-command failed to start: /);
+  });
+
+  it('reports a command ended by a signal and returns 1', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(realIO().runCommand!(process.execPath, ['-e', "process.kill(process.pid, 'SIGTERM')"], tmpdir())).toBe(1);
+    expect(spy).toHaveBeenCalledOnce();
+    expect(spy.mock.calls[0]![0]).toBe(
+      `svelte-vitals: ${process.execPath} was terminated (SIGTERM) — it may have timed out.`
+    );
+  });
+});
+
+describe('realIO().isTTY when both streams are interactive', () => {
+  it('is true only when stdin and stdout are both TTYs', () => {
+    const stdin = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
+    const stdout = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+    const set = (a: boolean, b: boolean) => {
+      Object.defineProperty(process.stdin, 'isTTY', { value: a, configurable: true });
+      Object.defineProperty(process.stdout, 'isTTY', { value: b, configurable: true });
+      return realIO().isTTY;
+    };
+    try {
+      expect(set(true, true)).toBe(true);
+      expect(set(true, false)).toBe(false);
+    } finally {
+      if (stdin) Object.defineProperty(process.stdin, 'isTTY', stdin);
+      else delete (process.stdin as { isTTY?: boolean }).isTTY;
+      if (stdout) Object.defineProperty(process.stdout, 'isTTY', stdout);
+      else delete (process.stdout as { isTTY?: boolean }).isTTY;
+    }
+  });
+});
+
+describe('realIO().runCommand on Windows', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  // Node starts a shell-mode child through cmd.exe on win32, which only exists there.
+  it.skipIf(process.platform === 'win32')('runs the command through a shell, which a POSIX host cannot start', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    // Shell mode with an args array raises DEP0190, and a host that has /bin/sh would run the
+    // command; pointing comspec at nothing keeps the test off any real shell on every host.
+    vi.spyOn(process, 'emitWarning').mockImplementation(() => {});
+    vi.stubEnv('comspec', join(tmpdir(), 'svelte-vitals-no-such-shell'));
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
+    let code: number;
+    try {
+      code = realIO().runCommand!(process.execPath, ['-e', 'process.exit(3)'], tmpdir());
+    } finally {
+      Object.defineProperty(process, 'platform', platform);
+    }
+    expect(code).toBe(1);
+    expect(String(spy.mock.calls[0]![0])).toContain('failed to start');
   });
 });

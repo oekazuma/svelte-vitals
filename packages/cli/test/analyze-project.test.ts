@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 // Mock the git layer so the --diff scope below is testable without a real repo (mirrors
@@ -11,6 +11,7 @@ vi.mock('../src/changed-files.js', async (orig) => {
   return { ...actual, getChangedFiles: vi.fn() };
 });
 
+import type { Config } from '@svelte-vitals/core';
 import { analyzeProject, applyScope } from '../src/index.js';
 import { getChangedFiles } from '../src/changed-files.js';
 import { ProjectError } from '../src/providers/source/project.js';
@@ -444,5 +445,137 @@ describe('no-missing-id-ref skip visibility', () => {
     const { skipped, warnings } = await analyzeProject({ cwd: fixtureDir, ignoreRules: ['a11y/no-missing-id-ref'] });
     expect(skipped).toBeUndefined();
     expect(warnings.some((w) => w.startsWith('a11y/no-missing-id-ref skipped'))).toBe(false);
+  });
+});
+
+describe('analyzeProject option precedence and warnings', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    while (dirs.length > 0) {
+      const dir = dirs.pop();
+      if (dir) rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function projectCopy(files: Record<string, string> = {}): string {
+    const dir = mkdtempSync(join(tmpdir(), 'svelte-vitals-analyze-options-'));
+    dirs.push(dir);
+    cpSync(fixtureDir, dir, { recursive: true });
+    for (const [rel, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  }
+
+  const loaded = (config: Partial<Config>) => ({ config, warnings: [], path: 'svelte-vitals.config.js' });
+
+  it('sets no weights, seo or overrides key on the config when nothing supplies them', async () => {
+    const { config } = await analyzeProject({ cwd: fixtureDir });
+    expect(config.metaComponents).toEqual([]);
+    for (const key of ['weights', 'seo', 'overrides']) expect(config).not.toHaveProperty(key);
+  });
+
+  it('takes seo from the config file when no option names one', async () => {
+    const { config } = await analyzeProject({ cwd: fixtureDir, loadedConfig: loaded({ seo: { indexable: false } }) });
+    expect(config.seo).toEqual({ indexable: false });
+  });
+
+  it('prefers an explicit seo option over the config file', async () => {
+    const { config } = await analyzeProject({
+      cwd: fixtureDir,
+      seo: { indexable: true },
+      loadedConfig: loaded({ seo: { indexable: false } })
+    });
+    expect(config.seo).toEqual({ indexable: true });
+  });
+
+  it('takes seo from the option when the config file has none', async () => {
+    const { config } = await analyzeProject({ cwd: fixtureDir, seo: { indexable: false } });
+    expect(config.seo).toEqual({ indexable: false });
+  });
+
+  it('takes weights from the config file, and an option replaces them', async () => {
+    const fromFile = await analyzeProject({ cwd: fixtureDir, loadedConfig: loaded({ weights: { seo: 3 } }) });
+    expect(fromFile.config.weights).toEqual({ seo: 3 });
+    const fromOption = await analyzeProject({
+      cwd: fixtureDir,
+      weights: { seo: 5 },
+      loadedConfig: loaded({ weights: { seo: 3 } })
+    });
+    expect(fromOption.config.weights).toEqual({ seo: 5 });
+  });
+
+  it('words the --rules/overrides conflict warning for route and files scopes, as a list and as a single glob', async () => {
+    const { warnings } = await analyzeProject({
+      cwd: fixtureDir,
+      allowRules: ['seo/title-presence'],
+      loadedConfig: loaded({
+        overrides: [
+          { route: ['/a', '/b'], rules: { 'seo/title-presence': 'off' } },
+          { files: 'src/**', rules: { seo: 'off' } },
+          { route: '/x', files: ['src/a', 'src/b'], rules: { 'seo/title-presence': 'off' } }
+        ]
+      })
+    });
+    const tail =
+      " — findings there will not be reported. --rules overrides a global 'off' but not a scoped one; edit that entry to check it there (see `svelte-vitals docs show config`).";
+    expect(warnings.filter((w) => w.startsWith('--rules'))).toEqual([
+      `--rules 'seo/title-presence' is scoped 'off' by overrides entry { route: ['/a', '/b'] }${tail}`,
+      `--rules 'seo/title-presence' is scoped 'off' by overrides entry { files: 'src/**' }${tail}`,
+      `--rules 'seo/title-presence' is scoped 'off' by overrides entry { route: '/x', files: ['src/a', 'src/b'] }${tail}`
+    ]);
+  });
+
+  it('warns when --route matches no route', async () => {
+    const { warnings } = await analyzeProject({ cwd: fixtureDir, route: '/nothing-here' });
+    expect(warnings.some((w) => w.startsWith("--route '/nothing-here' matched none of the "))).toBe(true);
+  });
+
+  it('warns about an override glob that matches no route on a full run', async () => {
+    const { warnings } = await analyzeProject({
+      cwd: fixtureDir,
+      loadedConfig: loaded({ overrides: [{ route: '/nothing-here', rules: { seo: 'off' } }] })
+    });
+    expect(warnings.some((w) => w.startsWith("overrides entry for route '/nothing-here' matched no route"))).toBe(true);
+  });
+
+  describe('a directive naming an unknown rule', () => {
+    const unknownDirective = '<!-- svelte-vitals-disable-next-line nope/unknown-rule -->\n<div></div>\n';
+
+    it('is reported on a full run', async () => {
+      const dir = projectCopy({ 'src/lib/Thing.svelte': unknownDirective });
+      const { warnings } = await analyzeProject({ cwd: dir });
+      expect(warnings).toContain(
+        'src/lib/Thing.svelte:1 disables unknown rule "nope/unknown-rule" — run `svelte-vitals explain --list` for the ids.'
+      );
+    });
+
+    it('is not reported on a --route run, even from a route file that run still parses', async () => {
+      const dir = projectCopy({
+        'src/lib/Thing.svelte': unknownDirective,
+        'src/routes/extra/+page.svelte': unknownDirective
+      });
+      const full = await analyzeProject({ cwd: dir });
+      expect(full.warnings.filter((w) => w.includes('nope/unknown-rule'))).toHaveLength(2);
+      const { warnings } = await analyzeProject({ cwd: dir, route: '/none' });
+      expect(warnings.join('\n')).not.toContain('nope/unknown-rule');
+    });
+  });
+
+  it('does not warn that a named component rule examined nothing on a full run', async () => {
+    const { warnings } = await analyzeProject({ cwd: fixtureDir, allowRules: ['correctness/each-key'] });
+    expect(warnings.some((w) => w.includes('examined nothing'))).toBe(false);
+  });
+
+  it('lists every component rule a --route run left without input, comma-separated', async () => {
+    const { warnings } = await analyzeProject({
+      cwd: fixtureDir,
+      route: '/none',
+      allowRules: ['correctness/each-key', 'correctness/prop-mutation']
+    });
+    expect(warnings).toContainEqual(
+      expect.stringContaining("--rules 'correctness/each-key', 'correctness/prop-mutation' examined nothing:")
+    );
   });
 });

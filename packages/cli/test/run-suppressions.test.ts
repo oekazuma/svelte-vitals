@@ -335,3 +335,51 @@ describe('run() svelte-vitals-suppressions.json', () => {
     expect(cap.out).toEqual([]);
   });
 });
+
+describe('run() suppression summary line', () => {
+  afterEach(() => {
+    while (dirs.length > 0) {
+      const dir = dirs.pop();
+      if (dir) rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const noneEntry = { id: 'seo/title-presence', route: '/none', location: 'src/routes/none/+page.svelte' };
+  const staleEntry = (route: string) => ({ id: 'SEO999', route });
+
+  async function summaryLines(suppressions: object[], extra: { route?: string } = {}): Promise<string[]> {
+    const dir = makeProjectCopy();
+    writeFileSync(join(dir, SUPPRESSIONS_FILE), JSON.stringify({ version: 1, suppressions }));
+    const cap = capture();
+    await run({ cwd: dir, ...extra, log: cap.log, errorLog: cap.errorLog, env: CLEAN_ENV });
+    return cap.err.filter((l) => l.includes('suppressed by'));
+  }
+
+  it('says "entry" for one stale entry, and reports zero suppressed when nothing matched', async () => {
+    expect(await summaryLines([staleEntry('/a')])).toEqual([
+      `svelte-vitals: 0 finding(s) suppressed by ${SUPPRESSIONS_FILE} (1 stale entry — re-run --update-suppressions to prune).`
+    ]);
+  });
+
+  it('says "entries" for several stale entries', async () => {
+    expect(await summaryLines([staleEntry('/a'), staleEntry('/b')])).toEqual([
+      `svelte-vitals: 0 finding(s) suppressed by ${SUPPRESSIONS_FILE} (2 stale entries — re-run --update-suppressions to prune).`
+    ]);
+  });
+
+  it('ends the line after the count when no entry is stale', async () => {
+    expect(await summaryLines([noneEntry])).toEqual([
+      `svelte-vitals: 1 finding(s) suppressed by ${SUPPRESSIONS_FILE}.`
+    ]);
+  });
+
+  it('drops the stale clause under --route even when entries are stale', async () => {
+    expect(await summaryLines([noneEntry, staleEntry('/a')], { route: 'none' })).toEqual([
+      `svelte-vitals: 1 finding(s) suppressed by ${SUPPRESSIONS_FILE}.`
+    ]);
+  });
+
+  it('prints no summary under --route when nothing was suppressed', async () => {
+    expect(await summaryLines([staleEntry('/a')], { route: 'none' })).toEqual([]);
+  });
+});

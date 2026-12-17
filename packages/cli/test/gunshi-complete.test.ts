@@ -36,6 +36,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Like `candidates()` but keeps the full `value\tdescription` line — needed to inspect description text and to catch a multi-line description's continuation lines leaking in as their own bogus, tab-less "candidates". */
+async function candidateLines(words: string[]): Promise<string[]> {
+  const log = spyLog();
+  const code = await runCompleteCliGunshi(['complete', '--', ...words], captureIO());
+  expect(code).toBe(0);
+  return log.calls().split('\n');
+}
+
 describe('complete: missing/unknown shell is a fatal error, not silent', () => {
   it('bare `complete` (no shell, no --) exits 2 with a naming error, stdout untouched', async () => {
     const log = spyLog();
@@ -135,14 +143,6 @@ describe('complete -- <words>: candidate protocol the generated scripts call bac
     expect(await candidates(['ci', 'install', '--'])).toEqual(['--force', '--dry-run', '--help']);
   });
 
-  /** Like `candidates()` but keeps the full `value\tdescription` line — needed to inspect description text and to catch a multi-line description's continuation lines leaking in as their own bogus, tab-less "candidates". */
-  async function candidateLines(words: string[]): Promise<string[]> {
-    const log = spyLog();
-    const code = await runCompleteCliGunshi(['complete', '--', ...words], captureIO());
-    expect(code).toBe(0);
-    return log.calls().split('\n');
-  }
-
   it('install: every line is a real candidate or the trailing directive — a multi-line description (e.g. --client) never leaks its continuation lines as their own candidates', async () => {
     const lines = await candidateLines(['install', '--']);
     const directive = lines.at(-1)!;
@@ -165,6 +165,72 @@ describe('complete -- <words>: candidate protocol the generated scripts call bac
     for (const phantom of ['--color', '--animation', '--suppressions']) {
       expect(lines.some((l) => l.startsWith(`${phantom}\t`))).toBe(false);
     }
+  });
+});
+
+describe('complete -- <words>: candidate descriptions', () => {
+  async function lines(words: string[]): Promise<string[]> {
+    return (await candidateLines(words)).slice(0, -1);
+  }
+
+  it('--reporter offers each reporter with what it prints', async () => {
+    expect(await lines(['--reporter', ''])).toEqual([
+      'console\tHuman-readable text output (default)',
+      'json\tMachine-readable JSON',
+      'agent\tMarkdown remediation for AI coding agents',
+      'sarif\tSARIF v2.1 (GitHub Code Scanning / SAST)',
+      'github\tGitHub Actions annotation format',
+      'html\tSelf-contained HTML report',
+      'md\tCompact Markdown summary for PR comments / job summaries'
+    ]);
+  });
+  it('--fail-on offers each threshold with its meaning', async () => {
+    expect(await lines(['--fail-on', ''])).toEqual([
+      'critical\tFail only on critical findings',
+      'warning\tFail on warning or critical findings',
+      'info\tFail on any finding'
+    ]);
+  });
+  it('--treat-dynamic-as offers each mode with its meaning', async () => {
+    expect(await lines(['--treat-dynamic-as', ''])).toEqual([
+      'pass\tDynamic values pass (default)',
+      'warn\tDynamic values produce a warning',
+      'fail\tDynamic values are treated as missing'
+    ]);
+  });
+  it('--category offers the categories with empty descriptions', async () => {
+    expect(await lines(['--category', ''])).toEqual(
+      ['seo', 'performance', 'correctness', 'security', 'architecture', 'a11y'].map((c) => `${c}\t`)
+    );
+  });
+  it('docs sub-commands offer their own flags with descriptions', async () => {
+    const jsonAndHelp = ['--json\tMachine-readable output (list only)', '--help\tShow this help'];
+    expect(await lines(['docs', 'list', '--'])).toEqual(jsonAndHelp);
+    expect(await lines(['docs', 'show', '--'])).toEqual(jsonAndHelp);
+    expect(await lines(['docs', '--'])).toEqual(jsonAndHelp);
+  });
+  it('explain, ci install and install offer their flags with one-line descriptions', async () => {
+    expect(await lines(['explain', '--'])).toEqual([
+      '--list\tList every rule instead of explaining one',
+      '--json\tMachine-readable output (works with --list and with a rule id)',
+      '--help\tShow this help'
+    ]);
+    expect(await lines(['ci', 'install', '--'])).toEqual([
+      '--force\tOverwrite an existing workflow file',
+      '--dry-run\tPrint the plan and exit without writing',
+      '--help\tShow this help'
+    ]);
+    const install = await lines(['install', '--']);
+    const clientDescription = INSTALL_ARGS.client.description.replace(/\n/g, ' ');
+    expect(install[0]).toBe(`--client\t${clientDescription}`);
+    expect(install[1]).toBe(`--app\t${INSTALL_ARGS.app.description.replace(/\n/g, ' ')}`);
+    expect(install.slice(2)).toEqual([
+      '--yes\tSkip the confirmation prompt',
+      '--dry-run\tPrint the planned changes and exit without writing',
+      '--force\tOverwrite an existing svelte-vitals entry',
+      `--refresh\t${INSTALL_ARGS.refresh.description.replace(/\n/g, ' ')}`,
+      '--help\tShow this help'
+    ]);
   });
 });
 

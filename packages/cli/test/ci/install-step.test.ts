@@ -161,3 +161,20 @@ describe('planInstallStep', () => {
     });
   });
 });
+
+describe('planInstallStep — declared pnpm', () => {
+  it('ignores a null devEngines.packageManager and reads packageManager instead', () => {
+    expect(
+      planInstallStep(pnpmProject({ devEngines: { packageManager: null }, packageManager: 'pnpm@11.0.0' }))
+    ).toEqual({
+      kind: 'pnpm'
+    });
+  });
+  it('does not read another package manager version as a pnpm version', () => {
+    expect(planInstallStep(pnpmProject({ packageManager: 'yarn@4.1.0' }))).toEqual({
+      kind: 'manual',
+      command: PNPM_COMMAND,
+      reason: PNPM_UNDECLARED
+    });
+  });
+});

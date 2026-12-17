@@ -19,6 +19,16 @@ describe('svelteMetaTagsJsonLdAdapter', () => {
     );
   });
 
+  it('does not match the JsonLd.svelte subpath by its named export, nor another subpath', () => {
+    expect(svelteMetaTagsJsonLdAdapter.match({ source: 'svelte-meta-tags/JsonLd.svelte', imported: 'JsonLd' })).toBe(
+      false
+    );
+    expect(svelteMetaTagsJsonLdAdapter.match({ source: 'svelte-meta-tags/Other.svelte', imported: 'default' })).toBe(
+      false
+    );
+    expect(svelteMetaTagsJsonLdAdapter.match({ source: 'svelte-meta-tags', imported: 'default' })).toBe(false);
+  });
+
   it('emits a dynamic jsonld tag', () => {
     const r = svelteMetaTagsJsonLdAdapter.resolve(
       useOf(`import { JsonLd } from 'svelte-meta-tags';`, '<JsonLd schema={s} />')

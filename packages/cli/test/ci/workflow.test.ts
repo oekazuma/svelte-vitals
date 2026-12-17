@@ -172,3 +172,18 @@ describe('buildWorkflowYaml', () => {
     }
   });
 });
+
+describe('buildWorkflowYaml — one-segment app paths', () => {
+  const run = (appPath: string) =>
+    buildWorkflowYaml({ installStep: { kind: 'npm' }, appPath })
+      .split('\n')
+      .find((l) => l.includes('--reporter github'));
+
+  it('leaves a path that already starts with a dot as written', () => {
+    expect(run('.web')).toContain("svelte-vitals '.web' --reporter");
+  });
+  it('prefixes a plain one-segment path so it cannot be read as a subcommand', () => {
+    expect(run('web.')).toContain("svelte-vitals './web.' --reporter");
+    expect(run('docs')).toContain("svelte-vitals './docs' --reporter");
+  });
+});

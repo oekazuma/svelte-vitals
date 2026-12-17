@@ -3,7 +3,13 @@
 // gate-(b) cells (spike-gunshi-parsing.test.ts) against the guard as actually shipped — driven by
 // the real `VALUE_FLAGS` import from resolve-args.ts, not a second hardcoded flag list.
 import { describe, it, expect } from 'vitest';
-import { guardArgs, splitAtTerminator, stripUnknownFlags, suggestClosest } from '../src/gunshi/guard.js';
+import {
+  guardArgs,
+  splitAtTerminator,
+  stripAutoVersionLine,
+  stripUnknownFlags,
+  suggestClosest
+} from '../src/gunshi/guard.js';
 import { VALUE_FLAGS } from '../src/resolve-args.js';
 
 describe('guardArgs: value-carrying flags (using the real analyzer VALUE_FLAGS list)', () => {
@@ -141,5 +147,64 @@ describe('suggestClosest', () => {
 
   it('unrelated input beyond the default distance threshold gets no suggestion', () => {
     expect(suggestClosest('xyzzyplugh', subcommands)).toBeUndefined();
+  });
+});
+
+describe('guardArgs: the --out-file "-" exemption is narrow', () => {
+  const requires = (flag: string) => [`svelte-vitals: --${flag} requires a value.`];
+
+  it('rejects a lone "-" as the value of any other flag', () => {
+    expect(guardArgs(['--config', '-'], ['config', 'out-file'], []).errors).toEqual(requires('config'));
+    expect(guardArgs(['--config=-'], ['config', 'out-file'], []).errors).toEqual(requires('config'));
+  });
+
+  it('rejects a dash-leading value other than "-" for --out-file', () => {
+    expect(guardArgs(['--out-file', '--x'], ['config', 'out-file'], []).errors).toEqual(requires('out-file'));
+    expect(guardArgs(['--out-file=-x'], ['config', 'out-file'], []).errors).toEqual(requires('out-file'));
+  });
+
+  it('accepts "-" for --out-file in both spellings', () => {
+    expect(guardArgs(['--out-file', '-'], ['config', 'out-file'], []).errors).toEqual([]);
+    expect(guardArgs(['--out-file=-'], ['config', 'out-file'], []).errors).toEqual([]);
+  });
+
+  it('rejects a dash-leading inline value', () => {
+    expect(guardArgs(['--config=-x'], ['config'], []).errors).toEqual(requires('config'));
+  });
+});
+
+describe('guardArgs: last occurrence decides a boolean flag', () => {
+  it('removes every spelling of a flag whose last occurrence is =false, even when other tokens follow', () => {
+    const { argv } = guardArgs(['--json', '--json=false', 'target'], [], ['json']);
+    expect(argv).toEqual(['target']);
+  });
+
+  it('keeps the winning occurrence when =false came first and other tokens follow', () => {
+    const { argv } = guardArgs(['--json=false', '--json', 'target'], [], ['json']);
+    expect(argv).toEqual(['--json', 'target']);
+  });
+});
+
+describe('stripAutoVersionLine', () => {
+  it('drops only the generated -v, --version line, not a line that merely mentions it', () => {
+    const text = [
+      'OPTIONS:',
+      '  -h, --help     Show help',
+      '  -v, --version  Show version',
+      '  see -v, --version above'
+    ].join('\n');
+    expect(stripAutoVersionLine(text)).toBe(
+      ['OPTIONS:', '  -h, --help     Show help', '  see -v, --version above'].join('\n')
+    );
+  });
+});
+
+describe('stripUnknownFlags: grouped shorts', () => {
+  it('keeps several known members of a group as one token', () => {
+    expect(stripUnknownFlags(['-hv'], new Set(), new Set(['h', 'v']))).toEqual(['-hv']);
+  });
+
+  it('drops only the unknown member of a group', () => {
+    expect(stripUnknownFlags(['-hxv'], new Set(), new Set(['h', 'v']))).toEqual(['-hv']);
   });
 });

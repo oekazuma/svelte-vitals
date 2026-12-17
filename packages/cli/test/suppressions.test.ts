@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Config, Result } from '@svelte-vitals/core';
@@ -46,6 +46,18 @@ describe('loadSuppressions', () => {
     const dir = makeDir();
     writeFileSync(join(dir, SUPPRESSIONS_FILE), '{not json');
     expect(() => loadSuppressions(dir)).toThrow(/not valid JSON/);
+  });
+
+  it('keeps the parse failure as the error cause', () => {
+    const dir = makeDir();
+    writeFileSync(join(dir, SUPPRESSIONS_FILE), '{not json');
+    let caught: unknown;
+    try {
+      loadSuppressions(dir);
+    } catch (err) {
+      caught = err;
+    }
+    expect((caught as Error).cause).toBeInstanceOf(SyntaxError);
   });
 
   it('throws when the top level is not an object', () => {
@@ -106,6 +118,69 @@ describe('writeSuppressions', () => {
         { id: 'seo/title-presence', route: '/a' }
       ]
     });
+  });
+
+  it('sorts by id, then route, then location, with a missing route or location first', () => {
+    const dir = makeDir();
+    writeSuppressions(
+      dir,
+      [
+        r({ id: 'b' }),
+        r({ id: 'a', route: '/z', location: 'y' }),
+        r({ id: 'a', route: '/z', location: 'x' }),
+        r({ id: 'a', route: '/z' }),
+        r({ id: 'a', route: '/y', location: 'q' }),
+        r({ id: 'a' })
+      ],
+      config
+    );
+    const written = JSON.parse(readFileSync(join(dir, SUPPRESSIONS_FILE), 'utf8'));
+    expect(written.suppressions).toEqual([
+      { id: 'a' },
+      { id: 'a', route: '/y', location: 'q' },
+      { id: 'a', route: '/z' },
+      { id: 'a', route: '/z', location: 'x' },
+      { id: 'a', route: '/z', location: 'y' },
+      { id: 'b' }
+    ]);
+  });
+
+  it('sorts every route and location combination the same way whatever the input order', () => {
+    const routes = [undefined, '/a', '/b'];
+    const locations = [undefined, 'A', 'q'];
+    const sorted = routes.flatMap((route) =>
+      locations.map((location) => ({ id: 'a', ...(route ? { route } : {}), ...(location ? { location } : {}) }))
+    );
+    for (let shift = 0; shift < sorted.length; shift++) {
+      for (const flip of [false, true]) {
+        const input = [...sorted.slice(shift), ...sorted.slice(0, shift)];
+        if (flip) input.reverse();
+        const dir = makeDir();
+        writeSuppressions(
+          dir,
+          input.map((e) => r(e)),
+          config
+        );
+        const written = JSON.parse(readFileSync(join(dir, SUPPRESSIONS_FILE), 'utf8'));
+        expect(written.suppressions).toEqual(sorted);
+      }
+    }
+  });
+
+  it('sorts the other way round for input that arrives in descending order', () => {
+    const dir = makeDir();
+    writeSuppressions(dir, [r({ id: 'c' }), r({ id: 'b' }), r({ id: 'a' })], config);
+    const written = JSON.parse(readFileSync(join(dir, SUPPRESSIONS_FILE), 'utf8'));
+    expect(written.suppressions.map((e: { id: string }) => e.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('removes its tmp file when the final rename fails', () => {
+    const dir = makeDir();
+    const target = join(dir, SUPPRESSIONS_FILE);
+    mkdirSync(target);
+    writeFileSync(join(target, 'keep'), '');
+    expect(() => writeSuppressions(dir, [r({ id: 'NEW' })], config)).toThrow();
+    expect(existsSync(`${target}.tmp`)).toBe(false);
   });
 
   it('prunes stale entries on a full rewrite (no merge with the previous file)', () => {
@@ -199,6 +274,29 @@ describe('applySuppressions', () => {
     expect(kept).toEqual([]);
     expect(suppressed).toBe(1);
     expect(stale).toBe(1);
+  });
+
+  it('counts an entry whose only matching finding is a passing seed as stale', () => {
+    const { stale, suppressed } = applySuppressions(
+      [passing({ id: 'seo/title-presence', route: '/blog' })],
+      [{ id: 'seo/title-presence', route: '/blog' }],
+      config
+    );
+    expect(suppressed).toBe(0);
+    expect(stale).toBe(1);
+  });
+
+  it('judges staleness against allResults when given, not the narrowed results', () => {
+    const entries = [
+      { id: 'A', route: '/a' },
+      { id: 'B', route: '/b' }
+    ];
+    const out = applySuppressions([], entries, config, [
+      r({ id: 'A', route: '/a' }),
+      passing({ id: 'B', route: '/b' })
+    ]);
+    expect(out.stale).toBe(1);
+    expect(out.suppressed).toBe(0);
   });
 
   it('is a no-op with an empty entry list', () => {

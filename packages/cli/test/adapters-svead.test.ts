@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sveadHeadAdapter, sveadSchemaOrgAdapter } from '../src/providers/source/adapters/svead.js';
 import { findAdapter } from '../src/providers/source/adapters/index.js';
 import { parseFile } from '../src/providers/source/parse.js';
 
@@ -83,6 +84,120 @@ describe('svead Head adapter', () => {
     const r = resolve('<Head title="T" url="/" image={img} />');
     expect(r.tags).toContainEqual({ kind: 'meta', property: 'og:image', value: 'dynamic' });
     expect(r.tags).toContainEqual({ kind: 'meta', name: 'twitter:card', value: 'dynamic' });
+  });
+});
+
+describe('svead Head adapter — config tags', () => {
+  it('emits only the tag groups whose key the config literal sets', () => {
+    expect(resolve('<Head seo_config={{ description: "D" }} />').tags).toStrictEqual([
+      { kind: 'meta', name: 'description', value: 'static', text: 'D' },
+      { kind: 'meta', property: 'og:description', value: 'static' },
+      { kind: 'meta', name: 'twitter:card', value: 'static' }
+    ]);
+    expect(resolve('<Head seo_config={{ url: "/" }} />').tags).toStrictEqual([
+      { kind: 'link', rel: 'canonical', value: 'static' },
+      { kind: 'meta', property: 'og:url', value: 'static' },
+      { kind: 'meta', name: 'twitter:card', value: 'static' }
+    ]);
+    expect(resolve('<Head seo_config={{ title: "T" }} />').tags).toStrictEqual([
+      { kind: 'title', value: 'static', text: 'T' },
+      { kind: 'meta', property: 'og:title', value: 'static' },
+      { kind: 'meta', name: 'twitter:card', value: 'static' }
+    ]);
+  });
+
+  it('carries no text for a dynamic title or description in the config', () => {
+    expect(resolve('<Head seo_config={{ title: t, description: d }} />').tags).toStrictEqual([
+      { kind: 'title', value: 'dynamic' },
+      { kind: 'meta', property: 'og:title', value: 'dynamic' },
+      { kind: 'meta', name: 'description', value: 'dynamic' },
+      { kind: 'meta', property: 'og:description', value: 'dynamic' },
+      { kind: 'meta', name: 'twitter:card', value: 'static' }
+    ]);
+  });
+
+  it('reads an unreadable config as the full dynamic tag set without text', () => {
+    expect(resolve('<Head {seo_config} />').tags).toStrictEqual(opaqueSet);
+  });
+
+  it('reads a literal twitter_card_type as static', () => {
+    const r = resolve('<Head seo_config={{ twitter_card_type: "summary" }} />');
+    expect(r.tags).toContainEqual({ kind: 'meta', name: 'twitter:card', value: 'static' });
+  });
+
+  it('reads seo_config after other attributes, and ignores attributes that follow it', () => {
+    const cfg = '{{ title: "Kept", description: "D", url: "/" }}';
+    expect(resolve(`<Head class="x" seo_config=${cfg} />`).tags).toContainEqual({
+      kind: 'title',
+      value: 'static',
+      text: 'Kept'
+    });
+    expect(resolve(`<Head seo_config=${cfg} class="x" />`).tags).toContainEqual({
+      kind: 'title',
+      value: 'static',
+      text: 'Kept'
+    });
+  });
+
+  it('reads a seo_config variable as unreadable even next to per-prop attributes', () => {
+    expect(resolve('<Head title="T" seo_config={cfg} />')).toEqual({ tags: opaqueSet, broad: false });
+  });
+});
+
+describe('svead Head adapter — empty literals', () => {
+  it('carries no text for an empty title or description literal', () => {
+    expect(resolve('<Head seo_config={{ title: "", description: "", url: "/" }} />').tags.slice(0, 4)).toStrictEqual([
+      { kind: 'title', value: 'absent' },
+      { kind: 'meta', property: 'og:title', value: 'absent' },
+      { kind: 'meta', name: 'description', value: 'absent' },
+      { kind: 'meta', property: 'og:description', value: 'absent' }
+    ]);
+    expect(resolve('<Head title="" description="" />').tags).toStrictEqual([
+      { kind: 'title', value: 'absent' },
+      { kind: 'meta', name: 'description', value: 'absent' }
+    ]);
+  });
+
+  it('treats an image made of whitespace and an expression as present', () => {
+    expect(resolve('<Head image="  {x}" />').tags).toHaveLength(5);
+  });
+});
+
+describe('svead Head adapter — per-prop tags', () => {
+  it('carries no text for a dynamic title or description', () => {
+    expect(resolve('<Head title={t} description={d} />').tags).toStrictEqual([
+      { kind: 'title', value: 'dynamic' },
+      { kind: 'meta', name: 'description', value: 'dynamic' }
+    ]);
+  });
+
+  it('emits the og and twitter tags, all dynamic, alongside a non-empty image', () => {
+    for (const image of ['image="x"', 'image={x}', "image={'x'}", 'image="{x}"', 'image']) {
+      expect(resolve(`<Head ${image} />`).tags, image).toStrictEqual([
+        { kind: 'meta', property: 'og:title', value: 'dynamic' },
+        { kind: 'meta', property: 'og:description', value: 'dynamic' },
+        { kind: 'meta', property: 'og:url', value: 'dynamic' },
+        { kind: 'meta', property: 'og:image', value: 'dynamic' },
+        { kind: 'meta', name: 'twitter:card', value: 'dynamic' }
+      ]);
+    }
+  });
+
+  it('emits nothing for an image that is an empty or whitespace-only literal', () => {
+    for (const image of ['image=""', 'image="  "', "image={''}"]) {
+      expect(resolve(`<Head ${image} />`).tags, image).toStrictEqual([]);
+    }
+  });
+});
+
+describe('svead adapters match', () => {
+  it('matches Head and SchemaOrg only from the svead package', () => {
+    expect(sveadHeadAdapter.match({ source: 'svead', imported: 'Head' })).toBe(true);
+    expect(sveadHeadAdapter.match({ source: 'other', imported: 'Head' })).toBe(false);
+    expect(sveadHeadAdapter.match({ source: 'svead', imported: 'Other' })).toBe(false);
+    expect(sveadSchemaOrgAdapter.match({ source: 'svead', imported: 'SchemaOrg' })).toBe(true);
+    expect(sveadSchemaOrgAdapter.match({ source: 'other', imported: 'SchemaOrg' })).toBe(false);
+    expect(sveadSchemaOrgAdapter.match({ source: 'svead', imported: 'Head' })).toBe(false);
   });
 });
 
