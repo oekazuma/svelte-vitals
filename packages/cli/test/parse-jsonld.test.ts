@@ -159,4 +159,18 @@ describe('parse: JSON-LD outside <svelte:head>', () => {
     expect(jsonld(src('ld'))).toEqual([{ kind: 'jsonld', value: 'dynamic' }]);
     expect(jsonld(src('css'))).toEqual([]);
   });
+
+  it('reads a class member name, an import.meta part and a parameter as no reference to a binding of that name', () => {
+    const src = (name: string, init: string) =>
+      `<script>const ${name} = '<scr' + 'ipt type="application/ld+json">'; const html = ${init};</script>{@html html}`;
+    const DYNAMIC = [{ kind: 'jsonld', value: 'dynamic' }];
+    expect(jsonld(src('open', 'class { open() {} }'))).toEqual([]);
+    expect(jsonld(src('open', 'class { open = 1 }'))).toEqual([]);
+    expect(jsonld(src('open', 'class { static open = 1 }'))).toEqual([]);
+    expect(jsonld(src('meta', 'import.meta.url'))).toEqual([]);
+    expect(jsonld(src('open', '(open) => open'))).toEqual([]);
+    expect(jsonld(src('open', 'function (open) { return open; }'))).toEqual([]);
+    expect(jsonld(src('open', '(x) => open'))).toEqual(DYNAMIC);
+    expect(jsonld(src('open', 'class { [open] = 1 }'))).toEqual(DYNAMIC);
+  });
 });
