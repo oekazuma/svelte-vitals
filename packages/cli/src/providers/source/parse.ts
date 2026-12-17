@@ -24,9 +24,10 @@ import {
   NAMING_ATTRS,
   IDREF_ATTRS,
   isSvgSrc,
+  TS_VALUE_NODES,
   unwrapTs,
   walkEstree,
-  walkScoped
+  walkEvalScope
 } from '@svelte-vitals/core/internal';
 import { collectComponentBindings, collectImports, type ComponentCandidate, type ImportMap } from './imports.js';
 import type { UrlCond } from './url-cond.js';
@@ -112,14 +113,22 @@ function jsonLdBindings(ast: AST.Root): Set<string> {
       if (n.type === 'Literal' && typeof n.value === 'string') strings.push(n.value);
       if (n.type === 'TemplateElement') strings.push(String(n.value?.cooked ?? ''));
       if (n.type === 'MetaProperty') names.add(n.meta).add(n.property);
+      if (n.type === 'LabeledStatement' || n.type === 'BreakStatement' || n.type === 'ContinueStatement')
+        names.add(n.label);
       if (n.computed) return;
       if (n.type === 'MemberExpression') names.add(n.property);
-      if (n.type === 'MethodDefinition' || n.type === 'PropertyDefinition' || (n.type === 'Property' && !n.shorthand))
-        names.add(n.key);
+      if (n.type === 'MethodDefinition' || n.type === 'PropertyDefinition' || n.type === 'Property') names.add(n.key);
     });
-    walkScoped(init as Node, (n, shadowed) => {
-      if (n.type === 'Identifier' && !names.has(n) && !shadowed.has(n.name)) refs.add(n.name);
-    });
+    walkEvalScope(
+      init as Node,
+      (n, shadowed) => {
+        if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return true;
+        if (n.type === 'Identifier' && !names.has(n) && !shadowed.has(n.name)) refs.add(n.name);
+        return false;
+      },
+      new Set(),
+      new Set()
+    );
     return {
       refs,
       opens: producedByJsonLdCall(init) || strings.some((t) => /\btype\s*=\s*["']?application\/ld\+json/i.test(t))
