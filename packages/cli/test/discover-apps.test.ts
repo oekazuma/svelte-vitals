@@ -62,4 +62,50 @@ describe('discoverApps', () => {
     expect(apps).not.toContain('.');
     expect(apps).toEqual([]);
   });
+
+  describe('in a scratch tree', () => {
+    async function tree(
+      build: (plant: (dir: string, files?: Record<string, string>) => Promise<void>) => Promise<void>
+    ) {
+      const cwd = await mkdtemp(join(tmpdir(), 'sv-discover-tree-'));
+      try {
+        await build(async (dir, files = { 'svelte.config.js': 'export default {};\n' }) => {
+          await mkdir(join(cwd, dir, 'src/routes'), { recursive: true });
+          for (const [name, content] of Object.entries(files)) await writeFile(join(cwd, dir, name), content);
+        });
+        return await discoverApps(cwd);
+      } finally {
+        await rm(cwd, { recursive: true, force: true });
+      }
+    }
+
+    // Nested one level down: a top-level name that also exists in process.cwd() is pruned by fs.glob's
+    // relative-path quirk, which would hide the exclusion under test.
+    it.each(['node_modules', 'build', 'dist'])('does not look for apps inside a nested %s', async (ignored) => {
+      const apps = await tree(async (plant) => {
+        await plant('apps/real');
+        await plant(`pkg/${ignored}/inner`);
+      });
+      expect(apps).toEqual(['apps/real']);
+    });
+
+    it('excludes a directory with src/routes whose package.json does not depend on @sveltejs/kit', async () => {
+      const apps = await tree(async (plant) => {
+        await plant('apps/real');
+        await plant('apps/other', { 'package.json': JSON.stringify({ dependencies: { svelte: '^5.0.0' } }) });
+      });
+      expect(apps).toEqual(['apps/real']);
+    });
+
+    it('excludes a directory with a config but a src folder that has no routes', async () => {
+      const cwd = await mkdtemp(join(tmpdir(), 'sv-discover-noroutes-'));
+      try {
+        await mkdir(join(cwd, 'apps/lib/src/lib'), { recursive: true });
+        await writeFile(join(cwd, 'apps/lib/svelte.config.js'), 'export default {};\n');
+        expect(await discoverApps(cwd)).toEqual([]);
+      } finally {
+        await rm(cwd, { recursive: true, force: true });
+      }
+    });
+  });
 });

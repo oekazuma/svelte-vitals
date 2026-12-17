@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { terminalSafe } from '@svelte-vitals/core/internal';
 import { createFrameWriter } from '../src/frame-writer.js';
 import { playScoreAnimation } from '../src/pulse-animation.js';
@@ -70,6 +70,19 @@ describe('createFrameWriter', () => {
     expect(writes).toEqual(['Health: 82/100\n']);
   });
 
+  it('erases the previous frame when the next one cannot fit the viewport', async () => {
+    const { writes, stream } = fakeStream({ columns: 10, rows: 5 });
+    const render = createFrameWriter(stream);
+
+    render('Health: 82/100');
+    stream.rows = 2;
+    render('Health: 82/100');
+    stream.rows = 5;
+    render('Health: 82/100');
+
+    expect(writes).toEqual(['Health: 82/100\n', erase(2), 'Health: 82/100\n']);
+  });
+
   it('hides the cursor and brackets each TTY write in synchronized output until done()', () => {
     const { writes, stream } = fakeStream({ isTTY: true });
     const render = createFrameWriter(stream);
@@ -111,5 +124,80 @@ describe('createFrameWriter', () => {
     const text = terminalSafe([...writes, ...GREETING_MESSAGES, ...Object.values(REACTION_MESSAGES).flat()].join('\n'));
 
     expect(text).toMatch(/^[\x20-\x7e\n·…─-╿●◡⠀-⣿]*$/u);
+  });
+});
+
+describe('createFrameWriter process hooks', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The hook state is module-level, so each case loads a fresh copy of the module.
+  async function fresh() {
+    vi.resetModules();
+    const registered: Array<[string, () => void]> = [];
+    vi.spyOn(process, 'once').mockImplementation(((event: string, fn: () => void) => {
+      registered.push([event, fn]);
+      return process;
+    }) as never);
+    const kill = vi.spyOn(process, 'kill').mockImplementation(() => true);
+    const { createFrameWriter: create } = await import('../src/frame-writer.js');
+    return { create, registered, kill };
+  }
+
+  it('registers one exit hook and one hook per terminating signal, once for the process', async () => {
+    const { create, registered } = await fresh();
+    const { stream } = fakeStream({ isTTY: true });
+    const render = create(stream);
+
+    render('a');
+    render.done();
+    render('b');
+    render.done();
+
+    expect(registered.map(([event]) => event).sort()).toEqual(['SIGHUP', 'SIGINT', 'SIGQUIT', 'SIGTERM', 'exit']);
+  });
+
+  it('registers nothing for a stream that is not a TTY', async () => {
+    const { create, registered } = await fresh();
+    create(fakeStream().stream)('a');
+    expect(registered).toEqual([]);
+  });
+
+  it('restores the cursor on process exit', async () => {
+    const { create, registered } = await fresh();
+    const { writes, stream } = fakeStream({ isTTY: true });
+    create(stream)('a');
+
+    registered.find(([event]) => event === 'exit')![1]();
+
+    expect(writes.at(-1)).toBe('\x1b[?25h');
+  });
+
+  it.each(['SIGINT', 'SIGTERM', 'SIGQUIT', 'SIGHUP'])(
+    'restores the cursor and re-raises %s when nothing else handles it',
+    async (signal) => {
+      const { create, registered, kill } = await fresh();
+      const { writes, stream } = fakeStream({ isTTY: true });
+      create(stream)('a');
+      vi.spyOn(process, 'listenerCount').mockReturnValue(0);
+
+      registered.find(([event]) => event === signal)![1]();
+
+      expect(writes.at(-1)).toBe('\x1b[?25h');
+      expect(kill).toHaveBeenCalledExactlyOnceWith(process.pid, signal);
+    }
+  );
+
+  it('restores the cursor but leaves the signal to another handler when one exists', async () => {
+    const { create, registered, kill } = await fresh();
+    const { writes, stream } = fakeStream({ isTTY: true });
+    create(stream)('a');
+    vi.spyOn(process, 'listenerCount').mockReturnValue(1);
+
+    registered.find(([event]) => event === 'SIGINT')![1]();
+
+    expect(writes.at(-1)).toBe('\x1b[?25h');
+    expect(kill).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   renderSpeechBubble,
   withSpeechBubble,
@@ -10,6 +10,11 @@ import {
 } from '../src/speech-bubble.js';
 import { renderMascotReaction } from '../src/mascot.js';
 import { fakeStream } from './helpers/fake-stream.js';
+import { release, settle, sleeps } from './helpers/controlled-sleep.js';
+
+vi.mock('node:timers/promises', async () => ({
+  setTimeout: (await import('./helpers/controlled-sleep.js')).controlledSleep
+}));
 
 describe('renderSpeechBubble', () => {
   it('returns exactly 3 lines of equal width: top border, text, bottom border', () => {
@@ -93,5 +98,66 @@ describe('playMascotGreeting', () => {
     expect(GREETING_MESSAGES.some((m) => allWrites.includes(m))).toBe(true);
     const last = writes[writes.length - 1]!;
     expect(GREETING_MESSAGES.some((m) => last.includes(m))).toBe(false); // cleared on the last write
+  });
+});
+
+describe('withSpeechBubble placement', () => {
+  const bubble = ['AAA', 'BBB', 'CCC'];
+
+  it('centres the bubble vertically against a taller block', () => {
+    expect(withSpeechBubble(['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].join('\n'), bubble).split('\n')).toEqual([
+      'm0    ',
+      'm1 AAA',
+      'm2 BBB',
+      'm3 CCC',
+      'm4    ',
+      'm5    '
+    ]);
+  });
+
+  it("starts the bubble at the top and cuts it to the block's height when the bubble is taller", () => {
+    expect(withSpeechBubble('m0', bubble).split('\n')).toEqual(['m0 AAA']);
+    expect(withSpeechBubble('m0\nm1', bubble).split('\n')).toEqual(['m0 AAA', 'm1 BBB']);
+  });
+});
+
+describe('message pools content', () => {
+  it('offers the exact greeting and reaction messages', () => {
+    expect(GREETING_MESSAGES).toEqual([
+      'Welcome to Svelte Vitals!',
+      "Let's check your project!",
+      'Ready when you are!',
+      "Hi there! Let's dig in."
+    ]);
+    expect(REACTION_MESSAGES).toEqual({
+      ecstatic: ['Perfect score!', 'Flawless!', 'You nailed it!'],
+      happy: ['Nice work!', 'Looking great!', 'Almost perfect!'],
+      content: ['Keep going!', 'Room to grow!', "Let's improve this!"]
+    });
+  });
+});
+
+describe('playMascotGreeting timing', () => {
+  afterEach(() => {
+    sleeps.controlled = false;
+    sleeps.pending.length = 0;
+  });
+
+  it('holds the greeting for 800ms by default before clearing it', async () => {
+    sleeps.controlled = true;
+    const { writes, stream } = fakeStream();
+    let done = false;
+    const played = playMascotGreeting({ enabled: true, stream }).then(() => {
+      done = true;
+    });
+
+    expect(await settle()).toEqual([800]);
+    expect(writes).toHaveLength(1);
+    expect(done).toBe(false);
+
+    expect(await release()).toEqual([]);
+    await played;
+    expect(writes).toHaveLength(2);
+    expect(GREETING_MESSAGES.some((m) => writes[1]!.includes(m))).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { checkoutBaseline, filterToNewFindings, findingKey } from '../src/baseline.js';
 import { type Result } from '@svelte-vitals/core';
 import { defaultConfig } from '@svelte-vitals/core/internal';
@@ -221,5 +221,80 @@ describe('checkoutBaseline', () => {
     const dir = mkdtempSync(join(tmpdir(), 'svelte-vitals-baseline-norepo-'));
     dirs.push(dir);
     expect(checkoutBaseline(dir, 'HEAD')).toBeUndefined();
+  });
+
+  const worktreePaths = (repo: string): string[] =>
+    git(['worktree', 'list', '--porcelain'], repo)
+      .split('\n')
+      .filter((l) => l.startsWith('worktree '))
+      .map((l) => l.slice('worktree '.length));
+
+  function commitOne(repo: string): void {
+    writeFileSync(join(repo, 'a.txt'), 'x\n');
+    git(['add', '.'], repo);
+    git(['commit', '-m', 'init'], repo);
+  }
+
+  it('places the worktree in a svelte-vitals-baseline temp directory under the name wt', () => {
+    const repo = makeRepo();
+    commitOne(repo);
+    const checkout = checkoutBaseline(repo, 'HEAD');
+    expect(checkout).toBeDefined();
+    if (checkout === undefined) return;
+    expect(basename(checkout.analyzeCwd)).toBe('wt');
+    expect(basename(dirname(checkout.analyzeCwd)).startsWith('svelte-vitals-baseline-')).toBe(true);
+    checkout.cleanup();
+  });
+
+  it('cleanup unregisters the worktree and removes the temp directory', () => {
+    const repo = makeRepo();
+    commitOne(repo);
+    const checkout = checkoutBaseline(repo, 'HEAD');
+    expect(checkout).toBeDefined();
+    if (checkout === undefined) return;
+    expect(worktreePaths(repo)).toHaveLength(2);
+    const tmp = dirname(checkout.analyzeCwd);
+    checkout.cleanup();
+    expect(worktreePaths(repo)).toHaveLength(1);
+    expect(existsSync(tmp)).toBe(false);
+  });
+
+  it('cleanup prunes a registration that git can no longer remove by path', () => {
+    const repo = makeRepo();
+    commitOne(repo);
+    const checkout = checkoutBaseline(repo, 'HEAD');
+    expect(checkout).toBeDefined();
+    if (checkout === undefined) return;
+    const admin = join(repo, '.git', 'worktrees');
+    rmSync(join(admin, 'wt', 'gitdir'));
+    checkout.cleanup();
+    expect(existsSync(admin) ? readdirSync(admin) : []).toEqual([]);
+    expect(existsSync(dirname(checkout.analyzeCwd))).toBe(false);
+  });
+
+  it('cleanup does not throw when the temp directory is already gone', () => {
+    const repo = makeRepo();
+    commitOne(repo);
+    const checkout = checkoutBaseline(repo, 'HEAD');
+    expect(checkout).toBeDefined();
+    if (checkout === undefined) return;
+    rmSync(dirname(checkout.analyzeCwd), { recursive: true, force: true });
+    expect(() => checkout.cleanup()).not.toThrow();
+  });
+
+  it('removes the temp directory it created when the ref does not resolve', () => {
+    const repo = makeRepo();
+    commitOne(repo);
+    const root = mkdtempSync(join(tmpdir(), 'svelte-vitals-tmproot-'));
+    dirs.push(root);
+    const saved = process.env.TMPDIR;
+    process.env.TMPDIR = root;
+    try {
+      expect(checkoutBaseline(repo, 'not-a-real-ref')).toBeUndefined();
+    } finally {
+      if (saved === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = saved;
+    }
+    expect(readdirSync(root)).toEqual([]);
   });
 });

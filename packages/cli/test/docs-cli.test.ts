@@ -82,10 +82,19 @@ describe('svelte-vitals docs show', () => {
     expect(err).toContain('explain architecture/component-size');
   });
 
+  it('reads the topic name after a `--` separator', async () => {
+    const { code, out } = await docs(['show', '--', 'config']);
+    expect(code).toBe(0);
+    expect(out).toContain('# The config file');
+  });
+
   it('exits 2 when no topic name is given', async () => {
     const { code, err } = await docs(['show']);
     expect(code).toBe(2);
-    expect(err).toContain('docs show needs a topic name');
+    expect(err.split('\n')).toEqual([
+      'svelte-vitals: docs show needs a topic name, e.g. `svelte-vitals docs show config`.',
+      expect.stringMatching(/^svelte-vitals: known topics: [\w-]+(, [\w-]+)+\.$/)
+    ]);
   });
 });
 
@@ -126,6 +135,12 @@ describe('svelte-vitals docs — dispatch', () => {
     expect(code).toBe(2);
     expect(err).toContain("unknown docs subcommand 'lsit'");
     expect(err).toContain('svelte-vitals: did you mean `svelte-vitals docs list`?');
+  });
+
+  it('a close typo of `show` gets a did-you-mean hint', async () => {
+    const { code, err } = await docs(['shwo', 'config']);
+    expect(code).toBe(2);
+    expect(err).toContain('svelte-vitals: did you mean `svelte-vitals docs show`?');
   });
 
   it('documents the escape hatch for a ./docs directory', async () => {

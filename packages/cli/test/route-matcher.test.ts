@@ -50,4 +50,64 @@ describe('routeMatcher', () => {
     expect(routeMatcher('/')('/')).toBe(true);
     expect(routeMatcher('/**')('/anything/deep')).toBe(true);
   });
+
+  it('treats regex metacharacters in the glob literally, every occurrence', () => {
+    const m = routeMatcher('a.b.c+d(e)');
+    expect(m('/a.b.c+d(e)')).toBe(true);
+    expect(m('/aXbXc+d(e)')).toBe(false);
+    expect(m('/a.bXc+d(e)')).toBe(false);
+    expect(routeMatcher('a$b')('/a$b')).toBe(true);
+    expect(routeMatcher('[id]')('/[id]')).toBe(true);
+    expect(routeMatcher('[id]')('/i')).toBe(false);
+  });
+
+  it('every ** and * in the glob is expanded', () => {
+    expect(routeMatcher('**/x/**')('/a/b/x/c/d')).toBe(true);
+    expect(routeMatcher('a/*/*')('/a/b/c')).toBe(true);
+    expect(routeMatcher('a/*/*')('/a/b/c/d')).toBe(false);
+    expect(routeMatcher('*/*')('/a/b')).toBe(true);
+  });
+
+  it('an internal ** spans zero or more whole segments', () => {
+    const m = routeMatcher('a/**/b');
+    expect(m('/a/b')).toBe(true);
+    expect(m('/a/x/y/b')).toBe(true);
+    expect(m('/a/xb')).toBe(false);
+    expect(m('/ab')).toBe(false);
+  });
+
+  it('a leading **/ requires a segment boundary', () => {
+    const m = routeMatcher('**/admin');
+    expect(m('/xadmin')).toBe(false);
+    expect(m('/a/xadmin')).toBe(false);
+  });
+
+  it('a trailing /** does not match a sibling that shares the prefix', () => {
+    expect(routeMatcher('static/**')('/staticfoo')).toBe(false);
+    expect(routeMatcher('a/**/b/**')('/a/x/b/c')).toBe(true);
+  });
+
+  it('adjacent ** parts each span zero or more segments', () => {
+    expect(routeMatcher('**/**/x')('/x')).toBe(true);
+    expect(routeMatcher('x/**/**/y')('/x/y')).toBe(true);
+    expect(routeMatcher('a**/b**/c')('/abc')).toBe(true);
+  });
+
+  it('a bare ** matches every route', () => {
+    expect(routeMatcher('**')('/a/b/c')).toBe(true);
+    expect(routeMatcher('x**')('/xabc/d')).toBe(true);
+  });
+
+  it('a ** next to other characters spans segments on either side', () => {
+    expect(routeMatcher('a/**b/**c')('/abc')).toBe(true);
+    expect(routeMatcher('a/**b/**c')('/a/x/b/y/c')).toBe(true);
+    expect(routeMatcher('a/**b')('/a/xb')).toBe(true);
+    expect(routeMatcher('**a**')('/xay')).toBe(true);
+    expect(routeMatcher('**a**')('/xyz')).toBe(false);
+  });
+
+  it('matches a route given without a leading slash', () => {
+    expect(routeMatcher('blog/post')('blog/post')).toBe(true);
+    expect(routeMatcher('blog/post')('blog/other')).toBe(false);
+  });
 });

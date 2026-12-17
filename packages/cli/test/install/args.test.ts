@@ -100,3 +100,42 @@ describe('resolveInstallArgs — --refresh', () => {
     expect(r.warnings.join('\n')).toContain('--app');
   });
 });
+
+describe('parseInstallArgs — boolean flag values', () => {
+  it.each(['yes', 'dry-run', 'force', 'refresh', 'help'])(
+    'reads --%s=false as false, and =true or the bare flag as true',
+    (name) => {
+      expect(parse([`--${name}=false`])[name]).toBe(false);
+      expect(parse([`--${name}=true`])[name]).toBe(true);
+      expect(parse([`--${name}=anything`])[name]).toBe(true);
+      expect(parse([`--${name}`])[name]).toBe(true);
+    }
+  );
+  it('keeps positionals out of the flag table', () => {
+    expect(parse(['extra', '--yes'])).toEqual({ _: ['extra'], yes: true });
+  });
+  it('maps --yes=false and --force=false to false flags', () => {
+    expect(resolveInstallArgs(parse(['--yes=false', '--force=false'])).flags).toEqual({
+      yes: false,
+      dryRun: false,
+      force: false
+    });
+  });
+});
+
+describe('resolveInstallArgs — --app and --refresh details', () => {
+  it('trims surrounding whitespace from --app', () => {
+    const r = resolveInstallArgs(parse(['--client', 'vite-plugin', '--app', '  apps/web  ']));
+    expect(r.flags).toMatchObject({ app: 'apps/web' });
+  });
+  it('does not warn for a bare --refresh', () => {
+    expect(resolveInstallArgs(parse(['--refresh'])).warnings).toEqual([]);
+  });
+  it.each(['--yes', '--force', '--app apps/web'])('warns when --refresh is combined with only %s', (extra) => {
+    const r = resolveInstallArgs(parse(['--refresh', ...extra.split(' ')]));
+    expect(r.warnings).toEqual(['svelte-vitals: --yes, --force, and --app are ignored with --refresh.']);
+  });
+  it.each(['--yes', '--force', '--yes --force'])('does not warn about %s without --refresh', (flags) => {
+    expect(resolveInstallArgs(parse(flags.split(' '))).warnings).toEqual([]);
+  });
+});

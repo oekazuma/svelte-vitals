@@ -57,4 +57,13 @@ describe('resolveMetaObject', () => {
     const seo = resolveMetaObject(attrOf('<Seo twitter={{ card: "summary" }} />', 'twitter'), TWITTER_KEYS);
     expect(seo.tags).toContainEqual({ kind: 'meta', name: 'twitter:card', value: 'static' });
   });
+
+  it('reads an empty or whitespace-only string literal as absent and any other literal as static', () => {
+    const value = (lit: string) =>
+      resolveMetaObject(attrOf(`<MetaTags openGraph={{ title: ${lit} }} />`, 'openGraph'), OPEN_GRAPH_KEYS).tags[0];
+    expect(value('""')).toEqual({ kind: 'meta', property: 'og:title', value: 'absent' });
+    expect(value('"   "')).toEqual({ kind: 'meta', property: 'og:title', value: 'absent' });
+    expect(value('" a "')).toEqual({ kind: 'meta', property: 'og:title', value: 'static' });
+    expect(value('0')).toEqual({ kind: 'meta', property: 'og:title', value: 'static' });
+  });
 });

@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { allRules } from '@svelte-vitals/core/internal';
-import { buildSkillMarkdown, buildCursorRules, installHeader, oneLine } from '../../src/install/skill-content.js';
+import {
+  buildSkillMarkdown,
+  buildCursorRules,
+  installHeader,
+  isInertUntilConfigured,
+  oneLine
+} from '../../src/install/skill-content.js';
 
 const CATEGORY_HEADINGS = [
   '### SEO',
@@ -105,5 +111,34 @@ describe('oneLine', () => {
 
   it('trims leading/trailing whitespace', () => {
     expect(oneLine('  padded  ')).toBe('padded');
+  });
+});
+
+describe('oneLine — every line break', () => {
+  it('collapses each run of line breaks, not just the first', () => {
+    expect(oneLine('a\nb\r\n\n\nc\nd')).toBe('a b c d');
+  });
+});
+
+describe('isInertUntilConfigured', () => {
+  const rule = (options: unknown) => ({ options }) as never;
+  it('is false for a rule without options or with an empty options map', () => {
+    expect(isInertUntilConfigured(rule(undefined))).toBe(false);
+    expect(isInertUntilConfigured(rule({}))).toBe(false);
+  });
+  it('is true when every option defaults empty', () => {
+    expect(
+      isInertUntilConfigured(rule({ a: { kind: 'string-list', default: [] }, b: { kind: 'string-map', default: {} } }))
+    ).toBe(true);
+  });
+  it('is false when any option has a real default', () => {
+    expect(
+      isInertUntilConfigured(rule({ a: { kind: 'string-list', default: [] }, b: { kind: 'integer', default: 0 } }))
+    ).toBe(false);
+    expect(
+      isInertUntilConfigured(
+        rule({ a: { kind: 'string-list', default: ['x'] }, b: { kind: 'string-map', default: {} } })
+      )
+    ).toBe(false);
   });
 });

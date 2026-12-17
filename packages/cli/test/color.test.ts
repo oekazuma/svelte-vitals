@@ -26,6 +26,9 @@ describe('colorEnabled', () => {
   it('an empty NO_COLOR does not disable', () => {
     expect(colorEnabled({ ...base, env: { NO_COLOR: '' } })).toBe(true);
   });
+  it('an empty FORCE_COLOR does not force on', () => {
+    expect(colorEnabled({ ...base, isTTY: false, env: { FORCE_COLOR: '' } })).toBe(false);
+  });
   it("FORCE_COLOR='0' does not force on", () => {
     expect(colorEnabled({ ...base, isTTY: false, env: { FORCE_COLOR: '0' } })).toBe(false);
   });
@@ -54,6 +57,9 @@ describe('spinnerEnabled', () => {
   });
   it('is off for a non-console reporter', () => {
     expect(spinnerEnabled({ ...sbase, reporter: 'json' })).toBe(false);
+  });
+  it('FORCE_COLOR does not turn the spinner on for a non-console reporter', () => {
+    expect(spinnerEnabled({ ...sbase, reporter: 'json', env: { FORCE_COLOR: '1' } })).toBe(false);
   });
   it('is off with --no-color / NO_COLOR', () => {
     expect(spinnerEnabled({ ...sbase, noColorFlag: true })).toBe(false);

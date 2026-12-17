@@ -35,7 +35,9 @@ describe('svelte-vitals explain', () => {
 
   it('states that a list option appends to the built-in entries', async () => {
     const { out } = await explain(['performance/preconnect']);
-    expect(out).toContain('origins (string-list, default ["fonts.googleapis.com"');
+    expect(out).toMatch(
+      /^- origins \(string-list, default \["fonts\.googleapis\.com"[^\]]*\]\) — added to the default entries/m
+    );
     expect(out).toContain('added to the default entries, never replaces them');
   });
 

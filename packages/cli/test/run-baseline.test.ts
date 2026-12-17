@@ -292,4 +292,37 @@ describe('run() --baseline against a real git worktree (plan 046)', () => {
     expect(cap.err.join('\n')).not.toContain('failed');
     expect(code).toBe(1);
   });
+  it('does not report a finding that only the committed config produces, since both sides run under that config', async () => {
+    const repo = makeRepo();
+    const actual = await vi.importActual<typeof import('../src/baseline.js')>('../src/baseline.js');
+    mockCheckout.mockImplementation(actual.checkoutBaseline);
+
+    mkdirSync(join(repo, 'src/routes'), { recursive: true });
+    mkdirSync(join(repo, 'src/lib'), { recursive: true });
+    writeFileSync(join(repo, 'package.json'), PACKAGE_JSON);
+    writeFileSync(join(repo, 'src/app.html'), APP_HTML);
+    writeFileSync(join(repo, 'src/routes/+page.svelte'), TITLE_PAGE);
+    // Three props are fine under the default limit and a finding only under this config.
+    writeFileSync(
+      join(repo, 'src/lib/Wide.svelte'),
+      '<script>\n  let { a, b, c } = $props();\n</script>\n<p>{a}{b}{c}</p>\n'
+    );
+    writeFileSync(
+      join(repo, 'svelte-vitals.config.js'),
+      "export default { rules: { 'architecture/prop-count': { options: { max: 1 } } } };\n"
+    );
+    git(['add', '.'], repo);
+    git(['commit', '-m', 'A'], repo);
+
+    const cap = capture();
+    await run({
+      cwd: repo,
+      baseline: 'HEAD',
+      reporter: 'json',
+      log: cap.log,
+      errorLog: cap.errorLog,
+      env: CLEAN_ENV
+    });
+    expect(allIssues(JSON.parse(cap.out.join('\n'))).filter((i) => i.id === 'architecture/prop-count')).toEqual([]);
+  });
 });

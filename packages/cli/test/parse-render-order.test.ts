@@ -1,0 +1,148 @@
+import { describe, it, expect } from 'vitest';
+import type { AST } from 'svelte/compiler';
+import { argsOf, parseFile, tagsInHead } from '../src/providers/source/parse.js';
+
+const parse = (markup: string) => parseFile(markup, 'x.svelte');
+const text = (data: string) => ({ type: 'Text', data, raw: data, start: 0, end: 0 }) as AST.Text;
+
+describe('parse: image facts', () => {
+  const image = (markup: string) => parse(markup).images[0]!;
+
+  it('reads an svg only from a string literal or an svg-named source', () => {
+    expect(image("<img src={'/a.svg'} />").svg).toBe(true);
+    expect(image('<img src={5} />').svg).toBeUndefined();
+    expect(image('<img src={null} />').svg).toBeUndefined();
+    expect(image("<img src={'/a.png'} />").svg).toBeUndefined();
+  });
+
+  it('reads a QR code from a lone expression named for one', () => {
+    expect(image('<img src={qrCode} />').qr).toBe(true);
+    expect(image('<img src="{qrCode}" />').qr).toBe(true);
+    expect(image('<img src="{qrCode}x" />').qr).toBeUndefined();
+    expect(image('<img src="x{qrCode}" />').qr).toBeUndefined();
+    expect(image('<img src="qr.png" />').qr).toBeUndefined();
+  });
+
+  it('lets only a <source> in the picture carry the srcset', () => {
+    expect(image('<picture><source srcset="a.webp" /><img src="a.png" /></picture>').hasSrcset).toBe(true);
+    expect(image('<picture><source type="image/webp" /><img src="a.png" /></picture>').hasSrcset).toBe(false);
+    expect(image('<picture><div srcset="a.webp"></div><img src="a.png" /></picture>').hasSrcset).toBe(false);
+    expect(image('<picture><div {...rest}></div><img src="a.png" /></picture>').hasSrcset).toBe(false);
+    expect(image('<picture><source {...rest} /><img src="a.png" /></picture>').hasSrcset).toBe(true);
+  });
+});
+
+describe('parse: where images sit in render order', () => {
+  const lines = (markup: string) => parse(markup).images.map((i) => i.line);
+  const before = (markup: string) => parse(markup).imagesBeforeChildren;
+
+  it('places a rendered snippet’s images at its render, once', () => {
+    expect(parse('{#snippet s()}<img src="a" />{/snippet}{@render s()}').images).toHaveLength(1);
+    expect(parse('{#snippet s()}<img src="a" />{/snippet}').images).toHaveLength(1);
+    expect(
+      parse('{#snippet a()}{@render b()}{/snippet}{#snippet b()}{@render a()}<img src="a" />{/snippet}').images
+    ).toHaveLength(1);
+    expect(lines('{@render s()}\n<img src="b" />\n{#snippet s()}\n<img src="a" />\n{/snippet}')).toStrictEqual([4, 2]);
+  });
+
+  it('keeps a second definition of a rendered name where it is defined', () => {
+    expect(
+      lines('{#snippet a()}<img src="1" />{/snippet}\n{#snippet a()}<img src="2" />{/snippet}\n{@render a()}')
+    ).toStrictEqual([2, 1]);
+  });
+
+  it('records the images before the one place the children render', () => {
+    expect(before('<img src="a" /><slot /><img src="b" />')).toBe(1);
+    expect(before('<img src="a" />{@render children()}<img src="b" />')).toBe(1);
+    expect(before('{@render children()}')).toBe(0);
+  });
+
+  it('leaves a render of anything but the children, and a named slot, out', () => {
+    expect(before('<img src="a" />{@render foo()}')).toBeUndefined();
+    expect(before('<img src="a" />{@render obj.foo()}')).toBeUndefined();
+    expect(before('<img src="a" /><slot name="x" />')).toBeUndefined();
+    expect(before('<img src="a" /><slot name="x" foo="y" />')).toBeUndefined();
+    expect(before('<img src="a" /><slot /><slot name="x" foo="y" />')).toBe(1);
+    expect(before('<img src="a" /><slot foo="b" />')).toBe(1);
+    expect(before('<img src="a" /><slot /><slot name="x" />')).toBe(1);
+  });
+
+  it('records none when the children render in two places', () => {
+    expect(before('<img src="a" /><slot /><slot />')).toBeUndefined();
+    expect(
+      before('{#snippet s()}{@render children()}{/snippet}<img src="a" />{@render s()}<img src="b" />{@render s()}')
+    ).toBeUndefined();
+  });
+
+  it('counts the children a snippet renders at each render of it, and only those', () => {
+    const parsed = parse(
+      '<img src="a" />{@render children()}{#snippet s()}<img src="b" />{/snippet}{@render s()}{@render s()}'
+    );
+    expect(parsed.images).toHaveLength(2);
+    expect(parsed.imagesBeforeChildren).toBe(1);
+  });
+});
+
+describe('parse: <svelte:element> headings', () => {
+  const heading = (tag: string) => {
+    const parsed = parse(`<svelte:element this=${tag} />`);
+    return { levels: parsed.headings.map((h) => h.level), dynamic: parsed.dynamicHeading };
+  };
+
+  it('reads a literal tag, or a conditional of two, as the one level they share', () => {
+    expect(heading("{'h1'}")).toStrictEqual({ levels: [1], dynamic: false });
+    expect(heading("{c ? 'h1' : 'H1'}")).toStrictEqual({ levels: [1], dynamic: false });
+  });
+
+  it('reads a conditional that is not two string literals as a heading of unknown level', () => {
+    expect(heading("{c ? 'h1' : x}")).toStrictEqual({ levels: [0], dynamic: true });
+    expect(heading("{c ? 'h1' : 3}")).toStrictEqual({ levels: [0], dynamic: true });
+    expect(heading("{c ? x : 'h1'}")).toStrictEqual({ levels: [0], dynamic: true });
+    expect(heading('{3}')).toStrictEqual({ levels: [0], dynamic: true });
+  });
+
+  it('reads a tag name as a heading only when it is exactly h1 to h6', () => {
+    expect(heading('"h1x"')).toStrictEqual({ levels: [], dynamic: false });
+    expect(heading('"xh1"')).toStrictEqual({ levels: [], dynamic: false });
+    expect(heading('"h7"')).toStrictEqual({ levels: [], dynamic: false });
+  });
+});
+
+describe('parse: a component rendered inside <svelte:head>', () => {
+  const child = parse(
+    '<script>let { desc } = $props();</script><meta name="description" content={desc} /><meta name="robots" content="noindex" /><svelte:element this="script" type="application/ld+json">"x"</svelte:element>'
+  );
+
+  it('yields its tags with the props the use passes, and no JSON-LD', () => {
+    const use = parse('<C desc="Hello" />').components[0]!;
+    const args = argsOf(parse('<script>let { desc } = $props();</script><C />'), use, new Map());
+    expect(tagsInHead(child, args)).toStrictEqual([
+      { kind: 'meta', name: 'description', value: 'static', text: 'Hello' },
+      { kind: 'meta', name: 'robots', value: 'static', noindex: true }
+    ]);
+    expect(tagsInHead(child, new Map())[0]).toStrictEqual({ kind: 'meta', name: 'description', value: 'dynamic' });
+  });
+
+  it('reads the same component again with other args', () => {
+    const first = tagsInHead(child, new Map([['desc', [text('One')]]]));
+    const second = tagsInHead(child, new Map([['desc', [text('Two')]]]));
+    expect([first[0], second[0]]).toStrictEqual([
+      { kind: 'meta', name: 'description', value: 'static', text: 'One' },
+      { kind: 'meta', name: 'description', value: 'static', text: 'Two' }
+    ]);
+  });
+});
+
+describe('parse: the literals a component passes on', () => {
+  it('binds a prop passed as a lone expression, quoted or not, and no mixed value', () => {
+    const parent = parse(
+      '<script>let { title } = $props();</script><C a="{title} x" b="{title}" c={title} d="x{title}" e="{title}{title}" {title} />'
+    );
+    const args = argsOf(parent, parent.components[0]!, new Map([['title', [text('Hi')]]]));
+    expect([...args].map(([name, nodes]) => [name, nodes.map((t) => t.data)])).toStrictEqual([
+      ['b', ['Hi']],
+      ['c', ['Hi']],
+      ['title', ['Hi']]
+    ]);
+  });
+});
