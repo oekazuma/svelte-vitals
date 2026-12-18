@@ -1055,8 +1055,14 @@ interface PropBinding {
   fallback?: Expr;
 }
 
-/** The props the instance script takes from `$props()`, and the name of a binding that holds the whole object. */
-function propBindings(ast: AST.Root): { bindings: PropBinding[]; whole?: string } {
+interface PropBindings {
+  bindings: PropBinding[];
+  /** The name of a binding that holds the whole object. */
+  whole?: string;
+}
+
+/** The props the instance script takes from `$props()`. */
+function propBindings(ast: AST.Root): PropBindings {
   const bindings: PropBinding[] = [];
   let whole: string | undefined;
   for (const stmt of ast.instance?.content.body ?? []) {
