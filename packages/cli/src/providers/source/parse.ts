@@ -2756,7 +2756,9 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   const bound = templateBindings(ast.fragment);
   const reassigned = reassignedLocals(ast);
   const ungated = new Set([...reassigned, ...bound]);
-  const props = collectProps(ast, ungated);
+  const props = collectProps(ast, reassigned);
+  // `{#each tabs as props}` may hide the whole object where the template reads a member of it.
+  if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const urls = childrenUrlConds(ast, source, props);
   const imports = collectImports(ast);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));

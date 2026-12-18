@@ -237,6 +237,10 @@ describe('parse: which declarations are props', () => {
     expect(gates("let props = $props(); props = { title: 'x' }; const title = $derived(props.title);")).toBe(0);
     const shadowed = '{#each tabs as props}<i>{props}</i>{/each}{#if props.title}<h1>x</h1>{/if}';
     expect(gates('let props = $props();', shadowed)).toBe(0);
+    // A name the template binds hides nothing from the script.
+    const child = '<B>{#snippet child({ props })}<a {...props}>x</a>{/snippet}</B>{#if title}<h1>x</h1>{/if}';
+    expect(gates(`let props = $props(); ${part}`, child)).toBe(1);
+    expect(gates('let props = $props(); const title = $derived(props.title);', child)).toBe(1);
   });
 
   it('leaves a prop undecided when only a part of the whole $props() binding gives it a default', () => {
