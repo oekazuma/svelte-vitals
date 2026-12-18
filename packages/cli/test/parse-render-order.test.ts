@@ -57,6 +57,12 @@ describe('parse: where images sit in render order', () => {
     expect(before('{@render children()}')).toBe(0);
   });
 
+  it('follows the children by the name the script gives them', () => {
+    const named = (props: string, markup: string) => before(`<script>let ${props} = $props();</script>${markup}`);
+    expect(named('{ children: kids }', '<img src="a" />{@render kids()}<img src="b" />')).toBe(1);
+    expect(named('{ kids: children }', '<img src="a" />{@render children()}')).toBeUndefined();
+  });
+
   it('leaves a render of anything but the children, and a named slot, out', () => {
     expect(before('<img src="a" />{@render foo()}')).toBeUndefined();
     expect(before('<img src="a" />{@render obj.foo()}')).toBeUndefined();

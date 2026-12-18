@@ -1349,7 +1349,8 @@ function indexSnippets(
 function collectImages(
   fragment: AST.Fragment,
   source: string,
-  imports: ImportMap
+  imports: ImportMap,
+  props: ReadonlyMap<string, string>
 ): Pick<ParsedFile, 'images' | 'imagesBeforeChildren'> {
   const acc: ParsedImage[] = [];
   // Where each `{@render children()}` (or `<slot />`) sits among the images; a layout that renders its
@@ -1373,9 +1374,7 @@ function collectImages(
       if (index.snippets.get(name) === node && index.rendered.has(name)) return;
       emitted.add(node);
     }
-    const slot =
-      node.type === 'SlotElement' && !node.attributes.some((a) => a.type === 'Attribute' && a.name === 'name');
-    if (slot || (node.type === 'RenderTag' && renderCallee(node) === 'children')) childrenAt.push(acc.length);
+    if (rendersChildren(node, props)) childrenAt.push(acc.length);
     if (node.type === 'RenderTag') {
       const snippet = index.snippets.get(renderCallee(node) ?? '');
       if (snippet && !emitted.has(snippet)) {
@@ -1492,7 +1491,7 @@ export const HOLE = -1;
  * `page.url.pathname` (`$page` too), optionally through a de-localizing call or `|| '/'`, is the path;
  * `startsWith`/`endsWith`/`includes`/`===` against a string literal are the tests it reads.
  */
-function childrenUrlConds(ast: AST.Root, source: string) {
+function childrenUrlConds(ast: AST.Root, source: string, props: ReadonlyMap<string, string>) {
   const out = new Map<number, UrlCond>();
   // Each `{#if}` whose first test reads the request: decided per route like a flag (`urlGates`).
   const blocks = new Map<number, UrlCond>();
@@ -1638,10 +1637,7 @@ function childrenUrlConds(ast: AST.Root, source: string) {
       );
       return;
     }
-    const isChildren =
-      (node.type === 'RenderTag' && renderCallee(node) === 'children') ||
-      (node.type === 'SlotElement' && !node.attributes.some((a) => a.type === 'Attribute' && a.name === 'name'));
-    if (isChildren && stack.length > 0) out.set(node.start, { and: stack });
+    if (stack.length > 0 && rendersChildren(node, props)) out.set(node.start, { and: stack });
     for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), stack);
   };
   walk(ast.fragment, []);
@@ -2509,7 +2505,7 @@ function collectA11y(
         walk(node.fragment, ctx);
         return;
       case 'RenderTag':
-        if ((props.get(renderCallee(node) ?? '') ?? renderCallee(node)) === 'children') noteSlot(ctx, node.start);
+        if (rendersChildren(node, props)) noteSlot(ctx, node.start);
         return;
       default:
         noteSpread(node);
@@ -2630,6 +2626,13 @@ function renderCallee(node: AST.RenderTag): string | undefined {
   return call.callee.type === 'Identifier' ? call.callee.name : undefined;
 }
 
+/** Whether a node renders the file's `children`, under the local name the script gives them, or an unnamed `<slot />`. */
+function rendersChildren(node: WalkNode, props: ReadonlyMap<string, string>): node is AST.RenderTag | AST.SlotElement {
+  if (node.type === 'SlotElement') return !node.attributes.some((a) => a.type === 'Attribute' && a.name === 'name');
+  const name = node.type === 'RenderTag' ? renderCallee(node) : undefined;
+  return name !== undefined && (props.get(name) ?? name) === 'children';
+}
+
 /** One place a layout renders `children`: its branch path and its offset in document order. */
 export interface ChildrenSite {
   path: BranchStep[];
@@ -2719,7 +2722,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   const heads: AST.SvelteHead[] = [];
   collectSvelteHeads(ast.fragment, heads);
   const props = collectProps(ast);
-  const urls = childrenUrlConds(ast, source);
+  const urls = childrenUrlConds(ast, source, props);
   const imports = collectImports(ast);
   const bound = templateBindings(ast.fragment);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
@@ -2751,7 +2754,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
     components,
     imports,
     componentBindings: collectComponentBindings(ast),
-    ...collectImages(ast.fragment, source, imports),
+    ...collectImages(ast.fragment, source, imports, props),
     headings: headingAcc.headings,
     headingGroups: headingAcc.groups,
     renderPaths: headingAcc.renderPaths,
