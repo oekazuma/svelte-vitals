@@ -1536,13 +1536,21 @@ describe('collectRoutes a11y composition', () => {
   it('places a page in the unnamed slot of its layout, not in a named one', async () => {
     const read = async (layout: string) => {
       const page = '<main>p</main>';
-      const a11y = await a11yOf({ 'src/routes/+layout.svelte': layout, 'src/routes/+page.svelte': page });
+      const a11y = await a11yOf({
+        'src/routes/+layout.svelte': layout,
+        'src/routes/+page.svelte': page,
+        'src/routes/flags.js': 'export const ON = false;'
+      });
       return { nested: a11y.nestedLandmarks.length, mains: a11y.landmarks.main?.length };
     };
     const alone = { nested: 0, mains: 1 };
     expect(await read('<aside><slot name="side" /></aside><slot />')).toEqual(alone);
     expect(await read('{#if a}<aside><slot name="side" /></aside>{:else}<slot />{/if}')).toEqual(alone);
     expect(await read('{#if a}<main>l</main><slot name="side" />{:else}<slot />{/if}')).toEqual(alone);
+    const closed = '<main>l</main><slot name="side" />';
+    const app = "<script>import { page } from '$app/state'; import { ON } from './flags.js';</script>";
+    expect(await read(`${app}{#if page.url.pathname.startsWith('/x')}<slot />{:else}${closed}{/if}`)).toEqual(alone);
+    expect(await read(`${app}{#if ON}<slot />{:else}${closed}{/if}`)).toEqual(alone);
   });
 
   it('places a landmark inside a non-landmark <header>/<footer> in the landmark around it', async () => {
