@@ -57,10 +57,10 @@ function markuplintNameMatchSplit() {
   const rows: string[] = [];
   for (let i = 0; i < mapped.length; i += 4) rows.push(mapped.slice(i, i + 4).join('  '));
   const ticked = unmapped.map((name) => `\`${name}\``);
+  const names = ticked.length <= 1 ? ticked[0] : `${ticked.slice(0, -1).join(', ')} and ${ticked.at(-1)}`;
   return {
     fencedList: rows.join('\n'),
-    unconvertibleExamples:
-      ticked.length <= 1 ? (ticked[0] ?? '') : `${ticked.slice(0, -1).join(', ')} and ${ticked.at(-1)}`
+    alreadyMissing: names ? `;\n${names} ${ticked.length === 1 ? 'is' : 'are'}\nalready in that state` : ''
   };
 }
 
@@ -281,9 +281,7 @@ Only the exceptions are written down:
 | \`attr-duplication\`, \`end-tag\`, \`case-sensitive-*\`, \`character-reference\`, \`attr-value-quotes\`, \`no-boolean-attr-value\`, \`no-default-value\`, \`class-naming\`, \`no-hard-code-id\`, \`no-use-event-handler-attr\` | none, by design — the Svelte parser guarantees these, or they are formatter territory. Ignore them whether set true or false           |
 
 **Any markuplint rule in none of those three lists is reported as unconvertible** — never guessed,
-never silently dropped. markuplint adds rules faster than this table will be revisited;
-${nameMatch.unconvertibleExamples} are
-already in that state.
+never silently dropped. markuplint adds rules faster than this table will be revisited${nameMatch.alreadyMissing}.
 
 ### Values, not just names
 
