@@ -198,6 +198,15 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(reverse('/docs/other')).toBe(false);
   });
 
+  it('is a shell when a page with an optional parameter, which can win over a page without one, is', () => {
+    const is = ssrDisabledRouteMatcher(
+      [facts('src/routes/[[lang]]/about/+page.ts')],
+      pages('[[lang]]/about', 'en/about', '[[lang]]/team', 'en/team')
+    );
+    expect(is('/en/about')).toBe(true);
+    expect(is('/en/team')).toBe(false);
+  });
+
   it('is a shell when any of several pages with a parameter that match the route is one', () => {
     const is = ssrDisabledRouteMatcher([facts('src/routes/[...rest]/+page.ts')], pages('docs/[slug]', '[...rest]'));
     expect(is('/docs/intro')).toBe(true);

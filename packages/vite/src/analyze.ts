@@ -126,10 +126,11 @@ function routePattern(dir: string, subtree: boolean): RegExp {
  * `true` turns SSR back on here: an option file that did not parse, or an `ssr` export the analyzer
  * cannot read (an imported value), inherits instead, since analyzing a shell would report it empty,
  * and a route no page in `sourceFiles` can match is a shell when any `ssr = false` module's
- * route covers it. A page without a parameter in its path wins over every page with one, as in Kit.
- * Kit's order among pages with parameters is not modelled: a route is a shell when any of those that
- * can match it is, so `/[...rest]` with `ssr = false` also claims a page of `/docs/[slug]` — the
- * warning lists the skipped routes so a wrong skip is visible.
+ * route covers it. A page without brackets in its path wins over one with `[param]` or `[...rest]`,
+ * but not always over one with `[[optional]]`: Kit sorts `/[[lang]]/about` as `/about`, before
+ * `/en/about`. Kit's order is not modelled beyond that: a route is a shell when any page that may win
+ * it is, so `/[...rest]` with `ssr = false` also claims a page of `/docs/[slug]` — the warning lists
+ * the skipped routes so a wrong skip is visible.
  */
 export function ssrDisabledRouteMatcher(
   kitModules: readonly KitModuleFacts[],
@@ -141,12 +142,12 @@ export function ssrDisabledRouteMatcher(
     ),
     sourceFiles: [...sourceFiles]
   };
-  const pages: { pattern: RegExp; fixed: boolean; shell: boolean }[] = [];
+  const pages: { dir: string; pattern: RegExp; shell: boolean }[] = [];
   for (const file of sourceFiles) {
     const match = PAGE_FILE_RE.exec(file);
     if (match) {
       const dir = match[1]!;
-      pages.push({ pattern: routePattern(dir, false), fixed: !dir.includes('['), shell: routeNeverSsr(file, scope) });
+      pages.push({ dir, pattern: routePattern(dir, false), shell: routeNeverSsr(file, scope) });
     }
   }
   const disabled: RegExp[] = [];
@@ -158,9 +159,10 @@ export function ssrDisabledRouteMatcher(
   return (route) => {
     const r = route === '/' ? '' : route;
     const matched = pages.filter((p) => p.pattern.test(r));
-    const own = matched.find((p) => p.fixed);
-    if (own) return own.shell;
-    return matched.length > 0 ? matched.some((p) => p.shell) : disabled.some((p) => p.test(r));
+    if (matched.length === 0) return disabled.some((p) => p.test(r));
+    const fixed = matched.filter((p) => !p.dir.includes('['));
+    const canWin = fixed.length > 0 ? [...fixed, ...matched.filter((p) => p.dir.includes('[['))] : matched;
+    return canWin.some((p) => p.shell);
   };
 }
 

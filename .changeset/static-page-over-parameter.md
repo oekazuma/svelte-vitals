@@ -2,4 +2,4 @@
 '@svelte-vitals/vite': patch
 ---
 
-The Vite plugin no longer skips a prerendered page because a route with a parameter and `ssr = false` can match its path too. With `ssr = false` in `src/routes/docs/[slug]`, the page `src/routes/docs/intro` was skipped as an app shell. SvelteKit renders it from its own route, so it is now checked, and the build can report findings for it that were hidden before.
+The Vite plugin no longer skips a prerendered page as an app shell because an `ssr = false` route with a `[param]` or `[...rest]` can match its path too. With `ssr = false` in `src/routes/docs/[slug]`, the page `src/routes/docs/intro` was skipped. SvelteKit renders it from its own route, so it is now checked, and the build can report findings for it that were hidden before. Where the `ssr = false` route has an `[[optional]]` parameter, the page is still skipped, because SvelteKit may serve that path from either route.
