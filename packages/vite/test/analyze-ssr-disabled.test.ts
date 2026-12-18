@@ -134,11 +134,18 @@ describe('ssrDisabledRouteMatcher', () => {
 
   it('anchors a partly-dynamic segment to the path it describes', () => {
     const rest = ssrDisabledRouteMatcher([facts('src/routes/a[...b]/+page.ts')], []);
-    expect(rest('/ax')).toBe(true);
+    for (const path of ['/a', '/ax', '/a/b/c', '/ax/y']) expect(rest(path), path).toBe(true);
     expect(rest('/b')).toBe(false);
+    expect(rest('/x/a')).toBe(false);
     const restTail = ssrDisabledRouteMatcher([facts('src/routes/[...b]x/+page.ts')], []);
-    expect(restTail('/qx')).toBe(true);
+    for (const path of ['/x', '/qx', '/p/qx']) expect(restTail(path), path).toBe(true);
     expect(restTail('/q')).toBe(false);
+    const optional = ssrDisabledRouteMatcher([facts('src/routes/a[[b=word]]c/+page.ts')], []);
+    for (const path of ['/ac', '/axc']) expect(optional(path), path).toBe(true);
+    for (const path of ['/a', '/a/c']) expect(optional(path), path).toBe(false);
+    const param = ssrDisabledRouteMatcher([facts('src/routes/a[b]/+page.ts')], []);
+    expect(param('/ax')).toBe(true);
+    expect(param('/a')).toBe(false);
   });
 
   it('keeps a directory that only contains parentheses as a URL segment', () => {

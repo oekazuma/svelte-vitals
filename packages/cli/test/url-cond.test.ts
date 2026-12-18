@@ -68,6 +68,8 @@ describe('urlHolds', () => {
   it('leaves a template undecided when it meets an optional or rest parameter', () => {
     expect(urlHolds({ tpl: ['a', null] }, '/a/[[x]]')).toBeUndefined();
     expect(urlHolds({ tpl: ['a', null] }, '/a/[...x]')).toBeUndefined();
+    expect(urlHolds({ tpl: [null] }, '/a[...b]')).toBeUndefined();
+    expect(urlHolds({ tpl: [null, null] }, '/a[...b]')).toBeUndefined();
     expect(urlHolds({ tpl: [null] }, '/a[[b]]')).toBe(true);
   });
 
