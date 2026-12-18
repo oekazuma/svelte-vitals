@@ -81,6 +81,9 @@ describe('urlHolds', () => {
     expect(urlHolds({ tpl: ['ab', null] }, '/a[...b]')).toBeUndefined();
     expect(urlHolds({ tpl: ['x', null] }, '/[...b]')).toBeUndefined();
     expect(urlHolds({ tpl: ['a', null] }, '/a/b[...c]')).toBeUndefined();
+    // What the expression holds can contain a `/`, as the value of a rest parameter does.
+    expect(urlHolds({ tpl: [null, 'c', null] }, '/a/b/[...rest]')).toBeUndefined();
+    expect(urlHolds({ tpl: ['x', null, 'c'] }, '/a/b/[...rest]')).toBe(false);
   });
 
   it('decides a template by its literal segments', () => {
