@@ -55,6 +55,9 @@ describe('parse: where images sit in render order', () => {
     const pair =
       '{#snippet x()}{@render leaf()}{@render y()}{/snippet}{#snippet y()}<img src="c" />{@render x()}{/snippet}';
     expect(lines(`${leaf}\n${pair}`)).toEqual([1, 2]);
+    const nested = `{#snippet side()}${tree.replace('{@render leaf(n)}', '')}<Tree row={tree} />{/snippet}`;
+    expect(lines(`${nested}\n{@render side()}`)).toEqual([1]);
+    expect(lines(nested.replace('{/snippet}<Tree', '{/snippet}{@render side()}<Tree'))).toEqual([1]);
   });
 
   it('does not take a snippet of the file named children for the children', () => {

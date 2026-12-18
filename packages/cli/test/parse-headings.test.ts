@@ -355,6 +355,8 @@ describe('where children render', () => {
         parse(`<Tree row={tree} />${src}`).headings.map((h) => h.level),
         src
       ).toEqual([2, 3]);
+    const nested = `{#snippet side()}<h1>s</h1>${tree}<Tree row={tree} />{/snippet}{@render side()}${leaf}`;
+    expect(parse(nested).headings.map((h) => h.level)).toEqual([1, 2, 3]);
   });
 
   it('does not take a name the template binds for the snippet or prop it hides', () => {
@@ -366,6 +368,8 @@ describe('where children render', () => {
       '{#await rows then row}{@render row()}{/await}',
       '{#await rows}w{:catch row}{@render row()}{/await}',
       '{#if a}{@const row = rows[0]}{@render row()}{/if}',
+      '{#if a}{const row = rows[0]}{@render row()}{/if}',
+      '{#if a}{let { row } = rows[0]}{@render row()}{/if}',
       '{#snippet wrap(row)}{@render row()}{/snippet}{@render wrap(a)}'
     ]) {
       expect(

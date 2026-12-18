@@ -1366,7 +1366,9 @@ function renderedSnippets(fragment: AST.Fragment): RenderedSnippets {
   };
   const walk = (node: WalkNode | WalkNode[] | null | undefined, scope: Scope): void => {
     if (Array.isArray(node)) {
-      const constants = node.flatMap((n) => (n.type === 'ConstTag' ? n.declaration.declarations.map((d) => d.id) : []));
+      const constants = node.flatMap((n) =>
+        n.type === 'ConstTag' || n.type === 'DeclarationTag' ? n.declaration.declarations.map((d) => d.id) : []
+      );
       const inner = bind(
         scope,
         constants,
@@ -1396,15 +1398,19 @@ function calledSnippets(snippets: RenderedSnippets): Set<AST.SnippetBlock> {
  * component by name): those that call back every snippet they are called from. What they call is read in its place.
  */
 function outermostSnippets(snippets: RenderedSnippets): AST.SnippetBlock[] {
+  const called = [...calledSnippets(snippets)].sort((a, b) => a.start - b.start);
+  // A called snippet defined inside another is not read there, so its renders are its own.
+  const calls = new Map(called.map((s) => [s, new Set<AST.SnippetBlock>()]));
+  for (const [tag, to] of snippets) {
+    const from = called.filter((s) => s.start < tag.start && tag.end < s.end).at(-1);
+    if (from && to) calls.get(from)!.add(to);
+  }
   const reach = (from: AST.SnippetBlock, seen = new Set<AST.SnippetBlock>()): Set<AST.SnippetBlock> => {
-    for (const [tag, to] of snippets)
-      if (to && !seen.has(to) && tag.start > from.start && tag.end < from.end) reach(to, seen.add(to));
+    for (const to of calls.get(from)!) if (!seen.has(to)) reach(to, seen.add(to));
     return seen;
   };
-  const reached = new Map([...calledSnippets(snippets)].map((s) => [s, reach(s)]));
-  return [...reached.keys()]
-    .filter((s) => [...reached].every(([t, calls]) => !calls.has(s) || reached.get(s)!.has(t)))
-    .sort((a, b) => a.start - b.start);
+  const reached = new Map(called.map((s) => [s, reach(s)]));
+  return called.filter((s) => called.every((t) => !reached.get(t)!.has(s) || reached.get(s)!.has(t)));
 }
 
 /**
