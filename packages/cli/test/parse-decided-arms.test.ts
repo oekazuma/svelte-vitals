@@ -222,12 +222,21 @@ describe('parse: which declarations are props', () => {
     expect(typed('let { title } = $props() as Props;')).toBe(1);
     expect(typed('let { title } = $props() satisfies Props;')).toBe(1);
     expect(typed('let props = $props() as Props; const { title } = props;')).toBe(1);
+    expect(typed('let props = $props(); const { title } = props as Props;')).toBe(1);
     expect(gates('let props = $props(); const { title } = $derived(props);')).toBe(1);
     expect(gates('let props = $props(); const title = $derived(props.title);')).toBe(1);
     expect(gates('let props = $props(); const { title } = other;')).toBe(0);
     expect(gates('let props = $props(); const { title } = $derived(other);')).toBe(0);
     expect(gates('let props = $props(); const { title } = $state(props);')).toBe(0);
     expect(gates('const { title } = props;')).toBe(0);
+  });
+
+  it('does not trust a whole $props() binding the component assigns or the template shadows', () => {
+    const part = 'const { title } = props;';
+    expect(gates(`let props = $props(); props = { title: 'x' }; ${part}`)).toBe(0);
+    expect(gates("let props = $props(); props = { title: 'x' }; const title = $derived(props.title);")).toBe(0);
+    const shadowed = '{#each tabs as props}<i>{props}</i>{/each}{#if props.title}<h1>x</h1>{/if}';
+    expect(gates('let props = $props();', shadowed)).toBe(0);
   });
 
   it('leaves a prop undecided when only a part of the whole $props() binding gives it a default', () => {
@@ -273,6 +282,9 @@ describe('parse: which declarations are props', () => {
       ['count', 'count']
     ]);
     expect(held("let { title, label: l } = $props(); l = 'x';")).toStrictEqual([['title', 'title']]);
+    expect(held("let { 'data-level': level } = $props();")).toStrictEqual([['level', 'data-level']]);
+    expect(held('let props = $props(); const { title } = props;')).toStrictEqual([['title', 'title']]);
+    expect(held('let props = $props(); props = {}; const { title } = props;')).toStrictEqual([]);
     expect(held('let { title } = other();')).toStrictEqual([]);
   });
 

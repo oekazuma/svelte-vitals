@@ -821,7 +821,7 @@ function propGate(
     if (test.argument.operator === '!') return propGate(test.argument.argument, props, reassigned, depth, partial);
   const propOf = (n: AST.IfBlock['test'] | { type: 'Super' }): string | undefined => {
     if (n.type === 'Identifier') return reassigned.has(n.name) ? undefined : props.get(n.name);
-    return reassigned.has(props.get(WHOLE_PROPS) ?? '') ? undefined : wholeMember(n, props);
+    return wholeMember(n, props);
   };
   // `{#if embedded}` on `const embedded = $derived(variant === 'embedded')`.
   const derived = test.type === 'Identifier' ? derivedTests.get(props)?.get(test.name) : undefined;
@@ -1061,17 +1061,17 @@ interface PropBindings {
   whole?: string;
 }
 
-/** The props the instance script takes from `$props()`. */
-function propBindings(ast: AST.Root): PropBindings {
+/** The props the instance script takes from `$props()`. A whole object under a name in `untrusted` may hold something else. */
+function propBindings(ast: AST.Root, untrusted: ReadonlySet<string> = new Set()): PropBindings {
   const bindings: PropBinding[] = [];
   let whole: string | undefined;
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration') continue;
     for (const { id, init } of stmt.declarations) {
       const own = runeArgument(init, '$props') !== undefined;
-      if (own && id.type === 'Identifier') whole = id.name;
+      if (own && id.type === 'Identifier' && !untrusted.has(id.name)) whole = id.name;
       if (id.type !== 'ObjectPattern') continue;
-      const from = own ? undefined : (runeArgument(init, '$derived') ?? init);
+      const from = own ? undefined : (runeArgument(init, '$derived') ?? (init && unwrapTs(init as never)));
       if (!own && !(from?.type === 'Identifier' && from.name === whole)) continue;
       for (const p of id.properties) {
         if (p.type !== 'Property' || p.computed) continue;
@@ -1106,14 +1106,14 @@ function wholeMember(n: Expr | { type: 'Super' }, props: ReadonlyMap<string, str
  * Local name → prop name for `let { a, b: local = x } = $props()` and legacy `export let a`.
  * Nested patterns and computed keys are skipped: such a local simply stays unbound (dynamic).
  */
-function collectProps(ast: AST.Root): Map<string, string> {
+function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string, string> {
   const props = new Map<string, string>();
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'ExportNamedDeclaration' || stmt.declaration?.type !== 'VariableDeclaration') continue;
     if (stmt.declaration.kind === 'const') continue;
     for (const { id } of stmt.declaration.declarations) if (id.type === 'Identifier') props.set(id.name, id.name);
   }
-  const { bindings, whole } = propBindings(ast);
+  const { bindings, whole } = propBindings(ast, untrusted);
   if (whole !== undefined) props.set(WHOLE_PROPS, whole);
   for (const { local, key } of bindings) if (local !== undefined) props.set(local, key);
   // `const t = $derived(title?.trim() ?? '')` reads as `title`: it is truthy exactly when the prop
@@ -1148,9 +1148,8 @@ function collectProps(ast: AST.Root): Map<string, string> {
 
 function heldProps(ast: AST.Root, reassigned: ReadonlySet<string>): Map<string, string> {
   const held = new Map<string, string>();
-  const { bindings, whole } = propBindings(ast);
-  if (whole !== undefined && reassigned.has(whole)) return held;
-  for (const { local, key } of bindings) if (local !== undefined && !reassigned.has(local)) held.set(local, key);
+  for (const { local, key } of propBindings(ast, reassigned).bindings)
+    if (local !== undefined && !reassigned.has(local)) held.set(local, key);
   return held;
 }
 
@@ -2754,14 +2753,14 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   const ast = parseSvelte(source, filename);
   const heads: AST.SvelteHead[] = [];
   collectSvelteHeads(ast.fragment, heads);
-  const props = collectProps(ast);
+  const bound = templateBindings(ast.fragment);
+  const reassigned = reassignedLocals(ast);
+  const ungated = new Set([...reassigned, ...bound]);
+  const props = collectProps(ast, ungated);
   const urls = childrenUrlConds(ast, source, props);
   const imports = collectImports(ast);
-  const bound = templateBindings(ast.fragment);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
-  const reassigned = reassignedLocals(ast);
   const mounts = mountFlags(ast, bound, imports);
-  const ungated = new Set([...reassigned, ...bound]);
   const headingAcc = collectHeadings(
     ast.fragment,
     source,
