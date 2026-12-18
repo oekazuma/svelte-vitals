@@ -453,8 +453,14 @@ describe('parse: a prop given a translated message', () => {
     }
   });
 
+  it('reads a name with letters outside ASCII', () => {
+    for (const call of ['m.título()', 'm.見出し()', 'm.nav.überschrift()', `übersetzung.t('T')`]) {
+      expect(decided(call), call).toStrictEqual([[0, true]]);
+    }
+  });
+
   it('does not read a call of another name', () => {
-    for (const call of [`translated('T')`, `xt('T')`, `a.b.t('T')`, 'item.title()']) {
+    for (const call of [`translated('T')`, `xt('T')`, `a.b.t('T')`, 'item.title()', 'm()', 'mé.title()']) {
       expect(decided(call), call).toStrictEqual([]);
     }
   });
