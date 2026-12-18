@@ -732,8 +732,8 @@ describe('svelteVitalsHandle with crashing rules', () => {
       await visit(handle);
       await flush();
       expect(dbg.lines()).toEqual(
-        ['seo/title-presence', 'seo/canonical-url', 'seo/html-lang'].map((id) =>
-          expect.stringContaining(formatFailedRuleWarning({ id, message: `${id} exploded` }))
+        ['seo/title-presence', 'seo/canonical-url', 'seo/html-lang'].map(
+          (id) => `svelte-vitals: ${formatFailedRuleWarning({ id, message: `${id} exploded` })}`
         )
       );
     } finally {
