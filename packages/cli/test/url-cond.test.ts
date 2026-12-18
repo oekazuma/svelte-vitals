@@ -70,7 +70,17 @@ describe('urlHolds', () => {
     expect(urlHolds({ tpl: ['a', null] }, '/a/[...x]')).toBeUndefined();
     expect(urlHolds({ tpl: [null] }, '/a[...b]')).toBeUndefined();
     expect(urlHolds({ tpl: [null, null] }, '/a[...b]')).toBeUndefined();
-    expect(urlHolds({ tpl: [null] }, '/a[[b]]')).toBe(true);
+    for (const route of ['/a[[b]]', '/a[b]', '/[b].html', '/[a]-[b]'])
+      expect(urlHolds({ tpl: [null] }, route), route).toBeUndefined();
+    expect(urlHolds({ tpl: [null] }, '/[b=word]')).toBe(true);
+    // The literal text in front of the open parameter still decides it.
+    for (const route of ['/a[...b]', '/a[...b]/c', '/a/[...b]', '/a/[[b]]']) {
+      expect(urlHolds({ tpl: ['x', null] }, route), route).toBe(false);
+      expect(urlHolds({ tpl: ['a', null] }, route), route).toBeUndefined();
+    }
+    expect(urlHolds({ tpl: ['ab', null] }, '/a[...b]')).toBeUndefined();
+    expect(urlHolds({ tpl: ['x', null] }, '/[...b]')).toBeUndefined();
+    expect(urlHolds({ tpl: ['a', null] }, '/a/b[...c]')).toBeUndefined();
   });
 
   it('decides a template by its literal segments', () => {
