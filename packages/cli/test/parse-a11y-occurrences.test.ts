@@ -244,6 +244,27 @@ describe('a11y slots and children', () => {
 
   it('counts a <slot /> with no name as a place', () => {
     expect(a11y('<slot />').slotPaths).toEqual([[]]);
+    expect(a11y('<slot />')).not.toHaveProperty('namedSlots');
+  });
+
+  it('tells the places of a named <slot> from those of the children', () => {
+    const arms = a11y('{#if a}<slot name="x" />{:else}<slot />{/if}');
+    expect(arms.slotPaths).toEqual([[step(0, 0)], [step(0, 1)]]);
+    expect(arms.namedSlots).toEqual(new Set([0]));
+    expect(a11y('<slot name="x" /><slot name="y" />').namedSlots).toEqual(new Set([0]));
+  });
+
+  it('takes the landmark around the children, not the one around a named <slot>', () => {
+    for (const src of [
+      '<aside><slot name="x" /></aside><main><slot /></main>',
+      '<main><slot /></main><aside><slot name="x" /></aside>'
+    ]) {
+      const pf = a11y(src);
+      expect(pf.slotInLandmark, src).toBe('main');
+      expect(pf.slotPaths, src).toEqual([[]]);
+      expect(pf, src).not.toHaveProperty('namedSlots');
+    }
+    expect(a11y('<aside><slot name="x" /></aside><slot />')).not.toHaveProperty('slotInLandmark');
   });
 
   it('reads an aliased children prop and no other render as a slot', () => {

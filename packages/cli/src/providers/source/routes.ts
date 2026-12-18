@@ -521,10 +521,10 @@ async function resolveRoute(
           .filter((node) => placeable(slotWhens[i] ?? { when: [] }, node.when))
           .map((node) => (prefix.length > 0 ? { ...node, path: [...prefix, ...node.path] } : node))
       );
-    const kept =
-      parsed.a11y.slotPaths?.flatMap((p, i) =>
-        onRoute(parsed.a11y.slotUrls?.[i]) && !ruledOut(p, a11yFlags) ? [i] : []
-      ) ?? [];
+    const places = parsed.a11y.slotPaths?.flatMap((_, i) => (parsed.a11y.namedSlots?.has(i) ? [] : [i])) ?? [];
+    const kept = places.filter(
+      (i) => onRoute(parsed.a11y.slotUrls?.[i]) && !ruledOut(parsed.a11y.slotPaths![i]!, a11yFlags)
+    );
     // The landmark the page sits in is the first one around a place this route renders it at.
     const around = parsed.a11y.slotLandmarks?.filter((_, i) => kept.includes(i)).find((l) => l.landmark);
     const slotIn =
@@ -536,7 +536,7 @@ async function resolveRoute(
           ? parsed.a11y.slotInFixedLandmark
           : parsed.a11y.slotInLandmark;
     slotLandmark = slotIn ?? slotLandmark;
-    const slotIndices = kept.length > 0 ? kept : (parsed.a11y.slotPaths?.map((_, i) => i) ?? []);
+    const slotIndices = kept.length > 0 ? kept : places;
     const slotPaths = slotIndices.map((i) => parsed.a11y.slotPaths![i]!);
     const slotSites = exclusiveSites(slotPaths.length > 0 ? slotPaths : undefined);
     const split = slotSites?.length === slotPaths.length;
@@ -641,7 +641,7 @@ async function resolveRoute(
         next.length <= 8 ? next : [{ path: next.map((n) => n.path).reduce(commonPrefix), order: next[0]!.order }];
     }
     headingGroup += resolved.groupSpan;
-    if (a11yFlags.size > 0 && parsed.a11y.slotPaths?.every((p) => ruledOut(p, a11yFlags))) unreached = true;
+    if (places.length > 0 && places.every((i) => ruledOut(parsed.a11y.slotPaths![i]!, a11yFlags))) unreached = true;
   }
 
   // Broad (opaque) meta source: fill only kinds not already set specifically.

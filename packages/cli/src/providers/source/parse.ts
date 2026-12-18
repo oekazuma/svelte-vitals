@@ -2299,6 +2299,8 @@ export interface ParsedA11y {
    * arms is placed in both, where the arms fold it as one. Absent: no slot.
    */
   slotPaths?: BranchStep[][];
+  /** The `slotPaths` indices that hold only a `<slot name="…">`: a layout never renders its page there. */
+  namedSlots?: ReadonlySet<number>;
   /** `slotPaths`' enclosing component, by index: the `nodes` index of the component whose content holds the position. */
   slotEnclosing?: (number | undefined)[];
   /** `children` is handed to a component as a prop, which renders it at places `slotPaths` does not hold. */
@@ -2378,18 +2380,23 @@ function collectA11y(
   const slotUrls: (UrlCond | undefined)[] = [];
   const slotLandmarks: { landmark?: string; fixed?: string }[] = [];
   const slotWhens: { when: Cond[]; landmark?: string; fixed?: string }[] = [];
-  const noteSlot = (ctx: A11yCtx, start: number): void => {
-    if (slotInLandmark === undefined) {
+  const namedSlots = new Set<number>();
+  const noteSlot = (ctx: A11yCtx, start: number, named = false): void => {
+    if (slotInLandmark === undefined && !named) {
       slotInLandmark = ctx.landmarks.at(-1);
       slotInFixedLandmark = ctx.fixedLandmark;
     }
     const same = (p: BranchStep[]) => p.length === ctx.path.length && p.every((s, i) => sameStep(s, ctx.path[i]!));
-    if (!slotPaths.some((p, i) => same(p) && slotEnclosing[i] === ctx.enclosing)) {
-      slotPaths.push(ctx.path);
-      slotEnclosing.push(ctx.enclosing);
-      slotUrls.push(urls.get(start));
-      slotLandmarks.push({ landmark: ctx.landmarks.at(-1), fixed: ctx.fixedLandmark });
-      slotWhens.push({ when: ctx.when, landmark: ctx.landmarks.at(-1), fixed: ctx.fixedLandmark });
+    const noted = slotPaths.findIndex((p, i) => same(p) && slotEnclosing[i] === ctx.enclosing);
+    // The children take over a position noted for a named slot.
+    if (noted === -1 || (!named && namedSlots.delete(noted))) {
+      const at = noted === -1 ? slotPaths.length : noted;
+      slotPaths[at] = ctx.path;
+      slotEnclosing[at] = ctx.enclosing;
+      slotUrls[at] = urls.get(start);
+      slotLandmarks[at] = { landmark: ctx.landmarks.at(-1), fixed: ctx.fixedLandmark };
+      slotWhens[at] = { when: ctx.when, landmark: ctx.landmarks.at(-1), fixed: ctx.fixedLandmark };
+      if (named) namedSlots.add(at);
     }
   };
   const unknowable: ParsedA11y['unknowable'] = [];
@@ -2501,7 +2508,7 @@ function collectA11y(
         return;
       case 'SlotElement':
         noteSpread(node);
-        noteSlot(ctx, node.start);
+        noteSlot(ctx, node.start, !rendersChildren(node, props));
         walk(node.fragment, ctx);
         return;
       case 'RenderTag':
@@ -2603,6 +2610,7 @@ function collectA11y(
     ...(slotInLandmark ? { slotInLandmark } : {}),
     ...(slotInFixedLandmark ? { slotInFixedLandmark } : {}),
     ...(slotPaths.length > 0 ? { slotPaths } : {}),
+    ...(namedSlots.size > 0 ? { namedSlots } : {}),
     ...(slotEnclosing.some((i) => i !== undefined) ? { slotEnclosing } : {}),
     ...(childrenPassed ? { childrenPassed: true as const } : {}),
     ...(gates.size > 0 ? { gates } : {}),
