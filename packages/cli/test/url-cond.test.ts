@@ -68,7 +68,14 @@ describe('urlHolds', () => {
   it('leaves a template undecided when it meets an optional or rest parameter', () => {
     expect(urlHolds({ tpl: ['a', null] }, '/a/[[x]]')).toBeUndefined();
     expect(urlHolds({ tpl: ['a', null] }, '/a/[...x]')).toBeUndefined();
-    expect(urlHolds({ tpl: [null] }, '/a[[b]]')).toBe(true);
+    expect(urlHolds({ tpl: [null] }, '/a[...b]')).toBeUndefined();
+    expect(urlHolds({ tpl: [null, null] }, '/a[...b]')).toBeUndefined();
+    for (const route of ['/a[[b]]', '/a[b]', '/[b].html', '/[a]-[b]'])
+      expect(urlHolds({ tpl: [null] }, route), route).toBeUndefined();
+    expect(urlHolds({ tpl: [null] }, '/[b=word]')).toBe(true);
+    // The value of an expression can hold a `/`, and the path is percent-encoded where a directory name is not.
+    expect(urlHolds({ tpl: [null, 'c', null] }, '/a/b/[...rest]')).toBeUndefined();
+    expect(urlHolds({ tpl: ['caf%C3%A9', null] }, '/café[...rest]/fixed')).toBeUndefined();
   });
 
   it('decides a template by its literal segments', () => {

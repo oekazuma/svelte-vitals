@@ -56,14 +56,16 @@ export function urlHolds(cond: UrlCond | undefined, route: string, routeId = rou
   }
   if ('tpl' in cond) {
     const segments = route.split('/').slice(1);
-    if (segments.some((s) => /^\[\[|^\[\.\.\./.test(s))) return undefined;
+    // `[[x]]` may match no segment, and a rest parameter, even in `a[...b]`, more than one.
+    if (segments.some((s) => /^\[\[|\[\.\.\./.test(s))) return undefined;
     if (segments.length !== cond.tpl.length) return false;
     let unknown = false;
     for (const [i, t] of cond.tpl.entries()) {
-      const param = DYNAMIC.test(segments[i]!);
-      if (t !== null && !param && t !== segments[i]) return false;
-      // A segment built from an expression is taken to be the route's parameter in its place.
-      if ((t === null) !== param) unknown = true;
+      const segment = segments[i]!;
+      const param = DYNAMIC.test(segment);
+      if (t !== null && !param && t !== segment) return false;
+      // A segment built from an expression is taken to be the route's parameter in its place, when that is all there is.
+      if (t === null ? !/^\[[^[\]]+\]$/.test(segment) : param) unknown = true;
     }
     return unknown ? undefined : true;
   }

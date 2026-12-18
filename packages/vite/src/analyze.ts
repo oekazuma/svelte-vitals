@@ -92,13 +92,14 @@ function escapeRegExp(s: string): string {
 function segmentPattern(segment: string): string {
   if (/^\[\.\.\.[^\]]+\]$/.test(segment)) return '(?:/.*)?';
   if (/^\[\[[^\]]+\]\]$/.test(segment)) return '(?:/[^/]+)?';
-  return (
-    '/' +
-    segment
-      .split(/\[[^\]]+\]/)
-      .map(escapeRegExp)
-      .join('[^/]+')
-  );
+  // Split as SvelteKit's `parse_route_id` does: every odd part is the inside of a parameter's brackets.
+  return `/${segment
+    .split(/\[(.+?)\](?!\])/)
+    .map((part, i) => {
+      if (i % 2 === 0) return escapeRegExp(part);
+      return part.startsWith('...') ? '.*' : part.startsWith('[') ? '[^/]*' : '[^/]+';
+    })
+    .join('')}`;
 }
 
 /** A route's page component, with an optional `@segment` layout reset. */
