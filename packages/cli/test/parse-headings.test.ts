@@ -347,6 +347,36 @@ describe('where children render', () => {
     expect([...parse(src).renderPaths]).toEqual([['children', []]]);
   });
 
+  it('reads a heading of a snippet only other snippets render once, in its place', () => {
+    const tree = '{#snippet tree(n)}<h2>g</h2>{@render leaf(n)}{@render tree(n)}{/snippet}';
+    const leaf = '{#snippet leaf(n)}<h3>l</h3>{/snippet}';
+    for (const src of [`${tree}${leaf}`, `${leaf}${tree}`])
+      expect(
+        parse(`<Tree row={tree} />${src}`).headings.map((h) => h.level),
+        src
+      ).toEqual([2, 3]);
+  });
+
+  it('does not take a name the template binds for the snippet or prop it hides', () => {
+    const row = '{#snippet row()}<h1>own</h1>{/snippet}';
+    for (const src of [
+      '{#each rows as row}{@render row()}{/each}',
+      '{#each rows as r, row}{@render row()}{/each}',
+      '{#each rows as { row }}{@render row()}{/each}',
+      '{#await rows then row}{@render row()}{/await}',
+      '{#await rows}w{:catch row}{@render row()}{/await}',
+      '{#if a}{@const row = rows[0]}{@render row()}{/if}',
+      '{#snippet wrap(row)}{@render row()}{/snippet}{@render wrap(a)}'
+    ]) {
+      expect(
+        parse(`${row}${src}`).headings.map((h) => h.line),
+        src
+      ).toEqual([1]);
+      expect([...parse(src).renderPaths.keys()], src).not.toContain('row');
+    }
+    expect([...parse('{#each rows as row}x{:else}{@render row()}{/each}').renderPaths.keys()]).toEqual(['row']);
+  });
+
   it('keeps the first offset a prop renders at', () => {
     const src = `{#if a}${R}{:else}${R}{/if}`;
     expect([...parse(src).renderOffsets]).toEqual([['children', at(src, 0)]]);

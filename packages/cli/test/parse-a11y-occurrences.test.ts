@@ -278,6 +278,8 @@ describe('a11y slots and children', () => {
     const own = '{#snippet children()}<p>p</p>{/snippet}';
     expect(a11y(`${own}{@render children()}`)).not.toHaveProperty('slotPaths');
     expect(a11y(`<Card>${own}</Card>{@render children()}`).slotPaths).toEqual([[]]);
+    const panel = '{#snippet panel(children)}<aside>{@render children()}</aside>{/snippet}{@render panel(nav)}';
+    expect(a11y(`${panel}{@render children()}`)).not.toHaveProperty('slotInLandmark');
   });
 
   it('reads the children of a whole $props() binding', () => {

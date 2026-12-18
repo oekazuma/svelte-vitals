@@ -420,7 +420,7 @@ function bodyJsonLd(
 ): ParsedTag[] {
   const tags: ParsedTag[] = [];
   // A snippet renders where `{@render}` or the component it is passed to places it, never where it is defined.
-  const rendered = new Set(snippets.values());
+  const rendered = calledSnippets(snippets);
   const visit = (node: WalkNode | WalkNode[] | null | undefined, nested: boolean, names: ReadonlySet<string>): void => {
     if (Array.isArray(node)) {
       for (const child of node) visit(child, nested, names);
@@ -1336,30 +1336,75 @@ function isQrImage(attrs: AST.Attribute[]): boolean {
   return name !== undefined && /qr/i.test(name);
 }
 
-type RenderedSnippets = ReadonlyMap<AST.RenderTag, AST.SnippetBlock>;
+/** The `{#snippet}` a `{@render name(…)}` calls, `null` when the template binds the name to a value; absent when the name is a prop's. */
+type RenderedSnippets = ReadonlyMap<AST.RenderTag, AST.SnippetBlock | null>;
+
+/** The patterns a block binds for its part `key`: snippet parameters, `{#each}` items, `{:then}` and `{:catch}` values. */
+function blockPatterns(node: WalkNode, key: string): unknown[] {
+  if (node.type === 'SnippetBlock') return node.parameters;
+  if (node.type === 'EachBlock' && key === 'body')
+    return [node.context, node.index && { type: 'Identifier', name: node.index }];
+  if (node.type === 'AwaitBlock') return key === 'then' ? [node.value] : key === 'catch' ? [node.error] : [];
+  return [];
+}
 
 /**
- * The `{#snippet}` each `{@render name(…)}` calls. A snippet is visible beside its definition and below
- * that, so one handed to a component in its tag is not what a render outside the tag calls.
+ * What each `{@render name(…)}` calls. A snippet is visible beside its definition and below that, so one
+ * handed to a component in its tag is not what a render outside the tag calls.
  */
 function renderedSnippets(fragment: AST.Fragment): RenderedSnippets {
-  const out = new Map<AST.RenderTag, AST.SnippetBlock>();
-  const walk = (node: WalkNode | WalkNode[] | null | undefined, scope: ReadonlyMap<string, AST.SnippetBlock>): void => {
+  const out = new Map<AST.RenderTag, AST.SnippetBlock | null>();
+  type Scope = ReadonlyMap<string, AST.SnippetBlock | null>;
+  const bind = (scope: Scope, patterns: unknown[], own: AST.SnippetBlock[] = []): Scope => {
+    const names = new Set<string>();
+    for (const pattern of patterns) patternNames(pattern, names);
+    if (names.size === 0 && own.length === 0) return scope;
+    const inner = new Map(scope);
+    for (const name of names) inner.set(name, null);
+    for (const snippet of own) inner.set(snippet.expression.name, snippet);
+    return inner;
+  };
+  const walk = (node: WalkNode | WalkNode[] | null | undefined, scope: Scope): void => {
     if (Array.isArray(node)) {
-      const own = node.filter((n) => n.type === 'SnippetBlock');
-      const inner = own.length > 0 ? new Map([...scope, ...own.map((n) => [n.expression.name, n] as const)]) : scope;
+      const constants = node.flatMap((n) => (n.type === 'ConstTag' ? n.declaration.declarations.map((d) => d.id) : []));
+      const inner = bind(
+        scope,
+        constants,
+        node.filter((n) => n.type === 'SnippetBlock')
+      );
       for (const child of node) walk(child, inner);
       return;
     }
     if (!node || typeof node !== 'object') return;
     if (node.type === 'RenderTag') {
-      const snippet = scope.get(renderCallee(node) ?? '');
-      if (snippet) out.set(node, snippet);
+      const called = scope.get(renderCallee(node) ?? '');
+      if (called !== undefined) out.set(node, called);
     }
-    for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), scope);
+    for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), bind(scope, blockPatterns(node, key)));
   };
   walk(fragment, new Map());
   return out;
+}
+
+/** The snippets some `{@render}` calls. */
+function calledSnippets(snippets: RenderedSnippets): Set<AST.SnippetBlock> {
+  return new Set([...snippets.values()].filter((s) => s !== null));
+}
+
+/**
+ * Where to start reading snippets that nothing outside them renders (one rendering itself, handed to a
+ * component by name): those that call back every snippet they are called from. What they call is read in its place.
+ */
+function outermostSnippets(snippets: RenderedSnippets): AST.SnippetBlock[] {
+  const reach = (from: AST.SnippetBlock, seen = new Set<AST.SnippetBlock>()): Set<AST.SnippetBlock> => {
+    for (const [tag, to] of snippets)
+      if (to && !seen.has(to) && tag.start > from.start && tag.end < from.end) reach(to, seen.add(to));
+    return seen;
+  };
+  const reached = new Map([...calledSnippets(snippets)].map((s) => [s, reach(s)]));
+  return [...reached.keys()]
+    .filter((s) => [...reached].every(([t, calls]) => !calls.has(s) || reached.get(s)!.has(t)))
+    .sort((a, b) => a.start - b.start);
 }
 
 /**
@@ -1379,7 +1424,7 @@ function collectImages(
   // children in more than one place keeps its images first, as no one position holds for every arm.
   const childrenAt: number[] = [];
   const childrenIn = new Map<AST.SnippetBlock, number>();
-  const rendered = new Set(snippets.values());
+  const rendered = calledSnippets(snippets);
   const emitted = new Set<AST.SnippetBlock>();
   // The nearest open `<picture>`: its `<source>`s precede its `<img>` (HTML content model), so
   // whether one carries a srcset is known by the time the walk reaches the `<img>`.
@@ -1438,7 +1483,7 @@ function collectImages(
   };
   walk(fragment);
   // A snippet whose only {@render} sits somewhere never walked (inside itself) is still collected.
-  for (const snippet of rendered) {
+  for (const snippet of outermostSnippets(snippets)) {
     if (emitted.has(snippet)) continue;
     emitted.add(snippet);
     walk(snippet.body);
@@ -1712,7 +1757,7 @@ function collectHeadings(
   const renderPaths = new Map<string, BranchStep[]>();
   const renderOffsets = new Map<string, number>();
   const holes = new Map<WalkNode, Map<string, number>>();
-  const rendered = new Set(snippets.values());
+  const rendered = calledSnippets(snippets);
   const reached = new Set<AST.SnippetBlock>();
   let dynamic = false;
   let groups = 0;
@@ -1879,7 +1924,7 @@ function collectHeadings(
           [...(at ?? []), node.start],
           snippet.parameters.length > 0 ? null : when
         );
-      } else if (!snippet && name !== undefined) {
+      } else if (!snippets.has(node) && name !== undefined) {
         if (name === 'children') site(path, at?.[0] ?? node.start, node.start);
         meet(renderPaths, name, path);
         note(renderWhen, name, when);
@@ -1945,7 +1990,8 @@ function collectHeadings(
   };
   walk(fragment, [], []);
   // A snippet rendered only from inside itself is still read once.
-  for (const snippet of rendered) if (!reached.has(snippet)) walk(snippet.body, [], [snippet], undefined, null);
+  for (const snippet of outermostSnippets(snippets))
+    if (!reached.has(snippet)) walk(snippet.body, [], [snippet], undefined, null);
   const placed = (when: Cond[], get: () => BranchStep[], put: (path: BranchStep[]) => void): Placed => ({
     when,
     get path() {

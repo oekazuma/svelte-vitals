@@ -47,6 +47,16 @@ describe('parse: where images sit in render order', () => {
     expect(lines(`<Card>{#snippet s()}<img src="a" />{/snippet}\n<img src="b" />{@render s()}</Card>`)).toEqual([2, 1]);
   });
 
+  it('reads a snippet only other snippets render in their place', () => {
+    const tree = '{#snippet tree(n)}<img src="a" />{@render leaf(n)}{@render tree(n)}{/snippet}';
+    const leaf = '{#snippet leaf(n)}<img src="b" />{/snippet}';
+    expect(lines(`<Tree row={tree} />\n${tree}\n${leaf}`)).toEqual([2, 3]);
+    expect(lines(`<Tree row={tree} />\n${leaf}\n${tree}`)).toEqual([3, 2]);
+    const pair =
+      '{#snippet x()}{@render leaf()}{@render y()}{/snippet}{#snippet y()}<img src="c" />{@render x()}{/snippet}';
+    expect(lines(`${leaf}\n${pair}`)).toEqual([1, 2]);
+  });
+
   it('does not take a snippet of the file named children for the children', () => {
     expect(before('{#snippet children()}<p>p</p>{/snippet}<img src="a" />{@render children()}')).toBeUndefined();
   });
