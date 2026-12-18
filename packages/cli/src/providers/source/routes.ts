@@ -523,7 +523,7 @@ async function resolveRoute(
       );
     const kept =
       parsed.a11y.slotPaths?.flatMap((p, i) =>
-        onRoute(parsed.a11y.slotUrls?.[i]) && !ruledOut(p, a11yFlags) ? [i] : []
+        !parsed.a11y.namedSlots?.has(i) && onRoute(parsed.a11y.slotUrls?.[i]) && !ruledOut(p, a11yFlags) ? [i] : []
       ) ?? [];
     // The landmark the page sits in is the first one around a place this route renders it at.
     const around = parsed.a11y.slotLandmarks?.filter((_, i) => kept.includes(i)).find((l) => l.landmark);
