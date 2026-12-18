@@ -228,6 +228,13 @@ describe('which {#if} blocks exclude one another', () => {
     expect(inside).not.toContainEqual(step(0, 1));
   });
 
+  it("puts a block in a component's content in another arm than a block outside it that it excludes", () => {
+    expect(paths('{#if a}<h1>A</h1>{/if}<C>{#if !a}<h1>B</h1>{/if}</C>')).toEqual([
+      [step(3, 0), step(0, 0)],
+      [step(3, 1), step(1, HOLE), step(2, 0)]
+    ]);
+  });
+
   it('puts a block in one set only, even when it excludes members of two', () => {
     // `{#if x}` and `{#if !x && y}` exclude one another, as do `{#if !x && y}` and `{#if !y}`, but `{#if x}` and `{#if !y}` do not.
     expect(paths('{#if x}<h1>A</h1>{/if}{#if !x && y}<h2>B</h2>{/if}{#if !y}<h3>C</h3>{/if}')).toEqual([
