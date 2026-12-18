@@ -216,6 +216,32 @@ describe('parse: which declarations are props', () => {
     expect(gates('let props = $props();', '{#if props.title}<h1>x</h1>{/if}')).toBe(1);
   });
 
+  it('reads $props() through a type assertion and a whole binding taken apart later', () => {
+    const typed = (script: string) =>
+      parseFile(`<script lang="ts">${script}</script>{#if title}<h1>x</h1>{/if}`, 'x.svelte').headingGates.size;
+    expect(typed('let { title } = $props() as Props;')).toBe(1);
+    expect(typed('let { title } = $props() satisfies Props;')).toBe(1);
+    expect(typed('let props = $props() as Props; const { title } = props;')).toBe(1);
+    expect(gates('let props = $props(); const { title } = $derived(props);')).toBe(1);
+    expect(gates('let props = $props(); const title = $derived(props.title);')).toBe(1);
+    expect(gates('let props = $props(); const { title } = other;')).toBe(0);
+    expect(gates('let props = $props(); const { title } = $derived(other);')).toBe(0);
+    expect(gates('let props = $props(); const { title } = $state(props);')).toBe(0);
+    expect(gates('const { title } = props;')).toBe(0);
+  });
+
+  it('leaves a prop undecided when only a part of the whole $props() binding gives it a default', () => {
+    const decided = (script: string, test: string) => {
+      const child = parseFile(`<script lang="ts">${script}</script>{#if ${test}}<h1>x</h1>{/if}`, 'c.svelte');
+      const [use] = parseFile('<C />', 'x.svelte').components;
+      return [...decidedArms(child, use!.attributes)];
+    };
+    const parted = 'let props = $props(); const { title = "T" } = $derived(props);';
+    expect(decided(parted, 'title')).toEqual([]);
+    expect(decided(parted, 'props.title')).toEqual([[0, false]]);
+    expect(decided('let { title = "T" } = $props() as Props;', 'title')).toEqual([[0, true]]);
+  });
+
   it('reads a $derived alias of a prop as the prop', () => {
     const d = (init: string) =>
       gates(`let { title } = $props(); const t = $derived(${init});`, '{#if t}<h1>x</h1>{/if}');

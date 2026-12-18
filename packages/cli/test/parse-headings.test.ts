@@ -328,6 +328,19 @@ describe('where children render', () => {
     ]);
   });
 
+  it('reads the render of a member of a whole $props() binding under the prop name', () => {
+    const paths = (script: string, markup: string) => [...parse(`<script>${script}</script>${markup}`).renderPaths];
+    const whole = 'let props = $props();';
+    expect(paths(whole, '{@render props.row()}')).toEqual([['row', []]]);
+    expect(paths(whole, '{#if a}{@render props.children?.()}{/if}')).toEqual([['children', [step(0, 0)]]]);
+    expect(paths(whole, '{@render other.row()}{@render props.a.row()}{@render props["row"]()}')).toEqual([]);
+    expect(paths('const props = other;', '{@render props.row()}')).toEqual([]);
+    expect(paths(`${whole} const { children: kids } = $derived(props);`, '{@render kids()}')).toEqual([
+      ['children', []]
+    ]);
+    expect(paths(`${whole} const kids = $derived(props.children);`, '{@render kids()}')).toEqual([['children', []]]);
+  });
+
   it('keeps the first offset a prop renders at', () => {
     const src = `{#if a}${R}{:else}${R}{/if}`;
     expect([...parse(src).renderOffsets]).toEqual([['children', at(src, 0)]]);
