@@ -181,16 +181,26 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(is('/anything')).toBe(false);
   });
 
-  it('is a shell when any page whose path can match the route is one', () => {
-    const is = ssrDisabledRouteMatcher([facts('src/routes/docs/[slug]/+page.ts')], pages('docs/[slug]', 'docs/intro'));
-    expect(is('/docs/intro')).toBe(true);
+  it('reads a path with a page of its own from that page, not from a parameter that matches it too', () => {
+    const is = ssrDisabledRouteMatcher(
+      [facts('src/routes/docs/[slug]/+page.ts'), facts('src/routes/a[...b]/+page.ts')],
+      pages('docs/[slug]', '(site)/docs/intro', 'a[...b]', 'a')
+    );
+    expect(is('/docs/intro')).toBe(false);
     expect(is('/docs/other')).toBe(true);
+    expect(is('/a')).toBe(false);
+    expect(is('/a/b')).toBe(true);
     const reverse = ssrDisabledRouteMatcher(
       [facts('src/routes/docs/intro/+page.ts')],
       pages('docs/[slug]', 'docs/intro')
     );
     expect(reverse('/docs/intro')).toBe(true);
     expect(reverse('/docs/other')).toBe(false);
+  });
+
+  it('is a shell when any of several pages with a parameter that match the route is one', () => {
+    const is = ssrDisabledRouteMatcher([facts('src/routes/[...rest]/+page.ts')], pages('docs/[slug]', '[...rest]'));
+    expect(is('/docs/intro')).toBe(true);
   });
 });
 
