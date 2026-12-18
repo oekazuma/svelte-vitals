@@ -24,8 +24,10 @@ import {
   NAMING_ATTRS,
   IDREF_ATTRS,
   isSvgSrc,
+  TS_VALUE_NODES,
   unwrapTs,
-  walkEstree
+  walkEstree,
+  walkEvalScope
 } from '@svelte-vitals/core/internal';
 import { collectComponentBindings, collectImports, type ComponentCandidate, type ImportMap } from './imports.js';
 import type { UrlCond } from './url-cond.js';
@@ -102,27 +104,31 @@ const JSONLD_WORDS = /json-?ld|ld\+json|structured-?data/i;
  */
 function jsonLdBindings(ast: AST.Root): Set<string> {
   type Node = { type: string; [key: string]: unknown };
-  // What an initializer reads (identifiers, not a property name or key) and the text of its string parts.
+  // What an initializer reads (identifiers, not a name, key or binding of its own) and the text of its string parts.
   const scan = (init: unknown) => {
     const refs = new Set<string>();
     const strings: string[] = [];
-    const visit = (node: unknown, skip = false): void => {
-      if (Array.isArray(node)) return node.forEach((n) => visit(n));
-      if (!node || typeof node !== 'object') return;
-      const n = node as Node & { name?: string; value?: unknown; computed?: boolean };
-      if (n.type === 'Identifier' && !skip && n.name) refs.add(n.name);
+    const names = new Set<unknown>();
+    walkEstree(init as Node, (n) => {
       if (n.type === 'Literal' && typeof n.value === 'string') strings.push(n.value);
-      if (n.type === 'TemplateElement')
-        strings.push(String((n.value as { cooked?: string } | undefined)?.cooked ?? ''));
-      for (const [key, value] of Object.entries(n)) {
-        if (key === 'parent' || !value || typeof value !== 'object') continue;
-        const nonComputed =
-          !n.computed &&
-          ((n.type === 'MemberExpression' && key === 'property') || (n.type === 'Property' && key === 'key'));
-        visit(value, nonComputed);
-      }
-    };
-    visit(init);
+      if (n.type === 'TemplateElement') strings.push(String(n.value?.cooked ?? ''));
+      if (n.type === 'MetaProperty') names.add(n.meta).add(n.property);
+      if (n.type === 'LabeledStatement' || n.type === 'BreakStatement' || n.type === 'ContinueStatement')
+        names.add(n.label);
+      if (n.computed) return;
+      if (n.type === 'MemberExpression') names.add(n.property);
+      if (n.type === 'MethodDefinition' || n.type === 'PropertyDefinition' || n.type === 'Property') names.add(n.key);
+    });
+    walkEvalScope(
+      init as Node,
+      (n, shadowed) => {
+        if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return true;
+        if (n.type === 'Identifier' && !names.has(n) && !shadowed.has(n.name)) refs.add(n.name);
+        return false;
+      },
+      new Set(),
+      new Set()
+    );
     return {
       refs,
       opens: producedByJsonLdCall(init) || strings.some((t) => /\btype\s*=\s*["']?application\/ld\+json/i.test(t))
