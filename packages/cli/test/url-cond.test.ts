@@ -73,17 +73,9 @@ describe('urlHolds', () => {
     for (const route of ['/a[[b]]', '/a[b]', '/[b].html', '/[a]-[b]'])
       expect(urlHolds({ tpl: [null] }, route), route).toBeUndefined();
     expect(urlHolds({ tpl: [null] }, '/[b=word]')).toBe(true);
-    // The literal text in front of the open parameter still decides it.
-    for (const route of ['/a[...b]', '/a[...b]/c', '/a/[...b]', '/a/[[b]]']) {
-      expect(urlHolds({ tpl: ['x', null] }, route), route).toBe(false);
-      expect(urlHolds({ tpl: ['a', null] }, route), route).toBeUndefined();
-    }
-    expect(urlHolds({ tpl: ['ab', null] }, '/a[...b]')).toBeUndefined();
-    expect(urlHolds({ tpl: ['x', null] }, '/[...b]')).toBeUndefined();
-    expect(urlHolds({ tpl: ['a', null] }, '/a/b[...c]')).toBeUndefined();
-    // What the expression holds can contain a `/`, as the value of a rest parameter does.
+    // The value of an expression can hold a `/`, and the path is percent-encoded where a directory name is not.
     expect(urlHolds({ tpl: [null, 'c', null] }, '/a/b/[...rest]')).toBeUndefined();
-    expect(urlHolds({ tpl: ['x', null, 'c'] }, '/a/b/[...rest]')).toBe(false);
+    expect(urlHolds({ tpl: ['caf%C3%A9', null] }, '/café[...rest]/fixed')).toBeUndefined();
   });
 
   it('decides a template by its literal segments', () => {

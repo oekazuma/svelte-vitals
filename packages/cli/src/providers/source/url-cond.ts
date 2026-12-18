@@ -56,18 +56,16 @@ export function urlHolds(cond: UrlCond | undefined, route: string, routeId = rou
   }
   if ('tpl' in cond) {
     const segments = route.split('/').slice(1);
-    // `[[x]]` may match no segment, and a rest parameter, even in `a[...b]`, more than one: only what
-    // stands in front of it lines up with the path, up to an expression, whose value may hold a `/` too.
-    const open = segments.findIndex((s) => /^\[\[|\[\.\.\./.test(s));
-    if (open === -1 && segments.length !== cond.tpl.length) return false;
-    let unknown = open !== -1;
+    // `[[x]]` may match no segment, and a rest parameter, even in `a[...b]`, more than one.
+    if (segments.some((s) => /^\[\[|\[\.\.\./.test(s))) return undefined;
+    if (segments.length !== cond.tpl.length) return false;
+    let unknown = false;
     for (const [i, t] of cond.tpl.entries()) {
       const segment = segments[i]!;
-      if (open !== -1 && t === null) return undefined;
-      if (i === open) return t!.startsWith(segment.slice(0, segment.indexOf('['))) ? undefined : false;
-      if (t !== null && !DYNAMIC.test(segment) && t !== segment) return false;
+      const param = DYNAMIC.test(segment);
+      if (t !== null && !param && t !== segment) return false;
       // A segment built from an expression is taken to be the route's parameter in its place, when that is all there is.
-      if (t === null ? !/^\[[^[\]]+\]$/.test(segment) : DYNAMIC.test(segment)) unknown = true;
+      if (t === null ? !/^\[[^[\]]+\]$/.test(segment) : param) unknown = true;
     }
     return unknown ? undefined : true;
   }
