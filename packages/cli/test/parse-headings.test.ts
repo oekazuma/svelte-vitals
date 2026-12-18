@@ -341,6 +341,12 @@ describe('where children render', () => {
     expect(paths(`${whole} const kids = $derived(props.children);`, '{@render kids()}')).toEqual([['children', []]]);
   });
 
+  it('tells a snippet handed to a component from the prop of the same name rendered outside it', () => {
+    const src = '<Card>{#snippet children()}<h3>a</h3>{/snippet}</Card><h1>b</h1>{@render children()}';
+    expect(parse(src).headings.map((h) => h.level)).toEqual([3, 1]);
+    expect([...parse(src).renderPaths]).toEqual([['children', []]]);
+  });
+
   it('keeps the first offset a prop renders at', () => {
     const src = `{#if a}${R}{:else}${R}{/if}`;
     expect([...parse(src).renderOffsets]).toEqual([['children', at(src, 0)]]);

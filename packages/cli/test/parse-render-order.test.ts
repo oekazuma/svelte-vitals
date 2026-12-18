@@ -36,6 +36,21 @@ describe('parse: where images sit in render order', () => {
   const lines = (markup: string) => parse(markup).images.map((i) => i.line);
   const before = (markup: string) => parse(markup).imagesBeforeChildren;
 
+  it('tells a snippet handed to a component from the prop or snippet of the same name rendered outside it', () => {
+    const card = '<Card>{#snippet children()}<img src="a" />{/snippet}</Card>\n<img src="b" />\n';
+    expect(lines(`${card}{@render children()}`)).toEqual([1, 2]);
+    expect(before(`${card}{@render children()}`)).toBe(2);
+    expect(lines(`${card}{#snippet children()}<img src="c" />{/snippet}{@render children()}`)).toEqual([1, 2, 3]);
+    const arms =
+      '{#if a}{#snippet s()}<img src="a" />{/snippet}\n{:else}\n{#snippet s()}<img src="b" />{/snippet}<i>i</i>';
+    expect(lines(`${arms}<img src="c" />\n{@render s()}{/if}`)).toEqual([1, 3, 3]);
+    expect(lines(`<Card>{#snippet s()}<img src="a" />{/snippet}\n<img src="b" />{@render s()}</Card>`)).toEqual([2, 1]);
+  });
+
+  it('does not take a snippet of the file named children for the children', () => {
+    expect(before('{#snippet children()}<p>p</p>{/snippet}<img src="a" />{@render children()}')).toBeUndefined();
+  });
+
   it('places a rendered snippet’s images at its render, once', () => {
     expect(parse('{#snippet s()}<img src="a" />{/snippet}{@render s()}').images).toHaveLength(1);
     expect(parse('{#snippet s()}<img src="a" />{/snippet}').images).toHaveLength(1);
@@ -43,12 +58,6 @@ describe('parse: where images sit in render order', () => {
       parse('{#snippet a()}{@render b()}{/snippet}{#snippet b()}{@render a()}<img src="a" />{/snippet}').images
     ).toHaveLength(1);
     expect(lines('{@render s()}\n<img src="b" />\n{#snippet s()}\n<img src="a" />\n{/snippet}')).toStrictEqual([4, 2]);
-  });
-
-  it('keeps a second definition of a rendered name where it is defined', () => {
-    expect(
-      lines('{#snippet a()}<img src="1" />{/snippet}\n{#snippet a()}<img src="2" />{/snippet}\n{@render a()}')
-    ).toStrictEqual([2, 1]);
   });
 
   it('records the images before the one place the children render', () => {

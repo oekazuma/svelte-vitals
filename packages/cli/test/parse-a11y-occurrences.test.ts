@@ -274,6 +274,12 @@ describe('a11y slots and children', () => {
     expect(a11y('<script>let children = $props();</script>{@render a.b()}')).not.toHaveProperty('slotPaths');
   });
 
+  it('does not take a snippet of the file named children for the children', () => {
+    const own = '{#snippet children()}<p>p</p>{/snippet}';
+    expect(a11y(`${own}{@render children()}`)).not.toHaveProperty('slotPaths');
+    expect(a11y(`<Card>${own}</Card>{@render children()}`).slotPaths).toEqual([[]]);
+  });
+
   it('reads the children of a whole $props() binding', () => {
     const whole = (markup: string) => a11y(`<script>let props = $props();</script>${markup}`);
     expect(whole('{@render props.children()}').slotPaths).toEqual([[]]);
