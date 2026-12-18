@@ -47,7 +47,7 @@ function hideCursor(stream: NodeJS.WriteStream): void {
 
 export function createFrameWriter(stream: NodeJS.WriteStream): FrameWriter {
   let rows = 0;
-  let last = '';
+  let last: string | undefined;
   let lastColumns = 0;
   let lastLimit = 0;
   const write = (out: string): void => {
@@ -60,7 +60,7 @@ export function createFrameWriter(stream: NodeJS.WriteStream): FrameWriter {
   const erase = (): string => (rows === 0 ? '' : `\x1b[2K${'\x1b[1A\x1b[2K'.repeat(rows)}\x1b[G`);
   const reset = (): void => {
     rows = 0;
-    last = '';
+    last = undefined;
     showCursor();
   };
   return Object.assign(
