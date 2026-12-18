@@ -1694,7 +1694,6 @@ function collectHeadings(
   const reached = new Set<AST.SnippetBlock>();
   let dynamic = false;
   let groups = 0;
-  let holeIds = 0;
   // `{#if}` groups with an `{:else}`: how many arms, for marking those where every arm renders a heading.
   const fullArms = new Map<number, number>();
   // Each block with an `{:else}`: where it sits, and the conditions of each of its arms.
@@ -1740,7 +1739,7 @@ function collectHeadings(
     let named = holes.get(node);
     if (!named) holes.set(node, (named = new Map()));
     let id = named.get(name);
-    if (id === undefined) named.set(name, (id = holeIds++));
+    if (id === undefined) named.set(name, (id = groups++));
     return { group: id, branch: HOLE };
   };
   const shared = new Map<WalkNode, BranchStep>();

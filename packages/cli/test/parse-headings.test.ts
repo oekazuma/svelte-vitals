@@ -146,8 +146,9 @@ describe('group counting', () => {
     expect(pf.headings.map((h) => h.path)).toEqual([[{ group: 0, branch: 0, repeat: true }], [step(1, 0)], undefined]);
   });
 
-  it('numbers the places a component hands its content to from zero, one per component', () => {
+  it('numbers the places a component hands its content to among the groups, one per component', () => {
     const pf = parse('<A><h1>x</h1></A><B><h2>y</h2></B>');
+    expect(pf.headingGroups).toBe(2);
     expect(pf.headings.map((h) => h.path)).toEqual([[step(0, HOLE)], [step(1, HOLE)]]);
   });
 
@@ -223,7 +224,7 @@ describe('which {#if} blocks exclude one another', () => {
 
   it('does not read blocks across a component', () => {
     const [, inside] = paths('{#if a}<h1>A</h1>{/if}<C>{#if !a}<h2>B</h2>{/if}</C>');
-    expect(inside).toContainEqual(step(1, 0));
+    expect(inside).toContainEqual(step(2, 0));
     expect(inside).not.toContainEqual(step(0, 1));
   });
 
@@ -432,14 +433,7 @@ describe('places that cannot render together', () => {
 
   it('reads a place in a component hole, whatever the block of the component', () => {
     expect(paths('{#if open}<C><h1>A</h1></C>{/if}{#if other}{#if !open}<h2>B</h2>{/if}{/if}')).toEqual([
-      [step(3, 0), step(0, 0), step(0, HOLE)],
-      [step(3, 1), step(1, 0), step(2, 0)]
-    ]);
-    // The hole is numbered 0, as is the first block, which has two arms here.
-    expect(
-      paths('{#if z}x{:else}y{/if}{#if open}<C><h1>A</h1></C>{/if}{#if other}{#if !open}<h2>B</h2>{/if}{/if}')
-    ).toEqual([
-      [step(4, 0), step(1, 0), step(0, HOLE)],
+      [step(4, 0), step(0, 0), step(1, HOLE)],
       [step(4, 1), step(2, 0), step(3, 0)]
     ]);
   });
@@ -501,8 +495,8 @@ describe('places that cannot render together', () => {
   it('reads a place under a component content snippet with parameters under no test', () => {
     const tail = '{#if other}{#if !open}<h2>B</h2>{/if}{/if}';
     const pf = (inner: string) => paths(`{#if open}<C>${inner}</C>{/if}${tail}`)[0];
-    expect(pf('{#snippet row(x)}<h1>A</h1>{/snippet}')).toEqual([step(0, 0), step(0, HOLE)]);
-    expect(pf('{#snippet row()}<h1>A</h1>{/snippet}')).toEqual([step(3, 0), step(0, 0), step(0, HOLE)]);
+    expect(pf('{#snippet row(x)}<h1>A</h1>{/snippet}')).toEqual([step(0, 0), step(1, HOLE)]);
+    expect(pf('{#snippet row()}<h1>A</h1>{/snippet}')).toEqual([step(4, 0), step(0, 0), step(1, HOLE)]);
   });
 
   describe('a component and a snippet render', () => {
@@ -578,6 +572,15 @@ describe('a place beside an {:else} block that its tests decide', () => {
     ]);
   });
 
+  it("puts a heading in a component's content in the arm its tests leave", () => {
+    const src = '{#if !rule}<h2>A</h2>{:else}<h3>B</h3>{/if}<C>{#if rule}<h4>C</h4>{/if}</C>';
+    expect(paths(src)[2]).toEqual([step(0, 1, always), step(1, HOLE), step(2, 0)]);
+  });
+
+  it("does not count a heading in a component's content as an arm of a block", () => {
+    expect(paths('{#if x}<h2>A</h2>{:else}<p>B</p>{/if}<C><h3>C</h3></C>')).toEqual([[step(0, 0)], [step(1, HOLE)]]);
+  });
+
   it('leaves a heading whose tests mention nothing the block tests', () => {
     const src = '{#if x && !x}<h2>A</h2>{:else}<h3>B</h3>{/if}{#if y}<h4>C</h4>{/if}';
     expect(paths(src)[2]).toEqual([step(1, 0)]);
@@ -596,7 +599,7 @@ describe('a place beside an {:else} block that its tests decide', () => {
 
   it('leaves a heading in a component beside an {:else} block that holds no component', () => {
     const src = '{#if a}{#if open}<h2>x</h2>{:else}<h3>y</h3>{/if}{/if}<C>{#if open}<h1>z</h1>{/if}</C>';
-    expect(paths(src)[2]).toEqual([step(0, HOLE), step(2, 0)]);
+    expect(paths(src)[2]).toEqual([step(2, HOLE), step(3, 0)]);
   });
 
   it('adds no arm for tests that already sit in different arms of one block', () => {

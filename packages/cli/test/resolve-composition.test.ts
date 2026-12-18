@@ -235,8 +235,8 @@ describe('resolveFileTags — headings of followed components', () => {
 
     expect(r.ownHeadings.map((h) => h.path)).toEqual([
       [
-        { group: 0, branch: 0, always: true },
-        { group: 1, branch: 0 }
+        { group: 1, branch: 0, always: true },
+        { group: 2, branch: 0 }
       ]
     ]);
   });
@@ -246,7 +246,7 @@ describe('resolveFileTags — headings of followed components', () => {
       [PAGE]: `<script>import Dialog from 'some-ui';</script><Dialog><h1>a</h1></Dialog><Dialog><h2>b</h2></Dialog>`
     });
 
-    expect(r.ownHeadings.map((h) => h.path)).toEqual([[{ group: 0, branch: 0 }], [{ group: 1, branch: 0 }]]);
+    expect(r.ownHeadings.map((h) => h.path)).toEqual([[{ group: 2, branch: 0 }], [{ group: 3, branch: 0 }]]);
   });
 
   it('reads content passed to a component as the snippet prop it supplies when a gate tests it', async () => {
