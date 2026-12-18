@@ -293,6 +293,14 @@ describe('parse: where the children render under a request-path test', () => {
     expect(slots('{#if x}{@render children()}{/if}')).toStrictEqual([{ and: [{ u: true }] }]);
   });
 
+  it('follows the children by the name the script gives them', () => {
+    const markup = `{#if ${A}}{@render kids()}{:else}<main>{@render kids()}</main>{/if}`;
+    expect(slots(markup, `${PAGE} ${MENTION} let { children: kids } = $props();`)).toStrictEqual([
+      { and: [eq('/a')] },
+      { and: [{ not: eq('/a') }] }
+    ]);
+  });
+
   it('counts an unnamed <slot /> as the children, and a named one not', () => {
     expect(slots(`{#if ${A}}<slot />{/if}`)).toStrictEqual([{ and: [eq('/a')] }]);
     expect(slots(`{#if ${A}}<slot foo="b" />{/if}`)).toStrictEqual([{ and: [eq('/a')] }]);
