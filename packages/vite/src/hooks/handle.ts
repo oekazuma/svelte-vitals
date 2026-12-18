@@ -122,7 +122,7 @@ async function analyzeAndIngest(
     // Same debug-only channel as this function's own catch below — a failed rule is dropped
     // silently otherwise, since this hot per-request path has no other diagnostics surface.
     if (failedRules.length > 0 && globalThis.process?.env?.SVELTE_VITALS_DEBUG) {
-      for (const f of failedRules) warn(formatFailedRuleWarning(f));
+      for (const f of failedRules) warn(`svelte-vitals: ${formatFailedRuleWarning(f)}`);
     }
 
     // Skip a repeat POST (and the SSE churn it would cause) when a route re-renders

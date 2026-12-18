@@ -26,8 +26,7 @@ export async function resolveMinifyDisabled(
 ): Promise<Project['viteMinifyDisabled']> {
   if (minify !== false) return undefined;
   if (!configFile) return {}; // inline programmatic config — no file to point at
-  const rel = relative(root, configFile).split('\\').join('/');
-  const file = rel === '' ? configFile.split('\\').join('/') : rel;
+  const file = relative(root, configFile).split('\\').join('/');
   let line: number | undefined;
   let suppressions: SuppressionDirective[] | undefined;
   try {

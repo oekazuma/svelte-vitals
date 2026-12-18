@@ -35,8 +35,8 @@ function fence(md: string) {
   return /These map that way today:\n\n```\n([\s\S]*?)\n```/.exec(md)![1]!;
 }
 
-function examples(md: string) {
-  return /revisited;\n([\s\S]*?) are\nalready in that state\./.exec(md)![1]!;
+function gaps(md: string) {
+  return /than this table will be revisited([\s\S]*?)\n\n/.exec(md)![1]!;
 }
 
 beforeEach(() => {
@@ -55,11 +55,19 @@ describe('the markuplint name-match lists', () => {
     );
   });
   it('joins two unmapped names with "and"', () => {
-    expect(examples(withRules(CANDIDATES.slice(0, 13)))).toBe('`no-empty-palpable-content` and `no-orphaned-end-tag`');
+    expect(gaps(withRules(CANDIDATES.slice(0, 13)))).toBe(
+      ';\n`no-empty-palpable-content` and `no-orphaned-end-tag` are\nalready in that state.'
+    );
   });
   it('joins several unmapped names with commas and a final "and"', () => {
-    expect(examples(withRules(CANDIDATES.slice(0, 12)))).toBe(
-      '`ineffective-attr`, `no-empty-palpable-content` and `no-orphaned-end-tag`'
+    expect(gaps(withRules(CANDIDATES.slice(0, 12)))).toBe(
+      ';\n`ineffective-attr`, `no-empty-palpable-content` and `no-orphaned-end-tag` are\nalready in that state.'
     );
+  });
+  it('names a single unmapped rule in the singular', () => {
+    expect(gaps(withRules(CANDIDATES.slice(0, 14)))).toBe(';\n`no-orphaned-end-tag` is\nalready in that state.');
+  });
+  it('ends the sentence early when every name maps', () => {
+    expect(gaps(withRules(CANDIDATES))).toBe('.');
   });
 });

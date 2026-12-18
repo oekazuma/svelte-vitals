@@ -39,6 +39,18 @@ describe('createFrameWriter', () => {
     expect(writes).toEqual([`${wave}\n`, `${erase(3)}${wave}\n`, erase(2), `${wave}\n`]);
   });
 
+  it.each(['clear', 'done'] as const)('draws any first frame after %s(), an empty one too', (end) => {
+    const { writes, stream } = fakeStream();
+    const render = createFrameWriter(stream);
+
+    render('a');
+    render[end]();
+    writes.length = 0;
+    render('');
+
+    expect(writes).toEqual(['\n']);
+  });
+
   it('ignores ANSI sequences when measuring a line', () => {
     const { writes, stream } = fakeStream({ columns: 10 });
     const render = createFrameWriter(stream);
