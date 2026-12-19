@@ -821,16 +821,7 @@ function propGate(
     if (test.argument.operator === '!') return propGate(test.argument.argument, props, reassigned, depth, partial);
   const propOf = (n: AST.IfBlock['test'] | { type: 'Super' }): string | undefined => {
     if (n.type === 'Identifier') return reassigned.has(n.name) ? undefined : props.get(n.name);
-    // `props.title` on `let props = $props()`.
-    const whole = props.get(WHOLE_PROPS);
-    return n.type === 'MemberExpression' &&
-      !n.computed &&
-      n.object.type === 'Identifier' &&
-      n.object.name === whole &&
-      !reassigned.has(whole) &&
-      n.property.type === 'Identifier'
-      ? n.property.name
-      : undefined;
+    return wholeMember(n, props);
   };
   // `{#if embedded}` on `const embedded = $derived(variant === 'embedded')`.
   const derived = test.type === 'Identifier' ? derivedTests.get(props)?.get(test.name) : undefined;
@@ -1039,10 +1030,6 @@ export function ruledOutArms(
 }
 
 /**
- * Local name → prop name for `let { a, b: local = x } = $props()` and legacy `export let a`.
- * Nested patterns and computed keys are skipped: such a local simply stays unbound (dynamic).
- */
-/**
  * Per props map, the other `const x = $derived(…)` initializers (`$derived(variant === 'embedded')`):
  * `{#if x}` is decided like an `{#if}` on that expression.
  */
@@ -1051,31 +1038,86 @@ const derivedTests = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string
 /** The key `collectProps` stores an undestructured `$props()` binding's name under: never an identifier. */
 const WHOLE_PROPS = '...';
 
-function collectProps(ast: AST.Root): Map<string, string> {
-  const props = new Map<string, string>();
+type Expr = AST.IfBlock['test'];
+
+/** The argument of a call to the rune `name`, `null` for a call without one, undefined for anything else. */
+function runeArgument(init: Expr | null | undefined, name: string): Expr | null | undefined {
+  const call = init ? (unwrapTs(init as never) as Expr) : undefined;
+  if (call?.type !== 'CallExpression' || call.callee.type !== 'Identifier' || call.callee.name !== name)
+    return undefined;
+  return call.arguments[0] ? (unwrapTs(call.arguments[0] as never) as Expr) : null;
+}
+
+interface PropBinding {
+  key: string;
+  /** Absent when the value is taken apart further. */
+  local?: string;
+  fallback?: Expr;
+}
+
+interface PropBindings {
+  bindings: PropBinding[];
+  /** The name of a binding that holds the whole object. */
+  whole?: string;
+}
+
+/** The props the instance script takes from `$props()`. A whole object under a name in `untrusted` may hold something else. */
+function propBindings(ast: AST.Root, untrusted: ReadonlySet<string> = new Set()): PropBindings {
+  const bindings: PropBinding[] = [];
+  let whole: string | undefined;
   for (const stmt of ast.instance?.content.body ?? []) {
-    const exported = stmt.type === 'ExportNamedDeclaration';
-    const decl = exported ? stmt.declaration : stmt;
-    if (decl?.type !== 'VariableDeclaration') continue;
-    for (const d of decl.declarations) {
-      if (exported && decl.kind !== 'const' && d.id.type === 'Identifier') props.set(d.id.name, d.id.name);
-      const init = d.init;
-      const isProps =
-        init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$props';
-      if (isProps && d.id.type === 'Identifier') props.set(WHOLE_PROPS, d.id.name);
-      if (!isProps || d.id.type !== 'ObjectPattern') continue;
-      for (const p of d.id.properties) {
+    if (stmt.type !== 'VariableDeclaration') continue;
+    for (const { id, init } of stmt.declarations) {
+      const own = runeArgument(init, '$props') !== undefined;
+      if (own && id.type === 'Identifier' && !untrusted.has(id.name)) whole = id.name;
+      if (id.type !== 'ObjectPattern') continue;
+      const from = own ? undefined : (runeArgument(init, '$derived') ?? (init && unwrapTs(init as never)));
+      if (!own && !(from?.type === 'Identifier' && from.name === whole)) continue;
+      for (const p of id.properties) {
         if (p.type !== 'Property' || p.computed) continue;
         const key =
           p.key.type === 'Identifier' ? p.key.name : p.key.type === 'Literal' ? String(p.key.value) : undefined;
-        const local = p.value.type === 'AssignmentPattern' ? p.value.left : p.value;
-        if (key !== undefined && local.type === 'Identifier') props.set(local.name, key);
+        const { left, right } = p.value.type === 'AssignmentPattern' ? p.value : { left: p.value, right: undefined };
+        // A default given to a part of the whole object is not what `props.a` reads.
+        if (key === undefined || (right && !own)) continue;
+        bindings.push({
+          key,
+          ...(left.type === 'Identifier' ? { local: left.name } : {}),
+          ...(right ? { fallback: right } : {})
+        });
       }
     }
   }
+  return { bindings, ...(whole === undefined ? {} : { whole }) };
+}
+
+/** The `a` of `props.a`, where `props` holds the whole `$props()` object. */
+function wholeMember(n: Expr | { type: 'Super' }, props: ReadonlyMap<string, string>): string | undefined {
+  return n.type === 'MemberExpression' &&
+    !n.computed &&
+    n.object.type === 'Identifier' &&
+    n.object.name === props.get(WHOLE_PROPS) &&
+    n.property.type === 'Identifier'
+    ? n.property.name
+    : undefined;
+}
+
+/**
+ * Local name → prop name for `let { a, b: local = x } = $props()` and legacy `export let a`.
+ * Nested patterns and computed keys are skipped: such a local simply stays unbound (dynamic).
+ */
+function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string, string> {
+  const props = new Map<string, string>();
+  for (const stmt of ast.instance?.content.body ?? []) {
+    if (stmt.type !== 'ExportNamedDeclaration' || stmt.declaration?.type !== 'VariableDeclaration') continue;
+    if (stmt.declaration.kind === 'const') continue;
+    for (const { id } of stmt.declaration.declarations) if (id.type === 'Identifier') props.set(id.name, id.name);
+  }
+  const { bindings, whole } = propBindings(ast, untrusted);
+  if (whole !== undefined) props.set(WHOLE_PROPS, whole);
+  for (const { local, key } of bindings) if (local !== undefined) props.set(local, key);
   // `const t = $derived(title?.trim() ?? '')` reads as `title`: it is truthy exactly when the prop
   // holds a non-blank string.
-  type Expr = AST.IfBlock['test'];
   const tests = new Map<string, Expr>();
   const unwrap = (n: Expr | undefined): Expr | undefined => {
     if (!n) return undefined;
@@ -1095,7 +1137,9 @@ function collectProps(ast: AST.Root): Map<string, string> {
       if (d.id.type !== 'Identifier' || init?.type !== 'CallExpression' || init.arguments.length !== 1) continue;
       if (init.callee.type !== 'Identifier' || init.callee.name !== '$derived') continue;
       const inner = unwrap(init.arguments[0] as Expr);
-      const prop = inner?.type === 'Identifier' ? props.get(inner.name) : undefined;
+      const own = inner?.type === 'Identifier' ? inner.name : undefined;
+      const prop =
+        own === undefined ? inner && wholeMember(inner, props) : untrusted.has(own) ? undefined : props.get(own);
       if (prop !== undefined) props.set(d.id.name, prop);
       else if (inner) tests.set(d.id.name, inner);
     }
@@ -1106,20 +1150,8 @@ function collectProps(ast: AST.Root): Map<string, string> {
 
 function heldProps(ast: AST.Root, reassigned: ReadonlySet<string>): Map<string, string> {
   const held = new Map<string, string>();
-  for (const stmt of ast.instance?.content.body ?? []) {
-    if (stmt.type !== 'VariableDeclaration') continue;
-    for (const d of stmt.declarations) {
-      const init = d.init;
-      const isProps =
-        init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$props';
-      if (!isProps || d.id.type !== 'ObjectPattern') continue;
-      for (const p of d.id.properties) {
-        if (p.type !== 'Property' || p.computed || p.key.type !== 'Identifier') continue;
-        const local = p.value.type === 'AssignmentPattern' ? p.value.left : p.value;
-        if (local.type === 'Identifier' && !reassigned.has(local.name)) held.set(local.name, p.key.name);
-      }
-    }
-  }
+  for (const { local, key } of propBindings(ast, reassigned).bindings)
+    if (local !== undefined && !reassigned.has(local)) held.set(local, key);
   return held;
 }
 
@@ -1185,24 +1217,13 @@ function arrayLength(node: { type: string; elements?: unknown[] }): { length: nu
 
 function collectPropDefaults(ast: AST.Root): Map<string, DefaultValue> {
   const defaults = new Map<string, DefaultValue>();
+  for (const { key, fallback } of propBindings(ast).bindings)
+    if (fallback) defaults.set(key, arrayLength(fallback) ?? literalValue(fallback));
   for (const stmt of ast.instance?.content.body ?? []) {
-    const exported = stmt.type === 'ExportNamedDeclaration';
-    const decl = exported ? stmt.declaration : stmt;
-    if (decl?.type !== 'VariableDeclaration') continue;
-    for (const d of decl.declarations) {
-      if (exported && decl.kind !== 'const' && d.id.type === 'Identifier' && d.init)
-        defaults.set(d.id.name, literalValue(d.init));
-      const init = d.init;
-      if (init?.type !== 'CallExpression' || init.callee.type !== 'Identifier' || init.callee.name !== '$props')
-        continue;
-      if (d.id.type !== 'ObjectPattern') continue;
-      for (const p of d.id.properties) {
-        if (p.type !== 'Property' || p.computed || p.value.type !== 'AssignmentPattern') continue;
-        const key =
-          p.key.type === 'Identifier' ? p.key.name : p.key.type === 'Literal' ? String(p.key.value) : undefined;
-        if (key !== undefined) defaults.set(key, arrayLength(p.value.right) ?? literalValue(p.value.right));
-      }
-    }
+    if (stmt.type !== 'ExportNamedDeclaration' || stmt.declaration?.type !== 'VariableDeclaration') continue;
+    if (stmt.declaration.kind === 'const') continue;
+    for (const { id, init } of stmt.declaration.declarations)
+      if (id.type === 'Identifier' && init) defaults.set(id.name, literalValue(init));
   }
   return defaults;
 }
@@ -1496,7 +1517,6 @@ function childrenUrlConds(ast: AST.Root, source: string, props: ReadonlyMap<stri
   // Each `{#if}` whose first test reads the request: decided per route like a flag (`urlGates`).
   const blocks = new Map<number, UrlCond>();
   if (!source.includes('pathname') && !source.includes('route.id')) return { sites: out, blocks };
-  type Expr = AST.IfBlock['test'];
   const derived = new Map<string, Expr>();
   // `const PUBLIC = ['/login', '/setup']` or `new Set([…])`, never changed: a list a test may search.
   const constant = collectComponentConstantLists(ast, { sets: true });
@@ -1842,8 +1862,8 @@ function collectHeadings(
       return;
     }
     if (node.type === 'RenderTag') {
-      const name = renderCallee(node);
-      const snippet = local(name);
+      const snippet = local(renderCallee(node));
+      const name = renderedProp(node, props);
       if (snippet && !open.includes(snippet)) {
         reached.add(snippet);
         walk(
@@ -1854,10 +1874,10 @@ function collectHeadings(
           snippet.parameters.length > 0 ? null : when
         );
       } else if (!snippet && name !== undefined) {
-        if ((props.get(name) ?? name) === 'children') site(path, at?.[0] ?? node.start, node.start);
-        meet(renderPaths, props.get(name) ?? name, path);
-        note(renderWhen, props.get(name) ?? name, when);
-        first(renderOffsets, props.get(name) ?? name, at?.[0] ?? node.start);
+        if (name === 'children') site(path, at?.[0] ?? node.start, node.start);
+        meet(renderPaths, name, path);
+        note(renderWhen, name, when);
+        first(renderOffsets, name, at?.[0] ?? node.start);
       }
       return;
     }
@@ -2038,7 +2058,6 @@ function condOf(
   opaque: { next: number },
   name: (reference: string) => string = (reference) => reference
 ): Cond {
-  type Expr = AST.IfBlock['test'];
   const reference = (n: Expr): boolean =>
     n.type === 'Identifier' || (n.type === 'MemberExpression' && !n.computed && reference(n.object as Expr));
   const text = (n: Expr) => {
@@ -2166,7 +2185,6 @@ function contradictingArms(places: Placed[]): Placed[][][] {
  * set renders.
  */
 function exclusiveIfs(fragment: AST.Fragment, source: string, eligible: (b: AST.IfBlock) => boolean): AST.IfBlock[][] {
-  type Expr = AST.IfBlock['test'];
   const reference = (n: Expr): boolean =>
     n.type === 'Identifier' || (n.type === 'MemberExpression' && !n.computed && reference(n.object as Expr));
   const text = (n: Expr) => {
@@ -2494,7 +2512,8 @@ function collectA11y(
         for (const attr of node.attributes) {
           const value = attr.type === 'Attribute' && !Array.isArray(attr.value) ? attr.value : undefined;
           const e = value && value !== true ? value.expression : undefined;
-          if (e?.type === 'Identifier' && (props.get(e.name) ?? e.name) === 'children') childrenPassed = true;
+          const prop = e?.type === 'Identifier' ? (props.get(e.name) ?? e.name) : e && wholeMember(e, props);
+          if (prop === 'children') childrenPassed = true;
         }
         emit(ctx, {
           kind: 'component',
@@ -2637,8 +2656,15 @@ function renderCallee(node: AST.RenderTag): string | undefined {
 /** Whether a node renders the file's `children`, under the local name the script gives them, or an unnamed `<slot />`. */
 function rendersChildren(node: WalkNode, props: ReadonlyMap<string, string>): node is AST.RenderTag | AST.SlotElement {
   if (node.type === 'SlotElement') return !node.attributes.some((a) => a.type === 'Attribute' && a.name === 'name');
-  const name = node.type === 'RenderTag' ? renderCallee(node) : undefined;
-  return name !== undefined && (props.get(name) ?? name) === 'children';
+  return node.type === 'RenderTag' && renderedProp(node, props) === 'children';
+}
+
+/** The prop a `{@render}` calls: `children` of `{@render kids()}` on `let { children: kids } = $props()`, and of `{@render props.children()}`. */
+function renderedProp(node: AST.RenderTag, props: ReadonlyMap<string, string>): string | undefined {
+  const name = renderCallee(node);
+  if (name !== undefined) return props.get(name) ?? name;
+  const call = node.expression.type === 'ChainExpression' ? node.expression.expression : node.expression;
+  return wholeMember(call.callee as Expr, props);
 }
 
 /** One place a layout renders `children`: its branch path and its offset in document order. */
@@ -2729,14 +2755,16 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   const ast = parseSvelte(source, filename);
   const heads: AST.SvelteHead[] = [];
   collectSvelteHeads(ast.fragment, heads);
-  const props = collectProps(ast);
+  const bound = templateBindings(ast.fragment);
+  const reassigned = reassignedLocals(ast);
+  const ungated = new Set([...reassigned, ...bound]);
+  const props = collectProps(ast, reassigned);
+  // `{#each tabs as props}` may hide the whole object where the template reads a member of it.
+  if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const urls = childrenUrlConds(ast, source, props);
   const imports = collectImports(ast);
-  const bound = templateBindings(ast.fragment);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
-  const reassigned = reassignedLocals(ast);
   const mounts = mountFlags(ast, bound, imports);
-  const ungated = new Set([...reassigned, ...bound]);
   const headingAcc = collectHeadings(
     ast.fragment,
     source,

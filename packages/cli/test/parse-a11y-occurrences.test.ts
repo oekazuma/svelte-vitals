@@ -274,6 +274,18 @@ describe('a11y slots and children', () => {
     expect(a11y('<script>let children = $props();</script>{@render a.b()}')).not.toHaveProperty('slotPaths');
   });
 
+  it('reads the children of a whole $props() binding', () => {
+    const whole = (markup: string) => a11y(`<script>let props = $props();</script>${markup}`);
+    expect(whole('{@render props.children()}').slotPaths).toEqual([[]]);
+    expect(whole('{@render props.children?.()}').slotPaths).toEqual([[]]);
+    expect(whole('{@render props.row()}')).not.toHaveProperty('slotPaths');
+    expect(whole('<A content={props.children} />').childrenPassed).toBe(true);
+    expect(whole('<A content={props.row} />')).not.toHaveProperty('childrenPassed');
+    const panel = '{#snippet panel(props)}<aside>{@render props.children()}</aside>{/snippet}';
+    expect(whole(`${panel}{@render panel(x)}`)).not.toHaveProperty('slotPaths');
+    expect(whole('{#each tabs as props}{@render props.children()}{/each}')).not.toHaveProperty('slotPaths');
+  });
+
   it('notes that children are handed to a component only for a prop that holds them', () => {
     expect(a11y('<A content={children} />').childrenPassed).toBe(true);
     expect(a11y('<script>let { children: kids } = $props();</script><A content={kids} />').childrenPassed).toBe(true);

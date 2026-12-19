@@ -216,6 +216,54 @@ describe('parse: which declarations are props', () => {
     expect(gates('let props = $props();', '{#if props.title}<h1>x</h1>{/if}')).toBe(1);
   });
 
+  it('reads $props() through a type assertion and a whole binding taken apart later', () => {
+    const typed = (script: string) =>
+      parseFile(`<script lang="ts">${script}</script>{#if title}<h1>x</h1>{/if}`, 'x.svelte').headingGates.size;
+    expect(typed('let { title } = $props() as Props;')).toBe(1);
+    expect(typed('let { title } = $props() satisfies Props;')).toBe(1);
+    expect(typed('let props = $props() as Props; const { title } = props;')).toBe(1);
+    expect(typed('let props = $props(); const { title } = props as Props;')).toBe(1);
+    expect(gates('let props = $props(); const { title } = $derived(props);')).toBe(1);
+    expect(gates('let props = $props(); const title = $derived(props.title);')).toBe(1);
+    expect(gates('let props = $props(); const { title } = other;')).toBe(0);
+    expect(gates('let props = $props(); const { title } = $derived(other);')).toBe(0);
+    expect(gates('let props = $props(); const { title } = $state(props);')).toBe(0);
+    expect(gates('const { title } = props;')).toBe(0);
+  });
+
+  it('does not trust a whole $props() binding the component assigns or the template shadows', () => {
+    const part = 'const { title } = props;';
+    expect(gates(`let props = $props(); props = { title: 'x' }; ${part}`)).toBe(0);
+    expect(gates("let props = $props(); props = { title: 'x' }; const title = $derived(props.title);")).toBe(0);
+    const shadowed = '{#each tabs as props}<i>{props}</i>{/each}{#if props.title}<h1>x</h1>{/if}';
+    expect(gates('let props = $props();', shadowed)).toBe(0);
+    // A name the template binds hides nothing from the script.
+    const child = '<B>{#snippet child({ props })}<a {...props}>x</a>{/snippet}</B>{#if title}<h1>x</h1>{/if}';
+    expect(gates(`let props = $props(); ${part}`, child)).toBe(1);
+    expect(gates('let props = $props(); const title = $derived(props.title);', child)).toBe(1);
+  });
+
+  it('leaves a prop undecided when only a part of the whole $props() binding gives it a default', () => {
+    const decided = (script: string, test: string) => {
+      const child = parseFile(`<script lang="ts">${script}</script>{#if ${test}}<h1>x</h1>{/if}`, 'c.svelte');
+      const [use] = parseFile('<C />', 'x.svelte').components;
+      return [...decidedArms(child, use!.attributes)];
+    };
+    const parted = 'let props = $props(); const { title = "T" } = $derived(props);';
+    expect(decided(parted, 'title')).toEqual([]);
+    expect(decided(parted, 'props.title')).toEqual([[0, false]]);
+    expect(decided('let { title = "T" } = $props() as Props;', 'title')).toEqual([[0, true]]);
+  });
+
+  it('leaves an alias of a prop the component assigns undecided', () => {
+    const shown = '{#if shown}<h1>x</h1>{/if}';
+    const alias = 'const shown = $derived(title);';
+    expect(gates(`let { title } = $props(); ${alias}`, shown)).toBe(1);
+    expect(gates(`let { title } = $props(); title = false; ${alias}`, shown)).toBe(0);
+    expect(gates(`let props = $props(); let { title } = props; title = false; ${alias}`, shown)).toBe(0);
+    expect(gates(`let { title } = $props(); title = ''; ${alias}`, "{#if shown === 'x'}<h1>x</h1>{/if}")).toBe(0);
+  });
+
   it('reads a $derived alias of a prop as the prop', () => {
     const d = (init: string) =>
       gates(`let { title } = $props(); const t = $derived(${init});`, '{#if t}<h1>x</h1>{/if}');
@@ -247,6 +295,9 @@ describe('parse: which declarations are props', () => {
       ['count', 'count']
     ]);
     expect(held("let { title, label: l } = $props(); l = 'x';")).toStrictEqual([['title', 'title']]);
+    expect(held("let { 'data-level': level } = $props();")).toStrictEqual([['level', 'data-level']]);
+    expect(held('let props = $props(); const { title } = props;')).toStrictEqual([['title', 'title']]);
+    expect(held('let props = $props(); props = {}; const { title } = props;')).toStrictEqual([]);
     expect(held('let { title } = other();')).toStrictEqual([]);
   });
 
