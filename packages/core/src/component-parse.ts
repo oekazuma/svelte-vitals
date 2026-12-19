@@ -43,6 +43,7 @@ import {
   type ElementAttr
 } from './rules/a11y/interactive.js';
 import { splitTokens } from './a11y.js';
+import { classifyAwaits } from './kit-module-parse.js';
 import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
@@ -3476,6 +3477,9 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     }
   }
 
+  const sequentialAwaits = classifyAwaits(ast.instance?.content.body ?? [], (start) =>
+    lineOf(source, start)
+  ).independentLines;
   const effects: EffectFact[] = [];
   const constableStates: { name: string; line: number }[] = [];
   const mutatedProps: { name: string; line: number; legacy?: boolean }[] = [];
@@ -3708,6 +3712,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     selectsMissingPlaceholder,
     timesMissingDatetime,
     videosAutoplayNoMuted,
-    duplicateDts
+    duplicateDts,
+    ...(sequentialAwaits.length > 0 && { sequentialAwaits })
   };
 }

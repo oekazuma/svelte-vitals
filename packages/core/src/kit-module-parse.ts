@@ -1083,12 +1083,31 @@ function guardedAwaits(node: Node, tainted: Set<string>, out = new Set<Node>()):
  * returned in ORIGINAL-source coordinates (the −1 wrap shift is applied here).
  */
 function collectLoadWaterfalls(program: Node, wrapped: string) {
+  const body: Node = findLoadFunction(program)?.body;
+  return classifyAwaits(body?.type === 'BlockStatement' ? body.body : [], (start) =>
+    Math.max(0, lineOf(wrapped, start) - 1)
+  );
+}
+
+function isDerivedCall(init: Node): boolean {
+  const e = unwrapTs(init);
+  return e?.type === 'CallExpression' && rootObjectName(e.callee) === '$derived';
+}
+
+/** `untrack(() => query)`: the read of a query that is already running. */
+function isUntrackCall(arg: Node): boolean {
+  const e = unwrapTs(arg);
+  return e?.type === 'CallExpression' && e.callee.type === 'Identifier' && e.callee.name === 'untrack';
+}
+
+/**
+ * The dependent and independent awaits among `body`, the statements of a `load` or of a component's
+ * script. An await in `$derived(…)` is no site: it cannot move into a `Promise.all`, and Svelte warns
+ * about such a sequence itself.
+ */
+export function classifyAwaits(body: Node[], line: (start: number) => number) {
   const dependentLines: number[] = [];
   const independentLines: number[] = [];
-  const load = findLoadFunction(program);
-  if (!load?.body || load.body.type !== 'BlockStatement') return { dependentLines, independentLines };
-
-  const line = (start: number) => Math.max(0, lineOf(wrapped, start) - 1);
   const tainted = new Set<string>();
   // Objects the load creates itself (`const auth = getAuth()`), in the statements it classifies; an
   // alias of an import (`const client = redis`) is not one.
@@ -1104,7 +1123,7 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
       }
     }
   };
-  collectOwn(load.body.body);
+  collectOwn(body);
   // Tainted names that can hold a request started after the earlier await: bound without an await
   // from an expression that starts work (`const p = fetch(user.url)`) or from such a name. A name
   // bound from an await result or a plain read (`const p = deferred.state`) holds only a promise
@@ -1212,7 +1231,15 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
         stmt.type === 'ExpressionStatement' ||
         stmt.type === 'ReturnStatement'
       ) {
-        const sites = collectAwaits(stmt).filter((a) => !isParentCall(a.argument) && !isBodyParseCall(a.argument));
+        const derived = new Set(
+          (stmt.declarations ?? [])
+            .filter((d: Node) => isDerivedCall(d.init))
+            .flatMap((d: Node) => collectAwaits(d.init))
+        );
+        const sites = collectAwaits(stmt).filter(
+          (a) =>
+            !derived.has(a) && !isParentCall(a.argument) && !isBodyParseCall(a.argument) && !isUntrackCall(a.argument)
+        );
         if (sites.length > 0) {
           const guarded = guardedAwaits(stmt, tainted);
           // A dependent await that starts no request only resumes a promise already in flight.
@@ -1263,7 +1290,7 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
     }
   };
 
-  processStatements(load.body.body);
+  processStatements(body);
   return { dependentLines, independentLines };
 }
 
