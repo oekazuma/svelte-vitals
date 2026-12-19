@@ -274,6 +274,14 @@ describe('a11y slots and children', () => {
     expect(a11y('<script>let children = $props();</script>{@render a.b()}')).not.toHaveProperty('slotPaths');
   });
 
+  it('does not take a snippet of the file named children for the children', () => {
+    const own = '{#snippet children()}<p>p</p>{/snippet}';
+    expect(a11y(`${own}{@render children()}`)).not.toHaveProperty('slotPaths');
+    expect(a11y(`<Card>${own}</Card>{@render children()}`).slotPaths).toEqual([[]]);
+    const panel = '{#snippet panel(children)}<aside>{@render children()}</aside>{/snippet}{@render panel(nav)}';
+    expect(a11y(`${panel}{@render children()}`)).not.toHaveProperty('slotInLandmark');
+  });
+
   it('reads the children of a whole $props() binding', () => {
     const whole = (markup: string) => a11y(`<script>let props = $props();</script>${markup}`);
     expect(whole('{@render props.children()}').slotPaths).toEqual([[]]);
@@ -284,6 +292,16 @@ describe('a11y slots and children', () => {
     const panel = '{#snippet panel(props)}<aside>{@render props.children()}</aside>{/snippet}';
     expect(whole(`${panel}{@render panel(x)}`)).not.toHaveProperty('slotPaths');
     expect(whole('{#each tabs as props}{@render props.children()}{/each}')).not.toHaveProperty('slotPaths');
+  });
+
+  it('does not take a name the template binds for the children handed to a component', () => {
+    const script = '<script>let { children: kids, rows } = $props();</script>';
+    const passed = (markup: string) => a11y(`${script}${markup}`).childrenPassed;
+    expect(passed('{#each rows as kids}<A content={kids} />{/each}')).toBeUndefined();
+    expect(passed('{#each rows as kids}<A {kids} />{/each}')).toBeUndefined();
+    expect(passed('{#each rows as kids}<i>{kids}</i>{/each}<A content={kids} />')).toBe(true);
+    expect(passed('{#snippet children()}<b>x</b>{/snippet}<A content={children} />')).toBeUndefined();
+    expect(passed('<B>{#snippet kids()}<b>x</b>{/snippet}</B><A content={kids} />')).toBe(true);
   });
 
   it('notes that children are handed to a component only for a prop that holds them', () => {
