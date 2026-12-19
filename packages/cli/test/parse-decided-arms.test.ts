@@ -255,6 +255,15 @@ describe('parse: which declarations are props', () => {
     expect(decided('let { title = "T" } = $props() as Props;', 'title')).toEqual([[0, true]]);
   });
 
+  it('leaves an alias of a prop the component assigns undecided', () => {
+    const shown = '{#if shown}<h1>x</h1>{/if}';
+    const alias = 'const shown = $derived(title);';
+    expect(gates(`let { title } = $props(); ${alias}`, shown)).toBe(1);
+    expect(gates(`let { title } = $props(); title = false; ${alias}`, shown)).toBe(0);
+    expect(gates(`let props = $props(); let { title } = props; title = false; ${alias}`, shown)).toBe(0);
+    expect(gates(`let { title } = $props(); title = ''; ${alias}`, "{#if shown === 'x'}<h1>x</h1>{/if}")).toBe(0);
+  });
+
   it('reads a $derived alias of a prop as the prop', () => {
     const d = (init: string) =>
       gates(`let { title } = $props(); const t = $derived(${init});`, '{#if t}<h1>x</h1>{/if}');

@@ -1137,7 +1137,9 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
       if (d.id.type !== 'Identifier' || init?.type !== 'CallExpression' || init.arguments.length !== 1) continue;
       if (init.callee.type !== 'Identifier' || init.callee.name !== '$derived') continue;
       const inner = unwrap(init.arguments[0] as Expr);
-      const prop = inner?.type === 'Identifier' ? props.get(inner.name) : inner && wholeMember(inner, props);
+      const own = inner?.type === 'Identifier' ? inner.name : undefined;
+      const prop =
+        own === undefined ? inner && wholeMember(inner, props) : untrusted.has(own) ? undefined : props.get(own);
       if (prop !== undefined) props.set(d.id.name, prop);
       else if (inner) tests.set(d.id.name, inner);
     }
