@@ -1,4 +1,12 @@
-import { addBoundNames, isFunctionNode, rootObjectName, unwrapTs, walkEvalScope, walkScoped } from './module-ast.js';
+import {
+  addBoundNames,
+  isFunctionNode,
+  rootObjectName,
+  TS_VALUE_NODES,
+  unwrapExport,
+  unwrapTs,
+  walkEvalScope
+} from './module-ast.js';
 
 // Same pragmatic typing stance as component-parse.ts.
 /* oxlint-disable @typescript-eslint/no-explicit-any */
@@ -9,146 +17,249 @@ export const MUTATING_METHODS = new Set(['push', 'unshift', 'splice', 'add', 'se
 
 /** What a piece of code does to the names around it, its nested functions included. */
 interface Effects {
+  /** The names it reads, each as the path it reads: `locals.user` in `f(locals.user)`. */
   reads: Set<string>;
-  /** The reads other than as the object of a method call: `session` in `f(session.user)`, not in `session.load()`. */
-  values: Set<string>;
+  /** The objects whose method it waits for, which are not in `reads`: `session` in `await session.load()`. */
+  owners: Set<string>;
+  /** The paths it writes: `data.posts` in `data.posts = …`. */
   writes: Set<string>;
 }
 
-/** The identifiers a write to `target` ends at: `a` and `b` in `[a, b.c] = …`. */
-function targetRoots(target: Node): Node[] {
+const bare = (e: Node): Node => (e?.type === 'ChainExpression' ? unwrapTs(e.expression) : unwrapTs(e));
+const rootName = (path: string): string => path.split('.', 1)[0]!;
+const RUNE = /^\$(?:state|derived|effect|props|bindable|inspect|host)$/;
+/** `$user` reads and writes the store `user`. */
+const storeName = (name: string): string => (RUNE.test(name) ? name : name.replace(/^\$(?=[^$])/, ''));
+
+function rootOf(e: Node): Node {
+  let cur = bare(e);
+  while (cur?.type === 'MemberExpression') cur = bare(cur.object);
+  return cur?.type === 'Identifier' ? cur : undefined;
+}
+
+/** `locals.user` for `locals.user`, `rows` for `rows[0]`; undefined when no name is at the root. */
+function pathOf(e: Node): string | undefined {
+  const cur = bare(e);
+  if (cur?.type === 'Identifier') return storeName(cur.name);
+  if (cur?.type !== 'MemberExpression') return undefined;
+  const object = pathOf(cur.object);
+  return object && !cur.computed ? `${object}.${cur.property.name}` : object;
+}
+
+/** The names and members a write to `target` ends at: `a` and `b.c` in `[a, b.c] = …`. */
+function leavesOf(target: Node): Node[] {
   const t: Node = unwrapTs(target);
   switch (t?.type) {
-    case 'Identifier':
-      return [t];
-    case 'MemberExpression':
-      return targetRoots(t.object);
     case 'ObjectPattern':
-      return t.properties.flatMap((p: Node) => targetRoots(p.type === 'Property' ? p.value : p.argument));
+      return t.properties.flatMap((p: Node) => leavesOf(p.type === 'Property' ? p.value : p.argument));
     case 'ArrayPattern':
-      return t.elements.flatMap(targetRoots);
+      return t.elements.flatMap(leavesOf);
     case 'AssignmentPattern':
-      return targetRoots(t.left);
+      return leavesOf(t.left);
     case 'RestElement':
-      return targetRoots(t.argument);
+      return leavesOf(t.argument);
     default:
-      return [];
+      return rootOf(t) ? [t] : [];
   }
-}
-
-/** The targets `n` writes: of an assignment, `++`, a `for…of` without a declaration, `list.push(…)` or `Object.assign(…)`. */
-function writeTargets(n: Node): Node[] {
-  if (n.type === 'AssignmentExpression') return [n.left];
-  if (n.type === 'UpdateExpression') return [n.argument];
-  if (n.type === 'ForOfStatement' || n.type === 'ForInStatement')
-    return n.left.type === 'VariableDeclaration' ? [] : [n.left];
-  const callee: Node = n.type === 'CallExpression' ? unwrapTs(n.callee) : undefined;
-  if (callee?.type !== 'MemberExpression' || callee.computed) return [];
-  if (MUTATING_METHODS.has(callee.property.name)) return [callee.object];
-  return callee.property.name === 'assign' && callee.object.name === 'Object' ? n.arguments.slice(0, 1) : [];
-}
-
-/** A name that is only written to, `hits` in `hits += 1` included, is not one of the `reads`. */
-function effectsOf(node: Node): Effects {
-  const out: Effects = { reads: new Set(), values: new Set(), writes: new Set() };
-  const notRead = new Set<Node>();
-  const callees = new Set<Node>();
-  walkScoped(node, (n, shadowed) => {
-    for (const root of writeTargets(n).flatMap(targetRoots)) {
-      notRead.add(root);
-      if (!shadowed.has(root.name)) out.writes.add(root.name);
-    }
-    if (n.type === 'MemberExpression' && !n.computed) notRead.add(n.property);
-    else if (n.type === 'Property' && !n.computed && !n.shorthand) notRead.add(n.key);
-    else if (n.type === 'CallExpression' && unwrapTs(n.callee)?.type === 'MemberExpression')
-      for (const root of targetRoots(n.callee)) callees.add(root);
-    else if (n.type === 'Identifier' && !notRead.has(n) && !shadowed.has(n.name)) {
-      out.reads.add(n.name);
-      if (!callees.has(n)) out.values.add(n.name);
-    }
-  });
-  return out;
-}
-
-const overlaps = (a: Set<string>, b: Set<string>): boolean => [...a].some((name) => b.has(name));
-
-export function isDerivedCall(init: Node): boolean {
-  const e: Node = unwrapTs(init);
-  return e?.type === 'CallExpression' && rootObjectName(e.callee) === '$derived';
 }
 
 /** Whether evaluating `code` waits, outside its nested functions. */
 function hasAwait(code: Node): boolean {
   let found = false;
   walkEvalScope(code, (n) => {
-    found ||= n.type === 'AwaitExpression';
+    found ||= n.type === 'AwaitExpression' || (n.type === 'ForOfStatement' && n.await);
     return found;
   });
   return found;
 }
 
-/** Whether `init` reads its names later than where it stands: a function, what holds one, or a `$derived`. */
-function readsLater(init: Node): boolean {
-  let later = isDerivedCall(init) || unwrapTs(init)?.type === 'NewExpression';
-  walkScoped(init, (n) => {
-    later ||= isFunctionNode(n);
+/** What `n` writes to: the targets of an assignment, `++` or `for…of`, `list` in `list.push(…)`, `o` in `Object.assign(o, …)`. */
+function writeLeaves(n: Node): Node[] {
+  if (n.type === 'AssignmentExpression') return leavesOf(n.left);
+  if (n.type === 'UpdateExpression') return leavesOf(n.argument);
+  if (n.type === 'ForOfStatement' || n.type === 'ForInStatement')
+    return n.left.type === 'VariableDeclaration' ? [] : leavesOf(n.left);
+  const callee: Node = n.type === 'CallExpression' ? unwrapTs(n.callee) : undefined;
+  if (callee?.type !== 'MemberExpression' || callee.computed) return [];
+  const method = callee.property.name;
+  if (method === 'assign' && callee.object.name === 'Object') return leavesOf(n.arguments[0]);
+  // `form.append(…)` and `session.use(await getUser())`: the shared set is what performance/load-waterfall reads.
+  return MUTATING_METHODS.has(method) || method === 'append' || hasAwait(n.arguments) ? leavesOf(callee.object) : [];
+}
+
+/** The objects whose methods `await arg` waits for: `session` in `session.load()`, both in `Promise.all([a.load(), b.load()])`. */
+function awaitedOwners(arg: Node): Node[] {
+  const e = bare(arg);
+  if (e?.type === 'Identifier') return [e];
+  if (e?.type === 'MemberExpression') return rootOf(e) ? [e.object] : [];
+  const callee = e?.type === 'CallExpression' ? bare(e.callee) : undefined;
+  // `event.parent()` fills nothing in `event`.
+  if (callee?.type !== 'MemberExpression' || callee.property.name === 'parent') return [];
+  if (callee.object.name === 'Promise') return (bare(e.arguments[0])?.elements ?? []).flatMap(awaitedOwners);
+  return rootOf(callee) ? [callee.object] : awaitedOwners(callee.object);
+}
+
+/**
+ * Calls `visit` with the path of each write in a piece of code. A method that is itself waited for
+ * (`await redis.set(…)`) writes none: it is read as an effect on its object (`filled`).
+ */
+function walkWrites(code: Node, visit: (path: string, by: Node) => void): void {
+  const awaited = new Set<Node>();
+  walkEvalScope(code, (n, shadowed) => {
+    if (n.type === 'AwaitExpression') awaited.add(bare(n.argument));
+    else if (!awaited.has(n))
+      for (const leaf of writeLeaves(n)) if (!shadowed.has(rootOf(leaf).name)) visit(pathOf(leaf)!, n);
+    return undefined;
   });
-  return later;
+}
+
+/**
+ * Whether a write needs the order it runs in: `total += await n()`, `rows.push(...(await page()))`
+ * and `view = await load()` do; `hits += 1` and `byId[id] = await load(id)` do not.
+ */
+function needsOrder(by: Node): boolean {
+  if (!hasAwait(by)) return false;
+  return by.type !== 'AssignmentExpression' || by.operator !== '=' || unwrapTs(by.left)?.type !== 'MemberExpression';
+}
+
+function effectsOf(node: Node): Effects {
+  const out: Effects = { reads: new Set(), owners: new Set(), writes: new Set() };
+  const notRead = new Set<Node>();
+  const owners = new Map<Node, string>();
+  const awaited = new Set<Node>();
+  const paths = new Map<Node, string>();
+  const waitsFor = (arg: Node): void => {
+    for (const owner of awaitedOwners(arg)) owners.set(rootOf(owner), pathOf(owner)!);
+  };
+  walkEvalScope(
+    node,
+    (n, shadowed) => {
+      if (n.type.startsWith('TS') && !TS_VALUE_NODES.has(n.type)) return true;
+      if (n.type === 'AwaitExpression') awaited.add(bare(n.argument));
+      if (n.type === 'AwaitExpression' || n.type === 'ReturnStatement') waitsFor(n.argument);
+      else if (n.type === 'ArrowFunctionExpression' && n.expression) waitsFor(n.body);
+      if (!awaited.has(n))
+        for (const leaf of writeLeaves(n)) {
+          const root = rootOf(leaf);
+          if (!needsOrder(n)) notRead.add(root);
+          if (!shadowed.has(root.name)) out.writes.add(pathOf(leaf)!);
+        }
+      if (n.type === 'MemberExpression') {
+        if (!n.computed) notRead.add(n.property);
+        const root = rootOf(n);
+        if (root && !paths.has(root)) paths.set(root, pathOf(n)!);
+      } else if (n.type === 'Property' && !n.computed && !n.shorthand) notRead.add(n.key);
+      else if (n.type === 'Identifier' && !notRead.has(n) && !shadowed.has(n.name)) {
+        const owner = owners.get(n);
+        if (owner) out.owners.add(owner);
+        else out.reads.add(paths.get(n) ?? storeName(n.name));
+      }
+      return undefined;
+    },
+    new Set(),
+    new Set()
+  );
+  return out;
+}
+
+/** Paths with a quick test for whether one of them is, holds or lies in a given path. */
+class PathSet {
+  readonly paths = new Set<string>();
+  readonly #outer = new Set<string>();
+
+  add(path: string): void {
+    this.paths.add(path);
+    for (let i = path.lastIndexOf('.'); i > 0; i = path.lastIndexOf('.', i - 1)) this.#outer.add(path.slice(0, i));
+  }
+
+  touches(path: string): boolean {
+    if (this.paths.has(path) || this.#outer.has(path)) return true;
+    for (let i = path.lastIndexOf('.'); i > 0; i = path.lastIndexOf('.', i - 1))
+      if (this.paths.has(path.slice(0, i))) return true;
+    return false;
+  }
+}
+
+export function isDerivedCall(init: Node): boolean {
+  const e: Node = unwrapTs(init);
+  return e?.type === 'CallExpression' && rootObjectName(e.callee) === '$derived';
 }
 
 /**
  * Finds the awaits that may depend on an earlier one in a way the statements themselves do not show:
  * through a function, a `$derived` or a callback that writes or reads a name of the scope. It errs on
  * the side of a dependency, since a wrong "run these together" breaks the code that follows it.
+ * `outer` is the code around `body` whose functions it may call: a component's module script.
  */
-export function trackAwaitOrder(body: Node[], tainted: Set<string>) {
-  const declared = new Map<string, Effects & { later: boolean }>();
-  const declare = (id: Node, code: Node, later: boolean): void => {
-    const names = new Set<string>();
-    addBoundNames(id, names);
-    const own = effectsOf(code);
-    for (const name of names) {
-      const seen = declared.get(name);
-      declared.set(name, {
-        reads: new Set([...own.reads, ...(seen?.reads ?? [])]),
-        values: new Set([...own.values, ...(seen?.values ?? [])]),
-        writes: new Set([...own.writes, ...(seen?.writes ?? [])]),
-        later: later || !!seen?.later
-      });
-    }
+export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[] = []) {
+  /** Paths that may hold or use something of an earlier await. */
+  const linked = new PathSet();
+  /** Paths a method was awaited on for its effect alone: `session` after `await session.load()`. */
+  const filled = new PathSet();
+  const declared = new Map<string, Effects>();
+  /** The declared names that read each name. */
+  const readers = new Map<string, Set<string>>();
+  /** Names newly tainted, linked or filled whose readers are still to be looked at. */
+  let fresh: string[] = [];
+  let taintedSeen = 0;
+
+  const grow = (set: PathSet, path: string): void => {
+    if (set.paths.has(path)) return;
+    set.add(path);
+    fresh.push(rootName(path));
   };
-  walkEvalScope(body, (n) => {
-    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') declare(n.id, { ...n, id: null }, true);
-    else if (n.type === 'VariableDeclarator' && n.init) declare(n.id, n.init, readsLater(n.init));
+  const isPathLinked = (path: string): boolean =>
+    tainted.has(rootName(path)) || tainted.has(`$${rootName(path)}`) || linked.touches(path);
+  // An owner is not looked up in `filled`: `await db.a(); await db.b()` are two calls on one object.
+  const isLinked = (e: Effects): boolean =>
+    [...e.reads].some((path) => isPathLinked(path) || filled.touches(path)) || [...e.owners].some(isPathLinked);
+
+  const declare = (name: string, own: Effects): void => {
+    const seen = declared.get(name) ?? { reads: new Set(), owners: new Set(), writes: new Set() };
+    declared.set(name, seen);
+    for (const path of own.reads) seen.reads.add(path);
+    for (const path of own.owners) seen.owners.add(path);
+    // Being written to is not something the name itself does.
+    for (const path of own.writes) if (rootName(path) !== name) seen.writes.add(path);
+    for (const path of [...own.reads, ...own.owners]) {
+      const root = rootName(path);
+      if (!readers.has(root)) readers.set(root, new Set());
+      readers.get(root)!.add(name);
+    }
+    if (isLinked(own)) grow(linked, name);
+  };
+  walkEvalScope([...outer, ...body], (n) => {
+    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration')
+      declare(n.id.name, effectsOf({ ...n, id: null }));
+    else if (n.type === 'VariableDeclarator' && n.init) {
+      const names = new Set<string>();
+      addBoundNames(n.id, names);
+      const own = effectsOf(n.init);
+      for (const name of names) declare(name, own);
+    }
     return undefined;
   });
 
-  /** Names that may hold or use something of an earlier await. */
-  const linked = new Set<string>();
-  /** Objects a method was awaited on for its effect alone: `session` after `await session.load()`. */
-  const filled = new Set<string>();
-
-  const isLinked = (e: Effects): boolean =>
-    overlaps(e.reads, tainted) || overlaps(e.reads, linked) || overlaps(e.values, filled);
-
-  /** Everything `names` may write, through the functions they lead to. */
-  const writesThrough = (names: Set<string>): Set<string> => {
-    const seen = new Set(names);
+  /** Everything `from` may write, through the functions it leads to. */
+  const writesThrough = (from: Effects): Set<string> => {
+    const seen = new Set([...from.reads, ...from.owners].map(rootName));
     const writes = new Set<string>();
     for (const name of seen) {
       const d = declared.get(name);
-      for (const read of d?.reads ?? []) seen.add(read);
-      for (const write of d?.writes ?? []) writes.add(write);
+      for (const path of d ? [...d.reads, ...d.owners] : []) seen.add(rootName(path));
+      for (const path of d?.writes ?? []) writes.add(path);
     }
     return writes;
   };
 
+  /** Whether `node` may need what an earlier await gave. */
+  const dependsOnEarlier = (node: Node): boolean => isLinked(effectsOf(node));
+
   return {
-    linked,
-    /** Whether `node` may need what an earlier await gave. */
-    dependsOnEarlier: (node: Node): boolean => isLinked(effectsOf(node)),
+    dependsOnEarlier,
     /** Take in a statement that has run. */
-    follow(stmt: Node): void {
+    follow(statement: Node): void {
+      const stmt = unwrapExport(statement);
       if (stmt.type === 'FunctionDeclaration' || stmt.type === 'ClassDeclaration') return;
       const code =
         stmt.type === 'VariableDeclaration'
@@ -156,23 +267,40 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>) {
           : stmt;
       const own = effectsOf(code);
       if (hasAwait(code) || isLinked(own)) {
-        for (const name of writesThrough(own.reads)) linked.add(name);
+        for (const path of writesThrough(own)) grow(linked, path);
         walkEvalScope(code, (n, shadowed) => {
+          if (n.type === 'ForOfStatement' && n.await) {
+            const names = new Set<string>();
+            addBoundNames(n.left.declarations?.[0].id, names);
+            for (const name of names) grow(linked, name);
+          }
           const callback = isFunctionNode(n);
-          // A write the statement makes itself matters only for what it writes: `params.set('open', true)` does not.
-          if (callback || (writeTargets(n).length > 0 && (hasAwait(n) || isLinked(effectsOf(n)))))
-            for (const name of effectsOf(n).writes) if (!shadowed.has(name)) linked.add(name);
+          if (callback) for (const path of effectsOf(n).writes) if (!shadowed.has(rootName(path))) grow(linked, path);
           return callback;
         });
+        // A write the statement makes itself matters only for what it writes: `params.set('open', true)` does not.
+        walkWrites(code, (path, by) => {
+          if (hasAwait(by) || dependsOnEarlier(by)) grow(linked, path);
+        });
       }
-      const expr: Node = stmt.type === 'ExpressionStatement' ? unwrapTs(stmt.expression) : undefined;
-      const call: Node = expr?.type === 'AwaitExpression' ? unwrapTs(expr.argument) : undefined;
-      if (call?.type === 'CallExpression' && unwrapTs(call.callee)?.type === 'MemberExpression')
-        for (const root of targetRoots(call.callee)) filled.add(root.name);
-      for (let size = -1; size !== linked.size;) {
-        size = linked.size;
-        for (const [name, d] of declared) if (d.later && !linked.has(name) && isLinked(d)) linked.add(name);
-      }
+      // `load = async () => …` and `jobs.push(load())` give a name something to run or hold.
+      walkWrites(code, (path, by) => declare(rootName(path), effectsOf(by)));
+      walkEvalScope(stmt, (n) => {
+        if (n.type !== 'ExpressionStatement' || unwrapTs(n.expression)?.type === 'AssignmentExpression')
+          return undefined;
+        walkEvalScope(n.expression, (e) => {
+          if (e.type === 'AwaitExpression') for (const owner of awaitedOwners(e.argument)) grow(filled, pathOf(owner)!);
+          return undefined;
+        });
+        return true;
+      });
+      fresh.push(...[...tainted].slice(taintedSeen).map(storeName));
+      taintedSeen = tainted.size;
+      // `fresh` grows while it is walked: a name that joins may link its own readers.
+      for (const name of fresh)
+        for (const reader of readers.get(name) ?? [])
+          if (!linked.paths.has(reader) && isLinked(declared.get(reader)!)) grow(linked, reader);
+      fresh = [];
     }
   };
 }

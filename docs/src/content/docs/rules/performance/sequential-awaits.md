@@ -13,7 +13,7 @@ Detection uses the same conservative straight-line scan as `performance/load-wat
 
 An await is not flagged either when it may depend on an earlier one through code the statements only refer to: a function declared next to it, a callback, or a `$derived`. In `await loadUser(); await loadPosts()`, `loadPosts` may read the `user` that `loadUser` assigns.
 
-In a component, `$derived(await …)` is left out, since Svelte warns about such a sequence itself (`await_waterfall`). `await untrack(() => query)`, which waits for a promise it did not start, and `await tick()` are left out too.
+In a component, `$derived(await …)` is neither flagged nor counted as an earlier await, since Svelte itself warns in development about a derived that waits for no reason (`await_waterfall`). `await untrack(() => query)`, which waits for a promise it did not start, is never flagged, and `await tick()` and `await settled()` are neither flagged nor counted.
 
 ## Why it matters
 
@@ -28,6 +28,8 @@ const [a, b] = await Promise.all([fetchA(), fetchB()]);
 ## Limitations
 
 A [remote query](https://svelte.dev/docs/kit/remote-functions) that the page already uses elsewhere, for example in a layout, comes from the cache. The rule does not know this, and flags an await of it like any other.
+
+The rule follows a dependency through the names of one file. It does not see one that runs through `this`, through a parameter that a function fills in, through a second name for the same object, or through a function imported from another file that changes what a later call reads.
 
 Static data flow cannot see side-effect ordering. If an earlier await performs setup a later request relies on (sessions, locale, cache warming), the sequence is intentional. That is why this rule reports at `info` severity. Suppress a deliberate sequence per line with `// svelte-vitals-disable-next-line performance/sequential-awaits`, or raise/lower the severity in your config.
 

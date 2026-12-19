@@ -1,6 +1,6 @@
 // Shared AST-analysis toolkit: the estree/TS helpers, scoped walkers, program-level
-// collectors, and directive/suppression scanner. The component, Kit-module, and config
-// parsers all depend on this toolkit rather than on each other.
+// collectors, and directive/suppression scanner, for the component, Kit-module, and config
+// parsers.
 
 import { parse } from 'svelte/compiler';
 import type { Expression } from 'estree';

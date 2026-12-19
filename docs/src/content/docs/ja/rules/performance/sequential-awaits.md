@@ -13,7 +13,7 @@ description: 互いの結果を使わない await の逐次実行は無駄です
 
 文からは名前で参照しているだけのコードを通じて、先行する await に依存しうる await も検出しません。同じ場所で宣言した関数、コールバック、`$derived` が該当します。たとえば `await loadUser(); await loadPosts()` では、`loadUser` が代入した `user` を `loadPosts` が読む可能性があります。
 
-コンポーネントでは `$derived(await …)` を対象外にします。その逐次実行には Svelte 自身が警告を出すためです（`await_waterfall`）。自分では開始していない Promise を待つ `await untrack(() => query)` と、`await tick()` も対象外です。
+コンポーネントの `$derived(await …)` は検出せず、先行する await にも数えません。理由なく待っている derived には、開発時に Svelte 自身が警告を出すためです（`await_waterfall`）。自分では開始していない Promise を待つ `await untrack(() => query)` も検出しません。`await tick()` と `await settled()` は検出せず、先行する await にも数えません。
 
 ## なぜ重要か
 
@@ -28,6 +28,8 @@ const [a, b] = await Promise.all([fetchA(), fetchB()]);
 ## 制限事項
 
 レイアウトなど、ページの別の場所ですでに使っている [remote query](https://svelte.dev/docs/kit/remote-functions) はキャッシュから返ります。このルールはそれを判別できず、ほかの await と同じように検出します。
+
+このルールが依存を追うのは、1 つのファイルの中の名前を通じた範囲です。`this` を通じた依存、関数が引数のオブジェクトを埋める形、同じオブジェクトに付けた別名、ほかのファイルから import した関数が後続の呼び出しの読む値を変える形は追えません。
 
 静的なデータフロー解析には副作用の順序が見えません。先行する await が後続リクエストの前提となるセットアップ（セッション、ロケール、キャッシュ準備など）を行っている場合、その逐次実行は意図的です。このルールが `info` なのはそのためです。
 

@@ -140,6 +140,56 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     [
       'Object.assign in a function',
       ['async function loadIds() { Object.assign(ids, await getIds()); }', 'await loadIds();', 'await getPosts(ids);']
+    ],
+    ['a const taken from the state', ['await loadUser();', 'const { id } = user;', 'await getPosts(id);']],
+    [
+      'a const taken from an object awaited for its effect',
+      ['await session.load();', 'const { user: own } = session;', 'await getPosts(own.id);']
+    ],
+    [
+      'a test of an object awaited for its effect',
+      ['await session.load();', 'const list = session.user ? await getPosts() : [];']
+    ],
+    [
+      'an object in an awaited Promise.all',
+      ['await Promise.all([session.load(), first()]);', 'await getPosts(session.user.id);']
+    ],
+    [
+      'an object awaited in a branch',
+      ['const a = await first();', 'if (!session.user) await session.load();', 'await getPosts(session.user.id);']
+    ],
+    ['a method that reads the object', ['await session.load();', 'await getPosts(session.userId());']],
+    ['the store of an awaited object', ['await session.load();', 'await getPosts($session.user.id);']],
+    ['a promise awaited by name', ['const q = getUser();', 'await q;', 'await getPosts(q.current.id);']],
+    ['a function assigned later', ['let load;', 'load = loadUser;', 'await load();', 'await loadPosts();']],
+    [
+      'promises collected in a list',
+      ['const jobs = [];', 'jobs.push(loadUser());', 'await Promise.all(jobs);', 'await loadPosts();']
+    ],
+    [
+      'a method given an awaited value',
+      ['const form = new FormData();', "form.append('user', await getUser());", 'await send(form);']
+    ],
+    [
+      'for await',
+      ['const a = await first();', 'for await (const id of getIds()) ids.push(id);', 'await getPosts(ids);']
+    ],
+    [
+      'a sum each call adds to after its await',
+      [
+        'let total = 0;',
+        'const add = async (k) => { total += await getIds(k); };',
+        "await add('a');",
+        "await add('b');"
+      ]
+    ],
+    [
+      'a list each call adds to after its await',
+      ['const page = async (n) => { ids.push(...(await getIds(n))); };', 'await page(1);', 'await page(2);']
+    ],
+    [
+      'a name two calls assign after their await',
+      ['const refresh = async () => { user = await first(); };', 'await loadUser();', 'await refresh();']
     ]
   ])('follows %s', (_name, script) => {
     expect(
@@ -171,6 +221,63 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         'const c = await getC(result);'
       )
     ).toEqual([12, 13]);
+  });
+
+  it('follows functions and state of the module script', () => {
+    const source = [
+      '<script module>',
+      'let user;',
+      'async function loadUser() { user = await getUser(); }',
+      'async function loadPosts() { return getPosts(user.id); }',
+      '</script>',
+      '<script>',
+      'await loadUser();',
+      'await loadPosts();',
+      '</script>'
+    ].join('\n');
+    expect(parseComponentFacts(source, 'src/routes/+page.svelte').sequentialAwaits).toBeUndefined();
+  });
+
+  it('tells apart the members of one object', () => {
+    expect(
+      lines(
+        'const view = $state({});',
+        'async function loadUser() { view.user = await getUser(); }',
+        'await loadUser();',
+        'const tags = await getTags(view.filter);',
+        'const posts = await getPosts(view.user);'
+      )
+    ).toEqual([5]);
+    expect(lines('await locals.session.touch();', 'const tags = await getTags(locals.db);')).toEqual([3]);
+  });
+
+  it('does not take an exported function for one that ran, or a type for a read', () => {
+    expect(
+      lines(
+        'let last;',
+        'const user = await getUser();',
+        'export function save() { last = user.id; }',
+        'const a = await getA(last);'
+      )
+    ).toEqual([5]);
+    expect(
+      parseComponentFacts(
+        [
+          '<script lang="ts">',
+          'let user: User;',
+          'async function loadUser() { user = await getUser(); }',
+          'async function loadTags(): Promise<typeof user> { return getTags(); }',
+          'await loadUser();',
+          'await loadTags();',
+          '</script>'
+        ].join('\n'),
+        'src/routes/+page.svelte'
+      ).sequentialAwaits
+    ).toEqual([6]);
+  });
+
+  it('reads an exported declaration like any other', () => {
+    expect(lines('const a = await getA();', 'export const b = await getB();')).toEqual([3]);
   });
 
   it('takes tick() for no request', () => {

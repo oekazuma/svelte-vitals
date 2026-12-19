@@ -15,7 +15,7 @@ describe('collectLoadWaterfalls — dependent chains', () => {
     expect(wf(src)).toEqual({ dependentLines: [3], independentLines: [] });
   });
 
-  it('reads an awaited method of an object the load made as filling it, not one of an import', () => {
+  it('calls dependent an await that reads an object the load made and awaited a method of, and records none for an import', () => {
     const own = [
       'export async function load() {',
       '  const auth = getAuth();',
@@ -238,7 +238,7 @@ describe('collectLoadWaterfalls — independent sites', () => {
 });
 
 describe('collectLoadWaterfalls — exclusions and scope', () => {
-  it('neither reports nor calls dependent an await that a function of the load links to an earlier one', () => {
+  it('does not record an await that a function of the load links to an earlier one', () => {
     const linked = [
       'export async function load() {',
       '  let user;',
@@ -248,6 +248,9 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
       '}'
     ].join('\n');
     expect(wf(linked)).toBeUndefined();
+  });
+
+  it('records the call of a function that only counts its calls', () => {
     const counted = [
       'export async function load({ fetch }) {',
       '  let hits = 0;',
@@ -269,6 +272,28 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
       '}'
     ].join('\n');
     expect(wf(src)).toEqual({ dependentLines: [], independentLines: [5] });
+  });
+
+  it('does not take await event.parent() for something that fills the event', () => {
+    const src = [
+      'export async function load(event) {',
+      '  await event.parent();',
+      '  const a = await getA(event);',
+      '  const b = await getB(event);',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toEqual({ dependentLines: [], independentLines: [4] });
+  });
+
+  it('keeps an await untrack(…) of an earlier result dependent', () => {
+    const src = [
+      'export async function load({ untrack }) {',
+      '  const user = await getUser();',
+      '  const plan = await untrack(() => user.plan);',
+      '  const price = await getPrice(plan);',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toEqual({ dependentLines: [3, 4], independentLines: [] });
   });
 
   it('excludes await parent() but lets its bindings taint', () => {
@@ -576,7 +601,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
     expect(wf(src)).toEqual({ dependentLines: [8], independentLines: [9] });
   });
 
-  it('taints a container a callback over tainted data fills, and nothing the callback only reads or defers', () => {
+  it('taints a container a callback over tainted data fills, and nothing the callback only reads', () => {
     const src = [
       'export async function load() {',
       '  const rows = await getRows();',
