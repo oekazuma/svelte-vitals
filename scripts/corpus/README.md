@@ -701,7 +701,7 @@ Measured on 660 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-245783 of 245808 corpus findings have a verdict.
+245782 of 245807 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -785,7 +785,7 @@ Measured on 660 apps, each pinned to a commit:
 | [`seo/description-presence`](../../docs/src/content/docs/rules/seo/description-presence.md)                           | 12679           | 451  | 1307 / 81 / 11291 / 0                 | 94% (1307/1388)    | 89% (11291/12679) |
 | [`seo/duplicate-description`](../../docs/src/content/docs/rules/seo/duplicate-description.md)                         | 185             | 101  | 114 / 0 / 71 / 0                      | 100% (114/114)     | 38% (71/185)      |
 | [`seo/duplicate-title`](../../docs/src/content/docs/rules/seo/duplicate-title.md)                                     | 415             | 206  | 74 / 3 / 338 / 0                      | 96% (74/77)        | 81% (338/415)     |
-| [`seo/heading-level-skip`](../../docs/src/content/docs/rules/seo/heading-level-skip.md)                               | 1563            | 307  | 1521 / 33 / 9 / 0                     | 98% (1521/1554)    | 1% (9/1563)       |
+| [`seo/heading-level-skip`](../../docs/src/content/docs/rules/seo/heading-level-skip.md)                               | 1565            | 307  | 1523 / 33 / 9 / 0                     | 98% (1523/1556)    | 1% (9/1565)       |
 | [`seo/hreflang`](../../docs/src/content/docs/rules/seo/hreflang.md)                                                   | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/html-lang`](../../docs/src/content/docs/rules/seo/html-lang.md)                                                 | 5               | 5    | 4 / 0 / 1 / 0                         | 100% (4/4)         | 20% (1/5)         |
 | [`seo/image-alt`](../../docs/src/content/docs/rules/seo/image-alt.md)                                                 | 26              | 6    | 26 / 0 / 0 / 0                        | 100% (26/26)       | 0% (0/26)         |
@@ -802,7 +802,7 @@ Measured on 660 apps, each pinned to a commit:
 | [`seo/og-title`](../../docs/src/content/docs/rules/seo/og-title.md)                                                   | 15547           | 513  | 15460 / 84 / 3 / 0                    | 99% (15460/15544)  | 0% (3/15547)      |
 | [`seo/og-url`](../../docs/src/content/docs/rules/seo/og-url.md)                                                       | 16059           | 523  | 15999 / 55 / 5 / 0                    | 100% (15999/16054) | 0% (5/16059)      |
 | [`seo/robots-txt`](../../docs/src/content/docs/rules/seo/robots-txt.md)                                               | 264             | 264  | 98 / 2 / 164 / 0                      | 98% (98/100)       | 62% (164/264)     |
-| [`seo/single-h1`](../../docs/src/content/docs/rules/seo/single-h1.md)                                                 | 4274            | 514  | 3844 / 128 / 273 / 4                  | 97% (3844/3972)    | 6% (273/4249)     |
+| [`seo/single-h1`](../../docs/src/content/docs/rules/seo/single-h1.md)                                                 | 4271            | 514  | 3844 / 125 / 273 / 4                  | 97% (3844/3969)    | 6% (273/4246)     |
 | [`seo/sitemap-in-robots`](../../docs/src/content/docs/rules/seo/sitemap-in-robots.md)                                 | 17              | 17   | 16 / 0 / 1 / 0                        | 100% (16/16)       | 6% (1/17)         |
 | [`seo/sitemap-xml`](../../docs/src/content/docs/rules/seo/sitemap-xml.md)                                             | 478             | 478  | 169 / 2 / 307 / 0                     | 99% (169/171)      | 64% (307/478)     |
 | [`seo/ssr-disabled`](../../docs/src/content/docs/rules/seo/ssr-disabled.md)                                           | 805             | 233  | 149 / 0 / 656 / 0                     | 100% (149/149)     | 81% (656/805)     |
