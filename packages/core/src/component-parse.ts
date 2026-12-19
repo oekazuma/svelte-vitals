@@ -3402,7 +3402,7 @@ type StateFacts = Pick<
 
 /**
  * Add to `out` what `program`'s top-level declarations make of `$state` and props, read with the `fragment` that sees
- * them. The states in `held` are in hands that are not followed, so nothing is said about how they are written.
+ * them. The states in `held` are in hands that are not followed, so unmutated-state and state-raw leave them out.
  */
 function collectStateFacts(
   program: Node,
@@ -3552,7 +3552,8 @@ function collectStateFacts(
 
 /**
  * Add the state of each of `owners` (a local and the state it holds) that a `{const}`, `{let}` or `{@const}` under
- * `node` reads, directly or as an item of an `{#each}`: the local the tag declares may hold part of it.
+ * `node` reads, directly or as an item of an `{#each}`: the local the tag declares may hold part of it. An item of a
+ * nested `{#each}` that the template writes to or hands out counts too.
  */
 function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: Set<string>): void {
   walkScoped(node, (n, shadowed) => {
@@ -3566,6 +3567,9 @@ function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: S
       if (owner === undefined) return;
       const items = new Set<string>();
       addBoundNames(n.context, items);
+      const taint = new Set<string>();
+      collectEachContextTaint(n.body, items, taint, new Set(), false);
+      if (taint.size > 0) acc.add(owner);
       collectTagReads(n.body, new Map([...items].map((name) => [name, owner])), acc);
     }
   });
@@ -3601,9 +3605,14 @@ function collectTagScopes(
     const objects = new Map<string, string>();
     for (const d of tags.flatMap((t: Node) => t.declaration.declarations)) {
       const init: Node = unwrapTs(d.init);
-      if (d.id.type !== 'Identifier' || !isStateDeclaration(init)) continue;
-      const value = unwrapTs(init.arguments[0]);
-      if (value && value.type !== 'Literal') objects.set(d.id.name, d.id.name);
+      const owner = objects.get(rootObjectName(init) ?? '');
+      if (owner !== undefined) {
+        const parts = new Set<string>();
+        addBoundNames(d.id, parts);
+        for (const name of parts) objects.set(name, owner);
+      } else if (d.id.type === 'Identifier' && isStateDeclaration(init)) {
+        if (!isPrimitiveLiteral(unwrapTs(init.arguments[0]))) objects.set(d.id.name, d.id.name);
+      }
     }
     const held = new Set<string>();
     if (objects.size > 0) collectTagReads(fragment, objects, held);

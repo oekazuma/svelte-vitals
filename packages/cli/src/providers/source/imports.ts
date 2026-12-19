@@ -208,8 +208,8 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
 
 /**
  * Locals that hold a component chosen at runtime — `const C = $derived(cond ? A : B)`, a plain
- * `const`, `{@const C = …}`, `{const C = …}`, or a `let` a function fills from `import()` — mapped to what they
- * can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
+ * `const`, `{@const C = …}`, `{const C = …}`, a `let` holding `$derived`, or a `let` a function fills from
+ * `import()` — mapped to what they can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
   const out = new Map<string, string[]>();

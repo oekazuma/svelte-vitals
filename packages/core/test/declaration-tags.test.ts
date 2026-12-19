@@ -47,7 +47,10 @@ describe('$state declared by a {let} tag', () => {
       '{let o = $state({ a: { n: 1 } })}{#if x}{const p = o.a}<input bind:value={p.n}>{/if}',
       '{let o = $state([])}{#if x}{const rows = o}<List {rows} />{/if}',
       '{let o = $state([{ n: 1 }])}{#each o as item}{const it = item}<input bind:value={it.n}>{/each}',
-      '{let o = $state([{ n: 1 }])}{#if x}{@const rows = $derived(o)}{#each rows as r}<input bind:value={r.n}>{/each}{/if}'
+      '{let o = $state([{ n: 1 }])}{#if x}{@const rows = $derived(o)}{#each rows as r}<input bind:value={r.n}>{/each}{/if}',
+      '{let o = $state([{ rows: [] }])}{#each o as g}{#each g.rows as r}<input bind:value={r.n}>{/each}{/each}',
+      '{let o = $state({ a: { rows: [] } })}{const a = o.a}{#if x}{const rows = a.rows}<List {rows} />{/if}',
+      '{let o = $state({ a: { rows: [] } })}{const { rows } = o.a}{#if x}{const r = rows}<List rows={r} />{/if}'
     ])
       expect(constable(markup), markup).toEqual([]);
     expect(
@@ -58,7 +61,10 @@ describe('$state declared by a {let} tag', () => {
   });
 
   it('is reported when a tag of a nested block only reads a primitive or another binding of the same name', () => {
-    expect(constable('{let n = $state(1)}{#if x}{const m = n}<p>{m}</p>{/if}')).toEqual([{ name: 'n', line: 1 }]);
+    for (const primitive of ['1', '-1', '`a`', 'undefined', ''])
+      expect(constable(`{let n = $state(${primitive})}{#if x}{const m = n}<p>{m}</p>{/if}`), primitive).toEqual([
+        { name: 'n', line: 1 }
+      ]);
     expect(constable('{let o = $state({})}<p>{o.a}</p>{#each list as o}{const m = o}<p>{m}</p>{/each}')).toEqual([
       { name: 'o', line: 1 }
     ]);
