@@ -1,6 +1,6 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { CHILD_NODE_KEYS, walkEstree } from '@svelte-vitals/core/internal';
+import { walkBound, walkEstree } from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -70,7 +70,11 @@ function isDerivedCall(init: Expression | null | undefined): boolean {
   return init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$derived';
 }
 
-function addBinding(decl: VariableDeclarator, out: Map<string, string[]>): void {
+function addBinding(
+  decl: VariableDeclarator,
+  out: Map<string, string[]>,
+  isImport: (name: string) => boolean = () => true
+): void {
   if (decl.id.type !== 'Identifier' || !decl.init) return;
   const init = decl.init;
   const derived =
@@ -80,21 +84,25 @@ function addBinding(decl: VariableDeclarator, out: Map<string, string[]>): void 
     init.arguments.length === 1
       ? (init.arguments[0] as Expression)
       : init;
-  // `{@const}` is block-scoped, so one name can hold a different component in each arm.
-  out.set(decl.id.name, [...new Set([...(out.get(decl.id.name) ?? []), ...candidatesOf(derived)])]);
+  // `{@const}` and `{const}` are block-scoped, so one name can hold a different component in each arm.
+  const candidates = candidatesOf(derived).map((name) => (isImport(name) ? name : ''));
+  out.set(decl.id.name, [...new Set([...(out.get(decl.id.name) ?? []), ...candidates])]);
 }
 
-type TemplateNode = { type?: string; declaration?: AST.ConstTag['declaration'] } & Record<string, unknown>;
-
-function addConstTags(node: unknown, out: Map<string, string[]>): void {
-  if (Array.isArray(node)) {
-    for (const child of node) addConstTags(child, out);
-    return;
-  }
-  if (!node || typeof node !== 'object') return;
-  const n = node as TemplateNode;
-  if (n.type === 'ConstTag' && n.declaration) addBinding(n.declaration.declarations[0], out);
-  for (const key of CHILD_NODE_KEYS) if (key in n) addConstTags(n[key], out);
+function addTagBindings(fragment: AST.Fragment, assigned: ReadonlyMap<string, number>, out: Map<string, string[]>) {
+  walkBound(fragment, (n, binders) => {
+    if (n.type !== 'ConstTag' && n.type !== 'DeclarationTag') return;
+    const { kind, declarations } = (n as AST.ConstTag | AST.DeclarationTag).declaration;
+    for (const decl of declarations) {
+      const { id, init } = decl;
+      if (id.type !== 'Identifier') continue;
+      // An `{#each}` item or a snippet parameter hides the import of that name; another tag is followed itself.
+      if (kind === 'const' || (isDerivedCall(init) && !assigned.has(id.name)))
+        addBinding(decl, out, (name) => (binders.get(name)?.type ?? 'Fragment') === 'Fragment');
+      // A plain `let` is not followed, and it may be what a use of this name in another block refers to.
+      else out.set(id.name, [...new Set([...(out.get(id.name) ?? []), ''])]);
+    }
+  });
 }
 
 /**
@@ -202,18 +210,18 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
 
 /**
  * Locals that hold a component chosen at runtime — `const C = $derived(cond ? A : B)`, a plain
- * `const`, `{@const C = …}`, or a `let` a function fills from `import()` — mapped to what they
- * can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
+ * `const`, `{@const C = …}`, `{const C = …}`, a `let` holding `$derived`, or a `let` a function fills from
+ * `import()` — mapped to what they can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
   const out = new Map<string, string[]>();
+  const assignments = new Map<string, number>();
+  walkEstree([ast.instance?.content, ast.module?.content, ast.fragment], (n) => {
+    if (n.type === 'AssignmentExpression' && n.left.type === 'Identifier')
+      assignments.set(n.left.name, (assignments.get(n.left.name) ?? 0) + 1);
+  });
   for (const program of [ast.instance?.content, ast.module?.content]) {
     if (!program) continue;
-    const assignments = new Map<string, number>();
-    walkEstree(program, (n) => {
-      if (n.type === 'AssignmentExpression' && n.left.type === 'Identifier')
-        assignments.set(n.left.name, (assignments.get(n.left.name) ?? 0) + 1);
-    });
     const declared = new Set<string>();
     for (const node of program.body) {
       if (node.type !== 'VariableDeclaration') continue;
@@ -239,7 +247,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
         addBinding({ type: 'VariableDeclarator', id: assign.left, init: assign.right } as VariableDeclarator, out);
     }
   }
-  addConstTags(ast.fragment, out);
+  addTagBindings(ast.fragment, assignments, out);
   for (const [name, candidates] of out) if (candidates.every((c) => c === '')) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
   addDynamicBindings(ast, bindings);

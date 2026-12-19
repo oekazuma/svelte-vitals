@@ -655,6 +655,8 @@ function collectStateWrites(
   walkBound(root, (n: Node, binders) => {
     const init: Node = n?.type === 'VariableDeclarator' ? unwrapTs(n.init) : undefined;
     if (n?.id?.type !== 'Identifier' || !isStateDeclaration(init)) return;
+    // Read with the fragment that holds its tag (`collectTagScopes`).
+    if (binders.get(n.id.name)?.type === 'Fragment') return;
     (isPrimitiveLiteral(init.arguments?.[0]) ? primitiveStates : objectStates).add(n.id.name);
     if (localStates && isObjectState(init)) heldObjects.add(n.id.name);
     if (!localStates || !stateNames.has(n.id.name)) return;
@@ -1017,7 +1019,8 @@ function collectBuiltinStateSignals(
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key)) continue;
     const deferred = nextInFunction || (instanceField && key === 'value');
-    collectBuiltinStateSignals(node[key], candidates, mutated, reassigned, scope, deferred);
+    const inner = blockChildScope(node, key, shadowed, scope);
+    collectBuiltinStateSignals(node[key], candidates, mutated, reassigned, inner, deferred);
   }
 }
 
@@ -3393,6 +3396,238 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
   };
 }
 
+type StateFacts = Pick<
+  ParsedFacts,
+  'constableStates' | 'stalePropDerivations' | 'rawableStates' | 'nonreactiveBuiltinStates'
+>;
+
+/**
+ * Add to `out` what `program`'s top-level declarations make of `$state` and props, read with the `fragment` that sees
+ * them. The states in `held` are in hands that are not followed, so unmutated-state and state-raw leave them out.
+ */
+function collectStateFacts(
+  program: Node,
+  fragment: Node,
+  propNames: Set<string>,
+  source: string,
+  isLegacy: boolean,
+  out: StateFacts,
+  held: ReadonlySet<string> = new Set()
+): void {
+  if (propNames.size > 0) {
+    const candidates = collectStalePropCandidates(program, propNames, source);
+    if (candidates.length > 0) {
+      const candidateNames = new Set(candidates.map((c) => c.name));
+      const disqualified = new Set<string>();
+      collectStateWrites(program, candidateNames, disqualified);
+      if (fragment) {
+        collectStateWrites(fragment, candidateNames, disqualified);
+        collectTemplateEscapes(fragment, candidateNames, disqualified);
+      }
+      const referenced = new Set<string>();
+      if (fragment) collectFragmentRefs(fragment, candidateNames, referenced);
+      // `c.name` is the derived LOCAL variable (e.g. `color`), never the prop itself (e.g.
+      // `type`) — legacy-ness is a per-component property (export let vs $props(), never
+      // mixed), not per-candidate, so every candidate here shares the same flag.
+      for (const c of candidates) {
+        if (!disqualified.has(c.name) && referenced.has(c.name)) {
+          out.stalePropDerivations.push(isLegacy ? { ...c, legacy: true } : c);
+        }
+      }
+    }
+  }
+  const stateNames = new Set<string>();
+  const stateDecls: { name: string; line: number }[] = [];
+  walkEstree(program, (n) => {
+    if (n.type !== 'VariableDeclarator' || n.id?.type !== 'Identifier' || !isStateDeclaration(unwrapTs(n.init))) return;
+    stateNames.add(n.id.name);
+    stateDecls.push({ name: n.id.name, line: lineOf(source, n.start) });
+  });
+  const writtenOrEscaped = new Set<string>();
+  const script = collectStateWrites(program, stateNames, writtenOrEscaped, undefined, true);
+  const scriptAliases = script.aliases;
+  if (fragment) {
+    // A handler may run after the script or a handler rebinds the local, so a local rebound in
+    // either, outside a binding of its own name, is not followed into handlers unless it is rebound
+    // within the same state, nor taken for the whole state unless rebound to the whole of it. A
+    // rebinding through another such local depends on that one, so walk again until nothing more is dropped.
+    for (let size = -1; size !== scriptAliases.size + script.whole.size;) {
+      size = scriptAliases.size + script.whole.size;
+      for (const root of [program, fragment])
+        walkScoped(root, (n, scope) => {
+          const names = new Set<string>();
+          addReassigned(n, names);
+          const to = rebindRoot(n);
+          const owner = to === undefined || scope.has(to) ? undefined : stateNames.has(to) ? to : scriptAliases.get(to);
+          const toWhole = owner !== undefined && (stateNames.has(to!) || script.whole.has(to!));
+          for (const name of names) {
+            const within = to === name || (owner !== undefined && owner === scriptAliases.get(name));
+            if (!scope.has(name) && !within) scriptAliases.delete(name);
+            if (!scope.has(name) && !(rebindsWhole(n) && (to === name || toWhole))) script.whole.delete(name);
+          }
+        });
+    }
+    collectStateWrites(fragment, stateNames, writtenOrEscaped, undefined, true, script);
+    // A script local holding a state or part of it hands the state out wherever the template hands it out.
+    const handedOut = new Set([...stateNames, ...scriptAliases.keys()]);
+    const escaped = new Set<string>();
+    collectTemplateEscapes(fragment, handedOut, escaped);
+    collectDirectiveEscapes(fragment, handedOut, escaped);
+    collectEachContextTaint(fragment, handedOut, escaped, new Set(), false);
+    for (const name of escaped) writtenOrEscaped.add(scriptAliases.get(name) ?? name);
+  }
+  for (const d of stateDecls) {
+    if (!writtenOrEscaped.has(d.name) && !held.has(d.name)) out.constableStates.push(d);
+  }
+  const rawableCandidates: { name: string; line: number }[] = [];
+  for (const stmt of program.body ?? []) {
+    if (stmt?.type !== 'VariableDeclaration') continue;
+    for (const d of stmt.declarations ?? []) {
+      if (d?.id?.type !== 'Identifier' || !d.init) continue;
+      const init: Node = unwrapTs(d.init);
+      if (!isPlainStateCall(init)) continue;
+      const arg = unwrapTs(init.arguments?.[0]);
+      if (arg?.type === 'ObjectExpression' || arg?.type === 'ArrayExpression') {
+        rawableCandidates.push({ name: d.id.name, line: lineOf(source, d.start) });
+      }
+    }
+  }
+  if (rawableCandidates.length > 0) {
+    const candNames = new Set(rawableCandidates.map((c) => c.name));
+    const union = new Set<string>();
+    const kinds = new Map<string, Set<WriteKind>>();
+    collectStateWrites(program, candNames, union, kinds);
+    if (fragment) {
+      collectStateWrites(fragment, candNames, union, kinds);
+      collectTemplateEscapes(fragment, candNames, union, kinds);
+    }
+    const aliasEscapes = new Set<string>();
+    collectAliasRefs(program, candNames, aliasEscapes);
+    const eachTaint = new Set<string>();
+    if (fragment) {
+      collectFragmentAliasRefs(fragment, candNames, aliasEscapes);
+      collectDirectiveEscapes(fragment, candNames, aliasEscapes);
+      collectEachContextTaint(fragment, candNames, eachTaint);
+    }
+    for (const c of rawableCandidates) {
+      const k = kinds.get(c.name);
+      const reassigned = k?.has('reassign') ?? false;
+      const dirty =
+        (k !== undefined && [...k].some((kind) => kind !== 'reassign')) ||
+        aliasEscapes.has(c.name) ||
+        eachTaint.has(c.name) ||
+        held.has(c.name);
+      if (reassigned && !dirty) out.rawableStates.push(c);
+    }
+  }
+  const builtinCandidates = new Map<string, { type: string; line: number }>();
+  for (const stmt of program.body ?? []) {
+    if (stmt?.type !== 'VariableDeclaration') continue;
+    for (const d of stmt.declarations ?? []) {
+      if (d?.id?.type !== 'Identifier' || !d.init) continue;
+      const init: Node = unwrapTs(d.init);
+      if (!isPlainStateCall(init)) continue;
+      const arg = unwrapTs(init.arguments?.[0]);
+      if (
+        arg?.type === 'NewExpression' &&
+        arg.callee?.type === 'Identifier' &&
+        BUILTIN_STATE_TYPES.has(arg.callee.name)
+      ) {
+        builtinCandidates.set(d.id.name, { type: arg.callee.name, line: lineOf(source, d.start) });
+      }
+    }
+  }
+  if (builtinCandidates.size > 0) {
+    const types = new Map([...builtinCandidates].map(([n, meta]) => [n, meta.type]));
+    const mutatedBuiltins = new Set<string>();
+    const reassignedBuiltins = new Set<string>();
+    collectBuiltinStateSignals(program, types, mutatedBuiltins, reassignedBuiltins);
+    if (fragment) collectBuiltinStateSignals(fragment, types, mutatedBuiltins, reassignedBuiltins);
+    for (const [name, meta] of builtinCandidates) {
+      if (mutatedBuiltins.has(name) && !reassignedBuiltins.has(name)) {
+        out.nonreactiveBuiltinStates.push({ name, type: meta.type, line: meta.line });
+      }
+    }
+  }
+}
+
+/**
+ * Add the state of each of `owners` (a local and the state it holds) that a `{const}`, `{let}` or `{@const}` under
+ * `node` reads, directly or as an item of an `{#each}`: the local the tag declares may hold part of it. An item of a
+ * nested `{#each}` that the template writes to or hands out counts too.
+ */
+function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: Set<string>): void {
+  walkScoped(node, (n, shadowed) => {
+    if (n.type === 'ConstTag' || n.type === 'DeclarationTag') {
+      const read = new Set<string>();
+      collectAliasRefs(n.declaration, new Set(owners.keys()), read, shadowed);
+      for (const name of read) acc.add(owners.get(name)!);
+    } else if (n.type === 'EachBlock' && n.context) {
+      const items = new Set<string>();
+      addBoundNames(n.context, items);
+      const list = rootObjectName(n.expression) ?? '';
+      // In `{#each rows as rows}` the list is the outer `rows`.
+      const owner = shadowed.has(list) && !items.has(list) ? undefined : owners.get(list);
+      if (owner === undefined) return;
+      const taint = new Set<string>();
+      collectEachContextTaint(n.body, items, taint, new Set(), false);
+      if (taint.size > 0) acc.add(owner);
+      collectTagReads(n.body, new Map([...items].map((name) => [name, owner])), acc);
+    }
+  });
+}
+
+/** A component's content or a block that may run again and so read a prop afresh: the component is not an import, the tag name or the key changes, or a snippet is rendered by such a block. */
+function mayRunAgain(n: Node, imported: ReadonlySet<string>, shadowed: ReadonlySet<string>): boolean {
+  if (n.type === 'Component') return !imported.has(n.name.split('.')[0]) || shadowed.has(n.name.split('.')[0]);
+  return ['KeyBlock', 'AwaitBlock', 'SvelteElement', 'SvelteComponent', 'SnippetBlock'].includes(n.type);
+}
+
+/**
+ * Each fragment with `{let …}` or `{const …}` tags, as the script and the template of a component of its own: only that
+ * fragment sees what its tags declare, as only the template sees a script's locals. The tags are left out of
+ * the template, where they would shadow the names being looked for. A prop is left out where its plain copy may be
+ * made again, and `held` names the states that a tag of a nested block may hold part of.
+ */
+function collectTagScopes(
+  root: Node,
+  propNames: Set<string>,
+  imported: ReadonlySet<string>
+): { program: Node; fragment: Node; propNames: Set<string>; held: Set<string> }[] {
+  const scopes: ReturnType<typeof collectTagScopes> = [];
+  const rerun: [number, number][] = [];
+  walkScoped(root, (n, shadowed) => {
+    if (mayRunAgain(n, imported, shadowed)) rerun.push([n.start, n.end]);
+    if (n.type !== 'Fragment') return;
+    const tags = n.nodes.filter((c: Node) => c.type === 'DeclarationTag');
+    if (tags.length === 0) return;
+    const at = tags[0].start;
+    const copiesFresh = rerun.some(([start, end]) => start <= at && at < end);
+    const fragment = { ...n, nodes: n.nodes.filter((c: Node) => c.type !== 'DeclarationTag') };
+    const objects = new Map<string, string>();
+    for (const d of tags.flatMap((t: Node) => t.declaration.declarations)) {
+      const init: Node = unwrapTs(d.init);
+      const owner = objects.get(rootObjectName(init) ?? '');
+      if (owner !== undefined) {
+        const parts = new Set<string>();
+        addBoundNames(d.id, parts);
+        for (const name of parts) objects.set(name, owner);
+      } else if (d.id.type === 'Identifier' && isStateDeclaration(init)) {
+        if (!isPrimitiveLiteral(unwrapTs(init.arguments[0]))) objects.set(d.id.name, d.id.name);
+      }
+    }
+    const held = new Set<string>();
+    if (objects.size > 0) collectTagReads(fragment, objects, held);
+    scopes.push({
+      program: { type: 'Program', start: at, end: n.nodes.at(-1).end, body: tags.map((t: Node) => t.declaration) },
+      fragment,
+      propNames: new Set(copiesFresh ? [] : [...propNames].filter((name) => !shadowed.has(name))),
+      held
+    });
+  });
+  return scopes;
+}
+
 /**
  * Parse one source file's facts (CLI/static + vite build mode): a `.svelte` component's
  * reactivity/correctness + security + architecture facts, or a `.svelte.ts`/`.svelte.js`
@@ -3477,11 +3712,13 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   }
 
   const effects: EffectFact[] = [];
-  const constableStates: { name: string; line: number }[] = [];
+  const stateFacts: StateFacts = {
+    constableStates: [],
+    stalePropDerivations: [],
+    rawableStates: [],
+    nonreactiveBuiltinStates: []
+  };
   const mutatedProps: { name: string; line: number; legacy?: boolean }[] = [];
-  const stalePropDerivations: { name: string; line: number; legacy?: boolean }[] = [];
-  const rawableStates: { name: string; line: number }[] = [];
-  const nonreactiveBuiltinStates: { name: string; type: string; line: number }[] = [];
   let propCount = 0;
   const program = ast.instance?.content;
   if (program) {
@@ -3499,29 +3736,14 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
       collectPropMutations(ast.fragment, nonBindableProps, source, rawMutations, legacyPropNames, ownApi);
     const isLegacy = legacyPropNames.size > 0;
     for (const m of rawMutations) mutatedProps.push(legacyPropNames.has(m.name) ? { ...m, legacy: true } : m);
-    const allPropNames = new Set([...collectPropNames(program, true), ...legacyPropNames]);
-    if (allPropNames.size > 0) {
-      const candidates = collectStalePropCandidates(program, allPropNames, source);
-      if (candidates.length > 0) {
-        const candidateNames = new Set(candidates.map((c) => c.name));
-        const disqualified = new Set<string>();
-        collectStateWrites(program, candidateNames, disqualified);
-        if (ast.fragment) {
-          collectStateWrites(ast.fragment, candidateNames, disqualified);
-          collectTemplateEscapes(ast.fragment, candidateNames, disqualified);
-        }
-        const referenced = new Set<string>();
-        if (ast.fragment) collectFragmentRefs(ast.fragment, candidateNames, referenced);
-        // `c.name` is the derived LOCAL variable (e.g. `color`), never the prop itself (e.g.
-        // `type`) — legacy-ness is a per-component property (export let vs $props(), never
-        // mixed), not per-candidate, so every candidate here shares the same flag.
-        for (const c of candidates) {
-          if (!disqualified.has(c.name) && referenced.has(c.name)) {
-            stalePropDerivations.push(isLegacy ? { ...c, legacy: true } : c);
-          }
-        }
-      }
-    }
+    collectStateFacts(
+      program,
+      ast.fragment,
+      new Set([...collectPropNames(program, true), ...legacyPropNames]),
+      source,
+      isLegacy,
+      stateFacts
+    );
     const stateNames = new Set<string>();
     const reactiveNames = new Set<string>();
     collectImportedLocalNames(program, reactiveNames);
@@ -3532,14 +3754,10 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
       collectAliasLocalNames(moduleProgram, reactiveNames);
     }
     collectAliasLocalNames(program, reactiveNames);
-    const stateDecls: { name: string; line: number }[] = [];
     walkEstree(program, (n) => {
       if (n.type !== 'VariableDeclarator' || !n.init) return;
       const init = unwrapTs(n.init);
-      if (isStateDeclaration(init) && n.id?.type === 'Identifier') {
-        stateNames.add(n.id.name);
-        stateDecls.push({ name: n.id.name, line: lineOf(source, n.start) });
-      }
+      if (isStateDeclaration(init) && n.id?.type === 'Identifier') stateNames.add(n.id.name);
       if (isStateDeclaration(init) || isDerivedDeclaration(init) || isPropsCall(init))
         addBoundNames(n.id, reactiveNames);
     });
@@ -3553,112 +3771,6 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
         mountOnly: isFn ? !bodyIsEmpty(fn) && !bodyReadsReactive(fn, reactiveNames) : false
       });
     });
-    const writtenOrEscaped = new Set<string>();
-    const script = collectStateWrites(program, stateNames, writtenOrEscaped, undefined, true);
-    const scriptAliases = script.aliases;
-    if (ast.fragment) {
-      // A handler may run after the script or a handler rebinds the local, so a local rebound in
-      // either, outside a binding of its own name, is not followed into handlers unless it is rebound
-      // within the same state, nor taken for the whole state unless rebound to the whole of it. A
-      // rebinding through another such local depends on that one, so walk again until nothing more is dropped.
-      for (let size = -1; size !== scriptAliases.size + script.whole.size;) {
-        size = scriptAliases.size + script.whole.size;
-        for (const root of [program, ast.fragment])
-          walkScoped(root, (n, scope) => {
-            const names = new Set<string>();
-            addReassigned(n, names);
-            const to = rebindRoot(n);
-            const owner =
-              to === undefined || scope.has(to) ? undefined : stateNames.has(to) ? to : scriptAliases.get(to);
-            const toWhole = owner !== undefined && (stateNames.has(to!) || script.whole.has(to!));
-            for (const name of names) {
-              const within = to === name || (owner !== undefined && owner === scriptAliases.get(name));
-              if (!scope.has(name) && !within) scriptAliases.delete(name);
-              if (!scope.has(name) && !(rebindsWhole(n) && (to === name || toWhole))) script.whole.delete(name);
-            }
-          });
-      }
-      collectStateWrites(ast.fragment, stateNames, writtenOrEscaped, undefined, true, script);
-      // A script local holding a state or part of it hands the state out wherever the template hands it out.
-      const handedOut = new Set([...stateNames, ...scriptAliases.keys()]);
-      const escaped = new Set<string>();
-      collectTemplateEscapes(ast.fragment, handedOut, escaped);
-      collectDirectiveEscapes(ast.fragment, handedOut, escaped);
-      collectEachContextTaint(ast.fragment, handedOut, escaped, new Set(), false);
-      for (const name of escaped) writtenOrEscaped.add(scriptAliases.get(name) ?? name);
-    }
-    for (const d of stateDecls) {
-      if (!writtenOrEscaped.has(d.name)) constableStates.push(d);
-    }
-    const rawableCandidates: { name: string; line: number }[] = [];
-    for (const stmt of program.body ?? []) {
-      if (stmt?.type !== 'VariableDeclaration') continue;
-      for (const d of stmt.declarations ?? []) {
-        if (d?.id?.type !== 'Identifier' || !d.init) continue;
-        const init: Node = unwrapTs(d.init);
-        if (!isPlainStateCall(init)) continue;
-        const arg = unwrapTs(init.arguments?.[0]);
-        if (arg?.type === 'ObjectExpression' || arg?.type === 'ArrayExpression') {
-          rawableCandidates.push({ name: d.id.name, line: lineOf(source, d.start) });
-        }
-      }
-    }
-    if (rawableCandidates.length > 0) {
-      const candNames = new Set(rawableCandidates.map((c) => c.name));
-      const union = new Set<string>();
-      const kinds = new Map<string, Set<WriteKind>>();
-      collectStateWrites(program, candNames, union, kinds);
-      if (ast.fragment) {
-        collectStateWrites(ast.fragment, candNames, union, kinds);
-        collectTemplateEscapes(ast.fragment, candNames, union, kinds);
-      }
-      const aliasEscapes = new Set<string>();
-      collectAliasRefs(program, candNames, aliasEscapes);
-      const eachTaint = new Set<string>();
-      if (ast.fragment) {
-        collectFragmentAliasRefs(ast.fragment, candNames, aliasEscapes);
-        collectDirectiveEscapes(ast.fragment, candNames, aliasEscapes);
-        collectEachContextTaint(ast.fragment, candNames, eachTaint);
-      }
-      for (const c of rawableCandidates) {
-        const k = kinds.get(c.name);
-        const reassigned = k?.has('reassign') ?? false;
-        const dirty =
-          (k !== undefined && [...k].some((kind) => kind !== 'reassign')) ||
-          aliasEscapes.has(c.name) ||
-          eachTaint.has(c.name);
-        if (reassigned && !dirty) rawableStates.push(c);
-      }
-    }
-    const builtinCandidates = new Map<string, { type: string; line: number }>();
-    for (const stmt of program.body ?? []) {
-      if (stmt?.type !== 'VariableDeclaration') continue;
-      for (const d of stmt.declarations ?? []) {
-        if (d?.id?.type !== 'Identifier' || !d.init) continue;
-        const init: Node = unwrapTs(d.init);
-        if (!isPlainStateCall(init)) continue;
-        const arg = unwrapTs(init.arguments?.[0]);
-        if (
-          arg?.type === 'NewExpression' &&
-          arg.callee?.type === 'Identifier' &&
-          BUILTIN_STATE_TYPES.has(arg.callee.name)
-        ) {
-          builtinCandidates.set(d.id.name, { type: arg.callee.name, line: lineOf(source, d.start) });
-        }
-      }
-    }
-    if (builtinCandidates.size > 0) {
-      const types = new Map([...builtinCandidates].map(([n, meta]) => [n, meta.type]));
-      const mutatedBuiltins = new Set<string>();
-      const reassignedBuiltins = new Set<string>();
-      collectBuiltinStateSignals(program, types, mutatedBuiltins, reassignedBuiltins);
-      if (ast.fragment) collectBuiltinStateSignals(ast.fragment, types, mutatedBuiltins, reassignedBuiltins);
-      for (const [name, meta] of builtinCandidates) {
-        if (mutatedBuiltins.has(name) && !reassignedBuiltins.has(name)) {
-          nonreactiveBuiltinStates.push({ name, type: meta.type, line: meta.line });
-        }
-      }
-    }
     // Instance top level runs on the server during SSR (correctness/instance-browser-global). The module
     // script's guard bindings (raw browser imports + module-level derived guards)
     // and top-level bindings are visible here — pass them in.
@@ -3674,6 +3786,11 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
       browserGlobalRefs.push({ ...r, context: 'instance' });
     }
   }
+  const propNames = program ? collectPropNames(program, true) : new Set<string>();
+  const imported = new Set<string>();
+  for (const p of scriptPrograms) collectImportedLocalNames(p, imported);
+  for (const scope of collectTagScopes(ast.fragment, propNames, imported))
+    collectStateFacts(scope.program, scope.fragment, scope.propNames, source, false, stateFacts, scope.held);
   const imports = importSpans.map((s) => s.source);
   return {
     eachBlocks,
@@ -3685,11 +3802,8 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     imports,
     importSpans,
     namespaceImports,
-    constableStates,
+    ...stateFacts,
     mutatedProps,
-    stalePropDerivations,
-    rawableStates,
-    nonreactiveBuiltinStates,
     checkableBindValues,
     basePathLinks,
     orphanEffects,

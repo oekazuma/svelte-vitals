@@ -43,6 +43,7 @@ export {
   parseModuleProgram,
   TS_VALUE_NODES,
   unwrapTs,
+  walkBound,
   walkEstree,
   walkEvalScope
 } from './module-ast.js';
