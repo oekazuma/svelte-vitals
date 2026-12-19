@@ -3325,6 +3325,59 @@ function collectModuleStateDecls(program: Node, source: string): { name: string;
 }
 
 /**
+ * The named exports of a module whose code never reaches one of `states`, directly or through another
+ * top-level name of the file. Names are compared without regard to scope, so one that merely repeats a
+ * state's name counts as reaching it.
+ */
+function collectStatelessExports(program: Node, states: Set<string>): string[] {
+  const uses = new Map<string, Set<string>>();
+  const exports = new Map<string, string>();
+  const identifiers = (node: Node): Set<string> => {
+    const names = new Set<string>();
+    walkEstree(node, (n) => {
+      if (n.type === 'Identifier') names.add(n.name);
+    });
+    return names;
+  };
+  const link = (names: Set<string>, used: Set<string>) => {
+    for (const name of names) uses.set(name, new Set([...(uses.get(name) ?? []), ...used]));
+  };
+  for (const stmt of program.body ?? []) {
+    const decl = unwrapExport(stmt);
+    const declared = new Set<string>();
+    if (decl.type === 'VariableDeclaration') {
+      for (const d of decl.declarations) {
+        const names = new Set<string>();
+        addBoundNames(d.id, names);
+        link(names, identifiers(d));
+        for (const name of names) declared.add(name);
+      }
+    } else if ((decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration') && decl.id) {
+      declared.add(decl.id.name);
+      link(declared, identifiers(decl));
+    } else if (stmt.type !== 'ImportDeclaration' && stmt.type !== 'ExportNamedDeclaration') {
+      // `registry.user = user` puts the state into `registry` after its declaration.
+      const names = identifiers(stmt);
+      link(names, names);
+    }
+    if (stmt.type !== 'ExportNamedDeclaration' || stmt.source) continue;
+    for (const name of declared) exports.set(name, name);
+    for (const s of stmt.specifiers ?? []) {
+      if (s.exportKind !== 'type' && s.exported?.type === 'Identifier') exports.set(s.exported.name, s.local.name);
+    }
+  }
+  const reaches = (name: string): boolean => {
+    const seen = new Set([name]);
+    for (const n of seen) {
+      if (states.has(n)) return true;
+      for (const used of uses.get(n) ?? []) seen.add(used);
+    }
+    return false;
+  };
+  return [...exports].filter(([, local]) => uses.has(local) && !reaches(local)).map(([name]) => name);
+}
+
+/**
  * Facts for a `.svelte.ts`/`.svelte.js` runes module (correctness/orphan-effect, correctness/orphan-lifecycle, correctness/server-browser-global,
  * performance/heavy-import, performance/namespace-import, architecture/private-scope-import, architecture/route-component-import).
  * The whole file runs at import time, so only `orphanEffects`, `orphanLifecycleCalls`, `browserGlobalRefs`,
@@ -3389,7 +3442,11 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
     orphanEffects,
     orphanLifecycleCalls,
     browserGlobalRefs,
-    moduleStateDecls
+    moduleStateDecls,
+    ...(program &&
+      moduleStateDecls.length > 0 && {
+        statelessExports: collectStatelessExports(program, new Set(moduleStateDecls.map((d) => d.name)))
+      })
   };
 }
 

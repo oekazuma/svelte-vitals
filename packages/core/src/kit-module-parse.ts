@@ -45,6 +45,7 @@ const HANDLER_NAMES = new Set([
   'DELETE',
   'HEAD',
   'OPTIONS',
+  'QUERY',
   'fallback'
 ]);
 
@@ -136,6 +137,7 @@ function forEachNamedExport(
 }
 
 const SEQUENCE_NAMES = new Set(['sequence']);
+const REMOTE_NAMES = new Set(['query', 'command', 'form', 'prerender']);
 
 /** `collectTopLevelBindings` without the names the file assigns again, whose value at the export is not known. */
 function unreassignedTopLevelBindings(program: Node): Map<string, Node> {
@@ -200,8 +202,9 @@ function addSequenceFunctions(
 /**
  * The function nodes of this file's server-executed entry points: exported
  * `load`/HTTP-method/hooks handlers (function or arrow, `satisfies` unwrapped),
- * every member of `export const actions = { … }`, and the functions of
- * `export const handle = sequence(…)`. A handler assigned any other non-function
+ * every member of `export const actions = { … }`, the functions of
+ * `export const handle = sequence(…)`, and the function handed to a remote function
+ * (`query(…)`, `query.batch(…)`, `command(…)`, `form(…)`, `prerender(…)`). A handler assigned any other non-function
  * expression (e.g. `export const GET = withAuth(…)`) is skipped — conservative.
  * Each may also be a top-level name of the file bound to one of those, inline
  * (`export const GET = handler`) or through an alias export (`export { handler as GET }`);
@@ -212,8 +215,14 @@ function collectHandlerFunctions(program: Node): Set<Node> {
   const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
   const isSequence = (n: Node): boolean =>
     n?.type === 'CallExpression' && n.callee?.type === 'Identifier' && sequence.has(n.callee.name);
+  const remote = collectNamedImportAliases(program, '$app/server', REMOTE_NAMES);
   forEachResolvedExport(program, (name, value, bindings) => {
-    if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
+    if (value?.type === 'CallExpression' && remote.has(rootObjectName(value.callee) ?? '')) {
+      for (const a of value.arguments) {
+        const fn = resolveTopLevel(unwrapTs(a), bindings);
+        if (isFunctionNode(fn)) handlers.add(fn);
+      }
+    } else if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
     else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
     else if (name === 'actions' && value?.type === 'ObjectExpression') addActionsMembers(value, bindings, handlers);
     return undefined;
@@ -1661,11 +1670,19 @@ export function parseKitModuleFacts(
     if (stmt?.type !== 'ImportDeclaration' || stmt.importKind === 'type') continue;
     const spec = typeof stmt.source?.value === 'string' ? stmt.source.value : '';
     const names: string[] = [];
+    const exportedAs: Record<string, string> = {};
     for (const s of stmt.specifiers ?? []) {
       if (s?.importKind === 'type' || s?.local?.type !== 'Identifier') continue;
       names.push(s.local.name);
       importedSpecifiers.set(s.local.name, spec);
       if (s.type === 'ImportNamespaceSpecifier') namespaceImports.add(s.local.name);
+      const exported =
+        s.type === 'ImportNamespaceSpecifier'
+          ? '*'
+          : s.type === 'ImportDefaultSpecifier'
+            ? 'default'
+            : (s.imported?.name ?? s.imported?.value);
+      if (exported !== s.local.name) exportedAs[s.local.name] = exported;
       importedNames.set(
         s.local.name,
         s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' ? s.imported.name : s.local.name
@@ -1673,7 +1690,14 @@ export function parseKitModuleFacts(
     }
     if (names.length === 0) continue;
     const resolved = resolveRunesModuleSpecifier(spec, filename, aliases);
-    if (resolved) runesModuleImports.push({ source: spec, resolved, names, line: line(stmt.start) });
+    if (resolved)
+      runesModuleImports.push({
+        source: spec,
+        resolved,
+        names,
+        line: line(stmt.start),
+        ...(Object.keys(exportedAs).length > 0 && { exportedAs })
+      });
   }
 
   // Module-scope let/var bindings (top-level, export-unwrapped) — security/server-module-state's targets.

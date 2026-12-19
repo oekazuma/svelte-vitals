@@ -269,6 +269,8 @@ export interface ComponentFacts {
   browserGlobalRefs: BrowserGlobalRefFact[];
   /** Module-scope `$state` declarations in a `.svelte.ts`/`.svelte.js` runes module — on a server, one instance shared by every request (security/shared-state-import). Always empty for `.svelte` files. */
   moduleStateDecls: { name: string; line: number }[];
+  /** The named exports of a module with `moduleStateDecls` whose code never reaches that state: importing only these shares nothing (security/shared-state-import). */
+  statelessExports?: string[];
   /** Inline `svelte-vitals-disable-next-line` directives found in this file's source — component-rule escape hatch (issue #92). Optional: absent is equivalent to no directives, so existing external constructors of `ComponentFacts` are unaffected. */
   suppressions?: SuppressionDirective[];
   /** Markdown links `[label](url)` appearing inside a comment (architecture/doc-link-target). */

@@ -7,7 +7,7 @@ description: ルートや hooks のファイルで、モジュールスコープ
 
 ## チェック内容
 
-SvelteKit のルート/フックファイル（`+page(.server).ts`、`+layout(.server).ts`、`+server.ts`、`hooks.server.ts`）で、**モジュールスコープの `let`/`var`** への関数内からの再代入（`=`、`+=`、`??=`、`++` など）を検出します。request handler から直接再代入している場合は、ヘルパー関数内での再代入より強いメッセージで報告します。
+SvelteKit のルート、フック、リモート関数のファイル（`+page(.server).ts`、`+layout(.server).ts`、`+server.ts`、`hooks.server.ts`、`*.remote.ts`）で、**モジュールスコープの `let`/`var`** への関数内からの再代入（`=`、`+=`、`??=`、`++` など）を検出します。request handler から直接再代入している場合は、ヘルパー関数内での再代入より強いメッセージで報告します。
 
 検出しないもの:
 
