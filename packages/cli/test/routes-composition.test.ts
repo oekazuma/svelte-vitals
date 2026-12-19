@@ -245,6 +245,31 @@ describe('a11y composition: content a component does not render', () => {
     expect(a11y.landmarks.main).toEqual([{ file: 'src/lib/Shell.svelte', line: 1 }]);
   });
 
+  it.each([
+    [
+      'none of the places it hands it to renders it',
+      '<Shell>{@render children()}</Shell><Shell>{@render children()}</Shell>',
+      2,
+      0
+    ],
+    [
+      'one of the places it hands it to renders it',
+      '<Shell>{@render children()}</Shell><Shell open>{@render children()}</Shell>',
+      1,
+      1
+    ]
+  ])('counts content a component hands on twice by where it ends up: %s', async (_, uses, shells, pages) => {
+    const a11y = await a11yOf({
+      ...page('<Card><main>x</main></Card>'),
+      'src/lib/Card.svelte': `<script>import Shell from './Shell.svelte'; let { children } = $props();</script>${uses}`
+    });
+    const files = a11y.landmarks.main?.map((m) => m.file) ?? [];
+    expect([
+      files.filter((f) => f === 'src/lib/Shell.svelte').length,
+      files.filter((f) => f.includes('+page')).length
+    ]).toEqual([shells, pages]);
+  });
+
   it('keeps the page below a layout whose component does not render it', async () => {
     const a11y = await a11yOf({
       ...page('<main>page</main>'),

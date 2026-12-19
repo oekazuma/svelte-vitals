@@ -282,22 +282,14 @@ async function composeA11y(
       if (childParsed.a11y.childrenPassed) placed = false;
       if (!childParsed.a11y.slotPaths) placed = false;
       if (placed) {
-        const kept = childParsed.a11y.slotPaths!.flatMap((p, i) =>
-          childDecided && ruledOut(p, childDecided) ? [] : [i]
-        );
-        const apart = exclusiveSites(kept.map((i) => childParsed.a11y.slotPaths![i]!))!;
-        if (apart.length < kept.length) sites.push([...at, ...offsetPath(apart[0]!, childBase)]);
-        else
-          for (const i of kept)
-            sites.push(
-              ...readdress(
-                childParsed.a11y,
-                childParsed.a11y.slotPaths![i]!,
-                childParsed.a11y.slotEnclosing?.[i],
-                childBase,
-                childExpanded
-              ).map((s) => [...at, ...s])
-            );
+        const kept = childParsed.a11y.slotPaths!.flatMap((own, i) => {
+          if (childDecided && ruledOut(own, childDecided)) return [];
+          const ends = readdress(childParsed.a11y, own, childParsed.a11y.slotEnclosing?.[i], childBase, childExpanded);
+          return ends.length > 0 ? [{ own, ends }] : [];
+        });
+        const apart = exclusiveSites(kept.map((k) => k.own))!;
+        const ends = apart.length < kept.length ? [offsetPath(apart[0]!, childBase)] : kept.flatMap((k) => k.ends);
+        for (const s of ends) sites.push([...at, ...s]);
       }
       for (const inner of child) {
         const when = [...(node.when ?? []), ...(inner.when ?? [])];
