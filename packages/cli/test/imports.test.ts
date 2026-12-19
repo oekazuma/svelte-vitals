@@ -67,6 +67,13 @@ describe('collectComponentBindings', () => {
     expect(map.get('C')).toEqual(['A']);
   });
 
+  it('follows every component a {const} tag declares, and no {let} tag', () => {
+    const map = bindings(`{const C = A, D = $derived(cond ? A : B)}{#if x}{let E = A}{/if}`);
+    expect(map.get('C')).toEqual(['A']);
+    expect(map.get('D')).toEqual(['A', 'B']);
+    expect(map.has('E')).toBe(false);
+  });
+
   it('unwraps $derived only for a single argument', () => {
     expect(bindings(`<script>const C = foo(A);</script>`).has('C')).toBe(false);
     expect(bindings(`<script>const C = $derived(A, B);</script>`).has('C')).toBe(false);

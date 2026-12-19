@@ -176,10 +176,11 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
     }
   });
 
-  it('follows a component held by a $derived or a {@const}, or passed to <svelte:component>', async () => {
+  it('follows a component held by a $derived, a {@const} or a {const}, or passed to <svelte:component>', async () => {
     for (const files of [
       page(`import { Seo } from '$lib'; const C = $derived(Seo);`, '<C />'),
       page(`import { Seo } from '$lib';`, '<svelte:boundary>{@const C = Seo}<C /></svelte:boundary>'),
+      page(`import { Seo } from '$lib';`, '{const C = Seo}<C />'),
       page(`import { Seo } from '$lib';`, '<svelte:component this={Seo} />'),
       page(`import * as Ui from '$lib';`, '<svelte:component this={Ui.Seo} />')
     ]) {

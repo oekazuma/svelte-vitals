@@ -7,7 +7,7 @@ description: $derived を使わずに prop から計算した値は一度しか�
 
 ## チェック内容
 
-`$props()` の prop から `$derived` なしで計算され、テンプレートで描画されるトップレベルの `const`/`let` を検出します。
+`$props()` の prop から `$derived` なしで計算され、テンプレートで描画される `const`/`let` を検出します。スクリプトのトップレベルの宣言と `{const …}`／`{let …}` タグの宣言が対象です。`{#key}` と `{#await}` の中のタグは、ブロックの式が変わると計算し直されるため対象外です。
 
 ```svelte
 <script>

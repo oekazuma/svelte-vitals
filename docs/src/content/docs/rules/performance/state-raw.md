@@ -7,7 +7,7 @@ description: 'Object/array $state that is only ever reassigned pays for deep rea
 
 ## What it checks
 
-Flags a top-level object- or array-literal `$state` binding that is reassigned at least once but never mutated:
+Flags an object- or array-literal `$state` binding, declared at the top level of the script or in a `{let …}` tag, that is reassigned at least once but never mutated:
 
 ```svelte
 <script>

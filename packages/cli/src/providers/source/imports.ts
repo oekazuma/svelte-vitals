@@ -80,21 +80,22 @@ function addBinding(decl: VariableDeclarator, out: Map<string, string[]>): void 
     init.arguments.length === 1
       ? (init.arguments[0] as Expression)
       : init;
-  // `{@const}` is block-scoped, so one name can hold a different component in each arm.
+  // `{@const}` and `{const}` are block-scoped, so one name can hold a different component in each arm.
   out.set(decl.id.name, [...new Set([...(out.get(decl.id.name) ?? []), ...candidatesOf(derived)])]);
 }
 
-type TemplateNode = { type?: string; declaration?: AST.ConstTag['declaration'] } & Record<string, unknown>;
+type TemplateNode = { type?: string; declaration?: AST.DeclarationTag['declaration'] } & Record<string, unknown>;
 
-function addConstTags(node: unknown, out: Map<string, string[]>): void {
+function addTagBindings(node: unknown, out: Map<string, string[]>): void {
   if (Array.isArray(node)) {
-    for (const child of node) addConstTags(child, out);
+    for (const child of node) addTagBindings(child, out);
     return;
   }
   if (!node || typeof node !== 'object') return;
   const n = node as TemplateNode;
-  if (n.type === 'ConstTag' && n.declaration) addBinding(n.declaration.declarations[0], out);
-  for (const key of CHILD_NODE_KEYS) if (key in n) addConstTags(n[key], out);
+  if ((n.type === 'ConstTag' || n.type === 'DeclarationTag') && n.declaration?.kind === 'const')
+    for (const decl of n.declaration.declarations) addBinding(decl, out);
+  for (const key of CHILD_NODE_KEYS) if (key in n) addTagBindings(n[key], out);
 }
 
 /**
@@ -202,7 +203,7 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
 
 /**
  * Locals that hold a component chosen at runtime — `const C = $derived(cond ? A : B)`, a plain
- * `const`, `{@const C = …}`, or a `let` a function fills from `import()` — mapped to what they
+ * `const`, `{@const C = …}`, `{const C = …}`, or a `let` a function fills from `import()` — mapped to what they
  * can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
@@ -239,7 +240,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
         addBinding({ type: 'VariableDeclarator', id: assign.left, init: assign.right } as VariableDeclarator, out);
     }
   }
-  addConstTags(ast.fragment, out);
+  addTagBindings(ast.fragment, out);
   for (const [name, candidates] of out) if (candidates.every((c) => c === '')) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
   addDynamicBindings(ast, bindings);
