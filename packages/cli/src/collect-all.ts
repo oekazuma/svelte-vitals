@@ -194,7 +194,7 @@ export async function collectAll(
   }
   // The union is what makes `--route` behave like a full run: the two branches above leave these
   // empty, and a component the composition never reached is only in this half.
-  addFactsDirectives(directives, { components, kitModules, viteMinifyDisabled: project.viteMinifyDisabled });
+  addFactsDirectives(directives, { ...project, components, kitModules });
 
   const routes = collected.heads.map((h) => h.route);
   const emptySelections: string[] = [];

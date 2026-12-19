@@ -6,10 +6,17 @@
  * are passed via your Vite config"), otherwise `svelte.config.{js,ts}` is read. Never throws.
  */
 import type { Expression, ObjectExpression, Program, Property } from 'estree';
-import { collectNamedImportAliases, parseModuleProgram, unwrapTs, type TsExpression } from './module-ast.js';
+import {
+  collectNamedImportAliases,
+  collectSuppressions,
+  parseModuleProgram,
+  unwrapTs,
+  type TsExpression
+} from './module-ast.js';
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
 import { findExportedExpression, propOf, resolveConfigObject, unwrapToObjectExpression } from './config-object.js';
-import type { KitAlias } from './types.js';
+import { lineOf } from './svelte-ast.js';
+import type { KitAlias, Project } from './types.js';
 
 /** What a Vite config says about SvelteKit's own configuration. */
 export type ViteKitConfigResult =
@@ -514,4 +521,63 @@ export function resolveKitHashRouter(
   if (plugin?.kind === 'unresolvable') return false;
   if (plugin?.kind === 'resolved') return isHashRouter(knownObject(plugin.arg, plugin.bindings), plugin.bindings);
   return svelteConfig !== undefined && findKitHashRouterInSvelteConfig(svelteConfig.source);
+}
+
+type CsrfOption = NonNullable<Project['csrfDisabled']>['option'];
+
+/**
+ * The option of a SvelteKit config object that turns its cross-site form check off, when its value is
+ * known. Nothing when `kit.files` moves the routes or the hooks, where nobody reads what they do.
+ */
+function csrfOffOption(
+  kitConfig: ObjectExpression | undefined,
+  program: Program,
+  bindings: Map<string, TsExpression>
+): { option: CsrfOption; at: Property } | undefined {
+  const csrf = knownObjectAt(kitConfig, 'csrf', bindings);
+  const files = knownObjectAt(kitConfig, 'files', bindings);
+  if (!csrf || (files && ['src', 'routes', 'hooks'].some((key) => propOf(files, key)))) return undefined;
+  const consts = constBindings(program, bindings);
+  const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, consts);
+  const checkOrigin = propOf(csrf, 'checkOrigin');
+  const check = valueOf(checkOrigin);
+  if (check?.type === 'Literal' && check.value === false) return { option: 'checkOrigin', at: checkOrigin! };
+  const trustedOrigins = propOf(csrf, 'trustedOrigins');
+  const origins = valueOf(trustedOrigins);
+  const any =
+    origins?.type === 'ArrayExpression' && origins.elements.some((e) => e?.type === 'Literal' && e.value === '*');
+  return any ? { option: 'trustedOrigins', at: trustedOrigins! } : undefined;
+}
+
+/**
+ * Where the project turns off SvelteKit's cross-site form check, with the precedence of
+ * `resolveKitPathsBase`. A value that is not literal is taken as on.
+ */
+export function resolveKitCsrfDisabled(
+  viteConfig: { file: string; source: string } | undefined,
+  svelteConfig: { file: string; source: string } | undefined
+): Project['csrfDisabled'] {
+  const found = (
+    config: { file: string; source: string },
+    hit: { option: CsrfOption; at: Property } | undefined
+  ): Project['csrfDisabled'] => {
+    if (!hit) return undefined;
+    const { wrapped } = parseModuleProgram(config.source, config.file);
+    return {
+      file: config.file,
+      // acorn attaches start/end offsets that @types/estree's BaseNode doesn't declare.
+      line: Math.max(0, lineOf(wrapped, (hit.at as Property & { start: number }).start) - 1),
+      option: hit.option,
+      suppressions: collectSuppressions(config.source)
+    };
+  };
+  const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
+  if (plugin?.kind === 'unresolvable') return undefined;
+  if (plugin?.kind === 'resolved')
+    return found(viteConfig!, csrfOffOption(knownObject(plugin.arg, plugin.bindings), plugin.program, plugin.bindings));
+  const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
+  if (!program) return undefined;
+  const bindings = collectTopLevelBindings(program);
+  const kit = knownObjectAt(knownObject(findExportedExpression(program), bindings), 'kit', bindings);
+  return found(svelteConfig, csrfOffOption(kit, program, bindings));
 }

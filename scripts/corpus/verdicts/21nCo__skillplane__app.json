@@ -350,6 +350,11 @@
     "basis": "script-listed every reference to \"skillGroups\" in src/routes/(app)/[workspaceSlug]/skills/+page.svelte (d_refs.py) and read each {#each} body over it (d_each.py): declared :40, only whole-binding reassignments; other uses are read-only (member reads, .length, {#each} items read as text/attributes/option values or passed on as primitives/read-only props); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing — reassign-only, $state.raw fits"
   },
   {
+    "key": "21nCo/skillplane:app::security/csrf-disabled::svelte.config.js:29::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives the reason (OAuth endpoints that take posts without an Origin) and the API has a CSRF check for requests signed in by cookie"
+  },
+  {
     "key": "21nCo/skillplane:app::seo/canonical-url::src/routes/(app)/[workspaceSlug]/analytics/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "design",
     "basis": "<link rel=\"canonical\"> absent on /[workspaceSlug]/analytics (script-verified: repo-wide grep (app + workspace packages incl. @skillplane/ui, any file type): no og:*/twitter:*/rel=canonical anywhere; app.html head is charset/viewport/theme-color/icons/manifest, root +layout.svelte:13-19 head is <title>+description only, pages set <title>/description; no meta-tag library among deps (@mdfn/*, phosphor-svelte, posthog-js); hooks.server.ts only proxies /auth/, /datafn/, /.well-known/ to the API); route renders (no load/layout/hooks path that redirects or throws on every request) but not a search target (auth-gated: (app)/+layout.server.ts:7-10 redirects every guest to /sign-in), so absence is not demonstrably a defect"

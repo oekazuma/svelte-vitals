@@ -312,12 +312,37 @@ function exportsName(program: Node, name: string): boolean {
   return (program.body ?? []).some((stmt: Node) => {
     if (stmt?.type !== 'ExportNamedDeclaration' || stmt.exportKind === 'type') return false;
     const decl = stmt.declaration;
-    if (decl?.type === 'VariableDeclaration') return decl.declarations?.some((d: Node) => d?.id?.name === name);
+    if (decl?.type === 'VariableDeclaration') {
+      const names = new Set<string>();
+      for (const d of decl.declarations) addBoundNames(d.id, names);
+      return names.has(name);
+    }
     if (decl) return decl.id?.name === name;
     return (stmt.specifiers ?? []).some(
       (s: Node) => s?.exportKind !== 'type' && (s?.exported?.name ?? s?.exported?.value) === name
     );
   });
+}
+
+/** The exports through which a `+server` file takes the form submissions SvelteKit's cross-site check covers. */
+const MUTATING_HANDLERS = ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'];
+
+/**
+ * Whether a hooks file checks cross-site requests itself: a header or a cookie for that is read, or a
+ * helper named after CSRF or the origin is imported, since the check may be in another file. `ORIGIN`
+ * in capitals is the app's own address, not a check.
+ */
+function checksRequestOrigin(program: Node): boolean {
+  const named = (x: unknown): boolean => typeof x === 'string' && (/csrf|xsrf/i.test(x) || /[oO]rigin(?!al)/.test(x));
+  let hit = false;
+  walkEstree(program, (n) => {
+    if (n.type === 'Identifier') hit ||= /csrf|xsrf/i.test(n.name);
+    else if (n.type === 'CallExpression' && ['get', 'has'].includes(n.callee.property?.name))
+      hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(String(n.arguments[0]?.value));
+    else if (n.type === 'ImportDeclaration' && !String(n.source.value).startsWith('$env/'))
+      hit ||= [n.source.value, ...n.specifiers.flatMap((s: Node) => [s.local.name, s.imported?.name])].some(named);
+  });
+  return hit;
 }
 
 /**
@@ -1875,6 +1900,11 @@ export function parseKitModuleFacts(
   const neverRenders = loadNeverRenders(program, exitLocals);
   const building = collectKitEnvImports(program, BUILDING_NAMES);
   const hooks = /(^|\/)hooks\.server\.(ts|js)$/.test(filename);
+  const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename)
+    ? MUTATING_HANDLERS
+    : /(^|\/)\+page\.server\.(ts|js)$/.test(filename)
+      ? ['actions']
+      : [];
   const answered = hooks ? handleAnsweredPaths(program, exitLocals) : [];
   const chunkTokens = hooks ? pageChunkTokens(program) : [];
   const flagGuard = leadingFlagGuard(program, exitLocals, (local) => {
@@ -1914,6 +1944,8 @@ export function parseKitModuleFacts(
     ...(flagGuard ? { pendingFlagGuard: flagGuard } : {}),
     ...(factory ? { pendingLoadFactory: factory } : {}),
     ...(loadGatesOnLocals(program) ? { loadGated: true as const } : {}),
+    ...(formExports.some((name) => exportsName(program, name)) ? { acceptsForms: true as const } : {}),
+    ...(hooks && checksRequestOrigin(program) ? { checksRequestOrigin: true as const } : {}),
     ...(waterfalls.dependentLines.length > 0 || waterfalls.independentLines.length > 0
       ? { loadWaterfalls: waterfalls }
       : {}),

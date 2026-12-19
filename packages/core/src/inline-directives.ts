@@ -7,8 +7,8 @@ import type { KitModuleFacts } from './kit-module.js';
 export type DirectiveIndex = ReadonlyMap<string, readonly SuppressionDirective[]>;
 
 /**
- * Enter every fact-carrying file into a directive index — components, Kit modules, and the Vite
- * config when its minify flag was read. The one home for the union both pipelines apply, so a new
+ * Enter every fact-carrying file into a directive index — components, Kit modules, and the
+ * config files a project fact points at. The one home for the union both pipelines apply, so a new
  * fact family that carries suppressions is wired into inline directives in a single place.
  */
 export function addFactsDirectives(
@@ -17,12 +17,13 @@ export function addFactsDirectives(
     components?: readonly ComponentFacts[];
     kitModules?: readonly KitModuleFacts[];
     viteMinifyDisabled?: Project['viteMinifyDisabled'];
+    csrfDisabled?: Project['csrfDisabled'];
   }
 ): void {
   for (const c of facts.components ?? []) index.set(c.file, c.suppressions ?? []);
   for (const m of facts.kitModules ?? []) index.set(m.file, m.suppressions ?? []);
-  const vc = facts.viteMinifyDisabled;
-  if (vc?.file) index.set(vc.file, vc.suppressions ?? []);
+  for (const config of [facts.viteMinifyDisabled, facts.csrfDisabled])
+    if (config?.file) index.set(config.file, config.suppressions ?? []);
 }
 
 /** The directive silencing `r`, if one sits on its line and names its rule (or names nothing). */

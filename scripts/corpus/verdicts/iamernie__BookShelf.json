@@ -3990,6 +3990,11 @@
     "basis": "script-listed every reference to the binding in src/routes/admin/settings/+page.svelte (and each {#each} body over it): only whole-binding reassignments and read-only template/expression uses (member reads, .length, {@const} reads passed on only as primitives); no member writes, mutating calls, bind:, call-arg/prop escapes; each items only read — $state.raw fits"
   },
   {
+    "key": "iamernie/BookShelf::security/csrf-disabled::svelte.config.js:19::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives a reason (a self-hosted app reached under several origins) and relies on the session, but POST /api/auth/login parses the body with request.json(), which a cross-site text/plain form can fill, and needs no cookie; src/hooks.server has no origin check"
+  },
+  {
     "key": "iamernie/BookShelf::seo/canonical-url::src/routes/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "design",
     "basis": "<link rel=\"canonical\"> absent (script-verified (a1b15/reach.mjs, comments stripped): no <link rel=\"canonical\"> in page, 1 ancestor layout(s), 30 transitively imported local files or app.html; no og/twitter/canonical tag anywhere in src or app.html (app.html head: PWA metas, icons, fonts, theme script); hooks.server.ts transformPageChunk only injects an Umami script before </body>; no meta-tag library; npm Svelte dep lucide-svelte emits none) but not a search target (auth-gated: hooks.server.ts:205-206 redirects every guest request outside PUBLIC_PATHS (:29-48) to /login), so absence is not demonstrably a defect"
