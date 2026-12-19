@@ -294,6 +294,16 @@ describe('a11y slots and children', () => {
     expect(whole('{#each tabs as props}{@render props.children()}{/each}')).not.toHaveProperty('slotPaths');
   });
 
+  it('does not take a name the template binds for the children handed to a component', () => {
+    const script = '<script>let { children: kids, rows } = $props();</script>';
+    const passed = (markup: string) => a11y(`${script}${markup}`).childrenPassed;
+    expect(passed('{#each rows as kids}<A content={kids} />{/each}')).toBeUndefined();
+    expect(passed('{#each rows as kids}<A {kids} />{/each}')).toBeUndefined();
+    expect(passed('{#each rows as kids}<i>{kids}</i>{/each}<A content={kids} />')).toBe(true);
+    expect(passed('{#snippet children()}<b>x</b>{/snippet}<A content={children} />')).toBeUndefined();
+    expect(passed('<B>{#snippet kids()}<b>x</b>{/snippet}</B><A content={kids} />')).toBe(true);
+  });
+
   it('notes that children are handed to a component only for a prop that holds them', () => {
     expect(a11y('<A content={children} />').childrenPassed).toBe(true);
     expect(a11y('<script>let { children: kids } = $props();</script><A content={kids} />').childrenPassed).toBe(true);

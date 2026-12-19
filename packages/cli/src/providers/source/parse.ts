@@ -1336,8 +1336,18 @@ function isQrImage(attrs: AST.Attribute[]): boolean {
   return name !== undefined && /qr/i.test(name);
 }
 
-/** The `{#snippet}` a `{@render name(…)}` calls, `null` when the template binds the name to a value; absent when the name is a prop's. */
-type RenderedSnippets = ReadonlyMap<AST.RenderTag, AST.SnippetBlock | null>;
+/**
+ * The `{#snippet}` a `{@render name(…)}` calls, `null` when the template binds the name to a value; absent when the
+ * name is a prop's. A name handed to a component is `null` too when it is a snippet's: that renders nothing here.
+ */
+type RenderedSnippets = ReadonlyMap<AST.RenderTag | Expr, AST.SnippetBlock | null>;
+
+/** The expression of `attr={…}` or `{attr}`. */
+function passedExpression(attr: AST.Component['attributes'][number]): Expr | undefined {
+  return attr.type === 'Attribute' && attr.value !== true && !Array.isArray(attr.value)
+    ? attr.value.expression
+    : undefined;
+}
 
 /** The patterns a block binds for its part `key`: snippet parameters, `{#each}` items, `{:then}` and `{:catch}` values. */
 function blockPatterns(node: WalkNode, key: string): unknown[] {
@@ -1353,7 +1363,7 @@ function blockPatterns(node: WalkNode, key: string): unknown[] {
  * handed to a component in its tag is not what a render outside the tag calls.
  */
 function renderedSnippets(fragment: AST.Fragment): RenderedSnippets {
-  const out = new Map<AST.RenderTag, AST.SnippetBlock | null>();
+  const out = new Map<AST.RenderTag | Expr, AST.SnippetBlock | null>();
   type Scope = ReadonlyMap<string, AST.SnippetBlock | null>;
   const bind = (scope: Scope, patterns: unknown[], own: AST.SnippetBlock[] = []): Scope => {
     const names = new Set<string>();
@@ -1381,7 +1391,9 @@ function renderedSnippets(fragment: AST.Fragment): RenderedSnippets {
     if (node.type === 'RenderTag') {
       const called = scope.get(renderCallee(node) ?? '');
       if (called !== undefined) out.set(node, called);
-    }
+    } else if (node.type === 'Component' || node.type === 'SvelteComponent' || node.type === 'SvelteSelf')
+      for (const e of node.attributes.map(passedExpression))
+        if (e?.type === 'Identifier' && scope.has(e.name)) out.set(e, null);
     for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), bind(scope, blockPatterns(node, key)));
   };
   walk(fragment, new Map());
@@ -1402,8 +1414,9 @@ function outermostSnippets(snippets: RenderedSnippets): AST.SnippetBlock[] {
   // A called snippet defined inside another is not read there, so its renders are its own.
   const calls = new Map(called.map((s) => [s, new Set<AST.SnippetBlock>()]));
   for (const [tag, to] of snippets) {
+    if (!to || tag.type !== 'RenderTag') continue;
     const from = called.filter((s) => s.start < tag.start && tag.end < s.end).at(-1);
-    if (from && to) calls.get(from)!.add(to);
+    if (from) calls.get(from)!.add(to);
   }
   const reach = (from: AST.SnippetBlock, seen = new Set<AST.SnippetBlock>()): Set<AST.SnippetBlock> => {
     for (const to of calls.get(from)!) if (!seen.has(to)) reach(to, seen.add(to));
@@ -2566,9 +2579,9 @@ function collectA11y(
       case 'SvelteSelf':
         noteSpread(node);
         for (const attr of node.attributes) {
-          const value = attr.type === 'Attribute' && !Array.isArray(attr.value) ? attr.value : undefined;
-          const e = value && value !== true ? value.expression : undefined;
-          const prop = e?.type === 'Identifier' ? (props.get(e.name) ?? e.name) : e && wholeMember(e, props);
+          const e = passedExpression(attr);
+          if (!e || snippets.has(e)) continue;
+          const prop = e.type === 'Identifier' ? (props.get(e.name) ?? e.name) : wholeMember(e, props);
           if (prop === 'children') childrenPassed = true;
         }
         emit(ctx, {
