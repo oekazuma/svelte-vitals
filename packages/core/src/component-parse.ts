@@ -1019,7 +1019,8 @@ function collectBuiltinStateSignals(
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key)) continue;
     const deferred = nextInFunction || (instanceField && key === 'value');
-    collectBuiltinStateSignals(node[key], candidates, mutated, reassigned, scope, deferred);
+    const inner = blockChildScope(node, key, shadowed, scope);
+    collectBuiltinStateSignals(node[key], candidates, mutated, reassigned, inner, deferred);
   }
 }
 
@@ -3562,11 +3563,12 @@ function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: S
       collectAliasRefs(n.declaration, new Set(owners.keys()), read, shadowed);
       for (const name of read) acc.add(owners.get(name)!);
     } else if (n.type === 'EachBlock' && n.context) {
-      const list = rootObjectName(n.expression);
-      const owner = list === undefined || shadowed.has(list) ? undefined : owners.get(list);
-      if (owner === undefined) return;
       const items = new Set<string>();
       addBoundNames(n.context, items);
+      const list = rootObjectName(n.expression) ?? '';
+      // In `{#each rows as rows}` the list is the outer `rows`.
+      const owner = shadowed.has(list) && !items.has(list) ? undefined : owners.get(list);
+      if (owner === undefined) return;
       const taint = new Set<string>();
       collectEachContextTaint(n.body, items, taint, new Set(), false);
       if (taint.size > 0) acc.add(owner);
@@ -3576,8 +3578,8 @@ function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: S
 }
 
 /** A component's content or a block that may run again and so read a prop afresh: the component is not an import, the tag name or the key changes, or a snippet is rendered by such a block. */
-function mayRunAgain(n: Node, imported: ReadonlySet<string>): boolean {
-  if (n.type === 'Component') return !imported.has(n.name.split('.')[0]);
+function mayRunAgain(n: Node, imported: ReadonlySet<string>, shadowed: ReadonlySet<string>): boolean {
+  if (n.type === 'Component') return !imported.has(n.name.split('.')[0]) || shadowed.has(n.name.split('.')[0]);
   return ['KeyBlock', 'AwaitBlock', 'SvelteElement', 'SvelteComponent', 'SnippetBlock'].includes(n.type);
 }
 
@@ -3595,7 +3597,7 @@ function collectTagScopes(
   const scopes: ReturnType<typeof collectTagScopes> = [];
   const rerun: [number, number][] = [];
   walkScoped(root, (n, shadowed) => {
-    if (mayRunAgain(n, imported)) rerun.push([n.start, n.end]);
+    if (mayRunAgain(n, imported, shadowed)) rerun.push([n.start, n.end]);
     if (n.type !== 'Fragment') return;
     const tags = n.nodes.filter((c: Node) => c.type === 'DeclarationTag');
     if (tags.length === 0) return;

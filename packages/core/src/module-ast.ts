@@ -340,11 +340,14 @@ export function walkEvalScope(
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {
-  if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS;
+  if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS[node.type as 'EachBlock'];
   if (Array.isArray(node.attributes) && node.fragment) return ATTRIBUTE_KEYS;
   return undefined;
 }
-const OUTER_SCOPE_KEYS = new Set(['expression']);
+const OUTER_SCOPE_KEYS = {
+  EachBlock: new Set(['expression', 'fallback']),
+  AwaitBlock: new Set(['expression', 'pending'])
+};
 const ATTRIBUTE_KEYS = new Set(['attributes']);
 
 /**

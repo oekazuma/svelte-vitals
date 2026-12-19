@@ -88,6 +88,23 @@ describe('$state declared by a {let} tag', () => {
   });
 });
 
+describe('a block and its own bindings', () => {
+  it('reads the list of {#each rows as rows} as the outer state', () => {
+    const markup =
+      '{let rows = $state([{ done: false }])}\n{#each rows as rows}{const row = rows}<button onclick={() => (row.done = true)}>{row.done}</button>{/each}';
+    expect(constable(markup)).toEqual([]);
+  });
+
+  it('reads the {:else} of an {#each} outside the scope of its items', () => {
+    const tag = '{let rows = $state([{ done: false }])}\n';
+    const fallback = '{#each [] as rows}{rows}{:else}<button onclick={() => (rows[0].done = true)}>x</button>{/each}';
+    expect(constable(`${tag}${fallback}{rows.length}`)).toEqual([]);
+    const set =
+      '{let rows = $state(new Set())}\n{#each [] as rows}{rows}{:else}<button onclick={() => rows.add(1)}>x</button>{/each}{rows.size}';
+    expect(builtin(set)).toEqual([{ name: 'rows', type: 'Set', line: 1 }]);
+  });
+});
+
 describe('a prop read by a {const} or {let} tag', () => {
   it('is stale when the template shows the plain copy, at the top level and in a block', () => {
     expect(stale(`${props('item')}{const label = item.name}\n<p>{label}</p>`)).toEqual([{ name: 'label', line: 4 }]);
@@ -102,6 +119,12 @@ describe('a prop read by a {const} or {let} tag', () => {
       expect(stale(`${script}<${tag}>{const label = item.name}<p>{label}</p></${tag}>`)).toEqual([
         { name: 'label', line: 5 }
       ]);
+  });
+
+  it('is not stale in the content of a component a tag declares under the name of an import', () => {
+    const script = "<script>\nimport Card from './Card.svelte';\nlet { item } = $props();\n</script>\n";
+    const use = '{let Card = $derived(item.body)}<Card>{const label = item.name}<p>{label}</p></Card>';
+    expect(stale(`${script}${use}`)).toEqual([]);
   });
 
   it('is not stale in content that another element, component or snippet call may run again', () => {

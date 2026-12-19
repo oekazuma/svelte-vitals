@@ -75,6 +75,19 @@ describe('collectComponentBindings', () => {
     expect(map.get('F')).toEqual(['B']);
   });
 
+  it('does not follow a $derived that the template assigns to', () => {
+    expect(bindings(`{let C = $derived(A)}<button onclick={() => (C = B)}>x</button><C />`).has('C')).toBe(false);
+    expect(
+      bindings(`<script>let C = $derived(A);</script><button onclick={() => (C = B)}>x</button><C />`).has('C')
+    ).toBe(false);
+  });
+
+  it('does not take an {#each} item or a snippet parameter for the import of that name', () => {
+    expect(bindings(`{#each [B] as A}{const C = A}<C />{/each}`).has('C')).toBe(false);
+    expect(bindings(`{#snippet row(A)}{@const C = A}<C />{/snippet}`).has('C')).toBe(false);
+    expect(bindings(`{#each list as item}{const C = A}<C />{/each}`).get('C')).toEqual(['A']);
+  });
+
   it('leaves the component open when a plain {let} tag of another block has the name of a {const}', () => {
     expect(bindings(`{#if x}{const C = A}<C />{/if}{#if y}{let C = B}<C />{/if}`).get('C')).toEqual(['A', '']);
   });
