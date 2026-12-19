@@ -315,19 +315,23 @@ export function walkEvalScope(
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
   const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+  const scope = withNames(shadowed, introduced);
   // Only `walkBound` asks for the binders, so the other walks do not build them.
-  const bound =
-    binders && introduced.size > 0
-      ? new Map([...binders, ...[...introduced].map((name) => [name, node] as const)])
-      : binders;
+  const bound = binders && withBinder(binders, introduced, node);
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
+    if (node.type === 'AwaitBlock' && !outer?.has(key)) {
+      // `{:then}` does not see what `{:catch}` binds, nor the other way round.
+      const names = new Set<string>();
+      const pattern = key === 'then' || key === 'value' ? node.value : node.error;
+      if (pattern) addBoundNames(pattern, names);
+      const own = binders && withBinder(binders, names, node);
+      walkEvalScope(node[key], visit, withNames(shadowed, names), boundaries, own);
+    } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -336,6 +340,14 @@ export function walkEvalScope(
         walkEvalScope(child, visit, own ? scope : shadowed, boundaries, own ? bound : binders);
       }
   }
+}
+
+function withNames(shadowed: Set<string>, names: Set<string>): Set<string> {
+  return names.size > 0 ? new Set([...shadowed, ...names]) : shadowed;
+}
+
+function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {
+  return names.size > 0 ? new Map([...binders, ...[...names].map((name) => [name, node] as const)]) : binders;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */

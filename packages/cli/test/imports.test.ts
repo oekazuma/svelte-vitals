@@ -88,6 +88,23 @@ describe('collectComponentBindings', () => {
     expect(bindings(`{#each list as item}{const C = A}<C />{/each}`).get('C')).toEqual(['A']);
   });
 
+  it('does not take what another tag declares for the import of that name', () => {
+    expect(bindings(`{#if x}{const A = local}{const C = A}<C />{/if}`).has('C')).toBe(false);
+    expect(bindings(`{#if x}{const A = local}<A />{/if}{#if y}{const C = A}<C />{/if}`).get('C')).toEqual(['A']);
+  });
+
+  it('tells the assignment of a tag local or a function local from one of the script variable of that name', () => {
+    const script = '<script>let C = $derived(A); function f() { let C; C = 1; }</script><C />';
+    expect(
+      bindings(`${script}{#if x}{let C = $state(0)}<button onclick={() => (C = 1)}>x</button>{/if}`).get('C')
+    ).toEqual(['A', '']);
+    expect(
+      bindings(
+        `{#if x}{let C = $derived(A)}<C />{/if}{#if y}{let C = $derived(B)}<button onclick={() => (C = A)}>x</button>{/if}`
+      ).get('C')
+    ).toEqual(['A', '']);
+  });
+
   it('leaves the component open when a plain {let} tag of another block has the name of a {const}', () => {
     expect(bindings(`{#if x}{const C = A}<C />{/if}{#if y}{let C = B}<C />{/if}`).get('C')).toEqual(['A', '']);
   });

@@ -95,6 +95,21 @@ describe('a block and its own bindings', () => {
     expect(constable(markup)).toEqual([]);
   });
 
+  it('reads the list of a nested {#each rows as rows} as the item of the outer one', () => {
+    const markup =
+      '{let rows = $state([{ done: false }])}\n{#each [[{ done: false }]] as rows}{#each rows as rows}{const row = rows}<p>{row.done}</p>{/each}{/each}{rows.length}';
+    expect(constable(markup)).toEqual([{ name: 'rows', line: 1 }]);
+  });
+
+  it('reads {:then} outside the scope of what {:catch} binds, and the other way round', () => {
+    const write = '<button onclick={() => n++}>{n}</button>';
+    for (const declared of ['{let n = $state(0)}\n', '<script>let n = $state(0);</script>\n']) {
+      expect(constable(`${declared}{n}{#await p then value}${write}{:catch n}{n}{/await}`)).toEqual([]);
+      expect(constable(`${declared}{n}{#await p then n}{n}{:catch error}${write}{/await}`)).toEqual([]);
+      expect(constable(`${declared}{n}{#await p then n}${write}{:catch n}${write}{/await}`)).toHaveLength(1);
+    }
+  });
+
   it('reads the {:else} of an {#each} outside the scope of its items', () => {
     const tag = '{let rows = $state([{ done: false }])}\n';
     const fallback = '{#each [] as rows}{rows}{:else}<button onclick={() => (rows[0].done = true)}>x</button>{/each}';

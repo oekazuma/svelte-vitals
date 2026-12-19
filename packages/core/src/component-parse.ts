@@ -3557,23 +3557,25 @@ function collectStateFacts(
  * nested `{#each}` that the template writes to or hands out counts too.
  */
 function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: Set<string>): void {
+  const lists = new Map<Node, Node>();
   walkScoped(node, (n, shadowed) => {
     if (n.type === 'ConstTag' || n.type === 'DeclarationTag') {
       const read = new Set<string>();
       collectAliasRefs(n.declaration, new Set(owners.keys()), read, shadowed);
       for (const name of read) acc.add(owners.get(name)!);
-    } else if (n.type === 'EachBlock' && n.context) {
-      const items = new Set<string>();
-      addBoundNames(n.context, items);
-      const list = rootObjectName(n.expression) ?? '';
-      // In `{#each rows as rows}` the list is the outer `rows`.
-      const owner = shadowed.has(list) && !items.has(list) ? undefined : owners.get(list);
-      if (owner === undefined) return;
-      const taint = new Set<string>();
-      collectEachContextTaint(n.body, items, taint, new Set(), false);
-      if (taint.size > 0) acc.add(owner);
-      collectTagReads(n.body, new Map([...items].map((name) => [name, owner])), acc);
-    }
+    } else if (n.type === 'EachBlock' && n.context) lists.set(n.expression, n);
+    // The list is read where it is visited, outside the items: in `{#each rows as rows}` it is the outer `rows`.
+    const each = lists.get(n);
+    if (!each) return;
+    const list = rootObjectName(n) ?? '';
+    const owner = shadowed.has(list) ? undefined : owners.get(list);
+    if (owner === undefined) return;
+    const items = new Set<string>();
+    addBoundNames(each.context, items);
+    const taint = new Set<string>();
+    collectEachContextTaint(each.body, items, taint, new Set(), false);
+    if (taint.size > 0) acc.add(owner);
+    collectTagReads(each.body, new Map([...items].map((name) => [name, owner])), acc);
   });
 }
 

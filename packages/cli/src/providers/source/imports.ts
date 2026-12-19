@@ -1,6 +1,6 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { walkBound, walkEstree } from '@svelte-vitals/core/internal';
+import { walkBound } from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -89,16 +89,19 @@ function addBinding(
   out.set(decl.id.name, [...new Set([...(out.get(decl.id.name) ?? []), ...candidates])]);
 }
 
-function addTagBindings(fragment: AST.Fragment, assigned: ReadonlyMap<string, number>, out: Map<string, string[]>) {
+/** How often a binding is assigned: one a block of the template introduces, or one of the script (no `binder`). */
+type AssignmentCount = (name: string, binder?: Node) => number;
+
+function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, out: Map<string, string[]>) {
   walkBound(fragment, (n, binders) => {
     if (n.type !== 'ConstTag' && n.type !== 'DeclarationTag') return;
     const { kind, declarations } = (n as AST.ConstTag | AST.DeclarationTag).declaration;
     for (const decl of declarations) {
       const { id, init } = decl;
       if (id.type !== 'Identifier') continue;
-      // An `{#each}` item or a snippet parameter hides the import of that name; another tag is followed itself.
-      if (kind === 'const' || (isDerivedCall(init) && !assigned.has(id.name)))
-        addBinding(decl, out, (name) => (binders.get(name)?.type ?? 'Fragment') === 'Fragment');
+      // An `{#each}` item, a snippet parameter or another tag hides the import of that name.
+      if (kind === 'const' || (isDerivedCall(init) && assignments(id.name, binders.get(id.name)) === 0))
+        addBinding(decl, out, (name) => !binders.has(name));
       // A plain `let` is not followed, and it may be what a use of this name in another block refers to.
       else out.set(id.name, [...new Set([...(out.get(id.name) ?? []), ''])]);
     }
@@ -215,11 +218,15 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
   const out = new Map<string, string[]>();
-  const assignments = new Map<string, number>();
-  walkEstree([ast.instance?.content, ast.module?.content, ast.fragment], (n) => {
-    if (n.type === 'AssignmentExpression' && n.left.type === 'Identifier')
-      assignments.set(n.left.name, (assignments.get(n.left.name) ?? 0) + 1);
+  const counts = new Map<Node | undefined, Map<string, number>>();
+  walkBound([ast.instance?.content, ast.module?.content, ast.fragment], (n, binders) => {
+    if (n.type !== 'AssignmentExpression' || n.left.type !== 'Identifier') return;
+    const { name } = n.left;
+    const binder = binders.get(name);
+    const own = counts.get(binder) ?? new Map<string, number>();
+    counts.set(binder, own.set(name, (own.get(name) ?? 0) + 1));
   });
+  const assignments: AssignmentCount = (name, binder) => counts.get(binder)?.get(name) ?? 0;
   for (const program of [ast.instance?.content, ast.module?.content]) {
     if (!program) continue;
     const declared = new Set<string>();
@@ -230,7 +237,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
         // A `let` holding `$derived` is as fixed as a `const` unless something overrides it.
         const fixed =
           node.kind === 'const' ||
-          (isDerivedCall(decl.init) && decl.id.type === 'Identifier' && !assignments.has(decl.id.name));
+          (isDerivedCall(decl.init) && decl.id.type === 'Identifier' && assignments(decl.id.name) === 0);
         if (fixed) addBinding(decl, out);
       }
     }
@@ -243,7 +250,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
       if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=' || assign.left.type !== 'Identifier')
         continue;
       const name = assign.left.name;
-      if (!declared.has(name) && assignments.get(name) === 1)
+      if (!declared.has(name) && assignments(name) === 1)
         addBinding({ type: 'VariableDeclarator', id: assign.left, init: assign.right } as VariableDeclarator, out);
     }
   }
