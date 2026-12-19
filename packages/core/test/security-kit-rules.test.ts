@@ -252,6 +252,21 @@ describe('security/shared-state-import shared runes-state import on the server',
     expect(await flagged({ names: ['format'], exportedAs: { format: 'quizState' } })).toBe(1);
     expect(await flagged({ names: ['format'], exportedAs: { format: '*' } })).toBe(1);
   });
+  it('keeps an import the server code writes to, even when the export never reaches the state', async () => {
+    const components = [{ ...stateModule('src/lib/quiz.svelte.js'), statelessExports: ['quizState'] }];
+    const rs = await securitySharedStateImport.check(
+      ctx(
+        [
+          kit({
+            runesModuleImports: [imp],
+            importedStateWritesOutsideHandlers: [{ name: 'quizState', line: 5 }]
+          })
+        ],
+        { components }
+      )
+    );
+    expect(fails(rs)[0]!.message).toContain('mutates');
+  });
   it('matches the .svelte.ts sibling of a .js-resolved import', async () => {
     const rs = await securitySharedStateImport.check(
       ctx([kit({ runesModuleImports: [imp] })], { components: [stateModule('src/lib/quiz.svelte.ts')] })

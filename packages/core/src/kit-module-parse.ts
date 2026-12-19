@@ -5,6 +5,7 @@ import {
   unwrapTs,
   addBoundNames,
   hoistedVarNames,
+  isFunctionNode,
   scopeIntroducedNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
@@ -53,10 +54,6 @@ const HANDLER_NAMES = new Set([
 function isUpdaterArgument(arg: Node | undefined, localFunctions: ReadonlySet<string>): boolean {
   const e = arg ? unwrapTs(arg) : undefined;
   return isFunctionNode(e) || (e?.type === 'Identifier' && localFunctions.has(e.name));
-}
-
-function isFunctionNode(n: Node): boolean {
-  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /**
@@ -197,6 +194,27 @@ function addSequenceFunctions(
       else if (isSequence(value)) calls.add(value);
     }
   }
+}
+
+/**
+ * The functions written in a `prerender(…)` call without `dynamic: true`. SvelteKit runs them at build
+ * time and leaves them out of the server, so what they write is shared with no request.
+ */
+function buildOnlyRanges(program: Node): [number, number][] {
+  const prerender = collectNamedImportAliases(program, '$app/server', new Set(['prerender']));
+  const out: [number, number][] = [];
+  if (prerender.size === 0) return out;
+  walkEstree(program, (n) => {
+    if (n.type !== 'CallExpression' || !prerender.has(n.callee?.name)) return;
+    const at = n.arguments.findLastIndex(isFunctionNode);
+    const options = unwrapTs(n.arguments[at + 1]);
+    const known =
+      !options ||
+      (options.type === 'ObjectExpression' &&
+        options.properties.every((p: Node) => p.type === 'Property' && !p.computed && (p.key.name ?? p.key.value) !== 'dynamic'));
+    if (at !== -1 && known) out.push([n.arguments[at].start, n.arguments[at].end]);
+  });
+  return out;
 }
 
 /**
@@ -1760,7 +1778,7 @@ export function parseKitModuleFacts(
   for (const fn of startupFns) scanFn(fn, false);
 
   const envGuards = collectBrowserGuardImports(program);
-  const browserOnly = browserOnlyRanges(program, envGuards);
+  const browserOnly = [...browserOnlyRanges(program, envGuards), ...buildOnlyRanges(program)];
   const reachedOnlyByBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
   walkKit(program, handlerFns, startupFns, (n, shadowed, inFunction, inHandler, inStartup) => {
     // A `for…of`/`for…in` head that declares nothing assigns to its target on every iteration.

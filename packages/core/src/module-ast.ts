@@ -145,6 +145,10 @@ export function addReassigned(n: Node, acc: Set<string>): void {
   addBoundNames(target, acc);
 }
 
+export function isFunctionNode(n: Node): boolean {
+  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
+}
+
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
 export function rootObjectName(node: Node): string | undefined {
   let cur: Node = unwrapTs(node);

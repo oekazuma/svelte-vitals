@@ -30,7 +30,9 @@ export const securitySharedStateImport = kitModuleRule({
       if (file === undefined) continue;
       const stateless = stateFiles.get(file) ?? [];
       // A binding already reported (critical) by security/handler-state-write is not double-reported here.
-      const names = imp.names.filter((n) => !writtenInHandler.has(n) && !stateless.includes(imp.exportedAs?.[n] ?? n));
+      const names = imp.names.filter(
+        (n) => !writtenInHandler.has(n) && (writtenOutside.has(n) || !stateless.includes(imp.exportedAs?.[n] ?? n))
+      );
       if (names.length === 0) continue;
       const mutates = names.some((n) => writtenOutside.has(n));
       out.push({

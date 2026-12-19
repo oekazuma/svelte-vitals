@@ -28,7 +28,7 @@ const MAX_READS_PER_FILE = 2;
  * read repeatedly.
  *
  * Also includes one kit-module file of each shape `collectKitModuleFacts` looks
- * for (a hooks file and a route `+page.server.ts`) so that collector's globs and
+ * for (a hooks file, a route `+page.server.ts` and a `.remote.ts`) so that collector's globs and
  * reads fall under the budget too, instead of running unbudgeted against a
  * fixture with nothing for it to find.
  */
@@ -53,7 +53,8 @@ function project(routeCount: number) {
     'src/lib/options.ts': `export const TABS = ['a', 'b'];\n`,
     'src/lib/Card.svelte': `<script>\n  let { title = '' } = $props();\n</script>\n\n<svelte:head><meta name="description" content="shared" /></svelte:head>\n<h3>{title}</h3>\n`,
     'src/hooks.server.ts': `export async function handle({ event, resolve }) {\n  return resolve(event);\n}\n`,
-    'src/routes/p0/+page.server.ts': `export async function load() {\n  return {};\n}\n`
+    'src/routes/p0/+page.server.ts': `export async function load() {\n  return {};\n}\n`,
+    'src/lib/data.remote.ts': `import { query } from '$app/server';\nexport const getData = query(() => []);\n`
   };
 }
 

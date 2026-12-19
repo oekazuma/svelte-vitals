@@ -31,6 +31,18 @@ describe('parseKitModuleFacts: remote functions', () => {
     ]);
   });
 
+  it('does not read the function of a prerender that only runs at build time as a request handler', () => {
+    const { moduleStateReassignments, browserGlobalRefs } = facts(
+      "import { prerender } from '$app/server';",
+      'let last;',
+      'export const a = prerender(() => { last = window.name; });',
+      "export const b = prerender('unchecked', () => { last = 2; }, { inputs: () => [1] });",
+      'export const c = prerender(() => { last = 3; }, options);'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 5, inHandler: true }]);
+    expect(browserGlobalRefs).toHaveLength(1);
+  });
+
   it('does not take a function of the same name from elsewhere for a remote function', () => {
     const { moduleStateReassignments } = facts(
       "import { query } from '$lib/db';",

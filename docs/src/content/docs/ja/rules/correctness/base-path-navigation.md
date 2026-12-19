@@ -50,7 +50,7 @@ import { goto } from '$app/navigation';
 import { redirect } from '@sveltejs/kit';
 
 goto(resolve('/dashboard')); // コンポーネントや .svelte.ts モジュールで
-redirect(303, resolve('/login')); // load 関数や form action で
+redirect(303, resolve('/login')); // load 関数、form action、リモート関数で
 ```
 
 `resolve()`(SvelteKit 2.26以降)が base path を前置してくれます。ルートIDを渡せばルートパラメータの埋め込みも行います。`base` と `resolveRoute` の置き換えで、この 2 つは SvelteKit 2 で非推奨、SvelteKit 3 で削除されています。
