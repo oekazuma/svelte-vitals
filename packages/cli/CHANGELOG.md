@@ -1,5 +1,49 @@
 # svelte-vitals
 
+## 0.57.3
+
+### Patch Changes
+
+- 8eed869: A layout that renames its children (`let { children: content } = $props()`) is now read the same way as one that renders `{@render children()}`. Two readings missed the new name: the `page.url.pathname` test around `{@render content()}`, and which of the layout's images come before it. Findings can change in both directions:
+  
+  - `{#if page.url.pathname === '/login'}{@render content()}{:else}<main>{@render content()}</main>{/if}` no longer makes `a11y/top-level-landmark` report a `<main>` in the `/login` page as nested inside the layout's `<main>`. `a11y/duplicate-landmark`, `seo/single-h1` and `seo/heading-level-skip` can change with it.
+  - `performance/lcp-image` no longer takes an image after `{@render content()}` as the first image of a page that has one of its own. A page whose own first image is `loading="lazy"` is now reported where the layout's image hid it.
+- 73971fc: A heading inside content passed to a component is now read against the file's `{#if}` blocks the same way as one inside a plain element. The place a component renders that content could share a number with an `{#if}` block of the same file, which mixed the two up. Findings can change in both directions:
+  
+  - After an `<h1>`, `{#if !rule}<h2>…{:else}<h2>…<h3>…{/if}<Box>{#if rule}<h4>…{/if}</Box>` no longer reports `seo/heading-level-skip` from `<h2>` to `<h4>`: the `<h4>` renders only after the `<h3>`.
+  - `{#if a}<h1>…{/if}<Box>{#if !a}<h1>…{/if}</Box>` no longer reports `seo/single-h1` for two `<h1>`: the two blocks exclude one another.
+  - `seo/heading-level-skip` can now report a skip it missed, such as `<h1>…{#if a}<h2>…{/if}<Box>{#if !a}<h3>…{/if}</Box>` from `<h1>` to `<h3>`.
+- 70a997f: Small fixes to `install`, `docs` and the reading of `src/app.html`:
+  
+  - Tag names in `src/app.html` are read in any case. A JSON-LD block written as `<SCRIPT>…</SCRIPT>`, or closed with `</script >`, no longer makes the CLI ignore everything else in the shell's `<head>`, such as its title and description.
+  - `install` now goes by where a name is imported from. When `svelteVitals`, `svelteVitalsHandle` or a `sequence` it has to add is already imported from another module, it prints lines to add by hand that use other names, instead of generating a call to that import or saying "already configured". An import of ours under another name (`svelteVitals as vitals`) is recognised, so the plugin is not added a second time, and a type-only import of ours is left as it is, with a value import added beside it.
+  - `install` asks you to restart your agent only when it wrote the Cursor rules, and calls them rules.
+  - On Windows, installing `@svelte-vitals/vite` through `install` no longer prints Node's `DEP0190` deprecation warning.
+  - `svelte-vitals docs docs bogus` prints the list of subcommands instead of `Command not found: bogus`, and `docs docs list` is no longer accepted as `docs list`.
+  - The warning for `--route` with several `--rules` that read no route now speaks of those rules in the plural.
+- 663fa44: `{@html name}` is no longer read as a JSON-LD block when `name`'s initializer only spells the name of a JSON-LD binding without reading that binding: as a class member, object key or label name, a part of `import.meta`, a type, or a parameter or local binding of a function inside the initializer that shadows it (`const html = class { open() {} }` next to `const open = '<script type="application/ld+json">'`). Such a page no longer counts as having JSON-LD, so `seo/json-ld` reports it when it has none.
+- 4d29943: A prop given a message whose name has letters outside ASCII (`title={m.título()}`) is now read as text, the same way as `title={m.title()}`. A component's `{#if title}<h2>…</h2>{/if}` then counts as rendered, so an `<h1>`, that component and an `<h3>` no longer report `seo/heading-level-skip` from `<h1>` to `<h3>`. A translation call on an object whose name has such letters (`übersetzung.t('title')`) is read the same way.
+- ea67592: The accessibility rules no longer place a page in a named slot of its layout. With `<aside><slot name="side" /></aside><slot />`, a `<main>` in the page was reported by `a11y/top-level-landmark` as nested inside the layout's `<aside>`. A `<main>` beside a named slot, in a branch that does not render the page, is no longer counted by `a11y/duplicate-landmark` either. When an imported constant rules out the only unnamed slot, the page is now read as never rendered, as it already was in a layout without a named slot.
+- a15940a: Two checks now match a parameter that is only part of a directory name (`a[...b]`, `a[[b]]`) as SvelteKit does.
+  
+  - The Vite plugin recognises `/a` and `/a/b/c`, as well as `/ab`, as pages of `src/routes/a[...b]`, and `/a` and `/ab` as pages of `src/routes/a[[b]]`. Such a route with `ssr = false` is now treated as the app shell it is, instead of being reported as a page without a title or an `<h1>`. One with `ssr = true` below a layout with `ssr = false` is now analyzed.
+  - The CLI no longer takes a comparison of `page.url.pathname` with a one-segment template literal (`/${id}`) as certainly true on a route whose segment holds more than the parameter, such as `src/routes/a[b]` or `src/routes/a[...b]`. A layout's `<h1>` shown when the two differ was then reported as missing.
+- 759f07f: Props taken in these forms are now followed like `let { children } = $props()`:
+  
+  - `let { children } = $props() as Props`
+  - `const { children } = props` or `$derived(props)`, after `let props = $props()`
+  - `{@render props.children()}` and `const children = $derived(props.children)`, after `let props = $props()`
+  
+  Findings can appear or disappear in projects that use them, for the first image, headings, landmarks, and the head tags a component writes from its props. For example, an image in the footer of such a layout was reported by `performance/lcp-image` as the first image of the page.
+  
+  An `{#if}` on a `$derived` alias of a prop (`const shown = $derived(title)`) is no longer decided from what the parent passes when the component assigns that prop itself, as was already the case for an `{#if}` on the prop.
+- 24abbe1: A `{@render name()}` is now matched with the `{#snippet name()}` in its scope, as Svelte does, instead of the first one of that name in the file.
+  
+  - With `<Card>{#snippet children()}…{/snippet}</Card>{@render children()}` in a layout, the card's images and headings were placed where the layout renders its page. Findings of `performance/lcp-image`, `seo/heading-level-skip`, `seo/single-h1` and the landmark rules can appear or disappear there.
+  - A file's own snippet named `children`, or a snippet parameter, `{#each}` item or `{@const}` of that name, is no longer taken for the page, rendered or handed to a component (`content={children}`).
+  - A snippet called only from a recursive snippet that is handed to a component is now read where that snippet calls it, not a second time on its own.
+- @svelte-vitals/core@0.57.3
+
 ## 0.57.2
 
 ### Patch Changes

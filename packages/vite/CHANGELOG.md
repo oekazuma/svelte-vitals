@@ -1,5 +1,29 @@
 # @svelte-vitals/vite
 
+## 0.57.3
+
+### Patch Changes
+
+- 545894a: With `SVELTE_VITALS_DEBUG` set, the dev server's warning about a rule that failed now starts with `svelte-vitals:`, like every other warning of the plugin.
+- a15940a: Two checks now match a parameter that is only part of a directory name (`a[...b]`, `a[[b]]`) as SvelteKit does.
+  
+  - The Vite plugin recognises `/a` and `/a/b/c`, as well as `/ab`, as pages of `src/routes/a[...b]`, and `/a` and `/ab` as pages of `src/routes/a[[b]]`. Such a route with `ssr = false` is now treated as the app shell it is, instead of being reported as a page without a title or an `<h1>`. One with `ssr = true` below a layout with `ssr = false` is now analyzed.
+  - The CLI no longer takes a comparison of `page.url.pathname` with a one-segment template literal (`/${id}`) as certainly true on a route whose segment holds more than the parameter, such as `src/routes/a[b]` or `src/routes/a[...b]`. A layout's `<h1>` shown when the two differ was then reported as missing.
+- 9a98517: The Vite plugin no longer skips a prerendered page as an app shell because an `ssr = false` route with a `[param]` or `[...rest]` can match its path too. With `ssr = false` in `src/routes/docs/[slug]`, the page `src/routes/docs/intro` was skipped. SvelteKit renders it from its own route, so it is now checked, and the build can report findings for it that were hidden before. Where the `ssr = false` route has an `[[optional]]` parameter, the page is still skipped, because SvelteKit may serve that path from either route.
+  
+  A directory such as `(a)(b)` or `(draft))` is now part of the path when a prerendered page is matched with its route, as in SvelteKit. Only a whole `(group)` is left out.
+- Updated dependencies [8eed869]
+- Updated dependencies [73971fc]
+- Updated dependencies [70a997f]
+- Updated dependencies [663fa44]
+- Updated dependencies [4d29943]
+- Updated dependencies [ea67592]
+- Updated dependencies [a15940a]
+- Updated dependencies [759f07f]
+- Updated dependencies [24abbe1]
+  - svelte-vitals@0.57.3
+  - @svelte-vitals/core@0.57.3
+
 ## 0.57.2
 
 ### Patch Changes
