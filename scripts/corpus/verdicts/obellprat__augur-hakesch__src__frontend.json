@@ -606,8 +606,8 @@
   },
   {
     "key": "obellprat/augur-hakesch:src/frontend::security/csrf-disabled::svelte.config.js:18::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
-    "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: every action checks an Auth.js session whose cookie is SameSite=Lax in src/auth.ts, and the sign-in route carries its own CSRF token"
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; the delete action in src/routes/(protected)/discharge/+page.server.ts and updatefnp in discharge/calculation/[id] read the form and change the database without checking a session, so a cross-site form reaches them; src/hooks.server has no origin check"
   },
   {
     "key": "obellprat/augur-hakesch:src/frontend::security/handler-state-write::src/routes/(protected)/discharge/calculation/[id]/+page.server.ts:158::a server-executed handler writes imported module state \"prisma\" — module state is shared across all requests on the server; if this holds per-request or per-user data, one user's data can leak to another. Caches and rate limiters keyed by non-personal data are the benign shape — verify which this is",

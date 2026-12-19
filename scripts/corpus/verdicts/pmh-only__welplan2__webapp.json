@@ -382,7 +382,7 @@
   {
     "key": "pmh-only/welplan2:webapp::security/csrf-disabled::svelte.config.js:10::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
     "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the admin actions need a SameSite=Lax session cookie, the review and webhook endpoints compare the Origin themselves in src/lib/server, and the rest are anonymous"
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the admin session cookie is SameSite=Lax (src/lib/server/admin-auth.ts), creating a review or a webhook subscription compares the Origin in src/lib/server, and the other mutating endpoints are anonymous"
   },
   {
     "key": "pmh-only/welplan2:webapp::security/raw-html::src/routes/+layout.svelte:1313::{@html} renders unescaped HTML — ensure it is sanitized",

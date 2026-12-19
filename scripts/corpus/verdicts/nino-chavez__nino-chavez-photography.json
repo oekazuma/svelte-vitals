@@ -911,8 +911,8 @@
   },
   {
     "key": "nino-chavez/nino-chavez-photography::security/csrf-disabled::svelte.config.js:38::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
-    "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: every mutating action and endpoint checks an admin session whose cookies are SameSite=Lax by the client library default, so a cross-site form arrives signed out"
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; the login and magicLink actions (src/routes/login/+page.server.ts) read a form and need no cookie, so a cross-site form reaches them; src/hooks.server has no origin check"
   },
   {
     "key": "nino-chavez/nino-chavez-photography::security/raw-html::src/routes/photo/[id]/+page.svelte:171::{@html} renders unescaped HTML — ensure it is sanitized",
