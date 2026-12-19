@@ -67,6 +67,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 ```
 
+In SvelteKit 3, import the `Handle` type from `@sveltejs/kit/hooks`.
+
 This check is stricter than SvelteKit's: it covers every content type, so leave out the paths other servers call with JSON too. If you set `paths.origin`, compare with that origin instead of `url.origin`.
 
 ## Mode differences

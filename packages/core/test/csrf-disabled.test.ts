@@ -55,9 +55,23 @@ describe('resolveKitCsrfDisabled', () => {
 
   it('is undefined when the routes or hooks are not where the Kit modules are read from', () => {
     const at = (files: string) => read(`export default { kit: { files: ${files}, csrf: { checkOrigin: false } } };`);
-    for (const files of ["{ hooks: { server: 'src/server-hooks' } }", "{ routes: 'src/pages' }", "{ src: 'app' }"])
+    for (const files of [
+      "{ hooks: { server: 'src/server-hooks' } }",
+      "{ routes: 'src/pages' }",
+      "{ src: 'app' }",
+      '{ ...custom }',
+      'custom'
+    ])
       expect(at(files), files).toBeUndefined();
     expect(at("{ assets: 'public' }")?.option).toBe('checkOrigin');
+  });
+
+  it('reads through defineConfig(), and not through a call that may return something else', () => {
+    const options = '{ csrf: { checkOrigin: false } }';
+    expect(read(`export default defineConfig({ kit: ${options} });`)?.option).toBe('checkOrigin');
+    expect(read(`export default secure({ kit: ${options} });`)).toBeUndefined();
+    expect(read(`export default { kit: secure(${options}) };`)).toBeUndefined();
+    expect(resolveKitCsrfDisabled(vite(`secure(${options})`), undefined)).toBeUndefined();
   });
 
   it('reads the sveltekit() options in place of svelte.config when they are given', () => {
@@ -112,6 +126,8 @@ describe('Kit module facts about cross-site form submissions', () => {
       "export const handle = ({ event, resolve }) => event.request.headers.get('accept') && resolve(event);",
       "import { ORIGIN } from '$env/static/private';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
       'export const handle = ({ event, resolve }) => event.url.origin && resolve(event);',
+      "export const handle = ({ event, resolve }) => event.url.searchParams.has('origin') && resolve(event);",
+      "const from = ({ searchParams }) => searchParams.get('origin');",
       "import { ORIGIN } from '$lib/env';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
       "import { originalUrl } from '$lib/url';\nexport const handle = ({ event, resolve }) => resolve(event, originalUrl);",
       "export const handle = ({ event, resolve }) => (event.setHeaders({ Vary: 'Origin' }), resolve(event));",

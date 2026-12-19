@@ -337,7 +337,11 @@ function checksRequestOrigin(program: Node): boolean {
   let hit = false;
   walkEstree(program, (n) => {
     if (n.type === 'Identifier') hit ||= /csrf|xsrf/i.test(n.name);
-    else if (n.type === 'CallExpression' && ['get', 'has'].includes(n.callee.property?.name))
+    else if (
+      n.type === 'CallExpression' &&
+      ['get', 'has'].includes(n.callee.property?.name) &&
+      (n.callee.object.property ?? n.callee.object).name !== 'searchParams'
+    )
       hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(String(n.arguments[0]?.value));
     else if (n.type === 'ImportDeclaration' && !String(n.source.value).startsWith('$env/'))
       hit ||= [n.source.value, ...n.specifiers.flatMap((s: Node) => [s.local.name, s.imported?.name])].some(named);

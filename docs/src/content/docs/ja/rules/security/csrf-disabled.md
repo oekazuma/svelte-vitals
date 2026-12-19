@@ -67,6 +67,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 ```
 
+SvelteKit 3 では、`Handle` 型を `@sveltejs/kit/hooks` から import してください。
+
 この検査は Content-Type を問わないため、SvelteKit の検査より厳しくなります。ほかのサーバーが JSON で呼ぶパスも除いてください。`paths.origin` を設定している場合は、`url.origin` の代わりにその origin と比べます。
 
 ## モードによる違い

@@ -389,8 +389,8 @@ export function findKitPathsBaseInSvelteConfig(source: string): { value?: string
 }
 
 /**
- * `unwrapToObjectExpression`, but only where the literal is the value: a call passing more than one
- * argument (`mergeConfigs(a, b)`) or a spread could make it something else.
+ * `unwrapToObjectExpression`, but only where the literal is the value: a spread, or a call other than
+ * `defineConfig(config)`, could make it something else.
  */
 function knownObject(
   expr: TsExpression | undefined,
@@ -401,7 +401,8 @@ function knownObject(
     const e = unwrapTs(current);
     if (e.type === 'ObjectExpression') return e.properties.some((p) => p.type === 'SpreadElement') ? undefined : e;
     if (e.type === 'Identifier') current = bindings.get(e.name);
-    else if (e.type === 'CallExpression' && e.arguments.length === 1) current = e.arguments[0] as Expression;
+    else if (e.type === 'CallExpression' && e.callee.type === 'Identifier' && e.callee.name === 'defineConfig')
+      current = e.arguments[0] as Expression;
     else return undefined;
   }
   return undefined;
@@ -535,8 +536,11 @@ function csrfOffOption(
   bindings: Map<string, TsExpression>
 ): { option: CsrfOption; at: Property } | undefined {
   const csrf = knownObjectAt(kitConfig, 'csrf', bindings);
-  const files = knownObjectAt(kitConfig, 'files', bindings);
-  if (!csrf || (files && ['src', 'routes', 'hooks'].some((key) => propOf(files, key)))) return undefined;
+  if (!csrf) return undefined;
+  if (propOf(kitConfig!, 'files')) {
+    const files = knownObjectAt(kitConfig, 'files', bindings);
+    if (!files || ['src', 'routes', 'hooks'].some((key) => propOf(files, key))) return undefined;
+  }
   const consts = constBindings(program, bindings);
   const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, consts);
   const checkOrigin = propOf(csrf, 'checkOrigin');
