@@ -67,11 +67,16 @@ describe('collectComponentBindings', () => {
     expect(map.get('C')).toEqual(['A']);
   });
 
-  it('follows every component a {const} tag declares, and no {let} tag', () => {
-    const map = bindings(`{const C = A, D = $derived(cond ? A : B)}{#if x}{let E = A}{/if}`);
+  it('follows every component a {const} tag declares, and a {let} tag only through $derived', () => {
+    const map = bindings(`{const C = A, D = $derived(cond ? A : B)}{#if x}{let E = A, F = $derived(B)}{/if}`);
     expect(map.get('C')).toEqual(['A']);
     expect(map.get('D')).toEqual(['A', 'B']);
     expect(map.has('E')).toBe(false);
+    expect(map.get('F')).toEqual(['B']);
+  });
+
+  it('leaves the component open when a plain {let} tag of another block has the name of a {const}', () => {
+    expect(bindings(`{#if x}{const C = A}<C />{/if}{#if y}{let C = B}<C />{/if}`).get('C')).toEqual(['A', '']);
   });
 
   it('unwraps $derived only for a single argument', () => {

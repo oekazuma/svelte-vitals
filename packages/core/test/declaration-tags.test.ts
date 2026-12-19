@@ -42,6 +42,28 @@ describe('$state declared by a {let} tag', () => {
     ]);
   });
 
+  it('is not reported when a tag of a nested block may hold part of it', () => {
+    for (const markup of [
+      '{let o = $state({ a: { n: 1 } })}{#if x}{const p = o.a}<input bind:value={p.n}>{/if}',
+      '{let o = $state([])}{#if x}{const rows = o}<List {rows} />{/if}',
+      '{let o = $state([{ n: 1 }])}{#each o as item}{const it = item}<input bind:value={it.n}>{/each}',
+      '{let o = $state([{ n: 1 }])}{#if x}{@const rows = $derived(o)}{#each rows as r}<input bind:value={r.n}>{/each}{/if}'
+    ])
+      expect(constable(markup), markup).toEqual([]);
+    expect(
+      raw(
+        '{let o = $state([])}{#if x}{const m = o}<button onclick={() => m.push(1)}>a</button>{/if}<button onclick={() => (o = [])}>b</button>'
+      )
+    ).toEqual([]);
+  });
+
+  it('is reported when a tag of a nested block only reads a primitive or another binding of the same name', () => {
+    expect(constable('{let n = $state(1)}{#if x}{const m = n}<p>{m}</p>{/if}')).toEqual([{ name: 'n', line: 1 }]);
+    expect(constable('{let o = $state({})}<p>{o.a}</p>{#each list as o}{const m = o}<p>{m}</p>{/each}')).toEqual([
+      { name: 'o', line: 1 }
+    ]);
+  });
+
   it('counts as raw-able when only reassigned, and not when its contents are written', () => {
     const list = '{let list = $state([])}\n';
     expect(raw(`${list}<button onclick={() => (list = [...list, 1])}>{list.length}</button>`)).toEqual([
@@ -66,6 +88,26 @@ describe('a prop read by a {const} or {let} tag', () => {
     expect(stale(`${props('item')}{#if item}{let label = item.name}<p>{label}</p>{/if}`)).toEqual([
       { name: 'label', line: 4 }
     ]);
+  });
+
+  it('is stale in the content of an imported component', () => {
+    const script = "<script>\nimport Card from './Card.svelte';\nlet { item } = $props();\n</script>\n";
+    for (const tag of ['Card', 'Card.Root'])
+      expect(stale(`${script}<${tag}>{const label = item.name}<p>{label}</p></${tag}>`)).toEqual([
+        { name: 'label', line: 5 }
+      ]);
+  });
+
+  it('is not stale in content that another element, component or snippet call may run again', () => {
+    for (const markup of [
+      '<svelte:element this={item.tag}>{const label = item.name}<p>{label}</p></svelte:element>',
+      '<svelte:element this={item.tag}>{#if item}{const label = item.name}<p>{label}</p>{/if}</svelte:element>',
+      '<svelte:component this={item.body}>{const label = item.name}<p>{label}</p></svelte:component>',
+      '<item.body>{const label = item.name}<p>{label}</p></item.body>',
+      '<Body>{const label = Body.name}<p>{label}</p></Body>',
+      '{#snippet row()}{const label = item.name}<p>{label}</p>{/snippet}{#key item.id}{@render row()}{/key}'
+    ])
+      expect(stale(`${props('item, Body')}${markup}`), markup).toEqual([]);
   });
 
   it('is not stale through $derived, in a {#key} or {#await} block, or when a template binding has the name of the prop', () => {

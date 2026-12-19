@@ -20,7 +20,7 @@ Flags a `const`/`let`, declared at the top level of the script or in a `{const â
 <p class={color}>...</p>
 ```
 
-A tag inside `{#key}` or `{#await}` is left out, since the block computes it again when its expression changes.
+A tag is left out where its content may run again and read the prop afresh: inside `{#key}`, `{#await}`, `{#snippet}`, `<svelte:element>` or `<svelte:component>`, and in the content of a component that is not an import, such as one passed as a prop.
 
 Detection is deliberately conservative. All of these must hold:
 

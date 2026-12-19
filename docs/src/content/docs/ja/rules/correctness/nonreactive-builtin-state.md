@@ -7,7 +7,7 @@ description: $state に入れた素の Map・Set・Date・URL・URLSearchParams 
 
 ## チェック内容
 
-素の組み込みクラス（`Map`・`Set`・`Date`・`URL`・`URLSearchParams`）をそのまま `$state` に入れた変数（スクリプトのトップレベルか `{let …}` タグで宣言したもの）のうち、関数内またはテンプレートのハンドラー内でそのインスタンスに変更を加えているものを検出します。
+素の組み込みクラス（`Map`・`Set`・`Date`・`URL`・`URLSearchParams`）をそのまま `$state` に入れた変数（スクリプトのトップレベルか `{let …}`／`{const …}` タグで宣言したもの）のうち、関数内またはテンプレートのハンドラー内でそのインスタンスに変更を加えているものを検出します。
 
 ```svelte
 <script>

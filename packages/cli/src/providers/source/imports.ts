@@ -93,8 +93,13 @@ function addTagBindings(node: unknown, out: Map<string, string[]>): void {
   }
   if (!node || typeof node !== 'object') return;
   const n = node as TemplateNode;
-  if ((n.type === 'ConstTag' || n.type === 'DeclarationTag') && n.declaration?.kind === 'const')
-    for (const decl of n.declaration.declarations) addBinding(decl, out);
+  if ((n.type === 'ConstTag' || n.type === 'DeclarationTag') && n.declaration)
+    for (const decl of n.declaration.declarations) {
+      const { id, init } = decl;
+      if (n.declaration.kind === 'const' || isDerivedCall(init)) addBinding(decl, out);
+      // A plain `let` is not followed, and it may be what a use of this name in another block refers to.
+      else if (id.type === 'Identifier') out.set(id.name, [...new Set([...(out.get(id.name) ?? []), ''])]);
+    }
   for (const key of CHILD_NODE_KEYS) if (key in n) addTagBindings(n[key], out);
 }
 

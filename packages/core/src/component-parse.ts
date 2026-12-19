@@ -3400,14 +3400,18 @@ type StateFacts = Pick<
   'constableStates' | 'stalePropDerivations' | 'rawableStates' | 'nonreactiveBuiltinStates'
 >;
 
-/** Add to `out` what `program`'s top-level declarations make of `$state` and props, read with the `fragment` that sees them. */
+/**
+ * Add to `out` what `program`'s top-level declarations make of `$state` and props, read with the `fragment` that sees
+ * them. The states in `held` are in hands that are not followed, so nothing is said about how they are written.
+ */
 function collectStateFacts(
   program: Node,
   fragment: Node,
   propNames: Set<string>,
   source: string,
   isLegacy: boolean,
-  out: StateFacts
+  out: StateFacts,
+  held: ReadonlySet<string> = new Set()
 ): void {
   if (propNames.size > 0) {
     const candidates = collectStalePropCandidates(program, propNames, source);
@@ -3472,7 +3476,7 @@ function collectStateFacts(
     for (const name of escaped) writtenOrEscaped.add(scriptAliases.get(name) ?? name);
   }
   for (const d of stateDecls) {
-    if (!writtenOrEscaped.has(d.name)) out.constableStates.push(d);
+    if (!writtenOrEscaped.has(d.name) && !held.has(d.name)) out.constableStates.push(d);
   }
   const rawableCandidates: { name: string; line: number }[] = [];
   for (const stmt of program.body ?? []) {
@@ -3510,7 +3514,8 @@ function collectStateFacts(
       const dirty =
         (k !== undefined && [...k].some((kind) => kind !== 'reassign')) ||
         aliasEscapes.has(c.name) ||
-        eachTaint.has(c.name);
+        eachTaint.has(c.name) ||
+        held.has(c.name);
       if (reassigned && !dirty) out.rawableStates.push(c);
     }
   }
@@ -3546,28 +3551,67 @@ function collectStateFacts(
 }
 
 /**
+ * Add the state of each of `owners` (a local and the state it holds) that a `{const}`, `{let}` or `{@const}` under
+ * `node` reads, directly or as an item of an `{#each}`: the local the tag declares may hold part of it.
+ */
+function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: Set<string>): void {
+  walkScoped(node, (n, shadowed) => {
+    if (n.type === 'ConstTag' || n.type === 'DeclarationTag') {
+      const read = new Set<string>();
+      collectAliasRefs(n.declaration, new Set(owners.keys()), read, shadowed);
+      for (const name of read) acc.add(owners.get(name)!);
+    } else if (n.type === 'EachBlock' && n.context) {
+      const list = rootObjectName(n.expression);
+      const owner = list === undefined || shadowed.has(list) ? undefined : owners.get(list);
+      if (owner === undefined) return;
+      const items = new Set<string>();
+      addBoundNames(n.context, items);
+      collectTagReads(n.body, new Map([...items].map((name) => [name, owner])), acc);
+    }
+  });
+}
+
+/** A component's content or a block that may run again and so read a prop afresh: the component is not an import, the tag name or the key changes, or a snippet is rendered by such a block. */
+function mayRunAgain(n: Node, imported: ReadonlySet<string>): boolean {
+  if (n.type === 'Component') return !imported.has(n.name.split('.')[0]);
+  return ['KeyBlock', 'AwaitBlock', 'SvelteElement', 'SvelteComponent', 'SnippetBlock'].includes(n.type);
+}
+
+/**
  * Each fragment with `{let …}` or `{const …}` tags, as the script and the template of a component of its own: only that
  * fragment sees what its tags declare, as only the template sees a script's locals. The tags are left out of
- * the template, where they would shadow the names being looked for.
+ * the template, where they would shadow the names being looked for. A prop is left out where its plain copy may be
+ * made again, and `held` names the states that a tag of a nested block may hold part of.
  */
 function collectTagScopes(
   root: Node,
-  propNames: Set<string>
-): { program: Node; fragment: Node; propNames: Set<string> }[] {
-  const scopes: { program: Node; fragment: Node; propNames: Set<string> }[] = [];
+  propNames: Set<string>,
+  imported: ReadonlySet<string>
+): { program: Node; fragment: Node; propNames: Set<string>; held: Set<string> }[] {
+  const scopes: ReturnType<typeof collectTagScopes> = [];
   const rerun: [number, number][] = [];
   walkScoped(root, (n, shadowed) => {
-    if (n.type === 'KeyBlock' || n.type === 'AwaitBlock') rerun.push([n.start, n.end]);
+    if (mayRunAgain(n, imported)) rerun.push([n.start, n.end]);
     if (n.type !== 'Fragment') return;
     const tags = n.nodes.filter((c: Node) => c.type === 'DeclarationTag');
     if (tags.length === 0) return;
     const at = tags[0].start;
-    // `{#key}` and `{#await}` run their content again, so a plain copy of a prop there may be fresh.
     const copiesFresh = rerun.some(([start, end]) => start <= at && at < end);
+    const fragment = { ...n, nodes: n.nodes.filter((c: Node) => c.type !== 'DeclarationTag') };
+    const objects = new Map<string, string>();
+    for (const d of tags.flatMap((t: Node) => t.declaration.declarations)) {
+      const init: Node = unwrapTs(d.init);
+      if (d.id.type !== 'Identifier' || !isStateDeclaration(init)) continue;
+      const value = unwrapTs(init.arguments[0]);
+      if (value && value.type !== 'Literal') objects.set(d.id.name, d.id.name);
+    }
+    const held = new Set<string>();
+    if (objects.size > 0) collectTagReads(fragment, objects, held);
     scopes.push({
       program: { type: 'Program', start: at, end: n.nodes.at(-1).end, body: tags.map((t: Node) => t.declaration) },
-      fragment: { ...n, nodes: n.nodes.filter((c: Node) => c.type !== 'DeclarationTag') },
-      propNames: new Set(copiesFresh ? [] : [...propNames].filter((name) => !shadowed.has(name)))
+      fragment,
+      propNames: new Set(copiesFresh ? [] : [...propNames].filter((name) => !shadowed.has(name))),
+      held
     });
   });
   return scopes;
@@ -3732,8 +3776,10 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     }
   }
   const propNames = program ? collectPropNames(program, true) : new Set<string>();
-  for (const scope of collectTagScopes(ast.fragment, propNames))
-    collectStateFacts(scope.program, scope.fragment, scope.propNames, source, false, stateFacts);
+  const imported = new Set<string>();
+  for (const p of scriptPrograms) collectImportedLocalNames(p, imported);
+  for (const scope of collectTagScopes(ast.fragment, propNames, imported))
+    collectStateFacts(scope.program, scope.fragment, scope.propNames, source, false, stateFacts, scope.held);
   const imports = importSpans.map((s) => s.source);
   return {
     eachBlocks,

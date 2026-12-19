@@ -7,7 +7,7 @@ description: 'A plain Map, Set, Date, URL, or URLSearchParams in $state is not p
 
 ## What it checks
 
-Flags a `$state` binding, declared at the top level of the script or in a `{let …}` tag, constructed from a plain built-in (`Map`, `Set`, `Date`, `URL`, or `URLSearchParams`) when a mutation of that instance is observed inside a function or template handler:
+Flags a `$state` binding, declared at the top level of the script or in a `{let …}` or `{const …}` tag, constructed from a plain built-in (`Map`, `Set`, `Date`, `URL`, or `URLSearchParams`) when a mutation of that instance is observed inside a function or template handler:
 
 ```svelte
 <script>
