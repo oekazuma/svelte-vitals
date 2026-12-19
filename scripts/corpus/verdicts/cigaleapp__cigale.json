@@ -1085,11 +1085,6 @@
     "basis": "read load body: local IndexedDB reads (idb/tables) in an ssr=false adapter-static SPA — no network round trips; independent but negligible latency, not demonstrably a defect"
   },
   {
-    "key": "cigaleapp/cigale::performance/sequential-awaits::src/routes/(app)/+layout.ts:154::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "design",
-    "basis": "read load body: app start-up sequence in an ssr=false SPA (splash, storage persistence, settings init before getSetting, DB init) — intentional setup ordering per docs Limitations"
-  },
-  {
     "key": "cigaleapp/cigale::performance/sequential-awaits::src/routes/(app)/+layout.ts:160::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read load body: app start-up sequence in an ssr=false SPA (splash, storage persistence, settings init before getSetting, DB init) — intentional setup ordering per docs Limitations"
@@ -1101,11 +1096,6 @@
   },
   {
     "key": "cigaleapp/cigale::performance/sequential-awaits::src/routes/(app)/+layout.ts:65::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "design",
-    "basis": "read load body: app start-up sequence in an ssr=false SPA (splash, storage persistence, settings init before getSetting, DB init) — intentional setup ordering per docs Limitations"
-  },
-  {
-    "key": "cigaleapp/cigale::performance/sequential-awaits::src/routes/(app)/+layout.ts:92::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read load body: app start-up sequence in an ssr=false SPA (splash, storage persistence, settings init before getSetting, DB init) — intentional setup ordering per docs Limitations"
   },

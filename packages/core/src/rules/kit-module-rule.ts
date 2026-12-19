@@ -12,7 +12,7 @@ export interface KitModuleIssue {
 export interface KitModuleRuleOptions {
   id: string;
   title: string;
-  /** Kit-file rules report as Security (security/*), SEO (seo/ssr-disabled), or Performance (performance/load-waterfall, performance/sequential-awaits). */
+  /** Kit-file rules report as Security (security/*), SEO (seo/ssr-disabled), or Performance (performance/load-waterfall). */
   category: 'security' | 'seo' | 'performance';
   /** Default 'warning'. */
   severity?: Severity;

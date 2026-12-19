@@ -15,7 +15,7 @@ describe('collectLoadWaterfalls — dependent chains', () => {
     expect(wf(src)).toEqual({ dependentLines: [3], independentLines: [] });
   });
 
-  it('reads an awaited method of an object the load made as filling it, not one of an import', () => {
+  it('calls dependent an await that reads an object the load made and awaited a method of, and records none for an import', () => {
     const own = [
       'export async function load() {',
       '  const auth = getAuth();',
@@ -31,7 +31,7 @@ describe('collectLoadWaterfalls — dependent chains', () => {
       '  await db.count(redis);',
       '}'
     ].join('\n');
-    expect(wf(imported)).toEqual({ dependentLines: [], independentLines: [4] });
+    expect(wf(imported)).toBeUndefined();
     const aliased = [
       "import { redis, db } from '$lib/server/clients';",
       'export async function load() {',
@@ -40,7 +40,7 @@ describe('collectLoadWaterfalls — dependent chains', () => {
       '  await db.count(client);',
       '}'
     ].join('\n');
-    expect(wf(aliased)).toEqual({ dependentLines: [], independentLines: [5] });
+    expect(wf(aliased)).toBeUndefined();
     const inTry = [
       'export async function load() {',
       '  try {',
@@ -83,7 +83,7 @@ describe('collectLoadWaterfalls — dependent chains', () => {
       '  return { cards };',
       '}'
     ].join('\n');
-    expect(wf(uncalled)).toEqual({ dependentLines: [], independentLines: [5] });
+    expect(wf(uncalled)).toBeUndefined();
   });
 
   it('tracks taint through an intermediate const', () => {
@@ -238,6 +238,77 @@ describe('collectLoadWaterfalls — independent sites', () => {
 });
 
 describe('collectLoadWaterfalls — exclusions and scope', () => {
+  it('does not record an await that a function of the load links to an earlier one', () => {
+    const linked = [
+      'export async function load() {',
+      '  let user;',
+      '  async function loadUser() { user = await getUser(); }',
+      '  await loadUser();',
+      '  const posts = await getPosts(user.id);',
+      '}'
+    ].join('\n');
+    expect(wf(linked)).toBeUndefined();
+  });
+
+  it('does not record an await that functions of the module link to an earlier one', () => {
+    const src = [
+      'let user;',
+      'async function loadUser() { user = await getUser(); }',
+      'async function loadPosts() { return getPosts(user.id); }',
+      'export async function load() {',
+      '  await loadUser();',
+      '  const posts = await loadPosts();',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toBeUndefined();
+  });
+
+  it('records the call of a function that only counts its calls', () => {
+    const counted = [
+      'export async function load({ fetch }) {',
+      '  let hits = 0;',
+      '  async function getJson(path) { hits += 1; return (await fetch(path)).json(); }',
+      "  const posts = await getJson('/api/posts');",
+      "  const tags = await getJson('/api/tags');",
+      '}'
+    ].join('\n');
+    expect(wf(counted)).toEqual({ dependentLines: [], independentLines: [5] });
+  });
+
+  it('keeps reporting an await after a branch that only sets a value of its own', () => {
+    const src = [
+      'export async function load({ url }) {',
+      '  const params = new URLSearchParams(url.search);',
+      '  const tags = await getTags();',
+      "  if (url.hash) { params.set('open', 'true'); return { lanes: await getLanes(params) }; }",
+      '  const deals = await getDeals(params);',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toEqual({ dependentLines: [], independentLines: [5] });
+  });
+
+  it('does not take await event.parent() for something that fills the event', () => {
+    const src = [
+      'export async function load(event) {',
+      '  await event.parent();',
+      '  const a = await getA(event);',
+      '  const b = await getB(event);',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toEqual({ dependentLines: [], independentLines: [4] });
+  });
+
+  it('keeps an await untrack(…) of an earlier result dependent', () => {
+    const src = [
+      'export async function load({ untrack }) {',
+      '  const user = await getUser();',
+      '  const plan = await untrack(() => user.plan);',
+      '  const price = await getPrice(plan);',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toEqual({ dependentLines: [3, 4], independentLines: [] });
+  });
+
   it('excludes await parent() but lets its bindings taint', () => {
     const src = [
       'export async function load({ parent, fetch }) {',
@@ -535,7 +606,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  const seen = [];',
       '  ids.push(0, user.id);',
       '  seen.push(0);',
-      '  seen.includes(user.id);',
+      '  const known = seen.includes(user.id);',
       '  const posts = await getPosts(ids);',
       '  const tags = await getTags(seen);',
       '}'
@@ -543,7 +614,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
     expect(wf(src)).toEqual({ dependentLines: [8], independentLines: [9] });
   });
 
-  it('taints a container a callback over tainted data fills, and nothing the callback only reads or defers', () => {
+  it('taints a container a callback over tainted data fills, and nothing the callback only reads', () => {
     const src = [
       'export async function load() {',
       '  const rows = await getRows();',
@@ -553,7 +624,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  rows.forEach((r) => {',
       '    if (!r) return;',
       '    ids.add(r.id);',
-      '    seen.has(r.id);',
+      '    const known = seen.has(r.id);',
       '    later(() => pending.add(r.id));',
       '  });',
       '  [1, 2].forEach((n) => seen.add(n));',
@@ -562,7 +633,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  const c = await getC(pending);',
       '}'
     ].join('\n');
-    expect(wf(src)).toEqual({ dependentLines: [13], independentLines: [14, 15] });
+    expect(wf(src)).toEqual({ dependentLines: [13], independentLines: [14] });
   });
 
   it('propagates taint through declarations, fills and for…in loops inside an unclassified region', () => {
@@ -592,7 +663,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  const d = await getD(later);',
       '}'
     ].join('\n');
-    expect(wf(src)).toEqual({ dependentLines: [19, 20, 21, 22], independentLines: [23] });
+    expect(wf(src)).toEqual({ dependentLines: [19, 20, 21, 22], independentLines: [] });
   });
 
   it("taints what a try's catch and finally blocks assign", () => {

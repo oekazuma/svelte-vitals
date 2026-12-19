@@ -1,0 +1,382 @@
+import { describe, expect, it } from 'vitest';
+import { parseComponentFacts } from '../src/component-parse.js';
+import { emptyComponentFacts } from '../src/component.js';
+import { performanceSequentialAwaits } from '../src/rules/perf/sequential-awaits.js';
+import { defaultProject, defineConfig } from '../src/types.js';
+
+const lines = (...script: string[]) =>
+  parseComponentFacts(['<script>', ...script, '</script>'].join('\n'), 'src/routes/+page.svelte').sequentialAwaits;
+
+describe('sequentialAwaits: top-level awaits of a component script', () => {
+  it('records an await that uses nothing from the awaits before it', () => {
+    expect(
+      lines(
+        "import { getUser, getPosts, getStats } from './data.remote';",
+        'const user = await getUser();',
+        'const posts = await getPosts(user.id);',
+        'let stats = $state(await getStats());',
+        "const { default: Chart } = await import('./Chart.svelte');"
+      )
+    ).toEqual([5, 6]);
+  });
+
+  it('leaves out $derived awaits, which Svelte warns about itself, and does not count them as the earlier await', () => {
+    expect(
+      lines(
+        "import { a, b, c } from './data.remote';",
+        'const x = $derived(await a());',
+        'const y = $derived(await b());',
+        'const z = $derived.by(async () => await b());',
+        'const w = await c();'
+      )
+    ).toBeUndefined();
+  });
+
+  it('leaves out await untrack(…) of a name', () => {
+    expect(
+      lines(
+        "import { untrack } from 'svelte';",
+        "import { a, b } from './data.remote';",
+        'const q = $derived(b());',
+        'const x = await a();',
+        'const y = await untrack(() => q);',
+        'const z = await q;'
+      )
+    ).toBeUndefined();
+  });
+
+  it('follows a function of the script that uses or fills in what an earlier await gives', () => {
+    const imports = "import { getUser, getPosts } from './data.remote';";
+    expect(
+      lines(
+        imports,
+        'const user = await getUser();',
+        'const posts = await load();',
+        'function load() { return fetchPosts(); }',
+        'async function fetchPosts() { return getPosts(user.id); }'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'let user = $state();',
+        'let posts = $state();',
+        'const loadUser = async () => { user = await getUser(); };',
+        'async function loadPosts() { posts = await getPosts(user.id); }',
+        'await loadUser();',
+        'await loadPosts();'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'const view = $state({});',
+        'async function loadUser() { view.user = await getUser(); }',
+        'await loadUser();',
+        'const posts = await getPosts(view.user.id);'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'let user = $state();',
+        'async function loadUser() { user = await getUser(); }',
+        'async function loadPosts() { return getPosts(user?.id); }',
+        'const { locale } = await getLocale();',
+        'if (locale) await loadUser();',
+        'const posts = await loadPosts();'
+      )
+    ).toBeUndefined();
+  });
+
+  it('records the call of a function of the script that uses nothing of the earlier awaits', () => {
+    expect(
+      lines(
+        "import { getUser, getPosts } from './data.remote';",
+        'let posts = $state();',
+        'const user = await getUser();',
+        'await loadPosts();',
+        'async function loadPosts() { posts = await getPosts(); }'
+      )
+    ).toEqual([5]);
+  });
+
+  it.each([
+    ['a $derived of the state', ['const id = $derived(user?.id);', 'user = await getUser();', 'await getPosts(id);']],
+    [
+      'a $derived.by a called function fills in',
+      ['const id = $derived.by(() => user?.id);', 'await loadUser();', 'await getPosts(id);']
+    ],
+    ['a callback of .then()', ['await getUser().then((u) => { user = u; });', 'await getPosts(user.id);']],
+    [
+      'a function called between the awaits',
+      ['const u = await getUser();', 'keep(u);', 'await loadPosts();', 'function keep(u) { user = u; }']
+    ],
+    ['functions handed to another call', ['await retry(loadUser);', 'await retry(loadPosts);']],
+    ['a promise of a called function', ['const p = loadUser();', 'await p;', 'await loadPosts();']],
+    [
+      'a catch block',
+      ['try { read(); } catch { await loadUser(); }', 'const a = await first();', 'await loadPosts();']
+    ],
+    [
+      'functions declared in a try block',
+      [
+        'try {',
+        'const one = async () => { user = await getUser(); };',
+        'await one();',
+        'await getPosts(user.id);',
+        '} catch {}'
+      ]
+    ],
+    [
+      'methods of an object',
+      ['const api = { async one() { user = await getUser(); } };', 'await api.one();', 'await loadPosts();']
+    ],
+    ['an object awaited for its effect', ['await session.load();', 'await getPosts(session.user.id);']],
+    [
+      'a container a function fills',
+      ['async function loadIds() { ids.push(...(await getIds())); }', 'await loadIds();', 'await getPosts(ids);']
+    ],
+    [
+      'Object.assign in a function',
+      ['async function loadIds() { Object.assign(ids, await getIds()); }', 'await loadIds();', 'await getPosts(ids);']
+    ],
+    [
+      'a statement that hands an earlier result to an object',
+      ['const token = await first();', 'api.setToken(token);', 'await api.getPosts();']
+    ],
+    [
+      'a callback registered before the await that runs it',
+      ['auth.subscribe((u) => { user = u; });', 'await auth.init();', 'await getPosts(user.id);']
+    ],
+    [
+      'a callback added to a promise that is awaited later',
+      ['const p = getUser();', 'p.then((u) => { user = u; });', 'await p;', 'await getPosts(user.id);']
+    ],
+    [
+      'a container a function removes from',
+      [
+        'const drop = async () => { const id = await first(); ids.delete(id); };',
+        'await drop();',
+        'await getPosts(ids);'
+      ]
+    ],
+    ['the object of a chained call', ['await session.query().run();', 'await getPosts(session.rows);']],
+    [
+      'a loop that assigns a name of the script',
+      ['const list = await getIds();', 'let cur;', 'for (cur of list) {}', 'await getPosts(cur);']
+    ],
+    [
+      'a name that is given a second function',
+      ['let run = () => first();', 'run = loadPosts;', 'await loadUser();', 'await run();']
+    ],
+    ['a const taken from the state', ['await loadUser();', 'const { id } = user;', 'await getPosts(id);']],
+    [
+      'a const taken from an object awaited for its effect',
+      ['await session.load();', 'const { user: own } = session;', 'await getPosts(own.id);']
+    ],
+    [
+      'a test of an object awaited for its effect',
+      ['await session.load();', 'const list = session.user ? await getPosts() : [];']
+    ],
+    [
+      'an object in an awaited Promise.all',
+      ['await Promise.all([session.load(), first()]);', 'await getPosts(session.user.id);']
+    ],
+    [
+      'an object awaited in a branch',
+      ['const a = await first();', 'if (!session.user) await session.load();', 'await getPosts(session.user.id);']
+    ],
+    ['a method that reads the object', ['await session.load();', 'await getPosts(session.userId());']],
+    ['the store of an awaited object', ['await session.load();', 'await getPosts($session.user.id);']],
+    ['a promise awaited by name', ['const q = getUser();', 'await q;', 'await getPosts(q.current.id);']],
+    ['a function assigned later', ['let load;', 'load = loadUser;', 'await load();', 'await loadPosts();']],
+    [
+      'promises collected in a list',
+      ['const jobs = [];', 'jobs.push(loadUser());', 'await Promise.all(jobs);', 'await loadPosts();']
+    ],
+    [
+      'a method given an awaited value',
+      ['const form = new FormData();', "form.append('user', await getUser());", 'await send(form);']
+    ],
+    [
+      'for await',
+      ['const a = await first();', 'for await (const id of getIds()) ids.push(id);', 'await getPosts(ids);']
+    ],
+    [
+      'a sum each call adds to after its await',
+      [
+        'let total = 0;',
+        'const add = async (k) => { total += await getIds(k); };',
+        "await add('a');",
+        "await add('b');"
+      ]
+    ],
+    [
+      'a list each call adds to after its await',
+      ['const page = async (n) => { ids.push(...(await getIds(n))); };', 'await page(1);', 'await page(2);']
+    ],
+    [
+      'a name two calls assign after their await',
+      ['const refresh = async () => { user = await first(); };', 'await loadUser();', 'await refresh();']
+    ]
+  ])('follows %s', (_name, script) => {
+    expect(
+      lines(
+        "import { session, retry, getUser, getPosts, getIds, first } from './data.remote';",
+        'let user = $state();',
+        'const ids = $state([]);',
+        'async function loadUser() { user = await getUser(); }',
+        'async function loadPosts() { return getPosts(user.id); }',
+        ...script
+      )
+    ).toBeUndefined();
+  });
+
+  it('does not take what a function only writes, or a name of its own, for something it reads', () => {
+    expect(
+      lines(
+        'let hits = 0;',
+        'let failed = $state(false);',
+        'const data = $state({});',
+        'let result = 1;',
+        'async function load(key) {',
+        '  hits += 1; failed = false;',
+        '  let result; result = await fetch(key);',
+        '  data[key] = result;',
+        '}',
+        "await load('a');",
+        "await load('b');",
+        'const c = await getC(result);'
+      )
+    ).toEqual([12, 13]);
+  });
+
+  it('takes calls on one object, or calls that each store their own result, for independent', () => {
+    expect(
+      lines(
+        'const byId = $state({});',
+        'const load = async (id) => { byId[id] = await fetch(id); };',
+        "await load('a');",
+        "await load('b');"
+      )
+    ).toEqual([5]);
+    expect(lines("await cache.set('a', 1);", "await cache.set('b', 2);")).toEqual([3]);
+    expect(
+      lines(
+        'function get(id) { return db.get(id); }',
+        'const all = () => db.all();',
+        'await db.ping();',
+        'const a = await get(1);',
+        'const b = await all();'
+      )
+    ).toEqual([5, 6]);
+    expect(
+      lines(
+        'const load = async (id) => { logger.info(id); return fetch(id); };',
+        "const a = await load('a');",
+        "const b = await load('b');"
+      )
+    ).toEqual([4]);
+  });
+
+  it('does not link an await to an earlier one through console', () => {
+    expect(lines('const a = await getA();', 'console.log(a);', 'const b = await getB(() => console.log(1));')).toEqual([
+      4
+    ]);
+  });
+
+  it('follows functions and state of the module script', () => {
+    const source = [
+      '<script module>',
+      'let user;',
+      'async function loadUser() { user = await getUser(); }',
+      'async function loadPosts() { return getPosts(user.id); }',
+      '</script>',
+      '<script>',
+      'await loadUser();',
+      'await loadPosts();',
+      '</script>'
+    ].join('\n');
+    expect(parseComponentFacts(source, 'src/routes/+page.svelte').sequentialAwaits).toBeUndefined();
+  });
+
+  it('tells apart the members of one object', () => {
+    expect(
+      lines(
+        'const view = $state({});',
+        'async function loadUser() { view.user = await getUser(); }',
+        'await loadUser();',
+        'const tags = await getTags(view.filter);',
+        'const posts = await getPosts(view.user);'
+      )
+    ).toEqual([5]);
+    expect(lines('await locals.session.touch();', 'const tags = await getTags(locals.db);')).toEqual([3]);
+  });
+
+  it('does not take an exported function for one that ran, or a type for a read', () => {
+    expect(
+      lines(
+        'let last;',
+        'const user = await getUser();',
+        'export function save() { last = user.id; }',
+        'const a = await getA(last);'
+      )
+    ).toEqual([5]);
+    expect(
+      parseComponentFacts(
+        [
+          '<script lang="ts">',
+          'let user: User;',
+          'async function loadUser() { user = await getUser(); }',
+          'async function loadTags(): Promise<typeof user> { return getTags(); }',
+          'await loadUser();',
+          'await loadTags();',
+          '</script>'
+        ].join('\n'),
+        'src/routes/+page.svelte'
+      ).sequentialAwaits
+    ).toEqual([6]);
+  });
+
+  it('reads an exported declaration like any other', () => {
+    expect(lines('const a = await getA();', 'export const b = await getB();')).toEqual([3]);
+  });
+
+  it('takes tick() for no request', () => {
+    expect(lines("import { tick } from 'svelte';", 'await tick();', 'const a = await getA();')).toBeUndefined();
+  });
+
+  it('records await untrack(…) when its callback starts the request', () => {
+    expect(
+      lines("import { untrack } from 'svelte';", 'const a = await getA();', 'const b = await untrack(() => getB(1));')
+    ).toEqual([4]);
+  });
+
+  it('does not read an await inside a function', () => {
+    expect(
+      lines(
+        "import { a, b } from './data.remote';",
+        'const x = await a();',
+        'async function load() { const y = await b(); }'
+      )
+    ).toBeUndefined();
+  });
+});
+
+describe('performance/sequential-awaits in a component', () => {
+  it('reports each recorded line of a component at info severity', async () => {
+    const results = await performanceSequentialAwaits.check({
+      heads: [],
+      project: defaultProject,
+      config: defineConfig({}),
+      components: [
+        { ...emptyComponentFacts('src/routes/+page.svelte'), sequentialAwaits: [4] },
+        emptyComponentFacts('src/lib/Card.svelte')
+      ]
+    });
+    expect(results.map((r) => ({ file: r.location, line: r.line, severity: r.severity }))).toEqual([
+      { file: 'src/routes/+page.svelte', line: 4, severity: 'info' }
+    ]);
+  });
+});

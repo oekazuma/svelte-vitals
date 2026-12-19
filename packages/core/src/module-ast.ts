@@ -1,6 +1,6 @@
 // Shared AST-analysis toolkit: the estree/TS helpers, scoped walkers, program-level
-// collectors, and directive/suppression scanner. The component, Kit-module, and config
-// parsers all depend on this toolkit rather than on each other.
+// collectors, and directive/suppression scanner, for the component, Kit-module, and config
+// parsers.
 
 import { parse } from 'svelte/compiler';
 import type { Expression } from 'estree';
@@ -143,6 +143,10 @@ export function addReassigned(n: Node, acc: Set<string>): void {
           ? n.left
           : undefined;
   addBoundNames(target, acc);
+}
+
+export function isFunctionNode(n: Node): boolean {
+  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
