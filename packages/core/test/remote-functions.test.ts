@@ -43,6 +43,31 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(browserGlobalRefs).toHaveLength(1);
   });
 
+  it('reads a function named elsewhere in the file as build-only when prerender is all that takes it', () => {
+    const { moduleStateReassignments } = facts(
+      "import { prerender, query } from '$app/server';",
+      'let last;',
+      'const once = () => { last = 1; };',
+      'async function both() { last = 2; }',
+      'export const a = prerender(once);',
+      'export const b = prerender(both);',
+      'export const c = query(both);'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 4, inHandler: true }]);
+  });
+
+  it('does not take a local function named prerender for the imported one', () => {
+    const { moduleStateReassignments } = facts(
+      "import { prerender, query } from '$app/server';",
+      'let last;',
+      'export const a = query(() => {',
+      '  const prerender = (fn) => fn();',
+      '  prerender(() => { last = 1; });',
+      '});'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 5, inHandler: true }]);
+  });
+
   it('does not take a function of the same name from elsewhere for a remote function', () => {
     const { moduleStateReassignments } = facts(
       "import { query } from '$lib/db';",

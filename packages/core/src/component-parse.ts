@@ -3335,6 +3335,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const shared = new Set(states);
   const variables = new Set<string>();
   const uses = new Map<string, Set<string>>();
+  const own = new Set<string>();
   const exports = new Map<string, string>();
   const identifiers = (node: Node): Set<string> => {
     const names = new Set<string>();
@@ -3370,15 +3371,27 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       const names = identifiers(stmt);
       link(names, names);
     }
+    for (const name of declared) own.add(name);
     if (stmt.type !== 'ExportNamedDeclaration' || stmt.source) continue;
     for (const name of declared) exports.set(name, name);
     for (const s of stmt.specifiers ?? []) {
-      if (s.exportKind !== 'type' && s.exported?.type === 'Identifier') exports.set(s.exported.name, s.local.name);
+      if (s.exportKind !== 'type' && s.exported?.type === 'Identifier' && s.exported.name !== 'default')
+        exports.set(s.exported.name, s.local.name);
     }
   }
+  const linkInto = (target: Node, used: Set<string>) => {
+    const root = rootObjectName(target);
+    const into = root ? [root] : [...identifiers(target)];
+    // `console.log(user)` must not make every user of `console` reach the state.
+    link(new Set(into.filter((name) => own.has(name))), used);
+  };
   walkEstree(program, (n) => {
-    const root = n.type === 'AssignmentExpression' && rootObjectName(n.left);
-    if (root) link(new Set([root]), identifiers(n.right));
+    if (n.type === 'AssignmentExpression') linkInto(n.left, identifiers(n.right));
+    else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.arguments.length > 0) {
+      // `registry.push(user)` and `Object.assign(registry, user)` put the state into `registry`.
+      const into = n.callee.object.name === 'Object' ? n.arguments[0] : n.callee.object;
+      linkInto(into, identifiers(n.arguments));
+    }
   });
   const reaches = (name: string, targets: Set<string>): boolean => {
     const seen = new Set([name]);

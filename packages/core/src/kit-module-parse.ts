@@ -197,16 +197,25 @@ function addSequenceFunctions(
 }
 
 /**
- * The functions written in a `prerender(…)` call without `dynamic: true`. SvelteKit runs them at build
+ * The functions given to a `prerender(…)` call without `dynamic: true`, and to nothing else. SvelteKit runs them at build
  * time and leaves them out of the server, so what they write is shared with no request.
  */
 function buildOnlyRanges(program: Node): [number, number][] {
   const prerender = collectNamedImportAliases(program, '$app/server', new Set(['prerender']));
   const out: [number, number][] = [];
   if (prerender.size === 0) return out;
+  const bindings = unreassignedTopLevelBindings(program);
+  const mentions = new Map<string, number>();
   walkEstree(program, (n) => {
-    if (n.type !== 'CallExpression' || !prerender.has(n.callee?.name)) return;
-    const at = n.arguments.findLastIndex(isFunctionNode);
+    if (n.type === 'Identifier') mentions.set(n.name, (mentions.get(n.name) ?? 0) + 1);
+  });
+  walkScoped(program, (n, shadowed) => {
+    if (n.type !== 'CallExpression' || !prerender.has(n.callee.name) || shadowed.has(n.callee.name)) return;
+    // A function named only where it is declared and here has no other caller.
+    const args = n.arguments.map((a: Node) =>
+      a.type === 'Identifier' && !shadowed.has(a.name) && mentions.get(a.name) === 2 ? (bindings.get(a.name) ?? a) : a
+    );
+    const at = args.findLastIndex(isFunctionNode);
     const options = unwrapTs(n.arguments[at + 1]);
     const known =
       !options ||
@@ -214,7 +223,7 @@ function buildOnlyRanges(program: Node): [number, number][] {
         options.properties.every(
           (p: Node) => p.type === 'Property' && !p.computed && (p.key.name ?? p.key.value) !== 'dynamic'
         ));
-    if (at !== -1 && known) out.push([n.arguments[at].start, n.arguments[at].end]);
+    if (at !== -1 && known) out.push([args[at].start, args[at].end]);
   });
   return out;
 }

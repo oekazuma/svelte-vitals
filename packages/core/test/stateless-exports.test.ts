@@ -82,6 +82,31 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getN']);
   });
 
+  it('leaves out what the state is put into through a method call or a destructuring assignment', () => {
+    expect(
+      stateless(
+        [
+          'const user = $state({});',
+          'const list = []; const byId = new Map(); const held = {}; let current; let last; let n = 0;',
+          'function init() {',
+          '  list.push(user);',
+          '  byId.set("a", user);',
+          '  Object.assign(held, { user });',
+          '  [current, { last } = {}] = [user];',
+          '  console.log(user);',
+          '}',
+          'init();',
+          'export const getList = () => list[0];',
+          'export const getById = () => byId.get("a");',
+          'export const getHeld = () => held;',
+          'export const getCurrent = () => current;',
+          'export const getLast = () => last;',
+          'export const getN = () => (console.log(n), n);'
+        ].join('\n')
+      )
+    ).toEqual(['getN']);
+  });
+
   it('leaves out a function that reaches what is imported from another runes module', () => {
     expect(
       stateless(
@@ -96,10 +121,10 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['name']);
   });
 
-  it('lists an alias export under the name other files import', () => {
-    expect(stateless('let n = $state(0);\nconst fmt = (x) => x;\nexport { fmt as format, n as count };')).toEqual([
-      'format'
-    ]);
+  it('lists an alias export under the name other files import, and no default export', () => {
+    expect(
+      stateless('let n = $state(0);\nconst fmt = (x) => x;\nexport { fmt as format, fmt as default, n as count };')
+    ).toEqual(['format']);
   });
 
   it('is left out of a module without module-scope $state', () => {
