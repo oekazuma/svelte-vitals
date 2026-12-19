@@ -377,19 +377,19 @@ const LIFECYCLE_NAMES = new Set([
 ]);
 
 /**
- * Tracked svelte lifecycle/context bindings in a module program (correctness/orphan-lifecycle): local
- * alias → canonical name for named value imports from 'svelte', plus namespace locals
+ * Tracked bindings of `names` in a module program, by default svelte's lifecycle/context functions
+ * (correctness/orphan-lifecycle): local alias → canonical name for named value imports from 'svelte', plus namespace locals
  * (`import * as s from 'svelte'`). Type-only imports/specifiers excluded; same-named
  * imports from any other module are never tracked. Shared with the Kit-module parser.
  */
-export function collectSvelteLifecycleImports(program: Node) {
+export function collectSvelteLifecycleImports(program: Node, names: ReadonlySet<string> = LIFECYCLE_NAMES) {
   const locals = new Map<string, string>();
   const namespaces = new Set<string>();
   for (const stmt of program.body ?? []) {
     if (stmt?.type !== 'ImportDeclaration' || stmt.importKind === 'type' || stmt.source?.value !== 'svelte') continue;
     for (const s of stmt.specifiers ?? []) {
       if (s?.importKind === 'type' || s?.local?.type !== 'Identifier') continue;
-      if (s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' && LIFECYCLE_NAMES.has(s.imported.name)) {
+      if (s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' && names.has(s.imported.name)) {
         locals.set(s.local.name, s.imported.name);
       } else if (s.type === 'ImportNamespaceSpecifier') {
         namespaces.add(s.local.name);
@@ -407,7 +407,8 @@ export function collectSvelteLifecycleImports(program: Node) {
  */
 export function matchLifecycleCall(
   n: Node,
-  imports: { locals: Map<string, string>; namespaces: Set<string> }
+  imports: { locals: Map<string, string>; namespaces: Set<string> },
+  names: ReadonlySet<string> = LIFECYCLE_NAMES
 ): { canonical: string; local: string } | undefined {
   const c = n?.callee;
   if (c?.type === 'Identifier') {
@@ -420,7 +421,7 @@ export function matchLifecycleCall(
     c.object?.type === 'Identifier' &&
     imports.namespaces.has(c.object.name) &&
     c.property?.type === 'Identifier' &&
-    LIFECYCLE_NAMES.has(c.property.name)
+    names.has(c.property.name)
   ) {
     return { canonical: c.property.name, local: c.object.name };
   }

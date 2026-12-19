@@ -154,6 +154,25 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       ['const p = getUser();', 'p.then((u) => { user = u; });', 'await p;', 'await getPosts(user.id);']
     ],
     [
+      'a function of the file registered as a callback',
+      [
+        'const keep = (u) => { user = u; };',
+        'const p = getUser();',
+        'p.then(keep);',
+        'await p;',
+        'await getPosts(user.id);'
+      ]
+    ],
+    [
+      'a property a function assigns after its await, called twice',
+      [
+        'const view = $state({});',
+        'async function show(id) { view.user = await first(id); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
       'a container a function removes from',
       [
         'const drop = async () => { const id = await first(); ids.delete(id); };',
@@ -261,6 +280,15 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         "await load('b');"
       )
     ).toEqual([5]);
+    expect(
+      lines(
+        'const view = $state({});',
+        'const loadUser = async () => { view.user = await getUser(); };',
+        'const loadPosts = async () => { view.posts = await getPosts(); };',
+        'await loadUser();',
+        'await loadPosts();'
+      )
+    ).toEqual([6]);
     expect(lines("await cache.set('a', 1);", "await cache.set('b', 2);")).toEqual([3]);
     expect(
       lines(
@@ -345,6 +373,27 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
 
   it('takes tick() for no request', () => {
     expect(lines("import { tick } from 'svelte';", 'await tick();', 'const a = await getA();')).toBeUndefined();
+  });
+
+  it('knows tick, settled and untrack by their import from svelte, whatever their local name', () => {
+    for (const [imported, wait] of [
+      ['{ tick as flush }', 'flush()'],
+      ['* as svelte', 'svelte.settled()'],
+      ['{ untrack as peek }', 'peek(() => q)']
+    ])
+      expect(
+        lines(`import ${imported} from 'svelte';`, 'const q = getQ();', 'const a = await getA();', `await ${wait};`),
+        wait
+      ).toBeUndefined();
+    expect(
+      lines("import { tick } from './clock.remote';", 'const a = await getA();', 'await tick();', 'await getB();')
+    ).toEqual([4, 5]);
+    expect(
+      parseComponentFacts(
+        "<script module>\nimport { tick as flush } from 'svelte';\n</script>\n<script>\nconst a = await getA();\nawait flush();\n</script>",
+        'A.svelte'
+      ).sequentialAwaits
+    ).toBeUndefined();
   });
 
   it('records await untrack(…) when its callback starts the request', () => {

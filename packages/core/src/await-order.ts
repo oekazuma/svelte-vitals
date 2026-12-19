@@ -115,13 +115,19 @@ function walkWrites(code: Node, visit: (path: string, by: Node) => void): void {
   });
 }
 
+/** Whether `target` is an entry looked up by a key: `byId[id]`, `byId[id].name`. */
+function isKeyed(target: Node): boolean {
+  let cur = bare(target);
+  while (cur?.type === 'MemberExpression' && !cur.computed) cur = bare(cur.object);
+  return cur?.type === 'MemberExpression';
+}
+
 /**
  * Whether a write needs the order it runs in: `total += await n()`, `rows.push(...(await page()))`
- * and `view = await load()` do; `hits += 1` and `byId[id] = await load(id)` do not.
+ * and `view.user = await load()` do; `hits += 1` and `byId[id] = await load(id)` do not.
  */
 function needsOrder(by: Node): boolean {
-  if (!hasAwait(by)) return false;
-  return by.type !== 'AssignmentExpression' || by.operator !== '=' || unwrapTs(by.left)?.type !== 'MemberExpression';
+  return hasAwait(by) && !(by.type === 'AssignmentExpression' && by.operator === '=' && isKeyed(by.left));
 }
 
 function effectsOf(node: Node): Effects {
@@ -199,6 +205,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   /** Paths a method was awaited on for its effect alone: `session` after `await session.load()`. */
   const filled = new PathSet();
   const declared = new Map<string, Effects>();
+  const functions = new Set<string>();
   /** The declared names that read each name. */
   const readers = new Map<string, Set<string>>();
   /** Names newly tainted, linked or filled whose readers are still to be looked at. */
@@ -231,7 +238,9 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   };
   walkEvalScope([...outer, ...body], (n) => {
     if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') declare(n.id.name, effectsOf(n));
-    else if (n.type === 'VariableDeclarator' && n.init) {
+    if (isFunctionNode(n.type === 'VariableDeclarator' ? unwrapTs(n.init) : n) && n.id?.type === 'Identifier')
+      functions.add(n.id.name);
+    if (n.type === 'VariableDeclarator' && n.init) {
       const names = new Set<string>();
       addBoundNames(n.id, names);
       const own = effectsOf(n.init);
@@ -284,7 +293,10 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
       }
       // `load = async () => …`, `jobs.push(load())` and `auth.subscribe((u) => …)` give a name something to run or hold.
       walkWrites(code, (path, by) => {
-        const given = by.type === 'ExpressionStatement' ? bare(by.expression).arguments.filter(isFunctionNode) : by;
+        const given =
+          by.type === 'ExpressionStatement'
+            ? bare(by.expression).arguments.filter((a: Node) => isFunctionNode(a) || functions.has(a.name))
+            : by;
         declare(rootName(path), effectsOf(given));
       });
       walkEvalScope(stmt, (n) => {

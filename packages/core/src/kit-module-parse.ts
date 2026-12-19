@@ -1088,22 +1088,8 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
   );
 }
 
-/** `await untrack(() => query)` waits for a promise it did not start, like an await of the name itself. */
-function isUntrackedRead(arg: Node): boolean {
-  const e: Node = unwrapTs(arg);
-  return (
-    e?.type === 'CallExpression' &&
-    e.callee.name === 'untrack' &&
-    isFunctionNode(e.arguments[0]) &&
-    !containsWork(e.arguments[0].body)
-  );
-}
-
-/** `await tick()` and `await settled()` wait for Svelte, not for a request. */
-function isTickCall(arg: Node): boolean {
-  const e: Node = unwrapTs(arg);
-  return e?.type === 'CallExpression' && (e.callee.name === 'tick' || e.callee.name === 'settled');
-}
+/** The functions of `svelte` whose calls can be awaited without starting a request. */
+const SVELTE_WAITS = new Set(['tick', 'settled', 'untrack']);
 
 /**
  * The dependent and independent awaits among `body`, the statements of a `load` or of a component's
@@ -1137,6 +1123,16 @@ export function classifyAwaits(body: Node[], line: (start: number) => number, ou
   let sawAwaitSite = false;
 
   const order = trackAwaitOrder(body, tainted, outer);
+
+  const svelteImports = collectSvelteLifecycleImports({ body: [...outer, ...body] }, SVELTE_WAITS);
+  const svelteCall = (arg: Node) => matchLifecycleCall(unwrapTs(arg), svelteImports, SVELTE_WAITS)?.canonical;
+  /** `await tick()` and `await settled()` wait for Svelte, not for a request. */
+  const isTickCall = (arg: Node): boolean => ['tick', 'settled'].includes(svelteCall(arg) ?? '');
+  /** `await untrack(() => query)` waits for a promise it did not start, like an await of the name itself. */
+  const isUntrackedRead = (arg: Node): boolean => {
+    const call: Node = unwrapTs(arg);
+    return svelteCall(call) === 'untrack' && isFunctionNode(call.arguments[0]) && !containsWork(call.arguments[0].body);
+  };
 
   const taintTarget = (target: Node, rhs: Node): void => {
     const awaited = collectAwaits(rhs).length > 0;

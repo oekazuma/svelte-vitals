@@ -309,6 +309,19 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
     expect(wf(src)).toEqual({ dependentLines: [3, 4], independentLines: [] });
   });
 
+  it('tells tick of svelte from another function of that name', () => {
+    const src = (from: string) =>
+      [
+        `import { tick } from '${from}';`,
+        'export async function load() {',
+        '  const a = await getA();',
+        '  await tick();',
+        '}'
+      ].join('\n');
+    expect(wf(src('svelte'))).toBeUndefined();
+    expect(wf(src('$lib/clock'))).toEqual({ dependentLines: [], independentLines: [4] });
+  });
+
   it('excludes await parent() but lets its bindings taint', () => {
     const src = [
       'export async function load({ parent, fetch }) {',
