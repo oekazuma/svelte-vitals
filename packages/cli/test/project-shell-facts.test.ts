@@ -263,6 +263,15 @@ describe('collectProjectFacts — shell head', () => {
     }
   });
 
+  it('keeps the case of what looks like a tag in a value', async () => {
+    const tags = await head(
+      `<META name="description" content="Use <MyWidget>"><SCRIPT type="application/ld+json">{"name":"<Brand></B>"}</SCRIPT>`
+    );
+
+    expect(JSON.stringify(tags)).toContain('Use <MyWidget>');
+    expect(JSON.stringify(tags)).toContain('<Brand></B>');
+  });
+
   it('reads tag names in any case', async () => {
     const tags = await head('<SCRIPT>if (a < b) {}</SCRIPT><TITLE>T</TITLE><Meta name="description" content="d">');
 

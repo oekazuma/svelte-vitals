@@ -13,10 +13,11 @@ import { sequence } from '@sveltejs/kit/hooks';
 
 const ALIASED_SNIPPET = `import { svelteVitalsHandle as vitalsHandle } from '@svelte-vitals/vite/hooks';
 import { sequence as kitSequence } from '@sveltejs/kit/hooks';
-// this file imports \`sequence\` or \`svelteVitalsHandle\` from elsewhere, hence the other names
+// this file already uses the name \`sequence\` or \`svelteVitalsHandle\`, hence the other names
 // wrap your existing \`handle\` in kitSequence(yourHandle, vitalsHandle())`;
 
 const KIT_HOOKS = '@sveltejs/kit/hooks';
+const VITALS_HOOKS = '@svelte-vitals/vite/hooks';
 
 /**
  * Register the svelte-vitals `svelteVitalsHandle` hook in a hooks.server source.
@@ -34,10 +35,10 @@ export function codemodHooksServer(existing: string | undefined): CodemodResult 
     // A `sequence(...)` the file already calls composes its handles wherever it comes from.
     const isSequence =
       handle?.$type === 'function-call' &&
-      (handle.$callee === 'sequence' || handle.$callee === importedAs(mod, 'sequence', KIT_HOOKS));
+      (handle.$callee === 'sequence' || importedAs(mod, 'sequence', KIT_HOOKS).includes(handle.$callee));
 
     const sequence = isSequence ? handle.$callee : ensureImport(mod, 'sequence', KIT_HOOKS);
-    const hook = ensureImport(mod, 'svelteVitalsHandle', '@svelte-vitals/vite/hooks');
+    const hook = ensureImport(mod, 'svelteVitalsHandle', VITALS_HOOKS);
     if (!sequence || !hook) return { status: 'manual', snippet: ALIASED_SNIPPET };
 
     // Without string literals to sample (e.g. a bare arrow-function handle), magicast falls back
@@ -50,9 +51,10 @@ export function codemodHooksServer(existing: string | undefined): CodemodResult 
     }
 
     if (isSequence) {
+      const names = importedAs(mod, 'svelteVitalsHandle', VITALS_HOOKS);
       // NB: .find(), not .some() — magicast's Proxified arrays don't invoke .some()'s callback (see Global Constraints).
       const already = handle.$args.find(
-        (a: { $type?: string; $callee?: string }) => a?.$type === 'function-call' && a?.$callee === hook
+        (a: { $type?: string; $callee?: string }) => a?.$type === 'function-call' && names.includes(a.$callee!)
       );
       if (already !== undefined) return { status: 'exists' };
       handle.$args.push(builders.functionCall(hook));

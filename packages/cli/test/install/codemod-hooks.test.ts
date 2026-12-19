@@ -146,7 +146,7 @@ export const handle = sequence(authHandle, svelteVitalsHandle());
       status: 'manual',
       snippet: `import { svelteVitalsHandle as vitalsHandle } from '@svelte-vitals/vite/hooks';
 import { sequence as kitSequence } from '@sveltejs/kit/hooks';
-// this file imports \`sequence\` or \`svelteVitalsHandle\` from elsewhere, hence the other names
+// this file already uses the name \`sequence\` or \`svelteVitalsHandle\`, hence the other names
 // wrap your existing \`handle\` in kitSequence(yourHandle, vitalsHandle())`
     });
   });
@@ -166,6 +166,21 @@ export const handle = kitSequence(a(), vitalsHandle());
       status: 'added',
       content: `${seq}\n${HANDLE_IMPORT}\nexport const handle = sequence(a(), svelteVitalsHandle());`
     });
+  });
+
+  it('does not call a type-only import', () => {
+    const src = `import { type sequence as Seq } from '@sveltejs/kit/hooks';\nimport type { svelteVitalsHandle as V } from '@svelte-vitals/vite/hooks';\n`;
+    expect(codemodHooksServer(`${src}export const handle = a;\n`).content).toBe(
+      `import { type sequence as Seq, sequence } from '@sveltejs/kit/hooks';
+import type { svelteVitalsHandle as V } from '@svelte-vitals/vite/hooks';
+${HANDLE_IMPORT}
+export const handle = sequence(a, svelteVitalsHandle());`
+    );
+  });
+
+  it('finds the hook and sequence under any of the names the file gives them', () => {
+    const src = `import { sequence as s, sequence as seq } from '@sveltejs/kit/hooks';\nimport { svelteVitalsHandle as v, svelteVitalsHandle as w } from '@svelte-vitals/vite/hooks';\nexport const handle = seq(a(), w());\n`;
+    expect(codemodHooksServer(src)).toEqual({ status: 'exists' });
   });
 
   it('uses the names an import gives them', () => {

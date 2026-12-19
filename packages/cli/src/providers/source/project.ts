@@ -197,6 +197,9 @@ function detectAppHtmlIds(html: string): { id: string; line: number }[] {
   return [...out].map(([id, line]) => ({ id, line }));
 }
 
+const SCRIPT_OR_TAG =
+  /<script\b((?:"[^"]*"|'[^']*'|[^"'>])*>[\s\S]*?)<\/script(?:[\s/][^>]*)?>|<\/?[a-z][\w-]*(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+
 /**
  * The shell `<head>`'s literal title, meta, canonical, JSON-LD and connection hints, read as a
  * `<svelte:head>` so they parse exactly as a layout's would. A `%…%` placeholder (SvelteKit's own, or
@@ -208,8 +211,10 @@ function detectAppHtmlHeadTags(html: string): ParsedTag[] {
   const markup = html
     .replace(/<!--[\s\S]*?-->/g, '')
     // Svelte knows elements by their lowercase name, and ends a script only at a literal `</script>`.
-    .replace(/<\/?[a-z][\w-]*/gi, (tag) => tag.toLowerCase())
-    .replace(/<\/script[\s/][^>]*>/g, '</script>')
+    // Whole tags and scripts are matched, so a `<Name>` in an attribute value or a script body stays as written.
+    .replace(SCRIPT_OR_TAG, (tag: string, script?: string) =>
+      script === undefined ? tag.replace(/^<\/?[\w-]+/, (name) => name.toLowerCase()) : `<script${script}</script>`
+    )
     .replace(/<script\b(?![^>]*\btype\s*=\s*["']?application\/ld\+json)[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<style[\s\S]*?<\/style\s*>/gi, '');
   const head = /<head\b[^>]*>([\s\S]*?)(?:<\/head\s*>|<body\b|$)/i.exec(markup)?.[1];

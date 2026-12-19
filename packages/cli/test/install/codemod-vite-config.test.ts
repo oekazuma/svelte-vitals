@@ -112,14 +112,39 @@ export default { plugins: [sveltekit()] };
       'another module, called',
       "import { svelteVitals } from 'my-fork';\nexport default { plugins: [svelteVitals()] };\n"
     ],
-    ['a default import', "import svelteVitals from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n"]
+    ['a default import', "import svelteVitals from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n"],
+    [
+      'a type-only import',
+      "import type { svelteVitals } from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n"
+    ]
   ])('asks for a hand edit under another name when the name is taken: %s', (_name, src) => {
     expect(codemodViteConfig(src)).toEqual({
       status: 'manual',
       snippet: `import { svelteVitals as vitals } from '@svelte-vitals/vite';
-// this file imports \`svelteVitals\` from elsewhere, hence the other name
+// this file already uses the name \`svelteVitals\`, hence the other name
 // add vitals() to your \`plugins\` array`
     });
+  });
+
+  it('does not call a type-only import', () => {
+    const content = codemodViteConfig(
+      "import { type svelteVitals as Vitals } from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n"
+    ).content!;
+    expect(content).toContain("import { type svelteVitals as Vitals, svelteVitals } from '@svelte-vitals/vite';");
+    expect(content).toContain('plugins: [svelteVitals(), other()]');
+  });
+
+  it.each(['Options', 'svelteVitals as Vitals'])('adds its import beside an `import type { %s }`', (spec) => {
+    const type = `import type { ${spec} } from '@svelte-vitals/vite';`;
+    expect(codemodViteConfig(`${type}\nexport default { plugins: [other()] };\n`).content).toBe(
+      `${type}\nimport { svelteVitals } from '@svelte-vitals/vite';\nexport default { plugins: [svelteVitals(), other()] };`
+    );
+  });
+
+  it('finds the plugin under any of the names the file gives it', () => {
+    const src =
+      "import { svelteVitals as vitals, svelteVitals } from '@svelte-vitals/vite';\nexport default { plugins: [svelteVitals()] };\n";
+    expect(codemodViteConfig(src)).toEqual({ status: 'exists' });
   });
 
   it('uses the name an import gives the plugin', () => {
