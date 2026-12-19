@@ -211,7 +211,9 @@ function buildOnlyRanges(program: Node): [number, number][] {
     const known =
       !options ||
       (options.type === 'ObjectExpression' &&
-        options.properties.every((p: Node) => p.type === 'Property' && !p.computed && (p.key.name ?? p.key.value) !== 'dynamic'));
+        options.properties.every(
+          (p: Node) => p.type === 'Property' && !p.computed && (p.key.name ?? p.key.value) !== 'dynamic'
+        ));
     if (at !== -1 && known) out.push([n.arguments[at].start, n.arguments[at].end]);
   });
   return out;
