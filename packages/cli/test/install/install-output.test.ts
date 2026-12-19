@@ -126,7 +126,7 @@ describe('install — output', () => {
       `  Cursor rules → ${MDC}  [created]`,
       `✓ Cursor rules: created ${MDC}`,
       '',
-      expect.stringMatching(/^Restart your agent/),
+      'Restart your agent (or start a new session) to pick up the generated rules.',
       'Done.'
     ]);
     expect(Object.keys(writes)).toEqual([MDC]);
@@ -160,6 +160,11 @@ describe('install — output', () => {
     await runInstall({ client: ['vite-plugin'], yes: true }, exists.io, noPrompts);
     expect(exists.out.slice(-2)).toEqual(['', 'Done.']);
   });
+  it('does not ask for an agent restart when another file was written but the rules were left in place', async () => {
+    const { io, out } = fakeIO({ files: { [MDC]: 'old' } });
+    await runInstall({ client: ['cursor-rules', 'config-file'], yes: true }, io, noPrompts);
+    expect(out.slice(-2)).toEqual(['', 'Done.']);
+  });
   it('reports an unchanged file without a --force hint for Vite targets and with one for the others', async () => {
     const { io, out } = fakeIO({
       files: {
@@ -182,7 +187,6 @@ describe('install — output', () => {
       `  Cursor rules → ${MDC}  [exists]`,
       `= Cursor rules: already configured (${MDC}) — use --force to overwrite.`,
       '',
-      expect.stringMatching(/^Restart your agent/),
       'Done.'
     ]);
   });
