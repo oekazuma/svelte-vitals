@@ -250,6 +250,19 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
     expect(wf(linked)).toBeUndefined();
   });
 
+  it('does not record an await that functions of the module link to an earlier one', () => {
+    const src = [
+      'let user;',
+      'async function loadUser() { user = await getUser(); }',
+      'async function loadPosts() { return getPosts(user.id); }',
+      'export async function load() {',
+      '  await loadUser();',
+      '  const posts = await loadPosts();',
+      '}'
+    ].join('\n');
+    expect(wf(src)).toBeUndefined();
+  });
+
   it('records the call of a function that only counts its calls', () => {
     const counted = [
       'export async function load({ fetch }) {',
@@ -593,7 +606,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  const seen = [];',
       '  ids.push(0, user.id);',
       '  seen.push(0);',
-      '  seen.includes(user.id);',
+      '  const known = seen.includes(user.id);',
       '  const posts = await getPosts(ids);',
       '  const tags = await getTags(seen);',
       '}'
@@ -611,7 +624,7 @@ describe('collectLoadWaterfalls — taint through containers, regions and anchor
       '  rows.forEach((r) => {',
       '    if (!r) return;',
       '    ids.add(r.id);',
-      '    seen.has(r.id);',
+      '    const known = seen.has(r.id);',
       '    later(() => pending.add(r.id));',
       '  });',
       '  [1, 2].forEach((n) => seen.add(n));',

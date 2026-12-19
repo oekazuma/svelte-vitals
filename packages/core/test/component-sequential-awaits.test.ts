@@ -141,6 +141,35 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       'Object.assign in a function',
       ['async function loadIds() { Object.assign(ids, await getIds()); }', 'await loadIds();', 'await getPosts(ids);']
     ],
+    [
+      'a statement that hands an earlier result to an object',
+      ['const token = await first();', 'api.setToken(token);', 'await api.getPosts();']
+    ],
+    [
+      'a callback registered before the await that runs it',
+      ['auth.subscribe((u) => { user = u; });', 'await auth.init();', 'await getPosts(user.id);']
+    ],
+    [
+      'a callback added to a promise that is awaited later',
+      ['const p = getUser();', 'p.then((u) => { user = u; });', 'await p;', 'await getPosts(user.id);']
+    ],
+    [
+      'a container a function removes from',
+      [
+        'const drop = async () => { const id = await first(); ids.delete(id); };',
+        'await drop();',
+        'await getPosts(ids);'
+      ]
+    ],
+    ['the object of a chained call', ['await session.query().run();', 'await getPosts(session.rows);']],
+    [
+      'a loop that assigns a name of the script',
+      ['const list = await getIds();', 'let cur;', 'for (cur of list) {}', 'await getPosts(cur);']
+    ],
+    [
+      'a name that is given a second function',
+      ['let run = () => first();', 'run = loadPosts;', 'await loadUser();', 'await run();']
+    ],
     ['a const taken from the state', ['await loadUser();', 'const { id } = user;', 'await getPosts(id);']],
     [
       'a const taken from an object awaited for its effect',
@@ -221,6 +250,40 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         'const c = await getC(result);'
       )
     ).toEqual([12, 13]);
+  });
+
+  it('takes calls on one object, or calls that each store their own result, for independent', () => {
+    expect(
+      lines(
+        'const byId = $state({});',
+        'const load = async (id) => { byId[id] = await fetch(id); };',
+        "await load('a');",
+        "await load('b');"
+      )
+    ).toEqual([5]);
+    expect(lines("await cache.set('a', 1);", "await cache.set('b', 2);")).toEqual([3]);
+    expect(
+      lines(
+        'function get(id) { return db.get(id); }',
+        'const all = () => db.all();',
+        'await db.ping();',
+        'const a = await get(1);',
+        'const b = await all();'
+      )
+    ).toEqual([5, 6]);
+    expect(
+      lines(
+        'const load = async (id) => { logger.info(id); return fetch(id); };',
+        "const a = await load('a');",
+        "const b = await load('b');"
+      )
+    ).toEqual([4]);
+  });
+
+  it('does not link an await to an earlier one through console', () => {
+    expect(lines('const a = await getA();', 'console.log(a);', 'const b = await getB(() => console.log(1));')).toEqual([
+      4
+    ]);
   });
 
   it('follows functions and state of the module script', () => {

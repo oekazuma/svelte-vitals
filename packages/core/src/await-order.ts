@@ -3,7 +3,6 @@ import {
   isFunctionNode,
   rootObjectName,
   TS_VALUE_NODES,
-  unwrapExport,
   unwrapTs,
   walkEvalScope
 } from './module-ast.js';
@@ -73,14 +72,17 @@ function hasAwait(code: Node): boolean {
   return found;
 }
 
-/** What `n` writes to: the targets of an assignment, `++` or `for…of`, `list` in `list.push(…)`, `o` in `Object.assign(o, …)`. */
+/** What `n` writes to: the targets of an assignment, `++` or `for…of`, `list` in `list.push(…)`, `o` in `Object.assign(o, …)`, `api` in the statement `api.use(x);`. */
 function writeLeaves(n: Node): Node[] {
   if (n.type === 'AssignmentExpression') return leavesOf(n.left);
   if (n.type === 'UpdateExpression') return leavesOf(n.argument);
   if (n.type === 'ForOfStatement' || n.type === 'ForInStatement')
     return n.left.type === 'VariableDeclaration' ? [] : leavesOf(n.left);
-  const callee: Node = n.type === 'CallExpression' ? unwrapTs(n.callee) : undefined;
+  // `api.setToken(token)` as a statement of its own is there for what it does to `api`.
+  const call: Node = n.type === 'ExpressionStatement' ? bare(n.expression) : n;
+  const callee: Node = call.type === 'CallExpression' ? unwrapTs(call.callee) : undefined;
   if (callee?.type !== 'MemberExpression' || callee.computed) return [];
+  if (call !== n) return call.arguments.length > 0 && rootOf(callee)?.name !== 'console' ? leavesOf(callee.object) : [];
   const method = callee.property.name;
   if (method === 'assign' && callee.object.name === 'Object') return leavesOf(n.arguments[0]);
   // `form.append(…)` and `session.use(await getUser())`: the shared set is what performance/load-waterfall reads.
@@ -189,7 +191,7 @@ export function isDerivedCall(init: Node): boolean {
  * Finds the awaits that may depend on an earlier one in a way the statements themselves do not show:
  * through a function, a `$derived` or a callback that writes or reads a name of the scope. It errs on
  * the side of a dependency, since a wrong "run these together" breaks the code that follows it.
- * `outer` is the code around `body` whose functions it may call: a component's module script.
+ * `outer` is the code around `body` whose functions it may call: the module of a `load`, or a component's module script.
  */
 export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[] = []) {
   /** Paths that may hold or use something of an earlier await. */
@@ -226,11 +228,9 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
       if (!readers.has(root)) readers.set(root, new Set());
       readers.get(root)!.add(name);
     }
-    if (isLinked(own)) grow(linked, name);
   };
   walkEvalScope([...outer, ...body], (n) => {
-    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration')
-      declare(n.id.name, effectsOf({ ...n, id: null }));
+    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') declare(n.id.name, effectsOf(n));
     else if (n.type === 'VariableDeclarator' && n.init) {
       const names = new Set<string>();
       addBoundNames(n.id, names);
@@ -258,15 +258,14 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   return {
     dependsOnEarlier,
     /** Take in a statement that has run. */
-    follow(statement: Node): void {
-      const stmt = unwrapExport(statement);
+    follow(stmt: Node): void {
       if (stmt.type === 'FunctionDeclaration' || stmt.type === 'ClassDeclaration') return;
       const code =
         stmt.type === 'VariableDeclaration'
           ? stmt.declarations.map((d: Node) => d.init).filter((init: Node) => !isFunctionNode(unwrapTs(init)))
           : stmt;
       const own = effectsOf(code);
-      if (hasAwait(code) || isLinked(own)) {
+      if (hasAwait(code) || isLinked(own) || [...own.writes].some(isPathLinked)) {
         for (const path of writesThrough(own)) grow(linked, path);
         walkEvalScope(code, (n, shadowed) => {
           if (n.type === 'ForOfStatement' && n.await) {
@@ -283,8 +282,11 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
           if (hasAwait(by) || dependsOnEarlier(by)) grow(linked, path);
         });
       }
-      // `load = async () => …` and `jobs.push(load())` give a name something to run or hold.
-      walkWrites(code, (path, by) => declare(rootName(path), effectsOf(by)));
+      // `load = async () => …`, `jobs.push(load())` and `auth.subscribe((u) => …)` give a name something to run or hold.
+      walkWrites(code, (path, by) => {
+        const given = by.type === 'ExpressionStatement' ? bare(by.expression).arguments.filter(isFunctionNode) : by;
+        declare(rootName(path), effectsOf(given));
+      });
       walkEvalScope(stmt, (n) => {
         if (n.type !== 'ExpressionStatement' || unwrapTs(n.expression)?.type === 'AssignmentExpression')
           return undefined;

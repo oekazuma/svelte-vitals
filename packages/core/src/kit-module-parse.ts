@@ -1081,8 +1081,10 @@ function guardedAwaits(node: Node, decides: (test: Node) => boolean, out = new S
  */
 function collectLoadWaterfalls(program: Node, wrapped: string) {
   const body: Node = findLoadFunction(program)?.body;
-  return classifyAwaits(body?.type === 'BlockStatement' ? body.body : [], (start) =>
-    Math.max(0, lineOf(wrapped, start) - 1)
+  return classifyAwaits(
+    body?.type === 'BlockStatement' ? body.body : [],
+    (start) => Math.max(0, lineOf(wrapped, start) - 1),
+    program.body
   );
 }
 
@@ -1105,7 +1107,7 @@ function isTickCall(arg: Node): boolean {
 
 /**
  * The dependent and independent awaits among `body`, the statements of a `load` or of a component's
- * script (`outer`: its module script). An await in `$derived(…)` is no site: Svelte warns about such a sequence itself.
+ * script (`outer`: the module around it, whose functions they may call). An await in `$derived(…)` is no site: Svelte warns about such a sequence itself.
  */
 export function classifyAwaits(body: Node[], line: (start: number) => number, outer: Node[] = []) {
   const dependentLines: number[] = [];
