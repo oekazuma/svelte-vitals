@@ -5,6 +5,7 @@ import {
   unwrapTs,
   addBoundNames,
   hoistedVarNames,
+  isFunctionNode,
   scopeIntroducedNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
@@ -22,6 +23,7 @@ import {
   walkScoped,
   addReassigned
 } from './module-ast.js';
+import { isDerivedCall, MUTATING_METHODS, trackAwaitOrder } from './await-order.js';
 import { lineOf } from './svelte-ast.js';
 import { isRootRelativePath } from './base-path.js';
 import type { KitModuleFacts } from './kit-module.js';
@@ -52,10 +54,6 @@ const HANDLER_NAMES = new Set([
 function isUpdaterArgument(arg: Node | undefined, localFunctions: ReadonlySet<string>): boolean {
   const e = arg ? unwrapTs(arg) : undefined;
   return isFunctionNode(e) || (e?.type === 'Identifier' && localFunctions.has(e.name));
-}
-
-function isFunctionNode(n: Node): boolean {
-  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /**
@@ -352,7 +350,6 @@ function collectAwaits(node: Node, out: Node[] = []): Node[] {
   return out;
 }
 
-const MUTATING_METHODS = new Set(['push', 'unshift', 'splice', 'add', 'set']);
 const ITERATING_METHODS = new Set(['forEach', 'map', 'flatMap', 'filter', 'some', 'every', 'reduce']);
 const REDIRECT_NAMES = new Set(['redirect']);
 // `error()` throws too: the route then renders its `+error` page, never the page itself.
@@ -1089,25 +1086,31 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
   );
 }
 
-function isDerivedCall(init: Node): boolean {
-  const e = unwrapTs(init);
-  return e?.type === 'CallExpression' && rootObjectName(e.callee) === '$derived';
+/** `await untrack(() => query)` waits for a promise it did not start, like an await of the name itself. */
+function isUntrackedRead(arg: Node): boolean {
+  const e: Node = unwrapTs(arg);
+  return (
+    e?.type === 'CallExpression' &&
+    e.callee.name === 'untrack' &&
+    isFunctionNode(e.arguments[0]) &&
+    !containsWork(e.arguments[0].body)
+  );
 }
 
-/** `untrack(() => query)`: the read of a query that is already running. */
-function isUntrackCall(arg: Node): boolean {
-  const e = unwrapTs(arg);
-  return e?.type === 'CallExpression' && e.callee.type === 'Identifier' && e.callee.name === 'untrack';
+/** `await tick()` waits for Svelte, not for a request. */
+function isTickCall(arg: Node): boolean {
+  const e: Node = unwrapTs(arg);
+  return e?.type === 'CallExpression' && e.callee.name === 'tick';
 }
 
 /**
  * The dependent and independent awaits among `body`, the statements of a `load` or of a component's
- * script. An await in `$derived(…)` is no site: it cannot move into a `Promise.all`, and Svelte warns
- * about such a sequence itself.
+ * script. An await in `$derived(…)` is no site: Svelte warns about such a sequence itself.
  */
 export function classifyAwaits(body: Node[], line: (start: number) => number) {
   const dependentLines: number[] = [];
   const independentLines: number[] = [];
+  if (collectAwaits(body).length === 0) return { dependentLines, independentLines };
   const tainted = new Set<string>();
   // Objects the load creates itself (`const auth = getAuth()`), in the statements it classifies; an
   // alias of an import (`const client = redis`) is not one.
@@ -1131,36 +1134,7 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
   const syncTainted = new Set<string>();
   let sawAwaitSite = false;
 
-  const functions = new Map<string, Node>();
-  for (const stmt of body) {
-    if (stmt?.type === 'FunctionDeclaration' && stmt.id) functions.set(stmt.id.name, stmt);
-    for (const d of stmt?.type === 'VariableDeclaration' ? stmt.declarations : [])
-      if (d.id?.type === 'Identifier' && isFunctionNode(unwrapTs(d.init))) functions.set(d.id.name, unwrapTs(d.init));
-  }
-
-  /** Taint what the functions called by `awaits` assign, then each function that uses a tainted name. */
-  const taintThroughFunctions = (awaits: Node[]): void => {
-    if (functions.size === 0 || (awaits.length === 0 && tainted.size === 0)) return;
-    const called = new Set<string>();
-    const call = (node: Node): void =>
-      walkEstree(node, (n) => {
-        const name = n.type === 'CallExpression' && n.callee.type === 'Identifier' ? n.callee.name : undefined;
-        if (name !== undefined && functions.has(name)) called.add(name);
-      });
-    for (const a of awaits) call(a);
-    for (const name of called) {
-      call(functions.get(name));
-      walkEstree(functions.get(name), (n) => {
-        addReassigned(n, tainted);
-        const root = n.type === 'AssignmentExpression' ? rootObjectName(n.left) : undefined;
-        if (root !== undefined) tainted.add(root);
-      });
-    }
-    for (let size = -1; size !== tainted.size;) {
-      size = tainted.size;
-      for (const [name, fn] of functions) if (!tainted.has(name) && refsTainted(fn, tainted)) tainted.add(name);
-    }
-  };
+  const order = trackAwaitOrder(body, tainted);
 
   const taintTarget = (target: Node, rhs: Node): void => {
     const awaited = collectAwaits(rhs).length > 0;
@@ -1255,6 +1229,7 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
         if (stmt.block?.type === 'BlockStatement') processStatements(stmt.block.body);
         if (stmt.handler) taintOnly(stmt.handler);
         if (stmt.finalizer) taintOnly(stmt.finalizer);
+        order.follow(stmt);
         continue;
       }
       if (
@@ -1269,10 +1244,15 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
         );
         const sites = collectAwaits(stmt).filter(
           (a) =>
-            !derived.has(a) && !isParentCall(a.argument) && !isBodyParseCall(a.argument) && !isUntrackCall(a.argument)
+            !derived.has(a) &&
+            !isParentCall(a.argument) &&
+            !isBodyParseCall(a.argument) &&
+            !isUntrackedRead(a.argument) &&
+            !isTickCall(a.argument)
         );
         if (sites.length > 0) {
           const guarded = guardedAwaits(stmt, tainted);
+          const guardedByLinked = guardedAwaits(stmt, order.linked);
           // A dependent await that starts no request only resumes a promise already in flight.
           const dependent = sites.filter(
             (a) =>
@@ -1282,7 +1262,7 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
           if (dependent.length > 0) {
             const anchor = dependent.reduce((m, a) => (a.start < m.start ? a : m));
             dependentLines.push(line(anchor.start));
-          } else if (sawAwaitSite) {
+          } else if (sawAwaitSite && !sites.some((a) => guardedByLinked.has(a) || order.dependsOnEarlier(a.argument))) {
             // Awaiting an already-created promise (`await p`, `await obj.p`) starts no request —
             // only awaits that start work can be needlessly sequential.
             const workSites = sites.filter((a) => startsWork(a.argument));
@@ -1318,7 +1298,7 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
       } else {
         taintOnly(stmt);
       }
-      taintThroughFunctions(collectAwaits(stmt));
+      order.follow(stmt);
     }
   };
 
