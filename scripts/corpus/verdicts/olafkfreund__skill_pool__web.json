@@ -186,8 +186,8 @@
   },
   {
     "key": "olafkfreund/skill_pool:web::security/csrf-disabled::svelte.config.js:32::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
-    "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives the reason (a self-hosted app reached under several origins) and lists the defences left, SameSite=Lax cookies among them"
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives a reason (a self-hosted app reached under several origins) and relies on SameSite=Lax cookies, but the login action reads a form and needs no cookie, so a cross-site form reaches it; src/hooks.server has no origin check"
   },
   {
     "key": "olafkfreund/skill_pool:web::security/raw-html::src/routes/(authed)/help/[slug]/+page.svelte:27::{@html} renders unescaped HTML — ensure it is sanitized",

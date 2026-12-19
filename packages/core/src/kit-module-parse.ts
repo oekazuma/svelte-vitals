@@ -312,7 +312,11 @@ function exportsName(program: Node, name: string): boolean {
   return (program.body ?? []).some((stmt: Node) => {
     if (stmt?.type !== 'ExportNamedDeclaration' || stmt.exportKind === 'type') return false;
     const decl = stmt.declaration;
-    if (decl?.type === 'VariableDeclaration') return decl.declarations?.some((d: Node) => d?.id?.name === name);
+    if (decl?.type === 'VariableDeclaration') {
+      const names = new Set<string>();
+      for (const d of decl.declarations) addBoundNames(d.id, names);
+      return names.has(name);
+    }
     if (decl) return decl.id?.name === name;
     return (stmt.specifiers ?? []).some(
       (s: Node) => s?.exportKind !== 'type' && (s?.exported?.name ?? s?.exported?.value) === name
@@ -324,18 +328,19 @@ function exportsName(program: Node, name: string): boolean {
 const MUTATING_HANDLERS = ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'];
 
 /**
- * Whether a hooks file checks cross-site requests itself: a header that tells where a request comes from
- * is read, or a helper named after CSRF or the origin is imported, since the check may be in another file.
+ * Whether a hooks file checks cross-site requests itself: a header or a cookie for that is read, or a
+ * helper named after CSRF or the origin is imported, since the check may be in another file. `ORIGIN`
+ * in capitals is the app's own address, not a check.
  */
 function checksRequestOrigin(program: Node): boolean {
+  const named = (x: unknown): boolean => typeof x === 'string' && (/csrf|xsrf/i.test(x) || /[oO]rigin(?!al)/.test(x));
   let hit = false;
   walkEstree(program, (n) => {
     if (n.type === 'Identifier') hit ||= /csrf|xsrf/i.test(n.name);
-    else if (n.type === 'Literal' && typeof n.value === 'string')
-      hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(n.value);
-    // `import { ORIGIN } from '$env/…'` is the app's own address, not a check.
+    else if (n.type === 'CallExpression' && ['get', 'has'].includes(n.callee.property?.name))
+      hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(String(n.arguments[0]?.value));
     else if (n.type === 'ImportDeclaration' && !String(n.source.value).startsWith('$env/'))
-      hit ||= [n.source.value, ...(n.specifiers ?? []).map((s: Node) => s?.local?.name)].some((x) => /origin/i.test(x));
+      hit ||= [n.source.value, ...n.specifiers.flatMap((s: Node) => [s.local.name, s.imported?.name])].some(named);
   });
   return hit;
 }

@@ -20,13 +20,14 @@ export default {
 };
 ```
 
-The config is read from the options passed to `sveltekit()` in `vite.config.*` when there are any, and from `svelte.config.*` otherwise, as SvelteKit does.
+The config is read from the options passed to `sveltekit()` in `vite.config.*` when there are any, and from `svelte.config.*` otherwise, as SvelteKit 2 does. SvelteKit 3 reads only the former: there, `csrf` goes into `sveltekit({ … })`.
 
 Not flagged:
 
-- An app that takes no form submissions: no page with form `actions`, and no `+server` file with a `POST`, `PUT`, `PATCH`, `DELETE` or `fallback` export.
-- An app that checks requests itself: `src/hooks.server.*` reads the `Origin`, `Referer` or `Sec-Fetch-Site` header, or imports or names something after CSRF or the origin. The rule does not judge that check.
+- An app that takes no form submissions: no page with form `actions`, and no `+server` file with a `POST`, `PUT`, `PATCH`, `DELETE` or `fallback` export. Remote `form` functions are not counted.
+- An app that checks requests itself: `src/hooks.server.*` reads the `Origin`, `Referer` or `Sec-Fetch-Site` header, or imports or names something after CSRF or the origin. The rule does not judge that check, so a hook that reads `Origin` only to set CORS headers silences it too.
 - A value that is not written as a literal, such as `checkOrigin: process.env.NODE_ENV === 'production'`.
+- An app that moves its routes or hooks with `kit.files`.
 
 ## Why it matters
 
@@ -51,14 +52,14 @@ export default {
 };
 ```
 
-- **A server or a device posts forms to the app** (a webhook). It sends no `Origin`, so it cannot be listed. Have it send JSON if you can, since only form content types are checked. Otherwise turn the check off and make it yourself in `src/hooks.server`, leaving out that one path:
+- **A server or a device posts forms to the app** (a webhook). It sends no `Origin`, so it cannot be listed. Have it send JSON if you can, which SvelteKit does not check. Otherwise turn the check off and make it yourself in `src/hooks.server`, leaving out that one path:
 
 ```ts src/hooks.server.ts
 import { error, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
   const { request, url } = event;
-  const safe = request.method === 'GET' || request.method === 'HEAD';
+  const safe = ['GET', 'HEAD', 'OPTIONS'].includes(request.method);
   if (!safe && url.pathname !== '/webhook' && request.headers.get('origin') !== url.origin) {
     error(403, 'Cross-site request');
   }
@@ -66,7 +67,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 ```
 
-This check is stricter than SvelteKit's: it covers every content type, so leave out the paths other servers call with JSON too.
+This check is stricter than SvelteKit's: it covers every content type, so leave out the paths other servers call with JSON too. If you set `paths.origin`, compare with that origin instead of `url.origin`.
 
 ## Mode differences
 

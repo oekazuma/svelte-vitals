@@ -1692,7 +1692,7 @@
   {
     "key": "itswadesh/svelte-commerce::security/csrf-disabled::svelte.config.js:61::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
     "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the only mutating endpoint is a proxy to the store API that keeps no session in this app, so what a cross-site form can do is decided by that API"
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the only mutating endpoint is a proxy that passes the request with its cookies to the store API, so what a cross-site form can do is decided by that API"
   },
   {
     "key": "itswadesh/svelte-commerce::security/raw-html::src/lib/components/common/footer.svelte:112::{@html} renders unescaped HTML — ensure it is sanitized",

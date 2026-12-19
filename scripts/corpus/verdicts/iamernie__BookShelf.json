@@ -3991,8 +3991,8 @@
   },
   {
     "key": "iamernie/BookShelf::security/csrf-disabled::svelte.config.js:19::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
-    "verdict": "design",
-    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives the reason (a self-hosted app reached under several origins) and the session cookie is SameSite=Lax"
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives a reason (a self-hosted app reached under several origins) and relies on the session, but POST /api/auth/login parses the body with request.json(), which a cross-site text/plain form can fill, and needs no cookie; src/hooks.server has no origin check"
   },
   {
     "key": "iamernie/BookShelf::seo/canonical-url::src/routes/+page.svelte::Missing <link rel=\"canonical\">",

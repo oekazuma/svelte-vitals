@@ -20,13 +20,14 @@ export default {
 };
 ```
 
-設定は SvelteKit と同じ順で読みます。`vite.config.*` の `sveltekit()` にオプションを渡していればそれを、渡していなければ `svelte.config.*` を読みます。
+設定は SvelteKit 2 と同じ順で読みます。`vite.config.*` の `sveltekit()` にオプションを渡していればそれを、渡していなければ `svelte.config.*` を読みます。SvelteKit 3 が読むのは前者だけなので、`csrf` は `sveltekit({ … })` の中に書きます。
 
 検出しないもの:
 
-- フォーム送信を受け取らないアプリ。フォームの `actions` を持つページも、`POST`・`PUT`・`PATCH`・`DELETE`・`fallback` をエクスポートする `+server` ファイルもない場合です。
-- リクエストを自分で検査しているアプリ。`src/hooks.server.*` が `Origin`・`Referer`・`Sec-Fetch-Site` ヘッダーを読んでいるか、CSRF または origin を名前に含むものをインポートするか名前に使っている場合です。その検査の内容は判定しません。
+- フォーム送信を受け取らないアプリ。フォームの `actions` を持つページも、`POST`・`PUT`・`PATCH`・`DELETE`・`fallback` をエクスポートする `+server` ファイルもない場合です。リモート関数の `form` は数えません。
+- リクエストを自分で検査しているアプリ。`src/hooks.server.*` が `Origin`・`Referer`・`Sec-Fetch-Site` ヘッダーを読んでいるか、CSRF または origin を名前に含むものをインポートするか名前に使っている場合です。その検査の内容は判定しないため、CORS ヘッダーを付けるためだけに `Origin` を読む場合も検出しません。
 - リテラルで書かれていない値。たとえば `checkOrigin: process.env.NODE_ENV === 'production'` です。
+- `kit.files` でルートや hooks の場所を変えているアプリ。
 
 ## なぜ重要か
 
@@ -51,14 +52,14 @@ export default {
 };
 ```
 
-- **サーバーや機器がアプリへフォームを送信する場合**（webhook など）。`Origin` を送らないため、載せることができません。検査の対象はフォームの Content-Type だけなので、可能なら JSON で送ってもらいます。できなければ設定で検査を切り、そのパスだけを除いた検査を `src/hooks.server` に書きます。
+- **サーバーや機器がアプリへフォームを送信する場合**（webhook など）。`Origin` を送らないため、載せることができません。SvelteKit は JSON の送信を検査しないので、可能なら JSON で送ってもらいます。できなければ設定で検査を切り、そのパスだけを除いた検査を `src/hooks.server` に書きます。
 
 ```ts src/hooks.server.ts
 import { error, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
   const { request, url } = event;
-  const safe = request.method === 'GET' || request.method === 'HEAD';
+  const safe = ['GET', 'HEAD', 'OPTIONS'].includes(request.method);
   if (!safe && url.pathname !== '/webhook' && request.headers.get('origin') !== url.origin) {
     error(403, 'Cross-site request');
   }
@@ -66,7 +67,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 ```
 
-この検査は Content-Type を問わないため、SvelteKit の検査より厳しくなります。ほかのサーバーが JSON で呼ぶパスも除いてください。
+この検査は Content-Type を問わないため、SvelteKit の検査より厳しくなります。ほかのサーバーが JSON で呼ぶパスも除いてください。`paths.origin` を設定している場合は、`url.origin` の代わりにその origin と比べます。
 
 ## モードによる違い
 

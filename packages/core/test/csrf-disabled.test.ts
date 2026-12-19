@@ -53,6 +53,13 @@ describe('resolveKitCsrfDisabled', () => {
     expect(read('export default { csrf: { checkOrigin: false } };')).toBeUndefined();
   });
 
+  it('is undefined when the routes or hooks are not where the Kit modules are read from', () => {
+    const at = (files: string) => read(`export default { kit: { files: ${files}, csrf: { checkOrigin: false } } };`);
+    for (const files of ["{ hooks: { server: 'src/server-hooks' } }", "{ routes: 'src/pages' }", "{ src: 'app' }"])
+      expect(at(files), files).toBeUndefined();
+    expect(at("{ assets: 'public' }")?.option).toBe('checkOrigin');
+  });
+
   it('reads the sveltekit() options in place of svelte.config when they are given', () => {
     const off = svelte(csrf('{ checkOrigin: false }'));
     expect(resolveKitCsrfDisabled(vite("{ csrf: { trustedOrigins: ['*'] } }"), undefined)).toMatchObject({
@@ -78,6 +85,7 @@ describe('Kit module facts about cross-site form submissions', () => {
         name
       ).toBe(true);
     expect(facts("export { POST } from './handler';", 'src/routes/api/+server.ts').acceptsForms).toBe(true);
+    expect(facts('export const { GET, POST } = mount(app);', 'src/routes/api/+server.ts').acceptsForms).toBe(true);
   });
 
   it('does not mark a load, a GET endpoint, or a name the file kind does not serve', () => {
@@ -93,7 +101,9 @@ describe('Kit module facts about cross-site form submissions', () => {
       "import { handleCsrf } from '$lib/server/hooks';\nexport const handle = handleCsrf;",
       "import { guard } from '$lib/server/csrf';\nexport const handle = guard;",
       "import { isAllowed } from '$lib/server/form-origin';\nexport const handle = isAllowed;",
-      "import { isFormOriginAllowed } from '$lib/server/security';\nexport const handle = isFormOriginAllowed;"
+      "import { isFormOriginAllowed } from '$lib/server/security';\nexport const handle = isFormOriginAllowed;",
+      "import { verifyOrigin as guard } from '$lib/server/security';\nexport const handle = guard;",
+      "export const handle = ({ event, resolve }) => event.cookies.get('csrf_token') ? resolve(event) : no();"
     ])
       expect(facts(source, 'src/hooks.server.ts').checksRequestOrigin, source).toBe(true);
     for (const source of [
@@ -101,7 +111,12 @@ describe('Kit module facts about cross-site form submissions', () => {
       '// the csrf check is elsewhere\nexport const handle = ({ event, resolve }) => resolve(event);',
       "export const handle = ({ event, resolve }) => event.request.headers.get('accept') && resolve(event);",
       "import { ORIGIN } from '$env/static/private';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
-      'export const handle = ({ event, resolve }) => event.url.origin && resolve(event);'
+      'export const handle = ({ event, resolve }) => event.url.origin && resolve(event);',
+      "import { ORIGIN } from '$lib/env';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
+      "import { originalUrl } from '$lib/url';\nexport const handle = ({ event, resolve }) => resolve(event, originalUrl);",
+      "export const handle = ({ event, resolve }) => (event.setHeaders({ Vary: 'Origin' }), resolve(event));",
+      "export const handle = ({ event, resolve }) => (event.locals.headers.set('Vary', 'Origin'), resolve(event));",
+      "const allow = { 'Access-Control-Allow-Headers': 'Content-Type, X-CSRF-Token' };\nexport const handle = ({ event, resolve }) => (log('csrf is off'), resolve(event, allow));"
     ])
       expect(facts(source, 'src/hooks.server.ts').checksRequestOrigin, source).toBeUndefined();
   });

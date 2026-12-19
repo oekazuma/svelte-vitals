@@ -525,14 +525,18 @@ export function resolveKitHashRouter(
 
 type CsrfOption = NonNullable<Project['csrfDisabled']>['option'];
 
-/** The option of a SvelteKit config object that turns its cross-site form check off, when its value is known. */
+/**
+ * The option of a SvelteKit config object that turns its cross-site form check off, when its value is
+ * known. Nothing when `kit.files` moves the routes or the hooks, where nobody reads what they do.
+ */
 function csrfOffOption(
   kitConfig: ObjectExpression | undefined,
   program: Program,
   bindings: Map<string, TsExpression>
 ): { option: CsrfOption; at: Property } | undefined {
   const csrf = knownObjectAt(kitConfig, 'csrf', bindings);
-  if (!csrf) return undefined;
+  const files = knownObjectAt(kitConfig, 'files', bindings);
+  if (!csrf || (files && ['src', 'routes', 'hooks'].some((key) => propOf(files, key)))) return undefined;
   const consts = constBindings(program, bindings);
   const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, consts);
   const checkOrigin = propOf(csrf, 'checkOrigin');
