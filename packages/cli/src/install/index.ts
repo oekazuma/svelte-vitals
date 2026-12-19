@@ -489,6 +489,7 @@ export async function runInstall(
   // 6. Write.
   let hadFailure = false;
   let viteWasWritten = false;
+  let agentWasWritten = false;
   for (const r of rows) {
     if (r.status === 'exists') {
       // --force never applies to the two Vite targets (see Global Constraints), so the
@@ -507,6 +508,7 @@ export async function runInstall(
       io.log(`✓ ${r.label}: ${r.status} ${r.path}`);
       for (const note of r.notes ?? []) io.log(note);
       if (isKind(r.id, 'vite')) viteWasWritten = true;
+      if (isKind(r.id, 'agent')) agentWasWritten = true;
     } catch (err) {
       hadFailure = true;
       io.errorLog(`svelte-vitals: failed to write ${r.path}: ${err instanceof Error ? err.message : String(err)}`);
@@ -543,7 +545,7 @@ export async function runInstall(
   if (hadFailure) return 2;
 
   io.log('');
-  if (agentIds.length > 0) io.log('Restart your agent (or start a new session) to pick up the generated skill.');
+  if (agentWasWritten) io.log('Restart your agent (or start a new session) to pick up the generated rules.');
   if (viteWasWritten) io.log('Restart `vite dev` (or your build) to pick up the change.');
   io.log('Done.');
   return 0;
