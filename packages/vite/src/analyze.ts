@@ -107,13 +107,14 @@ const PAGE_FILE_RE = /^src\/routes\/(.*?)\/?\+page(?:@[^/]*)?\.svelte$/;
 /** A module that can set the `ssr` page option (same file set as core's `seo/ssr-disabled`). */
 const PAGE_OPTION_FILE_RE = /^src\/routes\/(.*?)\/?\+(page|layout)(?:\.server)?\.[jt]s$/;
 
-/** A route directory as a pattern over rendered paths: `(group)` directories are not URL segments. */
+/** A route directory's URL segments, as SvelteKit's `affects_path` tells them from `(group)` directories: `(a)(b)` is one. */
+function urlSegments(dir: string): string[] {
+  return dir.split('/').filter((s) => s !== '' && !/^\([^)]+\)$/.test(s));
+}
+
+/** A route directory as a pattern over rendered paths. */
 function routePattern(dir: string, subtree: boolean): RegExp {
-  const path = dir
-    .split('/')
-    .filter((s) => s !== '' && !/^\(.+\)$/.test(s))
-    .map(segmentPattern)
-    .join('');
+  const path = urlSegments(dir).map(segmentPattern).join('');
   return new RegExp(subtree ? `^${path}(?:/.*)?$` : `^${path}$`);
 }
 
@@ -142,12 +143,16 @@ export function ssrDisabledRouteMatcher(
     ),
     sourceFiles: [...sourceFiles]
   };
-  const pages: { dir: string; pattern: RegExp; shell: boolean }[] = [];
+  const pages: { path: string; pattern: RegExp; shell: boolean }[] = [];
   for (const file of sourceFiles) {
     const match = PAGE_FILE_RE.exec(file);
     if (match) {
       const dir = match[1]!;
-      pages.push({ dir, pattern: routePattern(dir, false), shell: routeNeverSsr(file, scope) });
+      pages.push({
+        path: urlSegments(dir).join('/'),
+        pattern: routePattern(dir, false),
+        shell: routeNeverSsr(file, scope)
+      });
     }
   }
   const disabled: RegExp[] = [];
@@ -160,8 +165,8 @@ export function ssrDisabledRouteMatcher(
     const r = route === '/' ? '' : route;
     const matched = pages.filter((p) => p.pattern.test(r));
     if (matched.length === 0) return disabled.some((p) => p.test(r));
-    const fixed = matched.filter((p) => !p.dir.includes('['));
-    const canWin = fixed.length > 0 ? [...fixed, ...matched.filter((p) => p.dir.includes('[['))] : matched;
+    const fixed = matched.filter((p) => !p.path.includes('['));
+    const canWin = fixed.length > 0 ? [...fixed, ...matched.filter((p) => p.path.includes('[['))] : matched;
     return canWin.some((p) => p.shell);
   };
 }

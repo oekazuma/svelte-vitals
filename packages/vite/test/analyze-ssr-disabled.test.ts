@@ -45,6 +45,14 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(is('/about')).toBe(true);
   });
 
+  it('takes only a whole (group) directory out of the path, whatever its name', () => {
+    const slug = [facts('src/routes/[slug]/+page.ts')];
+    expect(ssrDisabledRouteMatcher(slug, pages('[slug]', '(g[1])/about'))('/about')).toBe(false);
+    const docs = [facts('src/routes/docs/[slug]/+page.ts')];
+    for (const literal of ['(draft))', '(a)(b)'])
+      expect(ssrDisabledRouteMatcher(docs, pages('docs/[slug]', `docs/intro/${literal}`))('/docs/intro')).toBe(true);
+  });
+
   it('a +page covers only its own route, a +layout its subtree', () => {
     const routes = pages('', 'spa', 'spa/child', 'spam');
     const page = ssrDisabledRouteMatcher([facts('src/routes/spa/+page.server.js')], routes);
