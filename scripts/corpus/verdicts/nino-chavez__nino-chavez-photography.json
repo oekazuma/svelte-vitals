@@ -910,6 +910,11 @@
     "basis": "read photos/[year]/[month]/+page.server.ts:38-54: the adjacent-month Promise.all uses only year/month params, nothing from fetchPhotosByYearMonth, whose result only gates a 404 (exceptional path) — per convention the requests serialize on the normal path"
   },
   {
+    "key": "nino-chavez/nino-chavez-photography::security/csrf-disabled::svelte.config.js:38::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: every mutating action and endpoint checks an admin session whose cookies are SameSite=Lax by the client library default, so a cross-site form arrives signed out"
+  },
+  {
     "key": "nino-chavez/nino-chavez-photography::security/raw-html::src/routes/photo/[id]/+page.svelte:171::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "tp",
     "basis": "read photo/[id]/+page.svelte:100-171: JSON.stringify(schemaData) of per-photo DB data (caption, title, keywords) injected into <script type=application/ld+json> with no '<' escaping — docs: non-literal JSON-LD needs script-safe serialization (ledger per-post JSON-LD tp convention)"

@@ -1185,6 +1185,11 @@
     "basis": "script-verified: <img> has no loading attribute, no spread; read: favicon in page header, above the fold"
   },
   {
+    "key": "kagisearch/kite-public::security/csrf-disabled::svelte.config.js:13::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the POST endpoints are anonymous proxies to the news API that set or read no session, so a cross-site form can do nothing a direct request cannot"
+  },
+  {
     "key": "kagisearch/kite-public::security/raw-html::src/lib/components/IntroScreen.svelte:104::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "script-extracted {@html s('about.principles.title') || 'Our Principles'}; read: repo i18n strings (s()) / literal <kbd> markup — reported per docs, not a demonstrable XSS"

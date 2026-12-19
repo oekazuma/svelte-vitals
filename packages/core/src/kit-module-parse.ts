@@ -320,6 +320,26 @@ function exportsName(program: Node, name: string): boolean {
   });
 }
 
+/** The exports through which a `+server` file takes the form submissions SvelteKit's cross-site check covers. */
+const MUTATING_HANDLERS = ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'];
+
+/**
+ * Whether a hooks file checks cross-site requests itself: a header that tells where a request comes from
+ * is read, or a helper named after CSRF or the origin is imported, since the check may be in another file.
+ */
+function checksRequestOrigin(program: Node): boolean {
+  let hit = false;
+  walkEstree(program, (n) => {
+    if (n.type === 'Identifier') hit ||= /csrf|xsrf/i.test(n.name);
+    else if (n.type === 'Literal' && typeof n.value === 'string')
+      hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(n.value);
+    // `import { ORIGIN } from '$env/…'` is the app's own address, not a check.
+    else if (n.type === 'ImportDeclaration' && !String(n.source.value).startsWith('$env/'))
+      hit ||= [n.source.value, ...(n.specifiers ?? []).map((s: Node) => s?.local?.name)].some((x) => /origin/i.test(x));
+  });
+  return hit;
+}
+
 /**
  * The exported `load` function node (inline `export function load` / `export const
  * load = …`, `satisfies`/`as` unwrapped), through a top-level name of the file bound to it, inline or
@@ -1875,6 +1895,11 @@ export function parseKitModuleFacts(
   const neverRenders = loadNeverRenders(program, exitLocals);
   const building = collectKitEnvImports(program, BUILDING_NAMES);
   const hooks = /(^|\/)hooks\.server\.(ts|js)$/.test(filename);
+  const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename)
+    ? MUTATING_HANDLERS
+    : /(^|\/)\+page\.server\.(ts|js)$/.test(filename)
+      ? ['actions']
+      : [];
   const answered = hooks ? handleAnsweredPaths(program, exitLocals) : [];
   const chunkTokens = hooks ? pageChunkTokens(program) : [];
   const flagGuard = leadingFlagGuard(program, exitLocals, (local) => {
@@ -1914,6 +1939,8 @@ export function parseKitModuleFacts(
     ...(flagGuard ? { pendingFlagGuard: flagGuard } : {}),
     ...(factory ? { pendingLoadFactory: factory } : {}),
     ...(loadGatesOnLocals(program) ? { loadGated: true as const } : {}),
+    ...(formExports.some((name) => exportsName(program, name)) ? { acceptsForms: true as const } : {}),
+    ...(hooks && checksRequestOrigin(program) ? { checksRequestOrigin: true as const } : {}),
     ...(waterfalls.dependentLines.length > 0 || waterfalls.independentLines.length > 0
       ? { loadWaterfalls: waterfalls }
       : {}),

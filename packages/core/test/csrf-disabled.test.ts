@@ -1,0 +1,153 @@
+import { describe, it, expect } from 'vitest';
+import { resolveKitCsrfDisabled } from '../src/svelte-config-parse.js';
+import { parseKitModuleFacts } from '../src/kit-module-parse.js';
+import { emptyKitModuleFacts } from '../src/kit-module-collect.js';
+import { securityCsrfDisabled } from '../src/rules/security/csrf-disabled.js';
+import { defaultProject, defaultConfig, type Project } from '../src/types.js';
+import type { KitModuleFacts } from '../src/kit-module.js';
+import type { RuleContext } from '../src/rule.js';
+
+const svelte = (source: string) => ({ file: 'svelte.config.js', source });
+const vite = (arg: string) => ({
+  file: 'vite.config.ts',
+  source: `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit(${arg})] };`
+});
+const csrf = (value: string) => `export default {\n  kit: {\n    csrf: ${value}\n  }\n};`;
+
+describe('resolveKitCsrfDisabled', () => {
+  const read = (source: string) => resolveKitCsrfDisabled(undefined, svelte(source));
+
+  it('reads checkOrigin: false and a "*" in trustedOrigins, with the line of the option', () => {
+    expect(read(csrf('{ checkOrigin: false }'))).toMatchObject({
+      file: 'svelte.config.js',
+      line: 3,
+      option: 'checkOrigin'
+    });
+    expect(read(csrf("{\n trustedOrigins: ['https://a.dev', '*']\n}"))).toMatchObject({
+      line: 4,
+      option: 'trustedOrigins'
+    });
+  });
+
+  it('follows a same-file constant', () => {
+    expect(read(`const origins = ['*'];\n${csrf('{ trustedOrigins: origins }')}`)?.option).toBe('trustedOrigins');
+    expect(read(`const csrf = { checkOrigin: false };\nexport default { kit: { csrf } };`)?.line).toBe(1);
+  });
+
+  it('carries the inline directives of the config file', () => {
+    const source = csrf('{\n// svelte-vitals-disable-next-line security/csrf-disabled\ncheckOrigin: false }');
+    expect(read(source)?.suppressions).toHaveLength(1);
+  });
+
+  it('is undefined when the check is on or its value is not literal', () => {
+    for (const value of [
+      '{ checkOrigin: true }',
+      '{ trustedOrigins: [] }',
+      "{ trustedOrigins: ['https://a.dev'] }",
+      "{ checkOrigin: process.env.NODE_ENV === 'production' }",
+      "{ trustedOrigins: dev ? ['*'] : [] }",
+      '{ checkOrigin: false, ...extra }',
+      '{}'
+    ])
+      expect(read(csrf(value)), value).toBeUndefined();
+    expect(read('export default { csrf: { checkOrigin: false } };')).toBeUndefined();
+  });
+
+  it('reads the sveltekit() options in place of svelte.config when they are given', () => {
+    const off = svelte(csrf('{ checkOrigin: false }'));
+    expect(resolveKitCsrfDisabled(vite("{ csrf: { trustedOrigins: ['*'] } }"), undefined)).toMatchObject({
+      file: 'vite.config.ts',
+      line: 2
+    });
+    expect(resolveKitCsrfDisabled(vite('{ csrf: {} }'), off)).toBeUndefined();
+    expect(resolveKitCsrfDisabled(vite('options()'), off)).toBeUndefined();
+    expect(resolveKitCsrfDisabled(vite(''), off)?.file).toBe('svelte.config.js');
+  });
+});
+
+describe('Kit module facts about cross-site form submissions', () => {
+  const facts = (source: string, file: string) => parseKitModuleFacts(source, file);
+
+  it('marks a page with form actions and an endpoint with a mutating method', () => {
+    expect(
+      facts('export const actions = { default: async () => {} };', 'src/routes/+page.server.ts').acceptsForms
+    ).toBe(true);
+    for (const name of ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'])
+      expect(
+        facts(`export const ${name} = () => new Response();`, 'src/routes/api/+server.ts').acceptsForms,
+        name
+      ).toBe(true);
+    expect(facts("export { POST } from './handler';", 'src/routes/api/+server.ts').acceptsForms).toBe(true);
+  });
+
+  it('does not mark a load, a GET endpoint, or a name the file kind does not serve', () => {
+    expect(facts('export const load = () => ({});', 'src/routes/+page.server.ts').acceptsForms).toBeUndefined();
+    expect(facts('export const GET = () => new Response();', 'src/routes/api/+server.ts').acceptsForms).toBeUndefined();
+    expect(facts('export const POST = 1;', 'src/routes/+page.server.ts').acceptsForms).toBeUndefined();
+  });
+
+  it('marks a server hooks file that reads the request origin or names a CSRF check', () => {
+    for (const source of [
+      "export const handle = ({ event, resolve }) => event.request.headers.get('origin') ? resolve(event) : no();",
+      "const site = (r) => r.headers.get('Sec-Fetch-Site');",
+      "import { handleCsrf } from '$lib/server/hooks';\nexport const handle = handleCsrf;",
+      "import { guard } from '$lib/server/csrf';\nexport const handle = guard;",
+      "import { isAllowed } from '$lib/server/form-origin';\nexport const handle = isAllowed;",
+      "import { isFormOriginAllowed } from '$lib/server/security';\nexport const handle = isFormOriginAllowed;"
+    ])
+      expect(facts(source, 'src/hooks.server.ts').checksRequestOrigin, source).toBe(true);
+    for (const source of [
+      'export const handle = ({ event, resolve }) => resolve(event);',
+      '// the csrf check is elsewhere\nexport const handle = ({ event, resolve }) => resolve(event);',
+      "export const handle = ({ event, resolve }) => event.request.headers.get('accept') && resolve(event);",
+      "import { ORIGIN } from '$env/static/private';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
+      'export const handle = ({ event, resolve }) => event.url.origin && resolve(event);'
+    ])
+      expect(facts(source, 'src/hooks.server.ts').checksRequestOrigin, source).toBeUndefined();
+  });
+});
+
+describe('security/csrf-disabled', () => {
+  const off: Project['csrfDisabled'] = { file: 'svelte.config.js', line: 9, option: 'checkOrigin' };
+  const page = (over: Partial<KitModuleFacts> = {}): KitModuleFacts => ({
+    ...emptyKitModuleFacts('src/routes/+page.server.ts', 'server'),
+    acceptsForms: true,
+    ...over
+  });
+  const hooks = (over: Partial<KitModuleFacts> = {}): KitModuleFacts => ({
+    ...emptyKitModuleFacts('src/hooks.server.ts', 'server'),
+    ...over
+  });
+  const check = (csrfDisabled: Project['csrfDisabled'], kitModules?: KitModuleFacts[]) =>
+    securityCsrfDisabled.check({
+      heads: [],
+      project: { ...defaultProject, ...(csrfDisabled ? { csrfDisabled } : {}) },
+      config: defaultConfig,
+      ...(kitModules ? { kitModules } : {})
+    } as RuleContext);
+
+  it('reports the config line when the app takes form submissions', async () => {
+    const results = await check(off, [page(), hooks()]);
+    expect(results).toHaveLength(1);
+    expect(results[0]).toMatchObject({
+      id: 'security/csrf-disabled',
+      severity: 'warning',
+      location: 'svelte.config.js',
+      line: 9,
+      detection: { presence: 'none', value: 'absent' }
+    });
+    expect(results[0]!.message).toContain('csrf.checkOrigin: false');
+    expect((await check({ ...off, option: 'trustedOrigins' }, [page()]))[0]!.message).toContain("'*'");
+  });
+
+  it('is silent when the check is on, nothing takes submissions, or the hooks check the origin', async () => {
+    expect(await check(undefined, [page()])).toEqual([]);
+    expect(await check(off, [page({ acceptsForms: undefined })])).toEqual([]);
+    expect(await check(off)).toEqual([]);
+    expect(await check(off, [page(), hooks({ checksRequestOrigin: true })])).toEqual([]);
+  });
+
+  it('is silent when the hooks file could not be read', async () => {
+    expect(await check(off, [page(), hooks({ parseFailed: true })])).toEqual([]);
+  });
+});

@@ -388,6 +388,22 @@ describe('kitchen-sink e2e (suppression surfaces)', () => {
     expect(passed(report, 'performance/minify-disabled')).toBe(1);
   });
 
+  it('reaches a svelte.config finding', () => {
+    const dir = scratchCopy();
+    scratch.push(dir);
+    const cfg = join(dir, 'svelte.config.js');
+    writeFileSync(
+      cfg,
+      readFileSync(cfg, 'utf8').replace(
+        'csrf: {',
+        '// svelte-vitals-disable-next-line security/csrf-disabled\n    csrf: {'
+      )
+    );
+    const { report } = run(dir);
+    expect(findings(report, 'security/csrf-disabled')).toBe(0);
+    expect(passed(report, 'security/csrf-disabled')).toBe(1);
+  });
+
   it('does not record an inline-suppressed finding in the suppressions file', () => {
     const dir = scratchCopy();
     scratch.push(dir);

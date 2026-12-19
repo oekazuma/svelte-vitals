@@ -10,6 +10,7 @@ import {
   withPackageImports,
   withWorkspacePackages,
   resolveKitPathsBase,
+  resolveKitCsrfDisabled,
   resolveKitHashRouter,
   servesRootFile,
   type Project
@@ -76,6 +77,7 @@ export async function collectRenderedProject(cwd: string, htmlLang: Detection): 
   ]);
   const robotsReferencesSitemap = await robotsRefsSitemap(cwd);
   const kitPathsBase = resolveKitPathsBase(viteConfig, svelteConfig);
+  const csrfDisabled = resolveKitCsrfDisabled(viteConfig, svelteConfig);
   const kitAliases = withPackageImports(resolveKitAliases(viteConfig, svelteConfig), packageJson?.source);
   const componentAliases = withWorkspacePackages(
     kitAliases,
@@ -88,6 +90,7 @@ export async function collectRenderedProject(cwd: string, htmlLang: Detection): 
     ...(robotsReferencesSitemap !== undefined ? { robotsReferencesSitemap } : {}),
     ...(kitPathsBase ? { kitPathsBase } : {}),
     ...(resolveKitHashRouter(viteConfig, svelteConfig) ? { kitHashRouter: true as const } : {}),
+    ...(csrfDisabled ? { csrfDisabled } : {}),
     ...(kitAliases ? { kitAliases } : {}),
     ...(componentAliases !== kitAliases ? { componentAliases } : {})
   };

@@ -76,6 +76,16 @@ export interface Project {
    */
   viteMinifyDisabled?: { file?: string; line?: number; suppressions?: SuppressionDirective[] };
   /**
+   * Set when the project turns off SvelteKit's cross-site form check (security/csrf-disabled) with a
+   * literal `csrf.checkOrigin: false` or a `'*'` in `csrf.trustedOrigins`, read as `kitPathsBase` is.
+   */
+  csrfDisabled?: {
+    file: string;
+    line: number;
+    option: 'checkOrigin' | 'trustedOrigins';
+    suppressions?: SuppressionDirective[];
+  };
+  /**
    * Set when the project configures a non-empty `kit.paths.base` — read from the `sveltekit()`
    * Vite plugin config, else `svelte.config.{js,ts}` (correctness/base-path-navigation).
    * `value` is the literal base when statically resolvable, unset when the config computes it

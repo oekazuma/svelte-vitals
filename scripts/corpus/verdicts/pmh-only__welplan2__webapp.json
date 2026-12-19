@@ -380,6 +380,11 @@
     "basis": "script-verified: <img> has no srcset, no spread, src not a literal .svg/data-svg/.svg import; read: platformMeta[platform].icon: 5 of 7 are /webhook-brands/*.svg (:30-37), shown at 21px - dynamic, mostly SVG, outside the docs' static SVG detection"
   },
   {
+    "key": "pmh-only/welplan2:webapp::security/csrf-disabled::svelte.config.js:10::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the admin actions need a SameSite=Lax session cookie, the review and webhook endpoints compare the Origin themselves in src/lib/server, and the rest are anonymous"
+  },
+  {
     "key": "pmh-only/welplan2:webapp::security/raw-html::src/routes/+layout.svelte:1313::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read src/routes/+layout.svelte:258-260: jsonLdScript = JSON.stringify(value).replace(/</g,'\\\\u003c') — script-safe serialization per docs, reported per docs, not a demonstrable XSS"
@@ -410,11 +415,6 @@
     "basis": "read: webhooks/[id]/+page.svelte renders ../+page.svelte (WebhookEditor) whose svelte:head :394 carries literal <meta name=\"robots\" content=\"noindex, follow\"> in an unconditional svelte:head; noindex as claimed (admin/webhook management views)"
   },
   {
-    "key": "pmh-only/welplan2:webapp::seo/title-length::src/routes/admin/+page.svelte::Title is too short (# chars; aim for #–#)",
-    "verdict": "tp",
-    "basis": "read: admin/+page.svelte:247 unconditional svelte:head <title>Admin | Welplan</title> (15 chars) renders after the root layout's dynamic {routeMeta.title} and wins; under 30 as claimed"
-  },
-  {
     "key": "pmh-only/welplan2:webapp::seo/single-h1::src/routes/+layout.svelte:1341::Missing <h#>",
     "verdict": "tp",
     "basis": "read (all 3 routes, local CLI: /restaurants, /takein/[date]/[time], /takeout/[date]/[time]): root +layout.svelte headings are the first-visit dialog <h2> (:1341) and <h3>s, brand is a <span> (:1447); restaurants/+page.svelte has only <h2> (:123,:161); takein/takeout pages render MenuPage (<h2> :313) and MenuTable (<h3> :644,:719); workspace deps are non-Svelte libs; loads do not always redirect -> no <h1>"
@@ -423,5 +423,10 @@
     "key": "pmh-only/welplan2:webapp::seo/single-h1::src/routes/restaurants/+page.svelte:123::Missing <h#>",
     "verdict": "tp",
     "basis": "/restaurants: restaurants/+page.svelte has only <h2>s (:123 내 식당, :161 식당 검색); the root layout's first-visit dialog (<h2> :1341) is in {#if showFirstVisitDialog}, which is false on /restaurants (!pathname.startsWith('/restaurants'), +layout.svelte:1250-1255; analyzer decided correctly) and its brand is a <span>; no other <h1> in the chain (script-verified: grep of src/ for <h1 lists gallery/notice/admin/privacy/terms/docs/data-deletion/webhooks/RestaurantGalleryPage only)"
+  },
+  {
+    "key": "pmh-only/welplan2:webapp::seo/title-length::src/routes/admin/+page.svelte::Title is too short (# chars; aim for #–#)",
+    "verdict": "tp",
+    "basis": "read: admin/+page.svelte:247 unconditional svelte:head <title>Admin | Welplan</title> (15 chars) renders after the root layout's dynamic {routeMeta.title} and wins; under 30 as claimed"
   }
 ]

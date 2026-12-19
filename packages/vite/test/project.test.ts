@@ -164,6 +164,15 @@ describe('collectRenderedProject: endpoints and unreadable config', () => {
     await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { router: { type: 'hash' } } };`);
     expect((await collectRenderedProject(cwd, htmlLang)).kitHashRouter).toBe(true);
   });
+
+  it('reads a disabled cross-site form check and leaves it out otherwise', async () => {
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toBeUndefined();
+    await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { csrf: { checkOrigin: false } } };`);
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toMatchObject({
+      file: 'svelte.config.js',
+      line: 1
+    });
+  });
 });
 
 describe('collectRenderedProject: workspace packages', () => {

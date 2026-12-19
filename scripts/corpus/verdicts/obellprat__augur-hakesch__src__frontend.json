@@ -605,6 +605,11 @@
     "basis": "read src/routes/+layout.server.ts:26-72: the /version/ API fetch uses nothing from the preceding /news/important/unread fetch — two independent backend HTTP requests serialized on every page load"
   },
   {
+    "key": "obellprat/augur-hakesch:src/frontend::security/csrf-disabled::svelte.config.js:18::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: every action checks an Auth.js session whose cookie is SameSite=Lax in src/auth.ts, and the sign-in route carries its own CSRF token"
+  },
+  {
     "key": "obellprat/augur-hakesch:src/frontend::security/handler-state-write::src/routes/(protected)/discharge/calculation/[id]/+page.server.ts:158::a server-executed handler writes imported module state \"prisma\" — module state is shared across all requests on the server; if this holds per-request or per-user data, one user's data can leak to another. Caches and rate limiters keyed by non-personal data are the benign shape — verify which this is",
     "verdict": "fp",
     "basis": "read src/routes/(protected)/discharge/calculation/[id]/+page.server.ts:158: form action calls `prisma.project.update({where, data})` — a Prisma query writing a DB row; `prisma` ($lib/prisma.ts) is the PrismaClient (globalThis-cached, $extends(withAccelerate())), not a store or container, so no module state is written; the analyzer reads a DB client's .update() as a store write because the client lives outside src/lib/server (ledger DatabaseWrites Prisma-facade fp convention)"
