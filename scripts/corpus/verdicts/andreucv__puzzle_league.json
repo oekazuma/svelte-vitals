@@ -1025,6 +1025,16 @@
     "basis": "read: the upload-error alert's <h4> (:1514, {#if timeoutError}) follows the section <h2>s (:1453/:1494) with no <h3> between -> h2 to h4"
   },
   {
+    "key": "andreucv/puzzle_league::seo/heading-level-skip::src/routes/(internal)/login/+page.svelte:135::Heading level skipped (<h#> to <h#>)",
+    "verdict": "tp",
+    "basis": "read: the root +layout.svelte renders Header unconditionally, whose AppBar holds the <h1> (Header.svelte:32), and the page's first heading is the login title <h4> (:135) -> h1 to h4; the <h2> between them is in the closed What's New dialog (WhatsNewModal.svelte:88)"
+  },
+  {
+    "key": "andreucv/puzzle_league::seo/heading-level-skip::src/routes/(internal)/public_profile/[userId]/+page.svelte:32::Heading level skipped (<h#> to <h#>)",
+    "verdict": "tp",
+    "basis": "read: the root +layout.svelte renders Header unconditionally, whose AppBar holds the <h1> (Header.svelte:32), and the page's first heading is the page title <h4> (:32) -> h1 to h4; the <h2> between them is in the closed What's New dialog (WhatsNewModal.svelte:88)"
+  },
+  {
     "key": "andreucv/puzzle_league::seo/json-ld::src/routes/(internal)/(auth)/(organizer)/competition/edit/[[id=integer]]/+page.svelte::Missing JSON-LD (<script type=\"application/ld+json\">)",
     "verdict": "tp",
     "basis": "script-verified (repo grep for ld+json/@context/jsonld/schema.org: no hit; no meta-tag library in deps): /competition/edit/[[id=integer]] (src/routes/(internal)/(auth)/(organizer)/competition/edit/[[id=integer]]/+page.svelte) renders no JSON-LD (json-ld convention: tp regardless of gating)"
