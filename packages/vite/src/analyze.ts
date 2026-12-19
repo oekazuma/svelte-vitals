@@ -107,13 +107,14 @@ const PAGE_FILE_RE = /^src\/routes\/(.*?)\/?\+page(?:@[^/]*)?\.svelte$/;
 /** A module that can set the `ssr` page option (same file set as core's `seo/ssr-disabled`). */
 const PAGE_OPTION_FILE_RE = /^src\/routes\/(.*?)\/?\+(page|layout)(?:\.server)?\.[jt]s$/;
 
-/** A route directory as a pattern over rendered paths: `(group)` directories are not URL segments. */
+/** A route directory's URL segments, as SvelteKit's `affects_path` tells them from `(group)` directories: `(a)(b)` is one. */
+function urlSegments(dir: string): string[] {
+  return dir.split('/').filter((s) => s !== '' && !/^\([^)]+\)$/.test(s));
+}
+
+/** A route directory as a pattern over rendered paths. */
 function routePattern(dir: string, subtree: boolean): RegExp {
-  const path = dir
-    .split('/')
-    .filter((s) => s !== '' && !/^\(.+\)$/.test(s))
-    .map(segmentPattern)
-    .join('');
+  const path = urlSegments(dir).map(segmentPattern).join('');
   return new RegExp(subtree ? `^${path}(?:/.*)?$` : `^${path}$`);
 }
 
@@ -126,9 +127,11 @@ function routePattern(dir: string, subtree: boolean): RegExp {
  * `true` turns SSR back on here: an option file that did not parse, or an `ssr` export the analyzer
  * cannot read (an imported value), inherits instead, since analyzing a shell would report it empty,
  * and a route no page in `sourceFiles` can match is a shell when any `ssr = false` module's
- * route covers it. Kit's route precedence is not modelled: a route is a shell when any page whose
- * path can match it is, so `/docs/[slug]` with `ssr = false` also claims a prerendered `/docs/intro`
- * — the warning lists the skipped routes so a wrong skip is visible.
+ * route covers it. A page without brackets in its path wins over one with `[param]` or `[...rest]`,
+ * but not always over one with `[[optional]]`: Kit sorts `/[[lang]]/about` as `/about`, before
+ * `/en/about`. Kit's order is not modelled beyond that: a route is a shell when any page that may win
+ * it is, so `/[...rest]` with `ssr = false` also claims a page of `/docs/[slug]` — the warning lists
+ * the skipped routes so a wrong skip is visible.
  */
 export function ssrDisabledRouteMatcher(
   kitModules: readonly KitModuleFacts[],
@@ -140,10 +143,17 @@ export function ssrDisabledRouteMatcher(
     ),
     sourceFiles: [...sourceFiles]
   };
-  const pages: { pattern: RegExp; shell: boolean }[] = [];
+  const pages: { path: string; pattern: RegExp; shell: boolean }[] = [];
   for (const file of sourceFiles) {
     const match = PAGE_FILE_RE.exec(file);
-    if (match) pages.push({ pattern: routePattern(match[1]!, false), shell: routeNeverSsr(file, scope) });
+    if (match) {
+      const dir = match[1]!;
+      pages.push({
+        path: urlSegments(dir).join('/'),
+        pattern: routePattern(dir, false),
+        shell: routeNeverSsr(file, scope)
+      });
+    }
   }
   const disabled: RegExp[] = [];
   for (const m of kitModules) {
@@ -154,7 +164,10 @@ export function ssrDisabledRouteMatcher(
   return (route) => {
     const r = route === '/' ? '' : route;
     const matched = pages.filter((p) => p.pattern.test(r));
-    return matched.length > 0 ? matched.some((p) => p.shell) : disabled.some((p) => p.test(r));
+    if (matched.length === 0) return disabled.some((p) => p.test(r));
+    const fixed = matched.filter((p) => !p.path.includes('['));
+    const canWin = fixed.length > 0 ? [...fixed, ...matched.filter((p) => p.path.includes('[['))] : matched;
+    return canWin.some((p) => p.shell);
   };
 }
 

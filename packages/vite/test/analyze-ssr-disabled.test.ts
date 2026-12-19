@@ -45,6 +45,14 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(is('/about')).toBe(true);
   });
 
+  it('takes only a whole (group) directory out of the path, whatever its name', () => {
+    const slug = [facts('src/routes/[slug]/+page.ts')];
+    expect(ssrDisabledRouteMatcher(slug, pages('[slug]', '(g[1])/about'))('/about')).toBe(false);
+    const docs = [facts('src/routes/docs/[slug]/+page.ts')];
+    for (const literal of ['(draft))', '(a)(b)'])
+      expect(ssrDisabledRouteMatcher(docs, pages('docs/[slug]', `docs/intro/${literal}`))('/docs/intro')).toBe(true);
+  });
+
   it('a +page covers only its own route, a +layout its subtree', () => {
     const routes = pages('', 'spa', 'spa/child', 'spam');
     const page = ssrDisabledRouteMatcher([facts('src/routes/spa/+page.server.js')], routes);
@@ -181,16 +189,35 @@ describe('ssrDisabledRouteMatcher', () => {
     expect(is('/anything')).toBe(false);
   });
 
-  it('is a shell when any page whose path can match the route is one', () => {
-    const is = ssrDisabledRouteMatcher([facts('src/routes/docs/[slug]/+page.ts')], pages('docs/[slug]', 'docs/intro'));
-    expect(is('/docs/intro')).toBe(true);
+  it('reads a path with a page of its own from that page, not from a parameter that matches it too', () => {
+    const is = ssrDisabledRouteMatcher(
+      [facts('src/routes/docs/[slug]/+page.ts'), facts('src/routes/a[...b]/+page.ts')],
+      pages('docs/[slug]', '(site)/docs/intro', 'a[...b]', 'a')
+    );
+    expect(is('/docs/intro')).toBe(false);
     expect(is('/docs/other')).toBe(true);
+    expect(is('/a')).toBe(false);
+    expect(is('/a/b')).toBe(true);
     const reverse = ssrDisabledRouteMatcher(
       [facts('src/routes/docs/intro/+page.ts')],
       pages('docs/[slug]', 'docs/intro')
     );
     expect(reverse('/docs/intro')).toBe(true);
     expect(reverse('/docs/other')).toBe(false);
+  });
+
+  it('is a shell when a page with an optional parameter, which can win over a page without one, is', () => {
+    const is = ssrDisabledRouteMatcher(
+      [facts('src/routes/[[lang]]/about/+page.ts')],
+      pages('[[lang]]/about', 'en/about', '[[lang]]/team', 'en/team')
+    );
+    expect(is('/en/about')).toBe(true);
+    expect(is('/en/team')).toBe(false);
+  });
+
+  it('is a shell when any of several pages with a parameter that match the route is one', () => {
+    const is = ssrDisabledRouteMatcher([facts('src/routes/[...rest]/+page.ts')], pages('docs/[slug]', '[...rest]'));
+    expect(is('/docs/intro')).toBe(true);
   });
 });
 
