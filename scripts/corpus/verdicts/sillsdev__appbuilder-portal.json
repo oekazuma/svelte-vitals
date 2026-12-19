@@ -1065,11 +1065,6 @@
     "basis": "read projects/[id=number]/+page.server.ts:62-63: getSiteParam('projects', ...) uses nothing from the preceding getSiteParam('software-updates', ...) — independent DB reads serialized"
   },
   {
-    "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/projects/[id=number]/+page.server.ts:66::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "read projects/[id=number]/+page.server.ts:62-66: getProjectDetails(projectId) uses nothing from the preceding getSiteParam reads — independent DB reads serialized"
-  },
-  {
     "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/projects/import/[id=number]/+page.server.ts:50::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read projects/import/[id=number]/+page.server.ts:26-50: applicationTypes.findMany uses nothing from the preceding organization lookup, which only serves as a 404 gate (auth is the sync requireHasRole before it) — per convention the DB reads serialize on the normal path"

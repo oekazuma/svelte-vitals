@@ -1110,11 +1110,6 @@
     "basis": "read load body src/routes/+layout.server.ts:32: independent request after unrelated preceding request(s); argument uses none of their bindings, no setup/side-effect coupling — Promise.all would work"
   },
   {
-    "key": "openiap/core-web::performance/sequential-awaits::src/routes/+layout.server.ts:60::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "design",
-    "basis": "read load body src/routes/+layout.server.ts:60: datacomponent.Fetch() reads usersettings.pagesize/currentworkspace/entities_collectionname that the earlier dbload()/dopersist() awaits populate on shared state — side-effect ordering, docs Limitations"
-  },
-  {
     "key": "openiap/core-web::performance/sequential-awaits::src/routes/workspace/[id]/+page.ts:23::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read load body src/routes/workspace/[id]/+page.ts:23: flagged await is superValidate(...), in-process form building — no request to parallelize"
