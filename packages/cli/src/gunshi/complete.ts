@@ -90,8 +90,8 @@ function buildCompletionTree() {
   });
   const rootCommand = define({ name: 'svelte-vitals', args: forCompletion(ROOT_ARGS), run: () => {} });
 
-  // Only the root analyzer's flags take a fixed, enum-ish value set worth completing — matches
-  // the descriptions already used in docs/src/content/docs/guides/(setup)/cli.md's flag tables.
+  // Only the root analyzer's flags: `install --client` takes names from a fixed set too, but they are
+  // not completed.
   const completionPlugin = completion({
     config: {
       entry: {

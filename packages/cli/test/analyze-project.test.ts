@@ -575,7 +575,7 @@ describe('analyzeProject option precedence and warnings', () => {
       allowRules: ['correctness/each-key', 'correctness/prop-mutation']
     });
     expect(warnings).toContainEqual(
-      expect.stringContaining("--rules 'correctness/each-key', 'correctness/prop-mutation' examined nothing:")
+      "--rules 'correctness/each-key', 'correctness/prop-mutation' examined nothing: --route analyzes routes only, and those rules read component/config files — run without --route to check them."
     );
   });
 });

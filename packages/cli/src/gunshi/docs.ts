@@ -175,10 +175,7 @@ export async function runDocsCliGunshi(args: string[], io: CliIO = consoleIO, lo
 
   const showCommand = define({
     name: 'show',
-    // Left un-required on purpose: gunshi's own "required positional missing" validation error
-    // preempts this command's `run` entirely and can't be made to say "docs show needs a topic
-    // name, e.g. ...". Counting positionals ourselves reproduces the exact current wording
-    // instead. `json` is declared but unused here too — see the family-wide KNOWN_LONG_FLAGS
+    // `json` is declared but unused here too — see the family-wide KNOWN_LONG_FLAGS
     // comment above: the legacy runner accepts `--json` on `show` too (a harmless no-op
     // boolean); without this, gunshi's per-command resolution would treat `--json` as undeclared
     // for `show` specifically and swallow the following positional (`docs show --json config`
@@ -225,8 +222,9 @@ export async function runDocsCliGunshi(args: string[], io: CliIO = consoleIO, lo
     }
   });
 
+  // Unnamed: gunshi registers the entry command as a subcommand of itself under its name, which would
+  // accept `docs docs list` and end `docs docs bogus` in gunshi's own error.
   const rootCommand = define({
-    name: 'docs',
     // `json` declared but unused here too, for the same family-wide reason as `showCommand` — a
     // bare `docs --json <sub>` reaches this command's own resolution via `fallbackToEntry`.
     args: DOCS_ROOT_ARGS,

@@ -207,6 +207,9 @@ function detectAppHtmlIds(html: string): { id: string; line: number }[] {
 function detectAppHtmlHeadTags(html: string): ParsedTag[] {
   const markup = html
     .replace(/<!--[\s\S]*?-->/g, '')
+    // Svelte knows elements by their lowercase name, and ends a script only at a literal `</script>`.
+    .replace(/<\/?[a-z][\w-]*/gi, (tag) => tag.toLowerCase())
+    .replace(/<\/script[\s/][^>]*>/g, '</script>')
     .replace(/<script\b(?![^>]*\btype\s*=\s*["']?application\/ld\+json)[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<style[\s\S]*?<\/style\s*>/gi, '');
   const head = /<head\b[^>]*>([\s\S]*?)(?:<\/head\s*>|<body\b|$)/i.exec(markup)?.[1];

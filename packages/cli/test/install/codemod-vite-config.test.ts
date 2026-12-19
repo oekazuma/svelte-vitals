@@ -106,10 +106,26 @@ export default { plugins: [sveltekit()] };
     expect(() => codemodViteConfig('export default {')).toThrow(SyntaxError);
   });
 
-  it('keeps an existing svelteVitals import pointing at its own module', () => {
-    const src = "import { svelteVitals } from 'my-fork';\nexport default { plugins: [other()] };\n";
-    const content = codemodViteConfig(src).content!;
-    expect(content.match(/import \{ svelteVitals \}/g)).toHaveLength(1);
-    expect(content).toContain("from 'my-fork'");
+  it.each([
+    ['another module', "import { svelteVitals } from 'my-fork';\nexport default { plugins: [other()] };\n"],
+    [
+      'another module, called',
+      "import { svelteVitals } from 'my-fork';\nexport default { plugins: [svelteVitals()] };\n"
+    ],
+    ['a default import', "import svelteVitals from '@svelte-vitals/vite';\nexport default { plugins: [other()] };\n"]
+  ])('asks for a hand edit under another name when the name is taken: %s', (_name, src) => {
+    expect(codemodViteConfig(src)).toEqual({
+      status: 'manual',
+      snippet: `import { svelteVitals as vitals } from '@svelte-vitals/vite';
+// this file imports \`svelteVitals\` from elsewhere, hence the other name
+// add vitals() to your \`plugins\` array`
+    });
+  });
+
+  it('uses the name an import gives the plugin', () => {
+    const src = (plugins: string) =>
+      `import { svelteVitals } from 'my-fork';\nimport { svelteVitals as vitals } from '@svelte-vitals/vite';\nexport default { plugins: [${plugins}] };\n`;
+    expect(codemodViteConfig(src('vitals(), other()'))).toEqual({ status: 'exists' });
+    expect(codemodViteConfig(src('other()')).content).toContain('plugins: [vitals(), other()]');
   });
 });
