@@ -1131,6 +1131,37 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
   const syncTainted = new Set<string>();
   let sawAwaitSite = false;
 
+  const functions = new Map<string, Node>();
+  for (const stmt of body) {
+    if (stmt?.type === 'FunctionDeclaration' && stmt.id) functions.set(stmt.id.name, stmt);
+    for (const d of stmt?.type === 'VariableDeclaration' ? stmt.declarations : [])
+      if (d.id?.type === 'Identifier' && isFunctionNode(unwrapTs(d.init))) functions.set(d.id.name, unwrapTs(d.init));
+  }
+
+  /** Taint what the functions called by `awaits` assign, then each function that uses a tainted name. */
+  const taintThroughFunctions = (awaits: Node[]): void => {
+    if (functions.size === 0 || (awaits.length === 0 && tainted.size === 0)) return;
+    const called = new Set<string>();
+    const call = (node: Node): void =>
+      walkEstree(node, (n) => {
+        const name = n.type === 'CallExpression' && n.callee.type === 'Identifier' ? n.callee.name : undefined;
+        if (name !== undefined && functions.has(name)) called.add(name);
+      });
+    for (const a of awaits) call(a);
+    for (const name of called) {
+      call(functions.get(name));
+      walkEstree(functions.get(name), (n) => {
+        addReassigned(n, tainted);
+        const root = n.type === 'AssignmentExpression' ? rootObjectName(n.left) : undefined;
+        if (root !== undefined) tainted.add(root);
+      });
+    }
+    for (let size = -1; size !== tainted.size;) {
+      size = tainted.size;
+      for (const [name, fn] of functions) if (!tainted.has(name) && refsTainted(fn, tainted)) tainted.add(name);
+    }
+  };
+
   const taintTarget = (target: Node, rhs: Node): void => {
     const awaited = collectAwaits(rhs).length > 0;
     if (!awaited && !refsTainted(rhs, tainted)) return;
@@ -1287,6 +1318,7 @@ export function classifyAwaits(body: Node[], line: (start: number) => number) {
       } else {
         taintOnly(stmt);
       }
+      taintThroughFunctions(collectAwaits(stmt));
     }
   };
 

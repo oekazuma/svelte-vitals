@@ -45,6 +45,62 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     ).toBeUndefined();
   });
 
+  it('follows a function of the script that uses or fills in what an earlier await gives', () => {
+    const imports = "import { getUser, getPosts } from './data.remote';";
+    expect(
+      lines(
+        imports,
+        'const user = await getUser();',
+        'const posts = await load();',
+        'function load() { return fetchPosts(); }',
+        'async function fetchPosts() { return getPosts(user.id); }'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'let user = $state();',
+        'let posts = $state();',
+        'const loadUser = async () => { user = await getUser(); };',
+        'async function loadPosts() { posts = await getPosts(user.id); }',
+        'await loadUser();',
+        'await loadPosts();'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'const view = $state({});',
+        'async function loadUser() { view.user = await getUser(); }',
+        'await loadUser();',
+        'const posts = await getPosts(view.user.id);'
+      )
+    ).toBeUndefined();
+    expect(
+      lines(
+        imports,
+        'let user = $state();',
+        'async function loadUser() { user = await getUser(); }',
+        'async function loadPosts() { return getPosts(user?.id); }',
+        'const { locale } = await getLocale();',
+        'if (locale) await loadUser();',
+        'const posts = await loadPosts();'
+      )
+    ).toBeUndefined();
+  });
+
+  it('records the call of a function of the script that uses nothing of the earlier awaits', () => {
+    expect(
+      lines(
+        "import { getUser, getPosts } from './data.remote';",
+        'let posts = $state();',
+        'const user = await getUser();',
+        'await loadPosts();',
+        'async function loadPosts() { posts = await getPosts(); }'
+      )
+    ).toEqual([5]);
+  });
+
   it('does not read an await inside a function', () => {
     expect(
       lines(

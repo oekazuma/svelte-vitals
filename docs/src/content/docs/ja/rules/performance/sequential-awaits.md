@@ -9,7 +9,7 @@ description: 互いの結果を使わない await の逐次実行は無駄です
 
 `load` 関数（universal / server の両方）の中と、コンポーネントの `<script>` のトップレベルで、先行するどの await の結果も使っていない await を検出します。データフロー上の理由なくリクエストが直列化されている状態です。
 
-検出は `performance/load-waterfall` と同じ保守的な直線走査です（束縛と中間定数を通じた前方 taint 伝播、コールバック引数のシャドーイングを考慮、`await parent()` は対象外）。以前の結果を反復するコールバックの中で埋めたコンテナ（`lists.forEach((l) => ids.add(l.id))`）も、その結果を引き継ぎます。作成済みの Promise を await するだけの箇所（`await somePromise`、`await store.ready`）はリクエストを開始しないため対象外です。処理を開始するとみなすのは、関数呼び出し・タグ付きテンプレート・`new`・`import()` を await する箇所だけです。load 内で作ったオブジェクトのメソッドを、結果を使わずに await している場合（`const auth = getAuth(); await auth.initialize()`）は、そのオブジェクトを埋める処理と読みます。後でそのオブジェクトを読む await は、それに依存するものとして扱います。
+検出は `performance/load-waterfall` と同じ保守的な直線走査です（束縛と中間定数を通じた前方 taint 伝播、コールバック引数のシャドーイングを考慮、`await parent()` は対象外）。以前の結果を反復するコールバックの中で埋めたコンテナ（`lists.forEach((l) => ids.add(l.id))`）も、その結果を引き継ぎます。作成済みの Promise を await するだけの箇所（`await somePromise`、`await store.ready`）はリクエストを開始しないため対象外です。処理を開始するとみなすのは、関数呼び出し・タグ付きテンプレート・`new`・`import()` を await する箇所だけです。load 内で作ったオブジェクトのメソッドを、結果を使わずに await している場合（`const auth = getAuth(); await auth.initialize()`）は、そのオブジェクトを埋める処理と読みます。後でそのオブジェクトを読む await は、それに依存するものとして扱います。同じ場所で宣言した関数を呼ぶ await も、その関数が以前の結果や、先に await した関数が代入した変数を読むなら、依存するものとして扱います（`await loadUser(); await loadPosts()` で、`loadPosts` が `user` を読む場合）。
 
 コンポーネントでは `$derived(await …)` を対象外にします。`Promise.all` に移せないうえ、その逐次実行には Svelte 自身が警告を出すためです（`await_waterfall`）。すでに動いている query を読むだけの `await untrack(() => query)` も対象外です。
 
