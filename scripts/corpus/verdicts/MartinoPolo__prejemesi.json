@@ -1353,5 +1353,10 @@
     "key": "MartinoPolo/prejemesi::seo/single-h1::/w/[id]/settings::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /w/[id]/settings: page is a script-only client redirect stub (onMount goto /w/[id]?settings=), no markup; script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components (WishlistHeader svelte:element h1/h2 and AuthFormCard/AuthBrandPanel <h1> not reached); npm components fetched from jsDelivr at pnpm-lock versions (bits-ui 2.18.2, svelte-sonner 1.1.1, mode-watcher 1.1.0, @lucide/svelte 1.17.0) render no <h1>; shadcn Card.Title is a <div> (base/card/card-title.svelte); the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "MartinoPolo/prejemesi::performance/sequential-awaits::src/routes/(app)/settings/+page.svelte:22::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(app)/settings/+page.svelte:22: getNotificationPreferences() uses nothing from getUserProfile(); both remote queries read the database for the signed-in user, so two round trips serialize"
   }
 ]

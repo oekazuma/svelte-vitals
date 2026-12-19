@@ -175,6 +175,11 @@
     "basis": "read: <img> has no srcset, no spread; form.qr = QRCode.toDataURL(...) ((admin)/devices/+page.server.ts:34), a data: URL rendered only {#if form?.qr} after the user submits Connect device ((admin)/devices/+page.svelte:23-29) - no alternate sizes exist"
   },
   {
+    "key": "ESchouten/ai-detector:web::performance/sequential-awaits::src/lib/components/notification-editor.svelte:36::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/lib/components/notification-editor.svelte:36 + its two users detector-editor.svelte:74 and (admin)/notifications/add/+page.svelte:9: both have already loaded getTelegrams() when the editor mounts, so this await returns from the cache and no round trip serializes (cached remote queries, docs Limitations)"
+  },
+  {
     "key": "ESchouten/ai-detector:web::security/server-module-state::src/routes/(admin)/browser-errors/+server.ts:21::module-scope variable \"minute\" is reassigned from a request handler — its value is shared across all requests on the server",
     "verdict": "design",
     "basis": "read (admin)/browser-errors/+server.ts:10-25: module minute/written are a process-wide per-minute cap (PER_MINUTE=20) on browser-error log lines; they hold only a minute number and a counter, no request or user data — deliberate process-wide throttle, docs name a deliberate process-wide state as a suppress case (ledger process-wide flag/cache convention)"

@@ -2,4 +2,6 @@
 'svelte-vitals': patch
 ---
 
-`performance/sequential-awaits` now also reads the top level of a component's `<script>`: an `await` there that uses nothing from the awaits before it is reported, `await import(…)` included. `$derived(await …)` and `await untrack(() => query)` are left out. An await that calls a function declared next to it now depends on what that function reads, in a `load` too, so `await loadUser(); await loadPosts()` is not reported when `loadPosts` uses the user.
+`performance/sequential-awaits` now also reads the top level of a component's `<script>`: an `await` there that uses nothing from the awaits before it is reported, `await import(…)` included. `$derived(await …)`, `await untrack(() => query)` and `await tick()` are left out. Findings in components can already be pre-suppressed in projects with recorded entries for this rule.
+
+In a `load` too, an await is no longer reported when it may depend on an earlier one through a function, a callback or a `$derived` next to it. An example is `await loadUser(); await loadPosts()`, where `loadPosts` reads the user that `loadUser` assigned. The same goes for an await that reads an object after a method of it was awaited for its effect alone (`await session.load()`).
