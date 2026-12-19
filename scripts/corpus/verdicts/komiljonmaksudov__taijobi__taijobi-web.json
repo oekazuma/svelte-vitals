@@ -245,11 +245,6 @@
     "basis": "read marketplace/+page.svelte:33-38,166: chip.label comes from the in-file literal FILTERS array of constant strings — repo-authored, reported per docs"
   },
   {
-    "key": "komiljonmaksudov/taijobi:taijobi-web::security/shared-state-import::src/routes/og/[id].png/+server.ts:4::\"$lib/catalog-store.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
-    "verdict": "design",
-    "basis": "read og/[id].png/+server.ts:4,44-58 + lib/catalog-store.svelte.ts:62-84,93-127: the prerendered endpoint imports only the pure functions tagLabel/normalizeEntry (and a type); the module's $state (CatalogStore.entries, catalogStore instance) is never touched on the server — same shape as the ledger's pure-function-import design entries"
-  },
-  {
     "key": "komiljonmaksudov/taijobi:taijobi-web::seo/canonical-url::src/routes/(app)/changelog/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "tp",
     "basis": "<link rel=\"canonical\"> absent on /changelog (script-verified (a1b_label.py repo grep, read): og:*/twitter:card/canonical exist only in (public)/+page.svelte, (public)/about and (public)/marketplace heads, outside this (app) route's chain; (app)/+layout.svelte:242-244 head is theme-color only, root +layout.svelte has no head, page heads <title> only; app.html has none; no npm Svelte deps); route renders (no load/hooks/script that always redirects or throws); publicly reachable, no noindex, robots allows"

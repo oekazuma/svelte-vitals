@@ -19,14 +19,20 @@ export const securitySharedStateImport = kitModuleRule({
     'A .svelte.ts module with module-scope $state is one shared instance on the server: mutated, it leaks data between users; read-only, every request sees the same boot-time value instead of per-user data.',
   applies: (m, ctx) => m.runesModuleImports.length > 0 && !universalNeverSsr(m, ctx),
   bad: (m, ctx) => {
-    const stateFiles = new Set((ctx.components ?? []).filter((c) => c.moduleStateDecls.length > 0).map((c) => c.file));
+    const stateFiles = new Map(
+      (ctx.components ?? []).filter((c) => c.moduleStateDecls.length > 0).map((c) => [c.file, c.statelessExports])
+    );
     const writtenOutside = new Set(m.importedStateWritesOutsideHandlers.map((w) => w.name));
     const writtenInHandler = new Set(m.importedStateWrites.map((w) => w.name));
     const out: KitModuleIssue[] = [];
     for (const imp of m.runesModuleImports) {
-      if (!stateFiles.has(imp.resolved) && !stateFiles.has(extSibling(imp.resolved))) continue;
+      const file = [imp.resolved, extSibling(imp.resolved)].find((f) => stateFiles.has(f));
+      if (file === undefined) continue;
+      const stateless = stateFiles.get(file) ?? [];
       // A binding already reported (critical) by security/handler-state-write is not double-reported here.
-      const names = imp.names.filter((n) => !writtenInHandler.has(n));
+      const names = imp.names.filter(
+        (n) => !writtenInHandler.has(n) && (writtenOutside.has(n) || !stateless.includes(imp.exportedAs?.[n] ?? n))
+      );
       if (names.length === 0) continue;
       const mutates = names.some((n) => writtenOutside.has(n));
       out.push({

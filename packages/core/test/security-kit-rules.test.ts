@@ -240,6 +240,33 @@ describe('security/shared-state-import shared runes-state import on the server',
     );
     expect(fails(rs)[0]!.message).toContain('mutates');
   });
+  it('leaves out an import of nothing but exports that never reach the state', async () => {
+    const components = [{ ...stateModule('src/lib/quiz.svelte.js'), statelessExports: ['format', 'LABELS'] }];
+    const flagged = async (over: Partial<KitModuleFacts['runesModuleImports'][number]>) =>
+      fails(
+        await securitySharedStateImport.check(ctx([kit({ runesModuleImports: [{ ...imp, ...over }] })], { components }))
+      ).length;
+    expect(await flagged({ names: ['format', 'LABELS'] })).toBe(0);
+    expect(await flagged({ names: ['f'], exportedAs: { f: 'format' } })).toBe(0);
+    expect(await flagged({ names: ['format', 'quizState'] })).toBe(1);
+    expect(await flagged({ names: ['format'], exportedAs: { format: 'quizState' } })).toBe(1);
+    expect(await flagged({ names: ['format'], exportedAs: { format: '*' } })).toBe(1);
+  });
+  it('keeps an import the server code writes to, even when the export never reaches the state', async () => {
+    const components = [{ ...stateModule('src/lib/quiz.svelte.js'), statelessExports: ['quizState'] }];
+    const rs = await securitySharedStateImport.check(
+      ctx(
+        [
+          kit({
+            runesModuleImports: [imp],
+            importedStateWritesOutsideHandlers: [{ name: 'quizState', line: 5 }]
+          })
+        ],
+        { components }
+      )
+    );
+    expect(fails(rs)[0]!.message).toContain('mutates');
+  });
   it('matches the .svelte.ts sibling of a .js-resolved import', async () => {
     const rs = await securitySharedStateImport.check(
       ctx([kit({ runesModuleImports: [imp] })], { components: [stateModule('src/lib/quiz.svelte.ts')] })

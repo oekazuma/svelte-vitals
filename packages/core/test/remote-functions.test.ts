@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { parseKitModuleFacts } from '../src/kit-module-parse.js';
+
+const facts = (...lines: string[]) => parseKitModuleFacts(lines.join('\n'), 'src/lib/data.remote.ts');
+
+describe('parseKitModuleFacts: remote functions', () => {
+  it('reads the function handed to query, command, form and prerender as a request handler', () => {
+    const { moduleStateReassignments } = facts(
+      "import { query, command, form, prerender } from '$app/server';",
+      "import * as v from 'valibot';",
+      'let last;',
+      'export const a = query(async () => { last = 1; });',
+      'export const b = command(v.string(), async (id) => { last = id; });',
+      "export const c = form('unchecked', async (data) => { last = data; });",
+      'export const d = prerender(() => { last = 4; }, { dynamic: true });'
+    );
+    expect(moduleStateReassignments).toEqual([4, 5, 6, 7].map((line) => ({ name: 'last', line, inHandler: true })));
+  });
+
+  it('reads a renamed import, a method such as query.batch, and a function named elsewhere in the file', () => {
+    const { importedStateWrites } = facts(
+      "import { query as q } from '$app/server';",
+      "import { user } from '$lib/user.svelte';",
+      'async function save(id) { user.id = id; }',
+      'export const one = q(save);',
+      "export const many = q.batch('unchecked', async (ids) => { user.ids = ids; return (id) => id; });"
+    );
+    expect(importedStateWrites).toEqual([
+      { name: 'user', line: 3, via: 'assignment' },
+      { name: 'user', line: 5, via: 'assignment' }
+    ]);
+  });
+
+  it('does not read the function of a prerender that only runs at build time as a request handler', () => {
+    const { moduleStateReassignments, browserGlobalRefs } = facts(
+      "import { prerender } from '$app/server';",
+      'let last;',
+      'export const a = prerender(() => { last = window.name; });',
+      "export const b = prerender('unchecked', () => { last = 2; }, { inputs: () => [1] });",
+      'export const c = prerender(() => { last = 3; }, options);'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 5, inHandler: true }]);
+    expect(browserGlobalRefs).toHaveLength(1);
+  });
+
+  it('does not take a function of the same name from elsewhere for a remote function', () => {
+    const { moduleStateReassignments } = facts(
+      "import { query } from '$lib/db';",
+      'let last;',
+      'export const a = query(() => { last = 1; });'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 3, inHandler: false }]);
+  });
+
+  it('reads a QUERY endpoint as a request handler', () => {
+    const { moduleStateReassignments } = parseKitModuleFacts(
+      'let last;\nexport const QUERY = async ({ request }) => { last = await request.json(); };',
+      'src/routes/api/+server.ts'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 2, inHandler: true }]);
+  });
+
+  it('records the exported name of a renamed, default or namespace import of a runes module', () => {
+    const { runesModuleImports } = facts(
+      "import def, { format as f, user } from '$lib/user.svelte';",
+      "import * as all from '$lib/user.svelte';"
+    );
+    expect(runesModuleImports.map(({ names, exportedAs }) => ({ names, exportedAs }))).toEqual([
+      { names: ['def', 'f', 'user'], exportedAs: { def: 'default', f: 'format' } },
+      { names: ['all'], exportedAs: { all: '*' } }
+    ]);
+  });
+});

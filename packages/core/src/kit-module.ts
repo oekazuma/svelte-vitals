@@ -9,7 +9,7 @@ import type { Project } from './types.js';
 export interface KitModuleFacts {
   /** Repo-relative source file. */
   file: string;
-  /** 'server' = runs only on the server (+*.server, +server, hooks.server); 'universal' = +page.ts/+layout.ts (still runs on the server during SSR). */
+  /** 'server' = runs only on the server (+*.server, +server, hooks.server, *.remote); 'universal' = +page.ts/+layout.ts (still runs on the server during SSR). */
   kind: 'server' | 'universal';
   /** Module-scope let/var reassigned from inside a function (security/server-module-state). */
   moduleStateReassignments: { name: string; line: number; inHandler: boolean }[];
@@ -29,7 +29,14 @@ export interface KitModuleFacts {
   /** The targets of the `.set()`/`.update()` writes recorded in `importedStateWrites` from a handler, for the collector to drop those that reach a persistence client. */
   storeWriteTargets?: { name: string; imported: string; resolved: string; line: number }[];
   /** Value imports whose specifier resolves to a repo-local `.svelte.ts`/`.svelte.js` runes module (security/shared-state-import). */
-  runesModuleImports: { source: string; resolved: string; names: string[]; line: number }[];
+  runesModuleImports: {
+    source: string;
+    resolved: string;
+    names: string[];
+    line: number;
+    /** The module's own name for each of `names` that differs from it: `default`, or `*` for a namespace. */
+    exportedAs?: Record<string, string>;
+  }[];
   /** Svelte lifecycle/context calls that run outside component initialisation — top level, handler bodies, or the `init` hook (correctness/orphan-lifecycle). */
   lifecycleCalls: {
     name: string;

@@ -50,7 +50,7 @@ import { goto } from '$app/navigation';
 import { redirect } from '@sveltejs/kit';
 
 goto(resolve('/dashboard')); // in a component or a .svelte.ts module
-redirect(303, resolve('/login')); // in a load function or form action
+redirect(303, resolve('/login')); // in a load function, form action or remote function
 ```
 
 `resolve()` (SvelteKit 2.26+) prefixes the base path for you, and also populates route parameters when you pass a route ID. It supersedes both `base` and `resolveRoute`, which SvelteKit 2 deprecates and SvelteKit 3 removes.

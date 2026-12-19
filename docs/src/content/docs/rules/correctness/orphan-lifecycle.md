@@ -11,7 +11,7 @@ Flags calls to Svelte's lifecycle and context functions (`onMount`, `onDestroy`,
 
 - at **module scope** in a `.svelte.ts`/`.svelte.js` runes module or a `.svelte` `<script module>` block, including a class's static blocks, static field initializers and computed keys there,
 - in the **constructor of a class instantiated at module scope** (same file),
-- in a SvelteKit **`load` function, form action, endpoint or hooks handler, or the `init` hook, or at the top level of such a file**. A handler or `init` hook exported as a name of the same file, and functions passed to `sequence(…)`, are read as in [correctness/server-browser-global](/rules/correctness/server-browser-global). The classic trap is `getContext` inside `load`.
+- in a SvelteKit **`load` function, form action, endpoint or hooks handler, remote function, or the `init` hook, or at the top level of such a file**. A handler or `init` hook exported as a name of the same file, and functions passed to `sequence(…)`, are read as in [correctness/server-browser-global](/rules/correctness/server-browser-global). The classic trap is `getContext` inside `load`.
 
 Not flagged:
 
@@ -25,7 +25,7 @@ A function defined _inside_ a load/handler/`init` body is treated as running the
 
 These functions require an active component context. Called without one, `getContext`/`setContext`/`hasContext`/`getAllContexts` throw Svelte's `lifecycle_outside_component` error at runtime in every environment. The compiler compiles all of these patterns without a warning, so the failure only surfaces when the code path runs (in a `load` function: a 500 on every visit to that route).
 
-`onMount`/`beforeUpdate`/`afterUpdate`/`createEventDispatcher` throw the same error in the browser. But in a Kit module that only ever runs on the server (`+page.server.ts`, `+server.ts`, `hooks.server.ts`) they never reach the browser at all, so the call is a silent no-op instead: no crash, nothing happens. `onDestroy` is the odd one out even there: it has no component-context guard of its own, so calling it still crashes, just with a plain `TypeError` instead of `lifecycle_outside_component` (still a 500 on every request if it's in a `load`/handler). In a `+page.ts`/`+layout.ts` universal module or in component-scoped code, the same code also runs in the browser, where all nine throw `lifecycle_outside_component`.
+`onMount`/`beforeUpdate`/`afterUpdate`/`createEventDispatcher` throw the same error in the browser. But in a Kit module that only ever runs on the server (`+page.server.ts`, `+server.ts`, `hooks.server.ts`, `*.remote.ts`) they never reach the browser at all, so the call is a silent no-op instead: no crash, nothing happens. `onDestroy` is the odd one out even there: it has no component-context guard of its own, so calling it still crashes, just with a plain `TypeError` instead of `lifecycle_outside_component` (still a 500 on every request if it's in a `load`/handler). In a `+page.ts`/`+layout.ts` universal module or in component-scoped code, the same code also runs in the browser, where all nine throw `lifecycle_outside_component`.
 
 ## How to fix
 

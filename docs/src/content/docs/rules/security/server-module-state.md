@@ -7,7 +7,7 @@ description: A module-scope variable in a Kit route or hooks file is reassigned 
 
 ## What it checks
 
-Flags reassignment (`=`, `+=`, `??=`, `++`, …) of a **module-scope `let`/`var`** from inside a function in a SvelteKit route or hooks file (`+page(.server).ts`, `+layout(.server).ts`, `+server.ts`, `hooks.server.ts`). Reassignment directly from a request handler gets a stronger message than one in a helper function.
+Flags reassignment (`=`, `+=`, `??=`, `++`, …) of a **module-scope `let`/`var`** from inside a function in a SvelteKit route, hooks or remote file (`+page(.server).ts`, `+layout(.server).ts`, `+server.ts`, `hooks.server.ts`, `*.remote.ts`). Reassignment directly from a request handler gets a stronger message than one in a helper function.
 
 Not flagged:
 
