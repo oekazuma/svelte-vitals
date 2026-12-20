@@ -155,6 +155,52 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getN']);
   });
 
+  it('leaves out what a destructuring assignment or a loop puts the state into under another name', () => {
+    expect(
+      stateless(
+        [
+          'const user = $state({});',
+          'const a = {}; const b = {}; const c = {}; const d = {}; const e = {}; const spare = {};',
+          'const toA = a; const toB = b; const toC = c; const toD = d; let other = spare; let n;',
+          'function init() {',
+          '  [toA.user] = [user];',
+          '  ({ list: [toB.user] } = { list: [user] });',
+          '  [toC.user = user] = [];',
+          '  for (toD.user of [user]);',
+          '  const local = user;',
+          '  e.user = local;',
+          '  [other, n] = [user, 1];',
+          '}',
+          'init();',
+          'export const getA = () => a;',
+          'export const getB = () => b;',
+          'export const getC = () => c;',
+          'export const getD = () => d;',
+          'export const getE = () => e;',
+          'export const getSpare = () => spare;'
+        ].join('\n')
+      )
+    ).toEqual(['getSpare']);
+  });
+
+  it('leaves out an imported object that a top-level statement passes on or keeps the state in', () => {
+    expect(
+      stateless(
+        [
+          "import { registry, byId, log } from './registry';",
+          'const user = $state({});',
+          'function keep(map, value, key) { map.set(key, value); }',
+          "keep(registry, user, registry.get('next'));",
+          "byId['set']('current', user);",
+          "log['info'](user);",
+          'export const getRegistry = () => registry;',
+          'export const getById = () => byId;',
+          'export const viaLog = () => (log.info(1), 1);'
+        ].join('\n')
+      )
+    ).toEqual(['viaLog']);
+  });
+
   it('lists a function that only shares a logger or a method name with a top-level statement on the state', () => {
     expect(
       stateless(

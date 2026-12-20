@@ -47,6 +47,7 @@ import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
   addReassigned,
+  assignmentTargets,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
   collectDerivedGuardBindings,
@@ -57,6 +58,7 @@ import {
   isFunctionNode,
   matchLifecycleCall,
   parseModuleProgram,
+  rootObject,
   rootObjectName,
   scopeIntroducedNames,
   unwrapExport,
@@ -3342,9 +3344,9 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const imported = new Set<string>();
   const exports = new Map<string, string>();
   const statements: Node[] = [];
-  const identifiers = (node: Node): Set<string> => {
+  const identifiers = (node: Node, except: Iterable<Node> = []): Set<string> => {
     const names = new Set<string>();
-    const properties = new Set<Node>();
+    const properties = new Set<Node>(except);
     walkEstree(node, (n) => {
       if (n.type === 'MemberExpression' && !n.computed) properties.add(n.property);
       if (n.type === 'Property' && !n.computed && !n.shorthand) properties.add(n.key);
@@ -3386,12 +3388,13 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   }
   for (const stmt of statements) {
     // `fill(registry, user)` may put the state into `registry`. `log.info(user)` must not make every user of `log` reach it.
-    const called = new Set<string | undefined>();
+    const called = new Set<Node>();
     walkEstree(stmt, (n) => {
-      if (n.type === 'CallExpression' || n.type === 'NewExpression') called.add(rootObjectName(n.callee));
+      if (n.type === 'CallExpression' || n.type === 'NewExpression') called.add(rootObject(n.callee));
     });
     const names = identifiers(stmt);
-    link(new Set([...names].filter((name) => own.has(name) || (imported.has(name) && !called.has(name)))), names);
+    const passed = identifiers(stmt, called);
+    link(new Set([...names].filter((name) => own.has(name) || (imported.has(name) && passed.has(name)))), names);
   }
   /** The variables `value` may be, or be part of: `a` and `b` for `cond ? a.list : b`. */
   const rootsOf = (value: Node): string[] => {
@@ -3402,6 +3405,12 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     return root ? [root] : [];
   };
   const aliases = new Map<string, Set<string>>();
+  /** Every name in what a name is given, so that a local one (`const local = user`) leads to the state it holds. */
+  const contents = new Map<string, Set<string>>();
+  const expand = (names: Set<string>, through: Map<string, Set<string>>) => {
+    for (const name of names) for (const other of through.get(name) ?? []) names.add(other);
+    return names;
+  };
   walkEstree(program, (n) => {
     const [target, value] =
       n.type === 'VariableDeclarator'
@@ -3413,26 +3422,40 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
             : [];
     const names = new Set<string>();
     addBoundNames(target, names);
-    for (const name of names) aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
+    for (const name of names) {
+      aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
+      contents.set(name, new Set([...(contents.get(name) ?? []), ...identifiers(value)]));
+    }
   });
   const putInto = (target: Node, used: Set<string>, keeps: boolean) => {
     const root = rootObjectName(target);
-    const into = root ? new Set([root]) : identifiers(target);
-    for (const name of into) for (const other of aliases.get(name) ?? []) into.add(other);
+    const into = expand(root ? new Set([root]) : identifiers(target), aliases);
     // `console.log(user)` must not make every user of `console` reach the state, nor `log.info(user)` of an imported `log`.
     link(new Set([...into].filter((name) => own.has(name) || (keeps && imported.has(name)))), used);
   };
   walkEstree(program, (n) => {
-    if (n.type === 'AssignmentExpression') {
-      const used = identifiers(n.right);
-      if (unwrapTs(n.left).type === 'MemberExpression') putInto(n.left, used, true);
-      // `current = user` gives `current` another value and leaves what it stood for as it was.
-      else link(new Set([...identifiers(n.left)].filter((name) => own.has(name) || imported.has(name))), used);
+    const loops = n.type === 'ForOfStatement' && n.left.type !== 'VariableDeclaration';
+    if (n.type === 'AssignmentExpression' || loops) {
+      const defaults: Node[] = [];
+      walkEstree(n.left, (t) => {
+        if (t.type === 'AssignmentPattern') defaults.push(t.right);
+      });
+      const used = expand(identifiers([n.right, ...defaults]), contents);
+      for (const target of assignmentTargets(n.left)) {
+        if (target.type === 'MemberExpression') putInto(target, used, true);
+        // `current = user` gives `current` another value and leaves what it stood for as it was.
+        else if (own.has(target.name) || imported.has(target.name)) link(new Set([target.name]), used);
+      }
     } else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.arguments.length > 0) {
       // `registry.push(user)` and `Object.assign(registry, user)` put the state into `registry`.
       const onObject = n.callee.object.name === 'Object';
       const into = onObject ? n.arguments[0] : n.callee.object;
-      putInto(into, identifiers(n.arguments), onObject || KEEPING_METHODS.has(n.callee.property.name));
+      const { property } = n.callee;
+      putInto(
+        into,
+        expand(identifiers(n.arguments), contents),
+        onObject || KEEPING_METHODS.has(property.name ?? property.value)
+      );
     }
   });
   const reaches = (name: string, targets: Set<string>): boolean => {

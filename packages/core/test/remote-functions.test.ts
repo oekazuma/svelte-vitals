@@ -56,6 +56,43 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(moduleStateReassignments).toEqual([{ name: 'last', line: 4, inHandler: true }]);
   });
 
+  it('does not read an exported function as build-only, which other files can call', () => {
+    const { moduleStateReassignments } = parseKitModuleFacts(
+      [
+        "import { prerender } from '$app/server';",
+        'let last;',
+        'export const GET = () => { last = 1; };',
+        'export function POST() { last = 2; }',
+        'const a = prerender(GET);',
+        'const b = prerender(POST);'
+      ].join('\n'),
+      'src/routes/api/+server.ts'
+    );
+    expect(moduleStateReassignments).toEqual([3, 4].map((line) => ({ name: 'last', line, inHandler: true })));
+  });
+
+  it('reads the dynamic option of a prerender only as off when it is a literal false', () => {
+    const { moduleStateReassignments } = facts(
+      "import { prerender } from '$app/server';",
+      'let last;',
+      'export const a = prerender(() => { last = 1; }, { dynamic: false });',
+      'export const b = prerender(() => { last = 2; }, { dynamic: flag });'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 4, inHandler: true }]);
+  });
+
+  it('leaves out the store a build-only function writes to', () => {
+    const parsed = facts(
+      "import { prerender, query } from '$app/server';",
+      "import { cache } from '$lib/server/cache';",
+      "import { seen } from '$lib/seen';",
+      'export const a = prerender(() => { cache.set(1); seen.set(1); });',
+      'export const b = query(() => { cache.set(2); seen.set(2); });'
+    );
+    expect(parsed.pendingServerStoreWrites.map((w) => [w.name, w.line])).toEqual([['cache', 5]]);
+    expect(parsed.importedStateWrites.map((w) => [w.name, w.line])).toEqual([['seen', 5]]);
+  });
+
   it('reads a function in a TypeScript wrapper as build-only too', () => {
     const { moduleStateReassignments } = facts(
       "import { prerender } from '$app/server';",
@@ -80,6 +117,17 @@ describe('parseKitModuleFacts: remote functions', () => {
       '});'
     );
     expect(moduleStateReassignments).toEqual([{ name: 'last', line: 5, inHandler: true }]);
+    const inSwitch = facts(
+      "import { prerender, query } from '$app/server';",
+      'let last;',
+      'export const a = query((kind) => {',
+      '  switch (kind) {',
+      "    case 'a': const prerender = (fn) => fn(); break;",
+      '    default: prerender(() => { last = 1; });',
+      '  }',
+      '});'
+    );
+    expect(inSwitch.moduleStateReassignments).toEqual([{ name: 'last', line: 6, inHandler: true }]);
   });
 
   it('does not take a function of the same name from elsewhere for a remote function', () => {
@@ -104,6 +152,9 @@ describe('parseKitModuleFacts: remote functions', () => {
       "import def, { format as f, user } from '$lib/user.svelte';",
       "import * as all from '$lib/user.svelte';"
     );
+    const inherited = facts("import { format as f, user as constructor, toString } from '$lib/user.svelte';");
+    const { exportedAs = {} } = inherited.runesModuleImports[0]!;
+    expect([exportedAs['constructor'], exportedAs['toString']]).toEqual(['user', undefined]);
     expect(runesModuleImports.map(({ names, exportedAs }) => ({ names, exportedAs }))).toEqual([
       { names: ['def', 'f', 'user'], exportedAs: { def: 'default', f: 'format' } },
       { names: ['all'], exportedAs: { all: '*' } }

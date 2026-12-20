@@ -12,6 +12,7 @@ import {
   TS_VALUE_NODES,
   collectSvelteLifecycleImports,
   matchLifecycleCall,
+  assignmentTargets,
   browserOnlyRanges,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -197,7 +198,7 @@ function addSequenceFunctions(
 }
 
 /**
- * The functions given to a `prerender(…)` call without `dynamic: true`, and to nothing else. SvelteKit runs them at build
+ * The functions given to a `prerender(…)` call that is not `dynamic`, and to nothing else. SvelteKit runs them at build
  * time and leaves them out of the server, so what they write is shared with no request.
  */
 function buildOnlyRanges(program: Node): [number, number][] {
@@ -206,8 +207,12 @@ function buildOnlyRanges(program: Node): [number, number][] {
   if (prerender.size === 0) return out;
   const bindings = unreassignedTopLevelBindings(program);
   const mentions = new Map<string, number>();
+  const mention = (name: string) => mentions.set(name, (mentions.get(name) ?? 0) + 1);
   walkEstree(program, (n) => {
-    if (n.type === 'Identifier') mentions.set(n.name, (mentions.get(n.name) ?? 0) + 1);
+    if (n.type === 'Identifier') mention(n.name);
+    // Another file can call what is exported where it is declared.
+    else if (n.type === 'ExportNamedDeclaration')
+      collectTopLevelBindings({ body: [n] }).forEach((_, name) => mention(name));
   });
   walkScoped(program, (n, shadowed) => {
     if (n.type !== 'CallExpression' || !prerender.has(n.callee.name) || shadowed.has(n.callee.name)) return;
@@ -223,7 +228,10 @@ function buildOnlyRanges(program: Node): [number, number][] {
       !options ||
       (options.type === 'ObjectExpression' &&
         options.properties.every(
-          (p: Node) => p.type === 'Property' && !p.computed && (p.key.name ?? p.key.value) !== 'dynamic'
+          (p: Node) =>
+            p.type === 'Property' &&
+            !p.computed &&
+            ((p.key.name ?? p.key.value) !== 'dynamic' || (unwrapTs(p.value) as Node).value === false)
         ));
     if (at !== -1 && known) out.push([args[at].start, args[at].end]);
   });
@@ -1701,7 +1709,8 @@ export function parseKitModuleFacts(
     if (stmt?.type !== 'ImportDeclaration' || stmt.importKind === 'type') continue;
     const spec = typeof stmt.source?.value === 'string' ? stmt.source.value : '';
     const names: string[] = [];
-    const exportedAs: Record<string, string> = {};
+    // No prototype, so that a local name such as `toString` reads as not renamed.
+    const exportedAs: Record<string, string> = Object.create(null);
     for (const s of stmt.specifiers ?? []) {
       if (s?.importKind === 'type' || s?.local?.type !== 'Identifier') continue;
       names.push(s.local.name);
@@ -1863,7 +1872,7 @@ export function parseKitModuleFacts(
             writes.push({ name: r, via: 'set-call' });
             // The collector drops it when the target module shows a persistence client instead.
             if (inHandler) storeWriteTargets.push(target);
-          } else if (resolved !== undefined && inHandler) {
+          } else if (resolved !== undefined && inHandler && !reachedOnlyByBrowser(n.start)) {
             // In a server-only location: the call shape cannot tell a persistence client from
             // a hand-rolled store, so defer to the collector, which can read the target module.
             pendingServerStoreWrites.push(target);
@@ -1874,25 +1883,10 @@ export function parseKitModuleFacts(
       // Destructuring-assignment targets: `[state.x] = arr`, `({ a: state.y } = obj)`.
       // Only TARGET positions count — a computed key (`[state.key]:`) and a default
       // value (`= state.fallback`) are reads, not writes.
-      const scanPatternTargets = (pat: Node): void => {
-        if (!pat) return;
-        if (pat.type === 'MemberExpression') {
-          const r = importedRoot(pat);
-          if (r && !writes.some((w) => w.name === r)) writes.push({ name: r, via: 'assignment' });
-        } else if (pat.type === 'ObjectPattern') {
-          for (const p of pat.properties ?? []) {
-            if (p?.type === 'Property') scanPatternTargets(p.value);
-            else if (p?.type === 'RestElement') scanPatternTargets(p.argument);
-          }
-        } else if (pat.type === 'ArrayPattern') {
-          for (const el of pat.elements ?? []) scanPatternTargets(el);
-        } else if (pat.type === 'AssignmentPattern') {
-          scanPatternTargets(pat.left);
-        } else if (pat.type === 'RestElement') {
-          scanPatternTargets(pat.argument);
-        }
-      };
-      scanPatternTargets(assigned);
+      for (const target of assignmentTargets(assigned)) {
+        const r = target.type === 'MemberExpression' ? importedRoot(target) : undefined;
+        if (r && !writes.some((w) => w.name === r)) writes.push({ name: r, via: 'assignment' });
+      }
     }
     // A write only the browser reaches changes that visitor's own copy of the module, never shared state.
     if (writes.length > 0 && !reachedOnlyByBrowser(n.start)) {

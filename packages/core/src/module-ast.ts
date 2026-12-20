@@ -151,9 +151,25 @@ export function isFunctionNode(n: Node): boolean {
 
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
 export function rootObjectName(node: Node): string | undefined {
+  const root = rootObject(node);
+  return root?.type === 'Identifier' ? root.name : undefined;
+}
+
+/** The expression a (possibly nested) member expression starts from: `a` for `a.b.c`, the call for `f().b`. */
+export function rootObject(node: Node): Node {
   let cur: Node = unwrapTs(node);
   while (cur?.type === 'MemberExpression') cur = unwrapTs(cur.object);
-  return cur?.type === 'Identifier' ? cur.name : undefined;
+  return cur;
+}
+
+/** The identifiers and member expressions an assignment target writes, through every destructuring form. */
+export function assignmentTargets(target: Node): Node[] {
+  const t: Node = unwrapTs(target);
+  if (t?.type === 'ObjectPattern') return t.properties.flatMap((p: Node) => assignmentTargets(p.value ?? p.argument));
+  if (t?.type === 'ArrayPattern') return t.elements.flatMap(assignmentTargets);
+  if (t?.type === 'AssignmentPattern') return assignmentTargets(t.left);
+  if (t?.type === 'RestElement') return assignmentTargets(t.argument);
+  return t ? [t] : [];
 }
 
 const VAR_SCOPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression', 'StaticBlock']);
@@ -175,7 +191,7 @@ export function hoistedVarNames(node: Node, acc = new Set<string>()): Set<string
 /**
  * Names newly bound AT `node` (not by its children) that shadow an outer binding of the
  * same name for everything nested inside it: function/arrow-function parameters, a named
- * function or class expression's own name, a `catch` clause's parameter, a block's own `let`/`const`
+ * function or class expression's own name, a `catch` clause's parameter, a block's or `switch`'s own `let`/`const`
  * declarations and `function`/`class` declaration names, every `var` anywhere in a block outside a
  * nested function or static block (hoisted, so a function body binds it for the whole function), a
  * `for`/`for-of`/`for-in` loop's declared variable, a Svelte `{#each ... as x, i}` block's
@@ -206,9 +222,11 @@ export function scopeIntroducedNames(node: Node): Set<string> {
     introduced.add(node.id.name);
   } else if (node.type === 'CatchClause') {
     addBoundNames(node.param, introduced);
-  } else if (node.type === 'BlockStatement' || node.type === 'StaticBlock') {
-    hoistedVarNames(node.body, introduced);
-    for (const stmt of node.body ?? []) {
+  } else if (node.type === 'BlockStatement' || node.type === 'StaticBlock' || node.type === 'SwitchStatement') {
+    // The cases of a `switch` share one scope.
+    const body = node.type === 'SwitchStatement' ? node.cases.flatMap((c: Node) => c.consequent) : node.body;
+    hoistedVarNames(body, introduced);
+    for (const stmt of body ?? []) {
       if (stmt?.type === 'VariableDeclaration') {
         for (const d of stmt.declarations ?? []) addBoundNames(d.id, introduced);
       } else if (
@@ -345,10 +363,12 @@ export function walkEvalScope(
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {
   if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS;
+  if (node.type === 'SwitchStatement') return DISCRIMINANT_KEYS;
   if (Array.isArray(node.attributes) && node.fragment) return ATTRIBUTE_KEYS;
   return undefined;
 }
 const OUTER_SCOPE_KEYS = new Set(['expression']);
+const DISCRIMINANT_KEYS = new Set(['discriminant']);
 const ATTRIBUTE_KEYS = new Set(['attributes']);
 
 /**
