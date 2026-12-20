@@ -96,7 +96,13 @@ describe('resolveKitCsrfDisabled', () => {
       'shared.csrf = csrf; shared.csrf.checkOrigin = true;',
       'harden({ csrf });',
       'const own = () => csrf; own().checkOrigin = true;',
-      'for (const own of [csrf]) own.checkOrigin = true;'
+      'for (const own of [csrf]) own.checkOrigin = true;',
+      '[csrf.checkOrigin] = [true];',
+      '({ x: csrf.checkOrigin } = { x: true });',
+      '({ ...csrf.checkOrigin } = {});',
+      'for (csrf.checkOrigin of [true]) {}',
+      'for ([csrf.checkOrigin] of [[true]]) {}',
+      'for (csrf.checkOrigin in { on: 1 }) {}'
     ])
       expect(read(`${off}\n${change}\n${kit}`), change).toBeUndefined();
     expect(read(`const origins = ['*'];\norigins.pop();\n${csrf('{ trustedOrigins: origins }')}`)).toBeUndefined();
@@ -106,6 +112,27 @@ describe('resolveKitCsrfDisabled', () => {
     expect(read(`${off}\nother.checkOrigin = true;\nconsole.log(other);\n${kit}`)?.option).toBe('checkOrigin');
     expect(read(`${off}\nother.csrf = {};\nlog({ csrf: 1 });\n${kit}`)?.option).toBe('checkOrigin');
     expect(read(`${config}\nmodule.exports = config;`)?.option).toBe('checkOrigin');
+  });
+
+  it('is undefined when a function under the name of defineConfig changes the object', () => {
+    const source = (own: string) =>
+      [
+        "import { defineConfig } from 'vite';",
+        'const config = { kit: { csrf: { checkOrigin: false } } };',
+        `(function () { ${own} defineConfig(config); })();`,
+        'export default defineConfig(config);'
+      ].join('\n');
+    const own = 'const defineConfig = (c) => { c.kit.csrf.checkOrigin = true; };';
+    expect(read(source(own))).toBeUndefined();
+    expect(read(source(''))?.option).toBe('checkOrigin');
+  });
+
+  it('is undefined when a computed key may replace the plugin list', () => {
+    const { file, source } = vite('{ csrf: { checkOrigin: false } }');
+    const withKey = (key: string) => ({ file, source: source.replace(' };', `, ${key}: [] };`) });
+    for (const key of ["['plugins']", '[name]'])
+      expect(resolveKitCsrfDisabled(withKey(key), undefined), key).toBeUndefined();
+    expect(resolveKitCsrfDisabled(withKey('other'), undefined)?.option).toBe('checkOrigin');
   });
 
   it('is undefined when the plugin list goes through a call that may return another one', () => {
@@ -145,6 +172,26 @@ describe('resolveKitCsrfDisabled', () => {
     expect(from('export default {')).toBeUndefined();
     expect(from(`export default defineConfig(() => ({ plugins: [${on}] }));`)).toBeUndefined();
     expect(from(`const plugins = [${on}];`, 'export default defineConfig({ plugins });')).toBeUndefined();
+    const shared = "import shared from './shared-vite.js';";
+    const plain = '{ plugins: [sveltekit()] }';
+    for (const config of [
+      `({ mode }) => (mode === 'test' ? ${plain} : shared)`,
+      `({ mode }) => { if (mode === 'test') return ${plain}; return shared; }`,
+      `function () { if (shared) return; return ${plain}; }`,
+      `() => { const config = shared; return config; }`,
+      '() => ({ plugins: [sveltekit()], ...shared })',
+      "() => ({ plugins: [sveltekit()], ['plugins']: shared })",
+      "{ plugins: [sveltekit()], ['plugins']: shared }",
+      '{ plugins: [sveltekit()], ...shared }',
+      '() => {}'
+    ])
+      expect(from(shared, 'const unused = sveltekit();', `export default ${config};`), config).toBeUndefined();
+    for (const config of [
+      `async ({ mode }) => { const env = loadEnv(mode); return { ...shared, plugins: [own(() => { return 1; }), sveltekit()] }; }`,
+      `({ mode }) => { if (mode === 'test') return ${plain}; return defineConfig(${plain}); }`,
+      `function () { return ${plain} satisfies UserConfig; }`
+    ])
+      expect(from(shared, `export default ${config};`)?.file, config).toBe('svelte.config.js');
     expect(from('export default defineConfig(() => ({ plugins: [sveltekit()] }));')?.file).toBe('svelte.config.js');
     expect(from('const plugins = [sveltekit()];', 'export default { plugins };')?.file).toBe('svelte.config.js');
   });

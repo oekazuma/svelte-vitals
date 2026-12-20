@@ -5,13 +5,23 @@
  * makes `svelte.config` irrelevant (SvelteKit logs "svelte.config.js is ignored when options
  * are passed via your Vite config"), otherwise `svelte.config.{js,ts}` is read. Never throws.
  */
-import type { Expression, ObjectExpression, Program, Property } from 'estree';
+import type {
+  ArrowFunctionExpression,
+  Expression,
+  FunctionDeclaration,
+  FunctionExpression,
+  ObjectExpression,
+  Program,
+  Property
+} from 'estree';
 import {
   collectNamedImportAliases,
   collectSuppressions,
   parseModuleProgram,
   unwrapTs,
   walkEstree,
+  walkEvalScope,
+  walkScoped,
   type TsExpression
 } from './module-ast.js';
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
@@ -421,18 +431,21 @@ function changedNames(program: Program, readers: Set<string>): Set<string> {
   const changeOwner = (target: TsExpression) => {
     if (unwrapTs(target).type === 'MemberExpression') change(target);
   };
-  walkEstree(program, (n) => {
+  walkScoped(program, (n, shadowed) => {
     if (n.type === 'AssignmentExpression') {
-      if (!isModuleExports(n.left)) changeOwner(n.left);
+      // `[o.a] = …` and `({ x: o.a } = …)` write a member too.
+      if (!isModuleExports(n.left)) walkEstree(n.left, changeOwner);
       holders.push({ names: namesIn(n.left), of: namesIn(n.right) });
     } else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete')) {
       changeOwner(n.argument);
     } else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
       changeOwner(n.callee);
-      if (n.callee.type !== 'Identifier' || !readers.has(n.callee.name)) n.arguments.forEach(change);
+      const { name } = n.callee as { name?: string };
+      if (!name || !readers.has(name) || shadowed.has(name)) n.arguments.forEach(change);
     } else if (n.type === 'VariableDeclarator' && n.init) {
       holders.push({ names: namesIn(n.id), of: namesIn(n.init) });
-    } else if (n.type === 'ForOfStatement') {
+    } else if (n.type === 'ForOfStatement' || n.type === 'ForInStatement') {
+      walkEstree(n.left, changeOwner);
       holders.push({ names: namesIn(n.left), of: namesIn(n.right) });
     }
   });
@@ -446,13 +459,18 @@ function changedNames(program: Program, readers: Set<string>): Set<string> {
 
 /** The top-level names of a config file that `knownObject` reads through. */
 interface ConfigNames {
-  /** The constants whose object nothing changes after its declaration. */
+  /** The constants whose object nothing changes after its declaration, or every binding without `identity`. */
   consts: Map<string, TsExpression>;
-  /** The local names of `defineConfig` from Vite or Vitest, which returns its argument. */
-  identity: Set<string>;
+  /**
+   * The local names of `defineConfig` from Vite or Vitest, which returns its argument. Without it the value need not be
+   * certain: any call with one argument is read as that argument, and a computed key is passed over.
+   */
+  identity?: Set<string>;
 }
 
-function configNames(program: Program, bindings = collectTopLevelBindings(program)): ConfigNames {
+/** The names for a value that must be certain. */
+function configNames(program: Program): ConfigNames {
+  const bindings = collectTopLevelBindings(program);
   const identity = ['vite', 'vitest/config'].flatMap((from) => [
     ...collectNamedImportAliases(program, from, new Set(['defineConfig']))
   ]);
@@ -470,24 +488,28 @@ function sourceOf(expr: TsExpression | undefined, names: ConfigNames): Expressio
   for (let i = 0; i < 3; i++) {
     let next: TsExpression | undefined;
     if (current?.type === 'Identifier') next = names.consts.get(current.name);
-    else if (current?.type === 'CallExpression' && current.callee.type === 'Identifier')
-      next = names.identity.has(current.callee.name) ? (current.arguments[0] as Expression) : undefined;
+    else if (current?.type === 'CallExpression') {
+      const { name } = current.callee as { name?: string };
+      const same = names.identity ? names.identity.has(name ?? '') : current.arguments.length === 1;
+      next = same ? (current.arguments[0] as Expression) : undefined;
+    }
     if (!next) break;
     current = unwrapTs(next);
   }
   return current;
 }
 
-/** `unwrapToObjectExpression`, but only where the literal is the object itself. */
+/** `unwrapToObjectExpression`, but only where the literal is the object itself, without a computed key that may stand for any other. */
 function sameObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
   const source = sourceOf(expr, names);
-  return source?.type === 'ObjectExpression' ? source : undefined;
+  if (source?.type !== 'ObjectExpression') return undefined;
+  return names.identity && source.properties.some((p) => p.type === 'Property' && p.computed) ? undefined : source;
 }
 
-/** `sameObject`, when every key is written out: no spread and no computed key. */
+/** `sameObject`, when it has no spread. */
 function knownObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
   const obj = sameObject(expr, names);
-  return obj?.properties.some((p) => p.type === 'SpreadElement' || p.computed) ? undefined : obj;
+  return obj?.properties.some((p) => p.type === 'SpreadElement') ? undefined : obj;
 }
 
 /** A known object's `key`, when that is a known object too. */
@@ -560,15 +582,38 @@ function sveltekitPluginConfig(source: string): PluginConfig {
   return none;
 }
 
+/** What a function returns: its expression body, or the argument of each `return` outside its nested functions. */
+function returnedBy(
+  fn: ArrowFunctionExpression | FunctionExpression | FunctionDeclaration
+): (TsExpression | undefined)[] {
+  if (fn.body.type !== 'BlockStatement') return [fn.body];
+  const returned: (TsExpression | undefined)[] = [];
+  walkEvalScope(fn.body, (n) => {
+    if (n.type === 'ReturnStatement') returned.push(n.argument ?? undefined);
+    return undefined;
+  });
+  return returned;
+}
+
 /**
- * Whether a Vite config without readable plugin options may still pass some. It passes none when the exported config is
- * an object or a function written in the file, and every `sveltekit()` call there, at least one, has no argument.
+ * Whether a Vite config without readable plugin options may still pass some. It passes none when every config the file
+ * exports, directly or from a function, is an object written there with a `plugins` key that nothing replaces, and every
+ * `sveltekit()` call in the file, at least one, has no argument.
  */
 function mayPassPluginOptions(source: string): boolean {
   const program = programOf(source, 'vite.config.ts');
   if (!program) return true;
-  const config = sourceOf(findExportedExpression(program), configNames(program));
-  if (config?.type !== 'ObjectExpression' && !/Function/.test(config?.type ?? '')) return true;
+  const names = configNames(program);
+  const exported = sourceOf(findExportedExpression(program), names) as Expression | FunctionDeclaration | undefined;
+  const isFunction =
+    exported?.type === 'ArrowFunctionExpression' ||
+    exported?.type === 'FunctionExpression' ||
+    exported?.type === 'FunctionDeclaration';
+  // A name in a function may be a local of it, so no constant is followed there.
+  const configs = isFunction
+    ? returnedBy(exported).map((value) => sameObject(value, { ...names, consts: new Map() }))
+    : [sameObject(exported as Expression | undefined, names)];
+  if (configs.length === 0 || configs.some((config) => !config || !propOf(config, 'plugins'))) return true;
   const locals = sveltekitLocalNames(program);
   const passed: number[] = [];
   walkEstree(program, (n) => {
@@ -578,23 +623,29 @@ function mayPassPluginOptions(source: string): boolean {
   return passed.length === 0 || passed.some((count) => count > 0);
 }
 
-/** The SvelteKit config in effect, with the precedence of `resolveKitPathsBase`, when its value is known. */
+/**
+ * The SvelteKit config in effect, with the precedence of `resolveKitPathsBase`, when its value is known. `certain` also
+ * rules out what the files leave open, such as a later change or options of a shared Vite config.
+ */
 function knownKitOptions<C extends { source: string }>(
   viteConfig: C | undefined,
-  svelteConfig: C | undefined
+  svelteConfig: C | undefined,
+  certain: boolean
 ): { config: C; kit: ObjectExpression; names: ConfigNames } | undefined {
+  const namesOf = (program: Program): ConfigNames =>
+    certain ? configNames(program) : { consts: collectTopLevelBindings(program) };
   const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
   if (plugin?.kind === 'unresolvable') return undefined;
   if (plugin?.kind === 'resolved') {
-    const names = configNames(plugin.program, plugin.bindings);
-    const listed = sameObject(findExportedExpression(plugin.program), names);
-    const kit = listed && knownObject(plugin.arg, names);
+    const names = namesOf(plugin.program);
+    if (certain && !sameObject(findExportedExpression(plugin.program), names)) return undefined;
+    const kit = knownObject(plugin.arg, names);
     return kit && { config: viteConfig!, kit, names };
   }
-  if (viteConfig && mayPassPluginOptions(viteConfig.source)) return undefined;
+  if (certain && viteConfig && mayPassPluginOptions(viteConfig.source)) return undefined;
   const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
   if (!program) return undefined;
-  const names = configNames(program);
+  const names = namesOf(program);
   const kit = knownObjectAt(knownObject(findExportedExpression(program), names), 'kit', names);
   return kit && { config: svelteConfig, kit, names };
 }
@@ -630,13 +681,14 @@ export function resolveKitPathsBase(
 
 /**
  * Whether the project uses the hash router, with the precedence of `resolveKitPathsBase`: plugin
- * options decide when they are there, and say nothing when they cannot be resolved.
+ * options decide when they are there, and say nothing when they cannot be resolved. What the files leave open counts as the
+ * hash router where it is written: taking its page shell for a rendered page reports what no visitor gets.
  */
 export function resolveKitHashRouter(
   viteConfig: { source: string } | undefined,
   svelteConfig: { source: string } | undefined
 ): boolean {
-  const known = knownKitOptions(viteConfig, svelteConfig);
+  const known = knownKitOptions(viteConfig, svelteConfig, false);
   return known !== undefined && isHashRouter(known.kit, known.names);
 }
 
@@ -675,7 +727,7 @@ export function resolveKitCsrfDisabled(
   viteConfig: { file: string; source: string } | undefined,
   svelteConfig: { file: string; source: string } | undefined
 ): Project['csrfDisabled'] {
-  const known = knownKitOptions(viteConfig, svelteConfig);
+  const known = knownKitOptions(viteConfig, svelteConfig, true);
   const hit = known && csrfOffOption(known.kit, known.names);
   if (!hit) return undefined;
   const { file, source } = known.config;
