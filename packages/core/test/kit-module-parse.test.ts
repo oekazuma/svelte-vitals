@@ -49,6 +49,14 @@ describe('parseKitModuleFacts — module-scope reassignments (security/server-mo
       { name: 'pathname', line: 6, inHandler: true }
     ]);
   });
+  it('flags a reassignment in the value a switch tests, whose cases declare the same name', () => {
+    const facts = parseKitModuleFacts(
+      'let last;\nexport function load() {\n  switch ((last = 1)) { default: const last = 0; }\n}',
+      'src/routes/+page.server.ts'
+    );
+    expect(facts.moduleStateReassignments).toEqual([{ name: 'last', line: 3, inHandler: true }]);
+  });
+
   it('flags a helper-function reassignment as inHandler: false', () => {
     const src = 'let last;\nfunction remember(v) {\n  last = v;\n}\nexport function load() {\n  remember(1);\n}';
     expect(facts(src).moduleStateReassignments).toEqual([{ name: 'last', line: 3, inHandler: false }]);

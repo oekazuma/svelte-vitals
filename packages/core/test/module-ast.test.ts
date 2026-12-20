@@ -8,7 +8,8 @@ import {
   collectSvelteLifecycleImports,
   matchLifecycleCall,
   parseModuleProgram,
-  scopeIntroducedNames
+  scopeIntroducedNames,
+  walkBound
 } from '../src/module-ast.js';
 import { parseKitModuleFacts } from '../src/kit-module-parse.js';
 
@@ -468,5 +469,42 @@ describe('svelte lifecycle imports and calls', () => {
       "import goto2 from '$app/navigation';"
     ].join('\n');
     expect([...collectNamedImportAliases(program(src), '$app/navigation', new Set(['goto']))]).toEqual(['go']);
+  });
+});
+
+describe('walkBound', () => {
+  const binderStarts = (code: string, name: string) => {
+    const starts = new Set<number | undefined>();
+    walkBound(program(code), (n, binders) => {
+      if (n.type === 'Identifier' && n.name === name) starts.add(binders.get(name)?.start);
+    });
+    return starts;
+  };
+
+  it('gives a var of a nested block, loop or switch the function as its binder', () => {
+    for (const code of [
+      'function f() { if (x) { var m = 1; } m; }',
+      'const f = () => { for (var m of list) { m; } m; };',
+      'function f() { switch (x) { case 1: var m = 1; } m; }',
+      'function f(m) { if (x) { var m = 1; } m; }',
+      'class A { static { if (x) { var m = 1; } m; } }'
+    ]) {
+      const starts = binderStarts(code, 'm');
+      expect([starts.size, starts.has(undefined)], code).toEqual([1, false]);
+    }
+  });
+
+  it('gives a var of a block outside functions no binder, since it is a top-level name', () => {
+    expect(binderStarts('if (x) { var m = 1; } m;', 'm')).toEqual(new Set([undefined]));
+  });
+
+  it('tells apart the let of a nested block and the var of a nested function', () => {
+    expect(binderStarts('function f() { { let m = 1; } { let m = 2; } m; }', 'm').size).toBe(3);
+    expect(binderStarts('function f() { var m; function g() { if (x) { var m; } m; } }', 'm').size).toBe(2);
+    expect(binderStarts('function f(a = m) { var m; }', 'm').size).toBe(2);
+  });
+
+  it('gives the cases of a switch one scope, which the value it tests is outside of', () => {
+    expect(binderStarts('switch (m) { case 1: let m = 1; break; default: m; }', 'm').size).toBe(2);
   });
 });

@@ -191,7 +191,7 @@ export function hoistedVarNames(node: Node, acc = new Set<string>()): Set<string
 /**
  * Names newly bound AT `node` (not by its children) that shadow an outer binding of the
  * same name for everything nested inside it: function/arrow-function parameters, a named
- * function or class expression's own name, a `catch` clause's parameter, a block's or `switch`'s own `let`/`const`
+ * function or class expression's own name, a `catch` clause's parameter, a block's own `let`/`const`
  * declarations and `function`/`class` declaration names, every `var` anywhere in a block outside a
  * nested function or static block (hoisted, so a function body binds it for the whole function), a
  * `for`/`for-of`/`for-in` loop's declared variable, a Svelte `{#each ... as x, i}` block's
@@ -222,11 +222,9 @@ export function scopeIntroducedNames(node: Node): Set<string> {
     introduced.add(node.id.name);
   } else if (node.type === 'CatchClause') {
     addBoundNames(node.param, introduced);
-  } else if (node.type === 'BlockStatement' || node.type === 'StaticBlock' || node.type === 'SwitchStatement') {
-    // The cases of a `switch` share one scope.
-    const body = node.type === 'SwitchStatement' ? node.cases.flatMap((c: Node) => c.consequent) : node.body;
-    hoistedVarNames(body, introduced);
-    for (const stmt of body ?? []) {
+  } else if (node.type === 'BlockStatement' || node.type === 'StaticBlock') {
+    hoistedVarNames(node.body, introduced);
+    for (const stmt of node.body ?? []) {
       if (stmt?.type === 'VariableDeclaration') {
         for (const d of stmt.declarations ?? []) addBoundNames(d.id, introduced);
       } else if (
@@ -336,20 +334,27 @@ export function walkEvalScope(
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  const introduced = scopeIntroducedNames(node);
+  // The cases of a `switch` share one scope, which the value it tests is outside of (`outerScopeKeys`). The walkers that
+  // call `scopeIntroducedNames` themselves do not make that difference, so it is added here.
+  const introduced =
+    node.type === 'SwitchStatement'
+      ? scopeIntroducedNames({ type: 'BlockStatement', body: node.cases.flatMap((c: Node) => c.consequent) })
+      : scopeIntroducedNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   // Only `walkBound` asks for the binders, so the other walks do not build them.
-  const bound =
-    binders && introduced.size > 0
-      ? new Map([...binders, ...[...introduced].map((name) => [name, node] as const)])
-      : binders;
+  const bound = binders && withBinder(binders, ownNames(node, introduced), node);
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
+    if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
+      const vars = hoistedVarNames(node.body);
+      // `var x` next to a parameter `x` is the parameter.
+      for (const name of introduced) vars.delete(name);
+      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, vars, node.body));
+    } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -358,6 +363,19 @@ export function walkEvalScope(
         walkEvalScope(child, visit, own ? scope : shadowed, boundaries, own ? bound : binders);
       }
   }
+}
+
+const BLOCKS = new Set(['BlockStatement', 'SwitchStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement']);
+
+/** `introduced` without the `var`s of a block or loop: those belong to the function around it, or to the top level. */
+function ownNames(node: Node, introduced: Set<string>): Set<string> {
+  if (introduced.size === 0 || !BLOCKS.has(node.type)) return introduced;
+  const vars = hoistedVarNames(node);
+  return vars.size > 0 ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
+}
+
+function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {
+  return names.size > 0 ? new Map([...binders, ...[...names].map((name) => [name, node] as const)]) : binders;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */

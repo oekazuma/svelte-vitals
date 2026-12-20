@@ -3329,6 +3329,9 @@ function collectModuleStateDecls(program: Node, source: string): { name: string;
 
 /** Methods that keep what they are given, whatever the object is. */
 const KEEPING_METHODS = new Set(['push', 'unshift', 'splice', 'fill', 'set', 'add']);
+/** Methods of `LOOKUP_CLASSES` and of a list that only compare what they are given. */
+const LOOKUP_METHODS = new Set(['get', 'has', 'delete', 'includes', 'indexOf', 'lastIndexOf', 'at']);
+const LOOKUP_CLASSES = new Set(['Map', 'WeakMap', 'Set', 'WeakSet']);
 
 /**
  * The named exports of a module whose code never reaches one of `states`, a variable that holds other
@@ -3339,6 +3342,8 @@ const KEEPING_METHODS = new Set(['push', 'unshift', 'splice', 'fill', 'set', 'ad
 function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const shared = new Set(states);
   const variables = new Set<string>();
+  /** The constants that hold a Map, a Set or a list. */
+  const lookups = new Set<string>();
   const uses = new Map<string, Set<string>>();
   const own = new Set<string>();
   const imported = new Set<string>();
@@ -3365,6 +3370,10 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
         const names = new Set<string>();
         addBoundNames(d.id, names);
         link(names, identifiers(d));
+        const init: Node = unwrapTs(d.init);
+        const looksUp =
+          init?.type === 'ArrayExpression' || (init?.type === 'NewExpression' && LOOKUP_CLASSES.has(init.callee.name));
+        if (decl.kind === 'const' && d.id.type === 'Identifier' && looksUp) lookups.add(d.id.name);
         for (const name of names) {
           declared.add(name);
           if (!isFunctionNode(unwrapTs(d.init))) variables.add(name);
@@ -3408,22 +3417,27 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   type Binders = ReadonlyMap<string, Node>;
   /** What the local names of each scope are given. */
   const given = new Map<Node, { name: string; value: Node; binders: Binders }[]>();
-  walkBound(program, (n, binders) => {
-    const [target, value] =
-      n.type === 'VariableDeclarator'
-        ? [n.id, n.init]
-        : n.type === 'AssignmentExpression'
-          ? [n.left, n.right]
-          : n.type === 'ForOfStatement'
-            ? [n.left.declarations?.[0].id ?? n.left, n.right]
-            : [];
-    const names = new Set<string>();
-    addBoundNames(target, names);
-    for (const name of names) {
-      aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
-      const scope = binders.get(name);
-      if (scope && value) given.set(scope, [...(given.get(scope) ?? []), { name, value, binders }]);
+  const give = (target: Node, value: Node, binders: Binders) => {
+    const pairs: [Node, Node][] = value ? [[target, value]] : [];
+    // `x` of `{ x = user }` may be the default.
+    walkEstree(target, (t) => {
+      if (t.type === 'AssignmentPattern') pairs.push([t.left, t.right]);
+    });
+    for (const [to, value] of pairs) {
+      const names = new Set<string>();
+      addBoundNames(to, names);
+      for (const name of names) {
+        aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
+        const scope = binders.get(name);
+        if (scope) given.set(scope, [...(given.get(scope) ?? []), { name, value, binders }]);
+      }
     }
+  };
+  walkBound(program, (n, binders) => {
+    if (n.type === 'VariableDeclarator') give(n.id, n.init, binders);
+    else if (n.type === 'AssignmentExpression') give(n.left, n.right, binders);
+    else if (n.type === 'ForOfStatement') give(n.left.declarations?.[0].id ?? n.left, n.right, binders);
+    else if (isFunctionNode(n)) for (const p of n.params) give(p, undefined, binders);
   });
   /** The names in `node` and in what its local names are given, so that `held.user = local` leads to the `user` of `const local = user`. */
   const contentsOf = (node: Node, binders: Binders, names = new Set<string>(), seen = new Set<Node>()): Set<string> => {
@@ -3461,7 +3475,9 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       const onObject = n.callee.object.name === 'Object';
       const into = onObject ? n.arguments[0] : n.callee.object;
       const { property } = n.callee;
-      const keeps = onObject || KEEPING_METHODS.has(property.name ?? property.value);
+      const method = property.name ?? property.value;
+      if (LOOKUP_METHODS.has(method) && lookups.has(into.name) && !binders.has(into.name)) return;
+      const keeps = onObject || KEEPING_METHODS.has(method);
       // `catalogs.get(name)` keeps nothing of what `name` was read from.
       putInto(into, keeps ? contentsOf(n.arguments, binders) : identifiers(n.arguments), keeps);
     }

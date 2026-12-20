@@ -183,6 +183,35 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getSpare']);
   });
 
+  it('leaves out what a local name holds the state for through a nested var or the default of a pattern', () => {
+    expect(
+      stateless(
+        [
+          'const user = $state({});',
+          'const a = {}; const b = {}; const c = {}; const d = {}; const e = {}; const spare = {};',
+          'function init({ own = user } = {}, last = user) {',
+          '  { var local = user; }',
+          '  a.user = local;',
+          '  const { x = user, y = 1 } = {};',
+          '  b.user = x;',
+          '  const { list: [z = user] } = { list: [] };',
+          '  c.user = z;',
+          '  d.user = own;',
+          '  e.user = last;',
+          '  spare.n = y;',
+          '}',
+          'init();',
+          'export const getA = () => a;',
+          'export const getB = () => b;',
+          'export const getC = () => c;',
+          'export const getD = () => d;',
+          'export const getE = () => e;',
+          'export const getSpare = () => spare;'
+        ].join('\n')
+      )
+    ).toEqual(['getSpare']);
+  });
+
   it('leaves out an imported object that a top-level statement passes on or keeps the state in', () => {
     expect(
       stateless(
@@ -212,6 +241,31 @@ describe('statelessExports: the exports of a runes module that never reach its m
         ].join('\n')
       )
     ).toEqual(['load']);
+  });
+
+  it('lists what returns a Map, Set or list the state is only looked up in, and not one of another class', () => {
+    expect(
+      stateless(
+        [
+          "const locale = $state({ current: 'en' });",
+          "const catalogs = new Map(); const known = new Set(); const names = ['en']; const cache = new Cache();",
+          'const [first] = [1]; const keyed = {};',
+          'const filled = new Map();',
+          'export function t() {',
+          '  if (known.has(locale.current) || names.includes(locale.current)) return catalogs.get(locale.current);',
+          "  filled.get('list').push(locale);",
+          '  (first ? keyed : null).get(locale);',
+          '  return cache.get(locale);',
+          '}',
+          'export const getCatalogs = () => catalogs;',
+          'export const getKnown = () => known;',
+          'export const getNames = () => names;',
+          'export const getCache = () => cache;',
+          'export const getFilled = () => filled;',
+          'export const getKeyed = () => keyed;'
+        ].join('\n')
+      )
+    ).toEqual(['getCatalogs', 'getKnown', 'getNames']);
   });
 
   it('lists a function that only shares a logger or a method name with a top-level statement on the state', () => {

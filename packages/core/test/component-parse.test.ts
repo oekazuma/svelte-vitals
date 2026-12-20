@@ -1430,6 +1430,10 @@ describe('parseComponentFacts — orphan lifecycle calls (correctness/orphan-lif
 describe('parseComponentFacts — browser-global refs (correctness/server-browser-global/009)', () => {
   const refs = (src: string, file = 'src/lib/store.svelte.ts') => parseComponentFacts(src, file).browserGlobalRefs;
 
+  it('reads the value a switch tests outside the scope of its cases', () => {
+    expect(refs('switch (window.location) {\n  default: const window = 0;\n}')?.map((r) => r.name)).toEqual(['window']);
+  });
+
   it('flags bare and member-object reads at module scope', () => {
     const src = 'const w = window.innerWidth;\nlocalStorage.setItem("k", "v");\ndocument.title = "x";';
     expect(refs(src)).toEqual([
