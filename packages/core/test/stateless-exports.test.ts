@@ -155,6 +155,33 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getN']);
   });
 
+  it('lists a function that only shares a logger or a method name with a top-level statement on the state', () => {
+    expect(
+      stateless(
+        [
+          "import { log, track, Report } from './logger';",
+          "import { registry } from './registry';",
+          'const user = $state({});',
+          'const seen = [];',
+          'log.info(user);',
+          'log.child().info(user);',
+          'track(user);',
+          'new Report(user);',
+          'console.log(user);',
+          'remember(seen, registry, user);',
+          'function remember(list, held, value) { list[0] = held.value = value; }',
+          'export const viaLog = () => (log.info(1), 1);',
+          'export const viaTrack = () => track(1);',
+          'export const viaReport = () => new Report(1);',
+          'export const viaConsole = (x) => (console.log(x), x);',
+          'export const viaMethod = (x) => x.info(1);',
+          'export const getSeen = () => seen[0];',
+          'export const getHeld = () => registry.value;'
+        ].join('\n')
+      )
+    ).toEqual(['viaLog', 'viaTrack', 'viaReport', 'viaConsole', 'viaMethod']);
+  });
+
   it('leaves out a function that reaches what is imported from another runes module', () => {
     expect(
       stateless(

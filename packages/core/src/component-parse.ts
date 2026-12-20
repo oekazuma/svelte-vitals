@@ -3341,10 +3341,14 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const own = new Set<string>();
   const imported = new Set<string>();
   const exports = new Map<string, string>();
+  const statements: Node[] = [];
   const identifiers = (node: Node): Set<string> => {
     const names = new Set<string>();
+    const properties = new Set<Node>();
     walkEstree(node, (n) => {
-      if (n.type === 'Identifier') names.add(n.name);
+      if (n.type === 'MemberExpression' && !n.computed) properties.add(n.property);
+      if (n.type === 'Property' && !n.computed && !n.shorthand) properties.add(n.key);
+      if (n.type === 'Identifier' && !properties.has(n)) names.add(n.name);
     });
     return names;
   };
@@ -3371,11 +3375,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     } else if ((decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration') && decl.id) {
       declared.add(decl.id.name);
       link(declared, identifiers(decl));
-    } else if (stmt.type !== 'ExportNamedDeclaration') {
-      // `registry.user = user` puts the state into `registry` after its declaration.
-      const names = identifiers(stmt);
-      link(names, names);
-    }
+    } else if (stmt.type !== 'ExportNamedDeclaration') statements.push(stmt);
     for (const name of declared) own.add(name);
     if (stmt.type !== 'ExportNamedDeclaration' || stmt.source) continue;
     for (const name of declared) exports.set(name, name);
@@ -3383,6 +3383,15 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       if (s.exportKind !== 'type' && s.exported?.type === 'Identifier' && s.exported.name !== 'default')
         exports.set(s.exported.name, s.local.name);
     }
+  }
+  for (const stmt of statements) {
+    // `fill(registry, user)` may put the state into `registry`. `log.info(user)` must not make every user of `log` reach it.
+    const called = new Set<string | undefined>();
+    walkEstree(stmt, (n) => {
+      if (n.type === 'CallExpression' || n.type === 'NewExpression') called.add(rootObjectName(n.callee));
+    });
+    const names = identifiers(stmt);
+    link(new Set([...names].filter((name) => own.has(name) || (imported.has(name) && !called.has(name)))), names);
   }
   /** The variables `value` may be, or be part of: `a` and `b` for `cond ? a.list : b`. */
   const rootsOf = (value: Node): string[] => {
