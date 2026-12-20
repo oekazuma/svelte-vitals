@@ -3405,13 +3405,10 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     return root ? [root] : [];
   };
   const aliases = new Map<string, Set<string>>();
-  /** Every name in what a name is given, so that a local one (`const local = user`) leads to the state it holds. */
-  const contents = new Map<string, Set<string>>();
-  const expand = (names: Set<string>, through: Map<string, Set<string>>) => {
-    for (const name of names) for (const other of through.get(name) ?? []) names.add(other);
-    return names;
-  };
-  walkEstree(program, (n) => {
+  type Binders = ReadonlyMap<string, Node>;
+  /** What the local names of each scope are given. */
+  const given = new Map<Node, { name: string; value: Node; binders: Binders }[]>();
+  walkBound(program, (n, binders) => {
     const [target, value] =
       n.type === 'VariableDeclarator'
         ? [n.id, n.init]
@@ -3424,23 +3421,36 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     addBoundNames(target, names);
     for (const name of names) {
       aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
-      contents.set(name, new Set([...(contents.get(name) ?? []), ...identifiers(value)]));
+      const scope = binders.get(name);
+      if (scope && value) given.set(scope, [...(given.get(scope) ?? []), { name, value, binders }]);
     }
   });
+  /** The names in `node` and in what its local names are given, so that `held.user = local` leads to the `user` of `const local = user`. */
+  const contentsOf = (node: Node, binders: Binders, names = new Set<string>(), seen = new Set<Node>()): Set<string> => {
+    for (const name of identifiers(node)) {
+      names.add(name);
+      for (const g of given.get(binders.get(name)) ?? []) {
+        if (g.name !== name || seen.has(g.value)) continue;
+        contentsOf(g.value, g.binders, names, seen.add(g.value));
+      }
+    }
+    return names;
+  };
   const putInto = (target: Node, used: Set<string>, keeps: boolean) => {
     const root = rootObjectName(target);
-    const into = expand(root ? new Set([root]) : identifiers(target), aliases);
+    const into = root ? new Set([root]) : identifiers(target);
+    for (const name of into) for (const other of aliases.get(name) ?? []) into.add(other);
     // `console.log(user)` must not make every user of `console` reach the state, nor `log.info(user)` of an imported `log`.
     link(new Set([...into].filter((name) => own.has(name) || (keeps && imported.has(name)))), used);
   };
-  walkEstree(program, (n) => {
+  walkBound(program, (n, binders) => {
     const loops = n.type === 'ForOfStatement' && n.left.type !== 'VariableDeclaration';
     if (n.type === 'AssignmentExpression' || loops) {
       const defaults: Node[] = [];
       walkEstree(n.left, (t) => {
         if (t.type === 'AssignmentPattern') defaults.push(t.right);
       });
-      const used = expand(identifiers([n.right, ...defaults]), contents);
+      const used = contentsOf([n.right, ...defaults], binders);
       for (const target of assignmentTargets(n.left)) {
         if (target.type === 'MemberExpression') putInto(target, used, true);
         // `current = user` gives `current` another value and leaves what it stood for as it was.
@@ -3451,11 +3461,9 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       const onObject = n.callee.object.name === 'Object';
       const into = onObject ? n.arguments[0] : n.callee.object;
       const { property } = n.callee;
-      putInto(
-        into,
-        expand(identifiers(n.arguments), contents),
-        onObject || KEEPING_METHODS.has(property.name ?? property.value)
-      );
+      const keeps = onObject || KEEPING_METHODS.has(property.name ?? property.value);
+      // `catalogs.get(name)` keeps nothing of what `name` was read from.
+      putInto(into, keeps ? contentsOf(n.arguments, binders) : identifiers(n.arguments), keeps);
     }
   });
   const reaches = (name: string, targets: Set<string>): boolean => {

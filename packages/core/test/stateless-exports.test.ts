@@ -201,6 +201,19 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['viaLog']);
   });
 
+  it('lists a function that reads a container the state is only looked up in', () => {
+    expect(
+      stateless(
+        [
+          "const locale = $state({ current: 'en' });",
+          'const catalogs = new Map();',
+          'export const load = (name) => catalogs.set(name, {});',
+          'export function t(key) { const name = locale.current; return catalogs.get(name)[key]; }'
+        ].join('\n')
+      )
+    ).toEqual(['load']);
+  });
+
   it('lists a function that only shares a logger or a method name with a top-level statement on the state', () => {
     expect(
       stateless(
