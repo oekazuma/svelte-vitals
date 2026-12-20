@@ -36,13 +36,14 @@ function rootOf(e: Node): Node {
   return cur?.type === 'Identifier' ? cur : undefined;
 }
 
-/** `locals.user` for `locals.user`, `rows` for `rows[0]`; undefined when no name is at the root. */
+/** `locals.user` for `locals.user` and `locals['user']`, `rows` for `rows[0]`; undefined when no name is at the root. */
 function pathOf(e: Node): string | undefined {
   const cur = bare(e);
   if (cur?.type === 'Identifier') return storeName(cur.name);
   if (cur?.type !== 'MemberExpression') return undefined;
   const object = pathOf(cur.object);
-  return object && !cur.computed ? `${object}.${cur.property.name}` : object;
+  const key = cur.computed ? cur.property.value : cur.property.name;
+  return object && typeof key === 'string' ? `${object}.${key}` : object;
 }
 
 /** The names and members a write to `target` ends at: `a` and `b.c` in `[a, b.c] = …`. */
@@ -115,19 +116,39 @@ function walkWrites(code: Node, visit: (path: string, by: Node) => void): void {
   });
 }
 
-/** Whether `target` is an entry looked up by a key: `byId[id]`, `byId[id].name`. */
+/** Whether `target` is an entry looked up by a key that may differ each time: `byId[id]`, `byId[id].name`. */
 function isKeyed(target: Node): boolean {
   let cur = bare(target);
-  while (cur?.type === 'MemberExpression' && !cur.computed) cur = bare(cur.object);
+  while (cur?.type === 'MemberExpression' && (!cur.computed || cur.property.type === 'Literal')) cur = bare(cur.object);
   return cur?.type === 'MemberExpression';
 }
 
+/** Adds to `late` the nodes of `code`, outside its nested functions, that run after something it waited for. */
+function markLate(code: Node, late: Set<Node>, waited = false): void {
+  walkEvalScope(code, (n) => {
+    if (waited) late.add(n);
+    waited ||= n.type === 'AwaitExpression' || (n.type === 'ForOfStatement' && n.await);
+    return undefined;
+  });
+}
+
+/** Whether a write stores more than a constant: `view.user = user` and `rows.push(row)`, not `loading = false`, `hits += 1` or `log.info(id)`. */
+function storesValue(by: Node): boolean {
+  const call: Node = by.type === 'ExpressionStatement' ? bare(by.expression) : by;
+  const stored = call.type === 'AssignmentExpression' ? call.right : writeLeaves(call).length > 0 && call.arguments;
+  let named = false;
+  if (stored) walkEvalScope(stored, (n) => (named ||= n.type === 'Identifier'), new Set(), new Set());
+  return named;
+}
+
 /**
- * Whether a write needs the order it runs in: `total += await n()`, `rows.push(...(await page()))`
- * and `view.user = await load()` do; `hits += 1` and `byId[id] = await load(id)` do not.
+ * Whether a write needs the order it runs in: `total += await n()`, `rows.push(...(await page()))` and
+ * `view.user = await load()` do, and so does `view.user = user` once the code has waited (`late`);
+ * `hits += 1` and `byId[id] = await load(id)` do not.
  */
-function needsOrder(by: Node): boolean {
-  return hasAwait(by) && !(by.type === 'AssignmentExpression' && by.operator === '=' && isKeyed(by.left));
+function needsOrder(by: Node, late: ReadonlySet<Node>): boolean {
+  if (by.type === 'AssignmentExpression' && by.operator === '=' && isKeyed(by.left)) return false;
+  return hasAwait(by) || (late.has(by) && storesValue(by));
 }
 
 function effectsOf(node: Node): Effects {
@@ -136,6 +157,9 @@ function effectsOf(node: Node): Effects {
   const owners = new Map<Node, string>();
   const awaited = new Set<Node>();
   const paths = new Map<Node, string>();
+  const late = new Set<Node>();
+  const afterPromise = new Set<Node>();
+  markLate(node, late);
   const waitsFor = (arg: Node): void => {
     for (const owner of awaitedOwners(arg)) owners.set(rootOf(owner), pathOf(owner)!);
   };
@@ -146,10 +170,13 @@ function effectsOf(node: Node): Effects {
       if (n.type === 'AwaitExpression') awaited.add(bare(n.argument));
       if (n.type === 'AwaitExpression' || n.type === 'ReturnStatement') waitsFor(n.argument);
       else if (n.type === 'ArrowFunctionExpression' && n.expression) waitsFor(n.body);
+      if (isFunctionNode(n)) markLate(n.body, late, afterPromise.has(n));
+      else if (n.type === 'CallExpression' && bare(n.callee).property?.name === 'then')
+        for (const callback of n.arguments) afterPromise.add(callback);
       if (!awaited.has(n))
         for (const leaf of writeLeaves(n)) {
           const root = rootOf(leaf);
-          if (!needsOrder(n)) notRead.add(root);
+          if (!needsOrder(n, late)) notRead.add(root);
           if (!shadowed.has(root.name)) out.writes.add(pathOf(leaf)!);
         }
       if (n.type === 'MemberExpression') {
@@ -237,7 +264,8 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     }
   };
   walkEvalScope([...outer, ...body], (n) => {
-    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') declare(n.id.name, effectsOf(n));
+    // `export default function () {}` has no name.
+    if ((n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') && n.id) declare(n.id.name, effectsOf(n));
     if (isFunctionNode(n.type === 'VariableDeclarator' ? unwrapTs(n.init) : n) && n.id?.type === 'Identifier')
       functions.add(n.id.name);
     if (n.type === 'VariableDeclarator' && n.init) {

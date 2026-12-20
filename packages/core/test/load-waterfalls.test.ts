@@ -263,6 +263,13 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
     expect(wf(src)).toBeUndefined();
   });
 
+  it('reads a load next to a default export without a name', () => {
+    for (const other of ['export default function () {}', 'export default class {}'])
+      expect(
+        wf([other, 'export async function load() {', '  await getA();', '  await getB();', '}'].join('\n'))
+      ).toEqual({ dependentLines: [], independentLines: [4] });
+  });
+
   it('records the call of a function that only counts its calls', () => {
     const counted = [
       'export async function load({ fetch }) {',

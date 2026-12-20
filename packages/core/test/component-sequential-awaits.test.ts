@@ -173,6 +173,53 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       ]
     ],
     [
+      'a property a function assigns in a statement after its await, called twice',
+      [
+        'const view = $state({});',
+        'async function show(id) { const user = await first(id); view.user = user; }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a list a function adds to after its await, called twice',
+      [
+        'const rows = $state([]);',
+        'async function page(n) { const found = await first(n); rows.push(...found); }',
+        'await page(1);',
+        'await page(2);'
+      ]
+    ],
+    [
+      'a property a then callback assigns',
+      [
+        'const view = $state({});',
+        'await first(1).then((user) => { view.user = user; });',
+        'await first(2).then((user) => { view.user = user; });'
+      ]
+    ],
+    [
+      'a property a function assigns under a literal key, called twice',
+      [
+        'const view = $state({});',
+        "async function show(id) { view['user'] = await first(id); }",
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a property assigned under a literal key and read by name',
+      ['const view = $state({});', "view['user'] = await first(1);", 'await getPosts(view.user.id);']
+    ],
+    [
+      'a property a block assigns after its await',
+      [
+        'const view = $state({});',
+        'if (ready) { const user = await first(1); view.user = user; }',
+        'await getPosts(view.user.id);'
+      ]
+    ],
+    [
       'a container a function removes from',
       [
         'const drop = async () => { const id = await first(); ids.delete(id); };',
@@ -271,6 +318,22 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     ).toEqual([12, 13]);
   });
 
+  it('takes functions that only reset a flag, count or log after their await for independent', () => {
+    expect(
+      lines(
+        'let loading = $state(false);',
+        'let hits = 0;',
+        'const user = $state({}); const posts = $state({});',
+        'async function load(target, path) {',
+        '  loading = true; target.value = await fetch(path);',
+        '  loading = false; hits += 1; hits++; logger.info(path);',
+        '}',
+        "await load(user, '/user');",
+        "await load(posts, '/posts');"
+      )
+    ).toEqual([10]);
+  });
+
   it('takes calls on one object, or calls that each store their own result, for independent', () => {
     expect(
       lines(
@@ -285,6 +348,15 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         'const view = $state({});',
         'const loadUser = async () => { view.user = await getUser(); };',
         'const loadPosts = async () => { view.posts = await getPosts(); };',
+        'await loadUser();',
+        'await loadPosts();'
+      )
+    ).toEqual([6]);
+    expect(
+      lines(
+        'const view = $state({});',
+        "const loadUser = async () => { const user = await getUser(); view['user'] = user; };",
+        "const loadPosts = async () => { const posts = await getPosts(); view['posts'] = posts; };",
         'await loadUser();',
         'await loadPosts();'
       )
