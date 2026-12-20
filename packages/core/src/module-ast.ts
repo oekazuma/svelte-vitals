@@ -104,7 +104,9 @@ export function walkBound(
  * false-positive correctness/effect-as-onmount flag, so this must cover the full pattern grammar.
  * Shared with the Kit-module parser (the security kit-module rules).
  */
-export function addBoundNames(id: Node, acc: Set<string>): void {
+export function addBoundNames(target: Node, acc: Set<string>): void {
+  // An assignment target may be asserted: `(a as T) = 1`, `[b!] = list`.
+  const id: Node = unwrapTs(target);
   if (!id) return;
   switch (id.type) {
     case 'Identifier':

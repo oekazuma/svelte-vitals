@@ -1,6 +1,6 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { addReassigned, walkBound } from '@svelte-vitals/core/internal';
+import { addReassigned, unwrapTs, walkBound, walkEstree } from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -122,20 +122,23 @@ function importSpec(expr: Node | null | undefined): string | undefined {
     : undefined;
 }
 
-/** `import()` results held in locals: whole modules (`const m = await import(…)`, `Promise.all`) and destructured exports. */
+/** Names a local by its name and the scope that declares it. */
+type KeyOf = (name: string) => string;
+
+/** `import()` results held in locals, by `KeyOf`: whole modules (`const m = await import(…)`, `Promise.all`) and destructured exports. */
 interface DynamicLocals {
   modules: Map<string, string>;
   exports: Map<string, ImportInfo>;
 }
 
-function addDynamicLocals(id: Pattern, init: Expression | null | undefined, out: DynamicLocals): void {
+function addDynamicLocals(id: Pattern, init: Expression | null | undefined, out: DynamicLocals, keyOf: KeyOf): void {
   const spec = importSpec(init);
-  if (id.type === 'Identifier' && spec) out.modules.set(id.name, spec);
+  if (id.type === 'Identifier' && spec) out.modules.set(keyOf(id.name), spec);
   else if (id.type === 'ObjectPattern' && spec) {
     for (const p of id.properties) {
       if (p.type !== 'Property' || p.computed || p.value.type !== 'Identifier') continue;
       const key = p.key.type === 'Identifier' ? p.key.name : p.key.type === 'Literal' ? String(p.key.value) : undefined;
-      if (key) out.exports.set(p.value.name, { source: spec, imported: key });
+      if (key) out.exports.set(keyOf(p.value.name), { source: spec, imported: key });
     }
   } else if (id.type === 'ArrayPattern' && init?.type === 'AwaitExpression') {
     const call = init.argument;
@@ -151,35 +154,21 @@ function addDynamicLocals(id: Pattern, init: Expression | null | undefined, out:
     const elements = (call.arguments[0] as { elements: (Node | null)[] }).elements;
     id.elements.forEach((el, i) => {
       const s = importSpec(elements[i]);
-      if (el?.type === 'Identifier' && s) out.modules.set(el.name, s);
+      if (el?.type === 'Identifier' && s) out.modules.set(keyOf(el.name), s);
     });
   }
 }
 
 /** The export an assigned value names: `(await import(…)).X`, `m.X` for an `import()` module local, or a destructured export. */
-function dynamicExport(expr: Expression, locals: DynamicLocals): ImportInfo | undefined {
-  if (expr.type === 'Identifier') return locals.exports.get(expr.name);
+function dynamicExport(expr: Expression, locals: DynamicLocals, keyOf: KeyOf): ImportInfo | undefined {
+  if (expr.type === 'Identifier') return locals.exports.get(keyOf(expr.name));
   if (expr.type !== 'MemberExpression' || expr.computed || expr.property.type !== 'Identifier') return undefined;
-  const spec = expr.object.type === 'Identifier' ? locals.modules.get(expr.object.name) : importSpec(expr.object);
+  const spec =
+    expr.object.type === 'Identifier' ? locals.modules.get(keyOf(expr.object.name)) : importSpec(expr.object);
   return spec ? { source: spec, imported: expr.property.name } : undefined;
 }
 
 const FUNCTION_TYPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
-
-/** Every node under `node` (scripts and template alike), with whether it sits inside a function body. */
-function walkAll(node: unknown, visit: (n: Node, inFunction: boolean) => void, inFunction = false): void {
-  if (Array.isArray(node)) {
-    for (const child of node) walkAll(child, visit, inFunction);
-    return;
-  }
-  if (!node || typeof node !== 'object') return;
-  const n = node as Node & Record<string, unknown>;
-  if (typeof n.type === 'string') visit(n, inFunction);
-  const inner = inFunction || FUNCTION_TYPES.has(n.type);
-  for (const key of Object.keys(n)) {
-    if (key !== 'metadata' && key !== 'parent' && key !== 'loc') walkAll(n[key], visit, inner);
-  }
-}
 
 /**
  * Top-level `let`s (`$state`) a function assigns a component loaded with `import()` —
@@ -195,14 +184,25 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
   if (lets.size === 0) return;
   const roots = [ast.instance?.content, ast.fragment];
   const locals: DynamicLocals = { modules: new Map(), exports: new Map() };
-  walkAll(roots, (n) => {
-    if (n.type === 'VariableDeclarator') addDynamicLocals(n.id, n.init, locals);
+  const scopes = new Map<Node | undefined, number>();
+  const keyIn =
+    (binders: ReadonlyMap<string, Node>): KeyOf =>
+    (name) => {
+      const scope = binders.get(name);
+      if (!scopes.has(scope)) scopes.set(scope, scopes.size);
+      return `${scopes.get(scope)}:${name}`;
+    };
+  /** The nodes inside a function body. */
+  const deferred = new Set<Node>();
+  walkBound(roots, (n, binders) => {
+    if (n.type === 'VariableDeclarator') addDynamicLocals(n.id, n.init, locals, keyIn(binders));
+    if (FUNCTION_TYPES.has(n.type) && !deferred.has(n)) walkEstree(n, (inner) => deferred.add(inner));
   });
   const found = new Map<string, ComponentCandidate[]>();
-  walkAll(roots, (n, inFunction) => {
+  walkBound(roots, (n, binders) => {
     if (n.type !== 'AssignmentExpression' || n.operator !== '=' || n.left.type !== 'Identifier') return;
     if (!lets.has(n.left.name)) return;
-    const loaded = inFunction ? dynamicExport(n.right, locals) : undefined;
+    const loaded = deferred.has(n) ? dynamicExport(n.right, locals, keyIn(binders)) : undefined;
     const list = found.get(n.left.name) ?? [''];
     found.set(n.left.name, [...list, ...(loaded ? [loaded] : candidatesOf(n.right))]);
   });
@@ -223,7 +223,8 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
     const names = new Set<string>();
     addReassigned(n, names);
     // `bind:value={C}` lets the child set `C`.
-    if (n.type === 'BindDirective' && n.expression.type === 'Identifier') names.add(n.expression.name);
+    const bound = n.type === 'BindDirective' ? unwrapTs(n.expression as Expression) : undefined;
+    if (bound?.type === 'Identifier') names.add(bound.name);
     for (const name of names) {
       const binder = binders.get(name);
       const own = counts.get(binder) ?? new Map<string, number>();

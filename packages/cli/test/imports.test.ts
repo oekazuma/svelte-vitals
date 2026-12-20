@@ -96,6 +96,16 @@ describe('collectComponentBindings', () => {
     ).toBe(false);
   });
 
+  it('does not follow a $derived that is assigned through a type assertion', () => {
+    const script = '<script lang="ts"></script>';
+    for (const write of [
+      '<button onclick={() => ((C as typeof A) = B)}>x</button>',
+      '<button onclick={() => ([(C as typeof A)] = [B])}>x</button>',
+      '<Picker bind:value={C as typeof A} />'
+    ])
+      expect(bindings(`${script}{let C = $derived(A)}${write}<C />`).has('C'), write).toBe(false);
+  });
+
   it('does not take an {#each} item or a snippet parameter for the import of that name', () => {
     expect(bindings(`{#each [B] as A}{const C = A}<C />{/each}`).has('C')).toBe(false);
     expect(bindings(`{#snippet row(A)}{@const C = A}<C />{/snippet}`).has('C')).toBe(false);
@@ -170,6 +180,25 @@ describe('collectComponentBindings', () => {
       </script>`
     );
     expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+  });
+
+  it('tells modules apart that two functions load into a local of the same name', () => {
+    const map = bindings(
+      `<script>
+        let C = $state(null);
+        let D = $state(null);
+        let E = $state(null);
+        let F = $state(null);
+        async function first() { const m = await import('./a.svelte'); C = m.default; }
+        async function second() { const m = await import('./b.svelte'); D = m.default; }
+        async function third() { const { default: x } = await import('./c.svelte'); if (x) { E = x; } }
+        async function fourth() { const { default: x } = await import('./d.svelte'); F = x; }
+      </script>`
+    );
+    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
+    expect(map.get('F')).toEqual(['', dyn('./d.svelte')]);
   });
 
   it('does not read other calls as Promise.all', () => {

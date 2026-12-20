@@ -32,6 +32,24 @@ describe('$state declared by a {let} tag', () => {
     ).toEqual([]);
   });
 
+  it('is written by an assignment through a type assertion', () => {
+    const ts = '<script lang="ts"></script>';
+    for (const write of [
+      '(n as number) = 1',
+      '(n!) = 1',
+      '(n as number)++',
+      '[(n as number)] = [1]',
+      '({ a: (n as number) } = { a: 1 })',
+      '(n.a as number) = 1'
+    ])
+      expect(constable(`${ts}{let n = $state(0)}<button onclick={() => (${write})}>{n}</button>`), write).toEqual([]);
+    expect(
+      builtin(
+        `${ts}{let m = $state(new Map())}<button onclick={() => { m.set(1, 2); (m as any) = new Map(m); }}>{m}</button>`
+      )
+    ).toEqual([]);
+  });
+
   it('is told apart from a script state and from one of another block with the same name', () => {
     const write = '<button onclick={() => n++}>{n}</button>';
     const script = '<script>\nlet n = $state(0);\n</script>\n';
@@ -170,6 +188,14 @@ describe('a prop read by a {const} or {let} tag', () => {
       '{other.label}{({ label: 1 }).a}'
     ])
       expect(stale(`${props('item')}{const label = item.name}\n${markup}`), markup).toEqual([]);
+  });
+
+  it('is stale when a class field of the template shows the copy', () => {
+    for (const field of ['value = label', 'static value = label'])
+      expect(
+        stale(`${props('item')}{const label = item.name}<p>{new (class { ${field}; })().value}</p>`),
+        field
+      ).toEqual([{ name: 'label', line: 4 }]);
   });
 
   it('is stale in the content of an imported component', () => {

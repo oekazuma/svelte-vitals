@@ -820,37 +820,17 @@ function collectStateWrites(
       const state = held(r);
       if (state) record(state, 'mutate');
     };
-    if (n?.type === 'AssignmentExpression') {
-      if (n.left?.type === 'Identifier') {
-        const state = stateAt(n.left.name);
-        if (state) record(state, 'reassign');
-      } else if (n.left?.type === 'MemberExpression') {
-        mutated(rootObjectName(n.left));
-      } else if (n.left?.type === 'ObjectPattern' || n.left?.type === 'ArrayPattern') {
-        // Destructuring-assignment target, e.g. `({ count } = obj)` or `[count] = arr`.
-        const bound = new Set<string>();
-        addBoundNames(n.left, bound);
-        for (const name of bound) {
-          const state = stateAt(name);
-          if (state) record(state, 'reassign');
-        }
-      }
-    } else if (n?.type === 'UpdateExpression') {
-      // A bare `x++` rewrites the whole binding (reassign); `x.count++` mutates within it.
-      if (n.argument?.type === 'Identifier') {
-        const state = stateAt(n.argument.name);
-        if (state) record(state, 'reassign');
-      } else {
-        mutated(rootObjectName(n.argument)); // x.count++, x[i]++
-      }
-    } else if (n?.type === 'ForOfStatement' || n?.type === 'ForInStatement') {
-      // `for (s of rows)`, `for ([s] of rows)`: each pass rebinds the state.
-      const bound = new Set<string>();
-      addReassigned(n, bound);
-      for (const name of bound) {
-        const state = stateAt(name);
-        if (state) record(state, 'reassign');
-      }
+    // `x = 1`, `[x] = arr`, `x++` and `for (x of rows)` rebind the state.
+    const bound = new Set<string>();
+    addReassigned(n, bound);
+    for (const name of bound) {
+      const state = stateAt(name);
+      if (state) record(state, 'reassign');
+    }
+    if (n?.type === 'AssignmentExpression' || n?.type === 'UpdateExpression') {
+      // `x.count = 1` and `x[i]++` write inside it.
+      const target: Node = unwrapTs(n.left ?? n.argument);
+      if (target.type === 'MemberExpression') mutated(rootObjectName(target));
     } else if (n?.type === 'UnaryExpression' && n.operator === 'delete') {
       mutated(rootObjectName(n.argument));
     } else if (n?.type === 'CallExpression') {
@@ -977,20 +957,19 @@ function collectBuiltinStateSignals(
     typeof name === 'string' && candidates.has(name) && !scope.has(name) ? name : undefined;
 
   if (node.type === 'AssignmentExpression') {
-    if (node.left?.type === 'Identifier') {
-      const n = hit(node.left.name);
-      const isBareSelfAssign = node.right?.type === 'Identifier' && node.right.name === n;
-      if (n && !isBareSelfAssign) reassigned.add(n);
-    } else if (node.left?.type === 'ObjectPattern' || node.left?.type === 'ArrayPattern') {
+    const left: Node = unwrapTs(node.left);
+    if (left.type === 'MemberExpression') {
+      const n = inFunction ? hit(rootObjectName(left)) : undefined;
+      if (n && candidates.get(n) === 'URL') mutated.add(n);
+    } else {
       const bound = new Set<string>();
-      addBoundNames(node.left, bound);
+      addBoundNames(left, bound);
+      // `m = m` gives the state nothing new.
+      const self = left.type === 'Identifier' && node.right?.type === 'Identifier' ? node.right.name : undefined;
       for (const name of bound) {
         const n = hit(name);
-        if (n) reassigned.add(n);
+        if (n && n !== self) reassigned.add(n);
       }
-    } else if (node.left?.type === 'MemberExpression' && inFunction) {
-      const n = hit(rootObjectName(node.left));
-      if (n && candidates.get(n) === 'URL') mutated.add(n);
     }
   } else if (node.type === 'UpdateExpression' && node.argument?.type === 'MemberExpression' && inFunction) {
     const n = hit(rootObjectName(node.argument));
@@ -1215,13 +1194,20 @@ function containsCallLike(node: Node): boolean {
 function collectFragmentRefs(fragment: Node, names: Set<string>, acc: Set<string>): void {
   /** Property names, which are not references: `label` in `a.label` and `{ label: 1 }`. */
   const keys = new Set<Node>();
-  walkEvalScope(fragment, (n, scope) => {
-    if (isDeferredBody(n)) return true;
-    if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
-    else if (n.type === 'Property' && !n.computed && n.key !== n.value) keys.add(n.key);
-    else if (n.type === 'Identifier' && names.has(n.name) && !scope.has(n.name) && !keys.has(n)) acc.add(n.name);
-    return undefined;
-  });
+  walkEvalScope(
+    fragment,
+    (n, scope) => {
+      if (isDeferredBody(n)) return true;
+      if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
+      else if ((n.type === 'Property' || n.type === 'PropertyDefinition') && !n.computed && n.key !== n.value)
+        keys.add(n.key);
+      else if (n.type === 'Identifier' && names.has(n.name) && !scope.has(n.name) && !keys.has(n)) acc.add(n.name);
+      return undefined;
+    },
+    new Set(),
+    // The default boundaries also leave out instance fields, and `new (class { text = label })()` reads `label` at once.
+    new Set()
+  );
 }
 
 /**
