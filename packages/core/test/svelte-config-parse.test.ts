@@ -496,7 +496,7 @@ describe('resolveKitHashRouter', () => {
   });
   it('is false when another value could override the literal', () => {
     const hash = `{ kit: { router: { type: 'hash' } } }`;
-    expect(fromSvelteConfig(`export default defineConfig(${hash});`)).toBe(true);
+    expect(fromSvelteConfig(`import { defineConfig } from 'vite';\nexport default defineConfig(${hash});`)).toBe(true);
     expect(fromSvelteConfig(`export default mergeConfigs(${hash}, base);`)).toBe(false);
     expect(fromSvelteConfig(`export default { ...base, kit: { router: { type: 'hash' } } };`)).toBe(false);
     expect(fromSvelteConfig(`export default { kit: { router: { type: 'hash', ...extra } } };`)).toBe(false);

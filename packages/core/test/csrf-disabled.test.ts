@@ -47,6 +47,7 @@ describe('resolveKitCsrfDisabled', () => {
       "{ checkOrigin: process.env.NODE_ENV === 'production' }",
       "{ trustedOrigins: dev ? ['*'] : [] }",
       '{ checkOrigin: false, ...extra }',
+      "{ checkOrigin: false, ['checkOrigin']: true }",
       '{}'
     ])
       expect(read(csrf(value)), value).toBeUndefined();
@@ -60,15 +61,30 @@ describe('resolveKitCsrfDisabled', () => {
       "{ routes: 'src/pages' }",
       "{ src: 'app' }",
       '{ ...custom }',
+      "{ ['hooks']: { server: 'src/server-hooks' } }",
       'custom'
     ])
       expect(at(files), files).toBeUndefined();
     expect(at("{ assets: 'public' }")?.option).toBe('checkOrigin');
   });
 
-  it('reads through defineConfig(), and not through a call that may return something else', () => {
+  it('is undefined when an object on the way is in a let, which may be assigned again', () => {
+    const off = '{ checkOrigin: false }';
+    expect(read(`let csrf = ${off};\ncsrf = {};\nexport default { kit: { csrf } };`)).toBeUndefined();
+    expect(read(`let kit = { csrf: ${off} };\nkit = {};\nexport default { kit };`)).toBeUndefined();
+    expect(read(`let config = { kit: { csrf: ${off} } };\nconfig = {};\nexport default config;`)).toBeUndefined();
+    const plugin = vite('options');
+    const source = plugin.source.replace('export', `let options = { csrf: ${off} };\noptions = {};\nexport`);
+    expect(resolveKitCsrfDisabled({ ...plugin, source }, undefined)).toBeUndefined();
+  });
+
+  it("reads through Vite's defineConfig(), and not through a call that may return something else", () => {
     const options = '{ csrf: { checkOrigin: false } }';
-    expect(read(`export default defineConfig({ kit: ${options} });`)?.option).toBe('checkOrigin');
+    const wrapped = `export default defineConfig({ kit: ${options} });`;
+    for (const from of ['vite', 'vitest/config'])
+      expect(read(`import { defineConfig } from '${from}';\n${wrapped}`)?.option, from).toBe('checkOrigin');
+    expect(read(`import { defineConfig } from './config.js';\n${wrapped}`)).toBeUndefined();
+    expect(read(`const defineConfig = (c) => ({ ...c, kit: {} });\n${wrapped}`)).toBeUndefined();
     expect(read(`export default secure({ kit: ${options} });`)).toBeUndefined();
     expect(read(`export default { kit: secure(${options}) };`)).toBeUndefined();
     expect(resolveKitCsrfDisabled(vite(`secure(${options})`), undefined)).toBeUndefined();
@@ -127,6 +143,7 @@ describe('Kit module facts about cross-site form submissions', () => {
       "import { ORIGIN } from '$env/static/private';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
       'export const handle = ({ event, resolve }) => event.url.origin && resolve(event);',
       "export const handle = ({ event, resolve }) => event.url.searchParams.has('origin') && resolve(event);",
+      "export const handle = ({ event, resolve }) => event.url['searchParams'].has('origin') && resolve(event);",
       "const from = ({ searchParams }) => searchParams.get('origin');",
       "import { ORIGIN } from '$lib/env';\nexport const handle = ({ event, resolve }) => resolve(event, ORIGIN);",
       "import { originalUrl } from '$lib/url';\nexport const handle = ({ event, resolve }) => resolve(event, originalUrl);",

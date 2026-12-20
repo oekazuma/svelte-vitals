@@ -327,6 +327,12 @@ function exportsName(program: Node, name: string): boolean {
 /** The exports through which a `+server` file takes the form submissions SvelteKit's cross-site check covers. */
 const MUTATING_HANDLERS = ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'];
 
+/** `searchParams`, `url.searchParams` or `url['searchParams']`: what it holds is in the address, not in a header. */
+function isSearchParams(object: Node): boolean {
+  const name: Node = object.property ?? object;
+  return (name.name ?? name.value) === 'searchParams';
+}
+
 /**
  * Whether a hooks file checks cross-site requests itself: a header or a cookie for that is read, or a
  * helper named after CSRF or the origin is imported, since the check may be in another file. `ORIGIN`
@@ -340,7 +346,7 @@ function checksRequestOrigin(program: Node): boolean {
     else if (
       n.type === 'CallExpression' &&
       ['get', 'has'].includes(n.callee.property?.name) &&
-      (n.callee.object.property ?? n.callee.object).name !== 'searchParams'
+      !isSearchParams(n.callee.object)
     )
       hit ||= /^(origin|referer|sec-fetch-site)$|csrf|xsrf/i.test(String(n.arguments[0]?.value));
     else if (n.type === 'ImportDeclaration' && !String(n.source.value).startsWith('$env/'))

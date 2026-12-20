@@ -388,20 +388,32 @@ export function findKitPathsBaseInSvelteConfig(source: string): { value?: string
   return kitObj ? basePathOf(kitObj, bindings, constBindings(program, bindings)) : undefined;
 }
 
+/** The top-level names of a config file that `knownObject` reads through. */
+interface ConfigNames {
+  consts: Map<string, TsExpression>;
+  /** The local names of `defineConfig` from Vite or Vitest, which returns its argument. */
+  identity: Set<string>;
+}
+
+function configNames(program: Program, bindings = collectTopLevelBindings(program)): ConfigNames {
+  const identity = ['vite', 'vitest/config'].flatMap((from) => [
+    ...collectNamedImportAliases(program, from, new Set(['defineConfig']))
+  ]);
+  return { consts: constBindings(program, bindings), identity: new Set(identity) };
+}
+
 /**
- * `unwrapToObjectExpression`, but only where the literal is the value: a spread, or a call other than
- * `defineConfig(config)`, could make it something else.
+ * `unwrapToObjectExpression`, but only where the literal is the value: a spread, a computed key, a `let`, or a
+ * call other than Vite's `defineConfig(config)` could make it something else.
  */
-function knownObject(
-  expr: TsExpression | undefined,
-  bindings: Map<string, TsExpression>
-): ObjectExpression | undefined {
+function knownObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
   let current = expr;
   for (let i = 0; i < 4 && current; i++) {
     const e = unwrapTs(current);
-    if (e.type === 'ObjectExpression') return e.properties.some((p) => p.type === 'SpreadElement') ? undefined : e;
-    if (e.type === 'Identifier') current = bindings.get(e.name);
-    else if (e.type === 'CallExpression' && e.callee.type === 'Identifier' && e.callee.name === 'defineConfig')
+    if (e.type === 'ObjectExpression')
+      return e.properties.some((p) => p.type === 'SpreadElement' || p.computed) ? undefined : e;
+    if (e.type === 'Identifier') current = names.consts.get(e.name);
+    else if (e.type === 'CallExpression' && e.callee.type === 'Identifier' && names.identity.has(e.callee.name))
       current = e.arguments[0] as Expression;
     else return undefined;
   }
@@ -412,15 +424,20 @@ function knownObject(
 function knownObjectAt(
   obj: ObjectExpression | undefined,
   key: string,
-  bindings: Map<string, TsExpression>
+  names: ConfigNames
 ): ObjectExpression | undefined {
   const p = obj && propOf(obj, key);
-  return p ? knownObject(p.value as Expression, bindings) : undefined;
+  return p ? knownObject(p.value as Expression, names) : undefined;
+}
+
+/** The `kit` object of a `svelte.config`, when its value is known. */
+function knownKitConfig(program: Program, names: ConfigNames): ObjectExpression | undefined {
+  return knownObjectAt(knownObject(findExportedExpression(program), names), 'kit', names);
 }
 
 /** Whether `router.type` is the literal `'hash'` in a SvelteKit config object whose value is known. */
-function isHashRouter(kitConfig: ObjectExpression | undefined, bindings: Map<string, TsExpression>): boolean {
-  const router = knownObjectAt(kitConfig, 'router', bindings);
+function isHashRouter(kitConfig: ObjectExpression | undefined, names: ConfigNames): boolean {
+  const router = knownObjectAt(kitConfig, 'router', names);
   return stringLiteralOf(router && (propOf(router, 'type')?.value as Expression)) === 'hash';
 }
 
@@ -428,8 +445,8 @@ function isHashRouter(kitConfig: ObjectExpression | undefined, bindings: Map<str
 export function findKitHashRouterInSvelteConfig(source: string): boolean {
   const program = programOf(source, 'svelte.config.js');
   if (!program) return false;
-  const bindings = collectTopLevelBindings(program);
-  return isHashRouter(knownObjectAt(knownObject(findExportedExpression(program), bindings), 'kit', bindings), bindings);
+  const names = configNames(program);
+  return isHashRouter(knownKitConfig(program, names), names);
 }
 
 /**
@@ -520,7 +537,10 @@ export function resolveKitHashRouter(
 ): boolean {
   const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
   if (plugin?.kind === 'unresolvable') return false;
-  if (plugin?.kind === 'resolved') return isHashRouter(knownObject(plugin.arg, plugin.bindings), plugin.bindings);
+  if (plugin?.kind === 'resolved') {
+    const names = configNames(plugin.program, plugin.bindings);
+    return isHashRouter(knownObject(plugin.arg, names), names);
+  }
   return svelteConfig !== undefined && findKitHashRouterInSvelteConfig(svelteConfig.source);
 }
 
@@ -532,17 +552,15 @@ type CsrfOption = NonNullable<Project['csrfDisabled']>['option'];
  */
 function csrfOffOption(
   kitConfig: ObjectExpression | undefined,
-  program: Program,
-  bindings: Map<string, TsExpression>
+  names: ConfigNames
 ): { option: CsrfOption; at: Property } | undefined {
-  const csrf = knownObjectAt(kitConfig, 'csrf', bindings);
+  const csrf = knownObjectAt(kitConfig, 'csrf', names);
   if (!csrf) return undefined;
   if (propOf(kitConfig!, 'files')) {
-    const files = knownObjectAt(kitConfig, 'files', bindings);
+    const files = knownObjectAt(kitConfig, 'files', names);
     if (!files || ['src', 'routes', 'hooks'].some((key) => propOf(files, key))) return undefined;
   }
-  const consts = constBindings(program, bindings);
-  const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, consts);
+  const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, names.consts);
   const checkOrigin = propOf(csrf, 'checkOrigin');
   const check = valueOf(checkOrigin);
   if (check?.type === 'Literal' && check.value === false) return { option: 'checkOrigin', at: checkOrigin! };
@@ -577,11 +595,12 @@ export function resolveKitCsrfDisabled(
   };
   const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
   if (plugin?.kind === 'unresolvable') return undefined;
-  if (plugin?.kind === 'resolved')
-    return found(viteConfig!, csrfOffOption(knownObject(plugin.arg, plugin.bindings), plugin.program, plugin.bindings));
+  if (plugin?.kind === 'resolved') {
+    const names = configNames(plugin.program, plugin.bindings);
+    return found(viteConfig!, csrfOffOption(knownObject(plugin.arg, names), names));
+  }
   const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
   if (!program) return undefined;
-  const bindings = collectTopLevelBindings(program);
-  const kit = knownObjectAt(knownObject(findExportedExpression(program), bindings), 'kit', bindings);
-  return found(svelteConfig, csrfOffOption(kit, program, bindings));
+  const names = configNames(program);
+  return found(svelteConfig, csrfOffOption(knownKitConfig(program, names), names));
 }
