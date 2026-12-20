@@ -212,9 +212,11 @@ function buildOnlyRanges(program: Node): [number, number][] {
   walkScoped(program, (n, shadowed) => {
     if (n.type !== 'CallExpression' || !prerender.has(n.callee.name) || shadowed.has(n.callee.name)) return;
     // A function named only where it is declared and here has no other caller.
-    const args = n.arguments.map((a: Node) =>
-      a.type === 'Identifier' && !shadowed.has(a.name) && mentions.get(a.name) === 2 ? (bindings.get(a.name) ?? a) : a
-    );
+    const args = n.arguments
+      .map(unwrapTs)
+      .map((a: Node) =>
+        a.type === 'Identifier' && !shadowed.has(a.name) && mentions.get(a.name) === 2 ? (bindings.get(a.name) ?? a) : a
+      );
     const at = args.findLastIndex(isFunctionNode);
     const options = unwrapTs(n.arguments[at + 1]);
     const known =

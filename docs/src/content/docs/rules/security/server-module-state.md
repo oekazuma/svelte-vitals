@@ -16,6 +16,7 @@ Not flagged:
 - Anything under `src/lib/server/**` except remote files (`*.remote.ts`). The rest is not scanned at all, since legitimate singletons live there.
 - Assignments inside SvelteKit's `init` hook, which runs once at server startup.
 - An assignment only the browser reaches: behind a `browser` guard (`if (browser)`, `browser && …`, or after `if (!browser) return;`), as in [security/handler-state-write](/rules/security/handler-state-write).
+- An assignment in a function given only to `prerender(…)` from `$app/server` without `dynamic: true`. SvelteKit runs it at build time, so no request shares what it writes.
 - A universal `+page.ts`/`+layout.ts` whose route never renders on the server (decided as in [security/shared-state-import](/rules/security/shared-state-import)). Its `load` runs only in the browser, so its module variables belong to one visitor's tab, not a shared server process. Server files are still checked.
 
 ## Why it matters

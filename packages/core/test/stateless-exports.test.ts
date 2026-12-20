@@ -107,6 +107,54 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getN']);
   });
 
+  it('leaves out what the state is put into under another name', () => {
+    expect(
+      stateless(
+        [
+          'const user = $state({});',
+          'const list = []; const held = { items: [] }; const rows = [{}]; const a = {}; const b = {}; const kept = {}; const spare = [];',
+          'const alias = list; const again = alias; const { items } = held; let other = kept;',
+          'function init(flag) {',
+          '  again.push(user);',
+          '  items.push(user);',
+          '  for (const row of rows) row.user = user;',
+          '  const one = flag ? a : b;',
+          '  one.user = user;',
+          '  other = user;',
+          '  (spare as string[]).push("x");',
+          '}',
+          'init();',
+          'export const getList = () => list[0];',
+          'export const getHeld = () => held;',
+          'export const getRows = () => rows;',
+          'export const getA = () => a;',
+          'export const getB = () => b;',
+          'export const getKept = () => kept;',
+          'export const getSpare = () => spare;'
+        ].join('\n')
+      )
+    ).toEqual(['getKept', 'getSpare']);
+  });
+
+  it('leaves out a function that reaches an imported object the state is put into', () => {
+    expect(
+      stateless(
+        [
+          "import { registry, list, log, held } from './registry';",
+          'const user = $state({});',
+          'const alias = held;',
+          'function init() { registry.current = user; list.push(user); Object.assign(alias, { user }); log.info(user); }',
+          'init();',
+          'export const getCurrent = () => registry.current;',
+          'export const getList = () => list[0];',
+          'export const getHeld = () => held;',
+          'export const getN = () => (log.info(1), 1);',
+          'export { registry, log };'
+        ].join('\n')
+      )
+    ).toEqual(['getN']);
+  });
+
   it('leaves out a function that reaches what is imported from another runes module', () => {
     expect(
       stateless(

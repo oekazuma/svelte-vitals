@@ -56,6 +56,20 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(moduleStateReassignments).toEqual([{ name: 'last', line: 4, inHandler: true }]);
   });
 
+  it('reads a function in a TypeScript wrapper as build-only too', () => {
+    const { moduleStateReassignments } = facts(
+      "import { prerender } from '$app/server';",
+      'let last;',
+      'const once = () => { last = 1; };',
+      'const twice = () => { last = 2; };',
+      'export const a = prerender(once as Loader);',
+      'export const b = prerender(twice!);',
+      "export const c = prerender('unchecked', (() => { last = 3; }) satisfies Loader);",
+      'export const d = prerender((() => { last = 4; }) as Loader, { dynamic: true });'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 8, inHandler: true }]);
+  });
+
   it('does not take a local function named prerender for the imported one', () => {
     const { moduleStateReassignments } = facts(
       "import { prerender, query } from '$app/server';",

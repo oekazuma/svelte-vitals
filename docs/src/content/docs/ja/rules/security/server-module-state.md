@@ -16,6 +16,7 @@ SvelteKit のルート、フック、リモート関数のファイル（`+page(
 - `src/lib/server/**` 配下。正当なシングルトンを置く場所のためスキャンしません。リモート関数のファイル（`*.remote.ts`）だけは対象です。
 - SvelteKit の `init` フック内の代入。サーバー起動時に一度だけ実行されるためです。
 - ブラウザでしか実行されない代入。`browser` のガード（`if (browser)`、`browser && …`、`if (!browser) return;` の後）の下にあるものです。扱いは [security/handler-state-write](/ja/rules/security/handler-state-write) と同じです。
+- `$app/server` の `prerender(…)` だけに渡した関数の中の代入。ただし `dynamic: true` を指定した場合は検出します。SvelteKit がビルド時に実行するため、リクエスト間で共有されません。
 - ルートがサーバーでレンダリングされない universal な `+page.ts`/`+layout.ts`（判定は [security/shared-state-import](/ja/rules/security/shared-state-import) と同じです）。その `load` はブラウザでしか実行されないため、モジュール変数は訪問者ひとりのタブのもので、共有されるサーバープロセスのものではありません。サーバー側のファイルは引き続き検査します。
 
 ## なぜ重要か

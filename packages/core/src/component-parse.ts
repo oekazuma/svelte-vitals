@@ -3325,6 +3325,9 @@ function collectModuleStateDecls(program: Node, source: string): { name: string;
   return out.sort((a, b) => a.line - b.line);
 }
 
+/** Methods that keep what they are given, whatever the object is. */
+const KEEPING_METHODS = new Set(['push', 'unshift', 'splice', 'fill', 'set', 'add']);
+
 /**
  * The named exports of a module whose code never reaches one of `states`, a variable that holds other
  * `$state` (`createSession()`, `new Cart()`) or an import from another runes module, directly or through
@@ -3336,6 +3339,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const variables = new Set<string>();
   const uses = new Map<string, Set<string>>();
   const own = new Set<string>();
+  const imported = new Set<string>();
   const exports = new Map<string, string>();
   const identifiers = (node: Node): Set<string> => {
     const names = new Set<string>();
@@ -3361,6 +3365,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
         }
       }
     } else if (stmt.type === 'ImportDeclaration') {
+      for (const s of stmt.specifiers) imported.add(s.local.name);
       if (stmt.importKind === 'type' || !/\.svelte(\.[jt]s)?$/.test(stmt.source.value)) continue;
       for (const s of stmt.specifiers) if (s.importKind !== 'type') shared.add(s.local.name);
     } else if ((decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration') && decl.id) {
@@ -3379,18 +3384,46 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
         exports.set(s.exported.name, s.local.name);
     }
   }
-  const linkInto = (target: Node, used: Set<string>) => {
+  /** The variables `value` may be, or be part of: `a` and `b` for `cond ? a.list : b`. */
+  const rootsOf = (value: Node): string[] => {
+    const v = unwrapTs(value);
+    if (v?.type === 'ConditionalExpression') return [...rootsOf(v.consequent), ...rootsOf(v.alternate)];
+    if (v?.type === 'LogicalExpression') return [...rootsOf(v.left), ...rootsOf(v.right)];
+    const root = rootObjectName(v);
+    return root ? [root] : [];
+  };
+  const aliases = new Map<string, Set<string>>();
+  walkEstree(program, (n) => {
+    const [target, value] =
+      n.type === 'VariableDeclarator'
+        ? [n.id, n.init]
+        : n.type === 'AssignmentExpression'
+          ? [n.left, n.right]
+          : n.type === 'ForOfStatement'
+            ? [n.left.declarations?.[0].id ?? n.left, n.right]
+            : [];
+    const names = new Set<string>();
+    addBoundNames(target, names);
+    for (const name of names) aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
+  });
+  const putInto = (target: Node, used: Set<string>, keeps: boolean) => {
     const root = rootObjectName(target);
-    const into = root ? [root] : [...identifiers(target)];
-    // `console.log(user)` must not make every user of `console` reach the state.
-    link(new Set(into.filter((name) => own.has(name))), used);
+    const into = root ? new Set([root]) : identifiers(target);
+    for (const name of into) for (const other of aliases.get(name) ?? []) into.add(other);
+    // `console.log(user)` must not make every user of `console` reach the state, nor `log.info(user)` of an imported `log`.
+    link(new Set([...into].filter((name) => own.has(name) || (keeps && imported.has(name)))), used);
   };
   walkEstree(program, (n) => {
-    if (n.type === 'AssignmentExpression') linkInto(n.left, identifiers(n.right));
-    else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.arguments.length > 0) {
+    if (n.type === 'AssignmentExpression') {
+      const used = identifiers(n.right);
+      if (unwrapTs(n.left).type === 'MemberExpression') putInto(n.left, used, true);
+      // `current = user` gives `current` another value and leaves what it stood for as it was.
+      else link(new Set([...identifiers(n.left)].filter((name) => own.has(name) || imported.has(name))), used);
+    } else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.arguments.length > 0) {
       // `registry.push(user)` and `Object.assign(registry, user)` put the state into `registry`.
-      const into = n.callee.object.name === 'Object' ? n.arguments[0] : n.callee.object;
-      linkInto(into, identifiers(n.arguments));
+      const onObject = n.callee.object.name === 'Object';
+      const into = onObject ? n.arguments[0] : n.callee.object;
+      putInto(into, identifiers(n.arguments), onObject || KEEPING_METHODS.has(n.callee.property.name));
     }
   });
   const reaches = (name: string, targets: Set<string>): boolean => {
@@ -3402,7 +3435,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     return false;
   };
   for (const name of variables) if (reaches(name, new Set(['$state']))) shared.add(name);
-  return [...exports].filter(([, local]) => uses.has(local) && !reaches(local, shared)).map(([name]) => name);
+  return [...exports].filter(([, local]) => own.has(local) && !reaches(local, shared)).map(([name]) => name);
 }
 
 /**
