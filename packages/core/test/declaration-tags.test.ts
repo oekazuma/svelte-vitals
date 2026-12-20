@@ -117,6 +117,28 @@ describe('a block and its own bindings', () => {
     const set =
       '{let rows = $state(new Set())}\n{#each [] as rows}{rows}{:else}<button onclick={() => rows.add(1)}>x</button>{/each}{rows.size}';
     expect(builtin(set)).toEqual([{ name: 'rows', type: 'Set', line: 1 }]);
+    const nested =
+      '{#each [] as rows}{rows}{:else}{#each rows as row}<input type="checkbox" bind:checked={row.done}>{/each}{/each}';
+    expect(constable(`${tag}${nested}`)).toEqual([]);
+  });
+
+  it('reads the list of an {#each} outside the scope of its items', () => {
+    const list = '{#each Array.from({ length: 1 }, () => seen.add(1)) as seen}{seen}{/each}{seen.size}';
+    expect(builtin(`{let seen = $state(new Set())}\n${list}`)).toEqual([{ name: 'seen', type: 'Set', line: 1 }]);
+  });
+
+  it('reads the attributes of a component outside the scope of its let: directives', () => {
+    const use = '<Row onadd={() => seen.add(1)} let:seen>{seen}</Row>{seen.size}';
+    expect(builtin(`{let seen = $state(new Set())}\n${use}`)).toEqual([{ name: 'seen', type: 'Set', line: 1 }]);
+  });
+
+  it('is not given to $state.raw when the {:else} of an {#each} hands it out', () => {
+    const replace = '<button onclick={() => (rows = [])}>{rows.length}</button>';
+    const cache = '<button onclick={() => (cache = rows)}>x</button>';
+    for (const declared of ['{let rows = $state([{ done: false }])}\n', '<script>let rows = $state([]);</script>\n']) {
+      expect(raw(`${declared}${replace}{#each [] as rows}${cache}{/each}`)).toHaveLength(1);
+      expect(raw(`${declared}${replace}{#each [] as rows}{rows}{:else}${cache}{/each}`)).toEqual([]);
+    }
   });
 });
 
@@ -126,6 +148,28 @@ describe('a prop read by a {const} or {let} tag', () => {
     expect(stale(`${props('item')}{#if item}{let label = item.name}<p>{label}</p>{/if}`)).toEqual([
       { name: 'label', line: 4 }
     ]);
+  });
+
+  it('is stale when a block shows the copy where its own binding of that name is not in scope', () => {
+    for (const markup of [
+      '{#each [] as label}{label}{:else}{label}{/each}',
+      '{#each label as label}{label}{/each}',
+      '{#await p}{label}{:then label}{label}{/await}',
+      '{#await p then value}{label}{:catch label}{label}{/await}',
+      '{#await p then label}{label}{:catch error}{label}{/await}',
+      '<Row><p slot="cell" title={label} let:label>{label}</p></Row>'
+    ])
+      expect(stale(`${props('item')}{const label = item.name}\n${markup}`), markup).toEqual([
+        { name: 'label', line: 4 }
+      ]);
+    for (const markup of [
+      '{#each items as label, i}{label}{/each}',
+      '{#each items as { label = 1 }}{label}{/each}',
+      '{#await p then label}{label}{:catch label}{label}{/await}',
+      '<Row><p slot="cell" let:label>{label}</p></Row>',
+      '{other.label}{({ label: 1 }).a}'
+    ])
+      expect(stale(`${props('item')}{const label = item.name}\n${markup}`), markup).toEqual([]);
   });
 
   it('is stale in the content of an imported component', () => {

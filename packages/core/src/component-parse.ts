@@ -1125,30 +1125,17 @@ function collectAliasRefs(
  * bodies inside the template (inline handlers) are not — `onclick={() => (cache = obj)}`
  * escapes. Threads template shadowing (each contexts etc.) into the handler scan.
  */
-function collectFragmentAliasRefs(
-  node: Node,
-  names: Set<string>,
-  acc: Set<string>,
-  shadowed: Set<string> = new Set()
-): void {
-  if (Array.isArray(node)) {
-    for (const child of node) collectFragmentAliasRefs(child, names, acc, shadowed);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (isDeferredBody(node)) {
-    const introduced = scopeIntroducedNames(node);
-    const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-    collectAliasRefs(node.body, names, acc, scope, null);
-    return;
-  }
-  const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-  if (Array.isArray(node.attributes)) collectFragmentAliasRefs(node.attributes, names, acc, scope);
-  for (const key of Object.keys(node)) {
-    if (WALK_IGNORED_KEYS.has(key) || key === 'attributes') continue;
-    collectFragmentAliasRefs(node[key], names, acc, scope);
-  }
+function collectFragmentAliasRefs(fragment: Node, names: Set<string>, acc: Set<string>): void {
+  walkEvalScope(
+    fragment,
+    (n, scope) => {
+      if (!isDeferredBody(n)) return undefined;
+      collectAliasRefs(n.body, names, acc, scope, null);
+      return true;
+    },
+    new Set(),
+    new Set()
+  );
 }
 
 /**
@@ -1160,45 +1147,30 @@ function collectFragmentAliasRefs(
  * Pure reassignments of the context name are ignored (they don't touch the list's contents).
  * `includeIndex: false` ignores the index binding, a number that cannot carry a write back to the list.
  */
-function collectEachContextTaint(
-  node: Node,
-  names: Set<string>,
-  acc: Set<string>,
-  shadowed: Set<string> = new Set(),
-  includeIndex = true
-): void {
-  if (Array.isArray(node)) {
-    for (const child of node) collectEachContextTaint(child, names, acc, shadowed, includeIndex);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-  if (node.type === 'EachBlock') {
-    const expr = unwrapTs(node.expression);
+function collectEachContextTaint(fragment: Node, names: Set<string>, acc: Set<string>, includeIndex = true): void {
+  const lists = new Map<Node, Node>();
+  walkScoped(fragment, (n, shadowed) => {
+    if (n.type === 'EachBlock') lists.set(n.expression, n);
+    // The list is read where it is visited, outside the items: in `{#each rows as rows}` it is the outer `rows`.
+    const each = lists.get(n);
+    const expr = each && unwrapTs(n);
     const target =
       expr?.type === 'Identifier' ? expr.name : expr?.type === 'MemberExpression' ? rootObjectName(expr) : undefined;
-    if (target !== undefined && names.has(target) && !shadowed.has(target)) {
-      const ctxNames = new Set<string>();
-      addBoundNames(node.context, ctxNames);
-      if (includeIndex && typeof node.index === 'string') ctxNames.add(node.index);
-      if (ctxNames.size > 0) {
-        const union = new Set<string>();
-        const kinds = new Map<string, Set<WriteKind>>();
-        collectStateWrites(node.body, ctxNames, union, kinds);
-        collectTemplateEscapes(node.body, ctxNames, union, kinds);
-        const dirty = [...union].some((n) => {
-          const k = kinds.get(n);
-          return !k || [...k].some((kind) => kind !== 'reassign');
-        });
-        if (dirty) acc.add(target);
-      }
-    }
-  }
-  for (const key of Object.keys(node)) {
-    if (WALK_IGNORED_KEYS.has(key)) continue;
-    collectEachContextTaint(node[key], names, acc, scope, includeIndex);
-  }
+    if (target === undefined || !names.has(target) || shadowed.has(target)) return;
+    const ctxNames = new Set<string>();
+    addBoundNames(each.context, ctxNames);
+    if (includeIndex && typeof each.index === 'string') ctxNames.add(each.index);
+    if (ctxNames.size === 0) return;
+    const union = new Set<string>();
+    const kinds = new Map<string, Set<WriteKind>>();
+    collectStateWrites(each.body, ctxNames, union, kinds);
+    collectTemplateEscapes(each.body, ctxNames, union, kinds);
+    const dirty = [...union].some((name) => {
+      const k = kinds.get(name);
+      return !k || [...k].some((kind) => kind !== 'reassign');
+    });
+    if (dirty) acc.add(target);
+  });
 }
 
 /**
@@ -1240,39 +1212,16 @@ function containsCallLike(node: Node): boolean {
  * `{#snippet}` bodies DO (render content). Shadow-aware for template scopes
  * (each contexts + index, snippet parameters, await value/error).
  */
-function collectFragmentRefs(
-  node: Node,
-  names: Set<string>,
-  acc: Set<string>,
-  shadowed: Set<string> = new Set()
-): void {
-  if (Array.isArray(node)) {
-    for (const c of node) collectFragmentRefs(c, names, acc, shadowed);
-    return;
-  }
-  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (isDeferredBody(node)) return;
-  const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
-  if (node.type === 'Identifier' && names.has(node.name) && !scope.has(node.name)) acc.add(node.name);
-  if (node.type === 'EachBlock' || node.type === 'AwaitBlock') {
-    // The header expression evaluates in the OUTER scope — the block's own
-    // bindings (each context/index, await value/error) exist only in its body
-    // and key, not in the expression that feeds the block.
-    collectFragmentRefs(node.expression, names, acc, shadowed);
-    for (const key of Object.keys(node)) {
-      if (WALK_IGNORED_KEYS.has(key) || key === 'expression') continue;
-      collectFragmentRefs(node[key], names, acc, scope);
-    }
-    return;
-  }
-  if (Array.isArray(node.attributes)) collectFragmentRefs(node.attributes, names, acc, scope);
-  for (const key of Object.keys(node)) {
-    if (WALK_IGNORED_KEYS.has(key) || key === 'attributes') continue;
-    if (node.type === 'MemberExpression' && key === 'property' && !node.computed) continue;
-    if (node.type === 'Property' && key === 'key' && !node.computed) continue;
-    collectFragmentRefs(node[key], names, acc, scope);
-  }
+function collectFragmentRefs(fragment: Node, names: Set<string>, acc: Set<string>): void {
+  /** Property names, which are not references: `label` in `a.label` and `{ label: 1 }`. */
+  const keys = new Set<Node>();
+  walkEvalScope(fragment, (n, scope) => {
+    if (isDeferredBody(n)) return true;
+    if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
+    else if (n.type === 'Property' && !n.computed && n.key !== n.value) keys.add(n.key);
+    else if (n.type === 'Identifier' && names.has(n.name) && !scope.has(n.name) && !keys.has(n)) acc.add(n.name);
+    return undefined;
+  });
 }
 
 /**
@@ -1306,9 +1255,13 @@ function collectStalePropCandidates(
  */
 const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
 
-/** An `{#each}` fallback and an `{#await}` pending branch see none of the block's bindings, and `then`/`catch` only their own. */
+/**
+ * The names shadowed under `key` of `node`. Attributes, the list and fallback of an `{#each}`, and the promise and
+ * pending branch of an `{#await}` see none of the node's bindings, and `then`/`catch` only their own.
+ */
 function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: Set<string>): Set<string> {
-  if (node.type === 'EachBlock' && key === 'fallback') return shadowed;
+  if (key === 'attributes') return shadowed;
+  if (node.type === 'EachBlock' && (key === 'expression' || key === 'fallback')) return shadowed;
   if (node.type !== 'AwaitBlock') return scope;
   const own = key === 'then' ? node.value : key === 'catch' ? node.error : undefined;
   if (!own) return shadowed;
@@ -3473,7 +3426,7 @@ function collectStateFacts(
     const escaped = new Set<string>();
     collectTemplateEscapes(fragment, handedOut, escaped);
     collectDirectiveEscapes(fragment, handedOut, escaped);
-    collectEachContextTaint(fragment, handedOut, escaped, new Set(), false);
+    collectEachContextTaint(fragment, handedOut, escaped, false);
     for (const name of escaped) writtenOrEscaped.add(scriptAliases.get(name) ?? name);
   }
   for (const d of stateDecls) {
@@ -3573,7 +3526,7 @@ function collectTagReads(node: Node, owners: ReadonlyMap<string, string>, acc: S
     const items = new Set<string>();
     addBoundNames(each.context, items);
     const taint = new Set<string>();
-    collectEachContextTaint(each.body, items, taint, new Set(), false);
+    collectEachContextTaint(each.body, items, taint, false);
     if (taint.size > 0) acc.add(owner);
     collectTagReads(each.body, new Map([...items].map((name) => [name, owner])), acc);
   });

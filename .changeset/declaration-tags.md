@@ -9,4 +9,4 @@
 
 A suppression already recorded for one of these rules in a file also covers the new findings in that file.
 
-Two readings of the bindings around them are corrected, for the script's declarations too. The `{:else}` of an `{#each}` and the pending branch of an `{#await}` no longer see the names the block binds, and `{:then}` and `{:catch}` each see only their own. A component in a `let` that holds `$derived` is no longer followed when the template assigns it.
+Two readings of the bindings around them are corrected, for the script's declarations too. The list and the `{:else}` of an `{#each}`, the pending branch of an `{#await}` and the attributes next to a `let:` directive no longer see the names the block or directive binds, and `{:then}` and `{:catch}` each see only their own. A component in a `let` that holds `$derived` is no longer followed when the template assigns it, by destructuring or `bind:` included.

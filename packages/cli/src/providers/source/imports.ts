@@ -1,6 +1,6 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { walkBound } from '@svelte-vitals/core/internal';
+import { addReassigned, walkBound } from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -220,11 +220,15 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
   const out = new Map<string, string[]>();
   const counts = new Map<Node | undefined, Map<string, number>>();
   walkBound([ast.instance?.content, ast.module?.content, ast.fragment], (n, binders) => {
-    if (n.type !== 'AssignmentExpression' || n.left.type !== 'Identifier') return;
-    const { name } = n.left;
-    const binder = binders.get(name);
-    const own = counts.get(binder) ?? new Map<string, number>();
-    counts.set(binder, own.set(name, (own.get(name) ?? 0) + 1));
+    const names = new Set<string>();
+    addReassigned(n, names);
+    // `bind:value={C}` lets the child set `C`.
+    if (n.type === 'BindDirective' && n.expression.type === 'Identifier') names.add(n.expression.name);
+    for (const name of names) {
+      const binder = binders.get(name);
+      const own = counts.get(binder) ?? new Map<string, number>();
+      counts.set(binder, own.set(name, (own.get(name) ?? 0) + 1));
+    }
   });
   const assignments: AssignmentCount = (name, binder) => counts.get(binder)?.get(name) ?? 0;
   for (const program of [ast.instance?.content, ast.module?.content]) {

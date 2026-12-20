@@ -75,6 +75,20 @@ describe('collectComponentBindings', () => {
     expect(map.get('F')).toEqual(['B']);
   });
 
+  it('does not follow a $derived that a destructuring or a child component assigns to', () => {
+    for (const write of [
+      '<button onclick={() => ({ C } = { C: B })}>x</button>',
+      '<button onclick={() => ([, C = A] = pair)}>x</button>',
+      '<Picker bind:value={C} />'
+    ]) {
+      expect(bindings(`{let C = $derived(A)}${write}<C />`).has('C'), write).toBe(false);
+      expect(bindings(`<script>let C = $derived(A);</script>${write}<C />`).has('C'), write).toBe(false);
+    }
+    expect(bindings(`<script>let C = $derived(A);</script><Picker value={C} bind:other /><C />`).get('C')).toEqual([
+      'A'
+    ]);
+  });
+
   it('does not follow a $derived that the template assigns to', () => {
     expect(bindings(`{let C = $derived(A)}<button onclick={() => (C = B)}>x</button><C />`).has('C')).toBe(false);
     expect(
