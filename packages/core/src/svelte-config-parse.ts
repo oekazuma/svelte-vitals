@@ -561,21 +561,21 @@ function sveltekitPluginConfig(source: string): PluginConfig {
 }
 
 /**
- * Whether a Vite config without readable plugin options may still pass some: `sveltekit()` gets an argument somewhere
- * in the file, or the exported config is neither an object nor a function written there.
+ * Whether a Vite config without readable plugin options may still pass some. It passes none when the exported config is
+ * an object or a function written in the file, and every `sveltekit()` call there, at least one, has no argument.
  */
 function mayPassPluginOptions(source: string): boolean {
   const program = programOf(source, 'vite.config.ts');
-  if (!program) return false;
+  if (!program) return true;
   const config = sourceOf(findExportedExpression(program), configNames(program));
-  if (config && config.type !== 'ObjectExpression' && !/Function/.test(config.type)) return true;
+  if (config?.type !== 'ObjectExpression' && !/Function/.test(config?.type ?? '')) return true;
   const locals = sveltekitLocalNames(program);
-  let passes = false;
+  const passed: number[] = [];
   walkEstree(program, (n) => {
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && locals.has(n.callee.name))
-      passes ||= n.arguments.length > 0;
+      passed.push(n.arguments.length);
   });
-  return passes;
+  return passed.length === 0 || passed.some((count) => count > 0);
 }
 
 /** The SvelteKit config in effect, with the precedence of `resolveKitPathsBase`, when its value is known. */

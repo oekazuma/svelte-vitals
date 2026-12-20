@@ -523,6 +523,7 @@ describe('resolveKitHashRouter', () => {
     const wrapped = vite('').source.replace('default {', 'default secure({').replace(' };', ' });');
     expect(wrapped).toContain('secure({ plugins: [sveltekit()] })');
     expect(resolveKitHashRouter({ source: wrapped }, svelte)).toBe(false);
+    expect(resolveKitHashRouter({ source: "export { default } from './shared-vite.js';" }, svelte)).toBe(false);
   });
   it('reads svelte.config when the plugin carries no options', () => {
     expect(resolveKitHashRouter(vite(''), svelte)).toBe(true);

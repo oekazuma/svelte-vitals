@@ -139,6 +139,10 @@ describe('resolveKitCsrfDisabled', () => {
     const on = 'sveltekit({ csrf: { checkOrigin: true } })';
     expect(from('export default secure({ plugins: [sveltekit()] });')).toBeUndefined();
     expect(from('const config = secure({ plugins: [sveltekit()] });', 'export default config;')).toBeUndefined();
+    expect(from("export { default } from './shared-vite.js';")).toBeUndefined();
+    expect(from("import shared from './shared-vite.js';", 'export default shared;')).toBeUndefined();
+    expect(from("import { plugins } from './shared-vite.js';", 'export default { plugins };')).toBeUndefined();
+    expect(from('export default {')).toBeUndefined();
     expect(from(`export default defineConfig(() => ({ plugins: [${on}] }));`)).toBeUndefined();
     expect(from(`const plugins = [${on}];`, 'export default defineConfig({ plugins });')).toBeUndefined();
     expect(from('export default defineConfig(() => ({ plugins: [sveltekit()] }));')?.file).toBe('svelte.config.js');
