@@ -319,7 +319,7 @@ export function walkEvalScope(
   const introduced = scopeIntroducedNames(node);
   const scope = withNames(shadowed, introduced);
   // Only `walkBound` asks for the binders, so the other walks do not build them.
-  const bound = binders && withBinder(binders, introduced, node);
+  const bound = binders && withBinder(binders, ownNames(node, introduced), node);
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
@@ -333,6 +333,11 @@ export function walkEvalScope(
       if (pattern) addBoundNames(pattern, names);
       const own = binders && withBinder(binders, names, node);
       walkEvalScope(node[key], visit, withNames(shadowed, names), boundaries, own);
+    } else if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
+      const vars = hoistedVarNames(node.body);
+      // `var x` next to a parameter `x` is the parameter.
+      for (const name of introduced) vars.delete(name);
+      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, vars, node.body));
     } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
@@ -346,6 +351,15 @@ export function walkEvalScope(
 
 function withNames(shadowed: Set<string>, names: Set<string>): Set<string> {
   return names.size > 0 ? new Set([...shadowed, ...names]) : shadowed;
+}
+
+const BLOCKS = new Set(['BlockStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement']);
+
+/** `introduced` without the `var`s of a block or loop: those belong to the function around it, or to the top level. */
+function ownNames(node: Node, introduced: Set<string>): Set<string> {
+  if (introduced.size === 0 || !BLOCKS.has(node.type)) return introduced;
+  const vars = hoistedVarNames(node);
+  return vars.size > 0 ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
 }
 
 function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {

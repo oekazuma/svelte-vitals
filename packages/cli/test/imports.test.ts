@@ -133,6 +133,27 @@ describe('collectComponentBindings', () => {
     expect(bindings(`{#if x}{const C = A}<C />{/if}{#if y}{let C = B}<C />{/if}`).get('C')).toEqual(['A', '']);
   });
 
+  it('adds what the name of a tag means where the template uses it outside the block of the tag', () => {
+    const script = `<script>import C from './C.svelte'; import Other from './Other.svelte';</script>`;
+    const tag = '{#if flag}{const C = Other}<C />{/if}';
+    expect(bindings(`${script}${tag}`).get('C')).toEqual(['Other']);
+    for (const use of ['<C />', '<svelte:component this={C} />', '{#if x}<p><C /></p>{/if}'])
+      expect(bindings(`${script}${use}${tag}`).get('C'), use).toEqual(['Other', 'C']);
+    for (const use of [
+      '{#each list as C}<C />{/each}',
+      '{#snippet row(C)}<C />{/snippet}',
+      '{#if y}{const { C } = item}<C />{/if}'
+    ])
+      expect(bindings(`${script}${use}${tag}`).get('C'), use).toEqual(['Other', '']);
+    expect(bindings(`<script>const C = $derived(A);</script><C />${tag}`).get('C')).toEqual(['A', 'Other']);
+    expect(bindings(`{const C = A}<C />{#if x}<C />{/if}`).get('C')).toEqual(['A']);
+  });
+
+  it('keeps what a tag declares next to what a function loads into a script let of that name', () => {
+    const script = `<script>let C = $state(null); onMount(async () => { C = (await import('./a.svelte')).default; });</script>`;
+    expect(bindings(`${script}{#if x}{const C = A}<C />{/if}`).get('C')).toEqual(['A', '', dyn('./a.svelte')]);
+  });
+
   it('unwraps $derived only for a single argument', () => {
     expect(bindings(`<script>const C = foo(A);</script>`).has('C')).toBe(false);
     expect(bindings(`<script>const C = $derived(A, B);</script>`).has('C')).toBe(false);
@@ -199,6 +220,34 @@ describe('collectComponentBindings', () => {
     expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
     expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
     expect(map.get('F')).toEqual(['', dyn('./d.svelte')]);
+  });
+
+  it('follows a var that a nested block loads a module into', () => {
+    const map = bindings(
+      `<script>
+        let C = $state(null);
+        let D = $state(null);
+        let E = $state(null);
+        async function first() { if (x) { var m = await import('./a.svelte'); } C = m.default; }
+        async function second() { try { var { default: m } = await import('./b.svelte'); } catch {} D = m; }
+        async function third() { for (const x of y) { var [m] = await Promise.all([import('./c.svelte')]); } E = m.default; }
+      </script>`
+    );
+    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
+  });
+
+  it('does not take an assignment to a local of a function for one to the script variable of that name', () => {
+    const map = bindings(
+      `<script>
+        let C = $state(null);
+        onMount(async () => { C = (await import('./a.svelte')).default; });
+        async function other() { let C; C = (await import('./b.svelte')).default; }
+        const third = async (C) => { C = (await import('./c.svelte')).default; };
+      </script>`
+    );
+    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
   });
 
   it('does not read other calls as Promise.all', () => {

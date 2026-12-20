@@ -93,18 +93,34 @@ function addBinding(
 type AssignmentCount = (name: string, binder?: Node) => number;
 
 function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, out: Map<string, string[]>) {
+  const add = (name: string, candidates: string[]) =>
+    out.set(name, [...new Set([...(out.get(name) ?? []), ...candidates])]);
+  const script = new Set(out.keys());
+  /** The blocks whose tags declare each name. */
+  const blocks = new Map<string, Set<Node | undefined>>();
   walkBound(fragment, (n, binders) => {
     if (n.type !== 'ConstTag' && n.type !== 'DeclarationTag') return;
     const { kind, declarations } = (n as AST.ConstTag | AST.DeclarationTag).declaration;
     for (const decl of declarations) {
       const { id, init } = decl;
       if (id.type !== 'Identifier') continue;
+      blocks.set(id.name, (blocks.get(id.name) ?? new Set()).add(binders.get(id.name)));
       // An `{#each}` item, a snippet parameter or another tag hides the import of that name.
       if (kind === 'const' || (isDerivedCall(init) && assignments(id.name, binders.get(id.name)) === 0))
         addBinding(decl, out, (name) => !binders.has(name));
       // A plain `let` is not followed, and it may be what a use of this name in another block refers to.
-      else out.set(id.name, [...new Set([...(out.get(id.name) ?? []), ''])]);
+      else add(id.name, ['']);
     }
+  });
+  // Uses are looked up by name alone, so a name also gets what it means outside the blocks of its tags.
+  walkBound(fragment, (n, binders) => {
+    const use = n as AST.TemplateNode;
+    const e = use.type === 'SvelteComponent' ? use.expression : undefined;
+    const name = use.type === 'Component' ? use.name : e?.type === 'Identifier' ? e.name : '';
+    const own = blocks.get(name);
+    if (!own || own.has(binders.get(name))) return;
+    if (binders.has(name)) add(name, ['']);
+    else if (!script.has(name)) add(name, [name]);
   });
 }
 
@@ -201,13 +217,13 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
   const found = new Map<string, ComponentCandidate[]>();
   walkBound(roots, (n, binders) => {
     if (n.type !== 'AssignmentExpression' || n.operator !== '=' || n.left.type !== 'Identifier') return;
-    if (!lets.has(n.left.name)) return;
+    if (!lets.has(n.left.name) || binders.has(n.left.name)) return;
     const loaded = deferred.has(n) ? dynamicExport(n.right, locals, keyIn(binders)) : undefined;
     const list = found.get(n.left.name) ?? [''];
     found.set(n.left.name, [...list, ...(loaded ? [loaded] : candidatesOf(n.right))]);
   });
   for (const [name, candidates] of found) {
-    if (candidates.some((c) => typeof c !== 'string')) out.set(name, candidates);
+    if (candidates.some((c) => typeof c !== 'string')) out.set(name, [...(out.get(name) ?? []), ...candidates]);
   }
 }
 
