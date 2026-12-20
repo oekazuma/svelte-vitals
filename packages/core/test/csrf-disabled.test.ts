@@ -89,7 +89,14 @@ describe('resolveKitCsrfDisabled', () => {
       'Object.assign(csrf, { checkOrigin: true });',
       'harden(csrf);',
       'const own = csrf; own.checkOrigin = true;',
-      'if (prod) { csrf.checkOrigin = true; }'
+      'if (prod) { csrf.checkOrigin = true; }',
+      'const own = { csrf }; own.csrf.checkOrigin = true;',
+      'const [own] = [csrf]; own.checkOrigin = true;',
+      'let own; own = csrf; own.checkOrigin = true;',
+      'shared.csrf = csrf; shared.csrf.checkOrigin = true;',
+      'harden({ csrf });',
+      'const own = () => csrf; own().checkOrigin = true;',
+      'for (const own of [csrf]) own.checkOrigin = true;'
     ])
       expect(read(`${off}\n${change}\n${kit}`), change).toBeUndefined();
     expect(read(`const origins = ['*'];\norigins.pop();\n${csrf('{ trustedOrigins: origins }')}`)).toBeUndefined();
@@ -97,6 +104,8 @@ describe('resolveKitCsrfDisabled', () => {
     expect(read(`${config}\nconfig.kit.csrf.checkOrigin = true;\nexport default config;`)).toBeUndefined();
     expect(read(`${config}\nconst { kit } = config;\nkit.csrf = {};\nexport default config;`)).toBeUndefined();
     expect(read(`${off}\nother.checkOrigin = true;\nconsole.log(other);\n${kit}`)?.option).toBe('checkOrigin');
+    expect(read(`${off}\nother.csrf = {};\nlog({ csrf: 1 });\n${kit}`)?.option).toBe('checkOrigin');
+    expect(read(`${config}\nmodule.exports = config;`)?.option).toBe('checkOrigin');
   });
 
   it('is undefined when the plugin list goes through a call that may return another one', () => {
@@ -111,6 +120,29 @@ describe('resolveKitCsrfDisabled', () => {
     expect(resolveKitCsrfDisabled(list('secure'), undefined)).toBeUndefined();
     expect(resolveKitCsrfDisabled(list('secure'), svelte(csrf('{ checkOrigin: false }')))).toBeUndefined();
     expect(resolveKitCsrfDisabled(list('defineConfig'), undefined)).toMatchObject({ line: 3, option: 'checkOrigin' });
+  });
+
+  it('does not fall back to svelte.config when the Vite config may pass options that are not read', () => {
+    const off = svelte(csrf('{ checkOrigin: false }'));
+    const from = (...lines: string[]) =>
+      resolveKitCsrfDisabled(
+        {
+          file: 'vite.config.ts',
+          source: [
+            "import { sveltekit } from '@sveltejs/kit/vite';",
+            "import { defineConfig } from 'vite';",
+            ...lines
+          ].join('\n')
+        },
+        off
+      );
+    const on = 'sveltekit({ csrf: { checkOrigin: true } })';
+    expect(from('export default secure({ plugins: [sveltekit()] });')).toBeUndefined();
+    expect(from('const config = secure({ plugins: [sveltekit()] });', 'export default config;')).toBeUndefined();
+    expect(from(`export default defineConfig(() => ({ plugins: [${on}] }));`)).toBeUndefined();
+    expect(from(`const plugins = [${on}];`, 'export default defineConfig({ plugins });')).toBeUndefined();
+    expect(from('export default defineConfig(() => ({ plugins: [sveltekit()] }));')?.file).toBe('svelte.config.js');
+    expect(from('const plugins = [sveltekit()];', 'export default { plugins };')?.file).toBe('svelte.config.js');
   });
 
   it("reads through Vite's defineConfig(), and not through a call that may return something else", () => {
