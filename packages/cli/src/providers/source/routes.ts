@@ -235,8 +235,12 @@ async function composeA11y(
     // Content rendered at several places would be counted once per place; it stays beside the component.
     const paths = readdress(parsed.a11y, node.path, node.enclosing, base, expanded);
     const path = paths.length === 1 ? paths[0]! : offsetPath(node.path, base);
+    // Content that renders nowhere is counted like content that may render no time at all. It stays in
+    // the list, as a wrong reading here must not turn its ids into missing ones.
+    const unrendered = paths.length === 0;
+    const repeatable = node.repeatable || unrendered;
     if (node.kind !== 'component') {
-      composed.push({ ...node, path, file: fileRel, chain });
+      composed.push({ ...node, path, repeatable, file: fileRel, chain });
       continue;
     }
     // Package (incl. adapter) imports and `<svelte:self>` resolve to no repo-local file.
@@ -276,35 +280,28 @@ async function composeA11y(
       );
       const at = group === undefined ? path : [...path, { group, branch }];
       if (childParsed.a11y.childrenPassed) placed = false;
+      if (!childParsed.a11y.slotPaths) placed = false;
       if (placed) {
-        const kept =
-          childParsed.a11y.slotPaths?.flatMap((p, i) => (childDecided && ruledOut(p, childDecided) ? [] : [i])) ?? [];
-        const apart = exclusiveSites(kept.map((i) => childParsed.a11y.slotPaths![i]!));
-        if (!apart?.length) placed = false;
-        else if (apart.length < kept.length) sites.push([...at, ...offsetPath(apart[0]!, childBase)]);
-        else
-          for (const i of kept)
-            sites.push(
-              ...readdress(
-                childParsed.a11y,
-                childParsed.a11y.slotPaths![i]!,
-                childParsed.a11y.slotEnclosing?.[i],
-                childBase,
-                childExpanded
-              ).map((s) => [...at, ...s])
-            );
+        const kept = childParsed.a11y.slotPaths!.flatMap((own, i) => {
+          if (childDecided && ruledOut(own, childDecided)) return [];
+          const ends = readdress(childParsed.a11y, own, childParsed.a11y.slotEnclosing?.[i], childBase, childExpanded);
+          return ends.length > 0 ? [{ own, ends }] : [];
+        });
+        const apart = exclusiveSites(kept.map((k) => k.own))!;
+        const ends = apart.length < kept.length ? [offsetPath(apart[0]!, childBase)] : kept.flatMap((k) => k.ends);
+        for (const s of ends) sites.push([...at, ...s]);
       }
       for (const inner of child) {
         const when = [...(node.when ?? []), ...(inner.when ?? [])];
         composed.push({
           ...inner,
           path: [...at, ...inner.path],
-          repeatable: node.repeatable || inner.repeatable,
+          repeatable: repeatable || inner.repeatable,
           ...(when.length > 0 ? { when } : {})
         });
       }
     }
-    if (placed) expanded.set(index, sites);
+    if (placed || unrendered) expanded.set(index, unrendered ? [] : sites);
   }
   return composed;
 }
@@ -312,7 +309,7 @@ async function composeA11y(
 /**
  * `path` in a file composed at group `base`, in the content of the component at `nodes[enclosing]`:
  * the places that component renders its content (`expanded`), so the content sits in the
- * component's arm that renders it, not beside the arms that don't.
+ * component's arm that renders it, not beside the arms that don't. Empty when it renders nowhere.
  */
 function readdress(
   a11y: ParsedFile['a11y'],
@@ -540,15 +537,13 @@ async function resolveRoute(
     const slotPaths = slotIndices.map((i) => parsed.a11y.slotPaths![i]!);
     const slotSites = exclusiveSites(slotPaths.length > 0 ? slotPaths : undefined);
     const split = slotSites?.length === slotPaths.length;
-    const slots = slotSites?.flatMap((p, j) =>
-      (split
+    const slots = slotSites?.flatMap((p, j) => {
+      const within = split
         ? readdress(parsed.a11y, p, parsed.a11y.slotEnclosing?.[slotIndices[j]!], base, expanded)
-        : [offsetPath(p, base)]
-      ).map((path) => ({
-        path,
-        j
-      }))
-    );
+        : [];
+      // A page its layout never renders is more likely a wrong reading than the app's intent.
+      return (within.length > 0 ? within : [offsetPath(p, base)]).map((path) => ({ path, j }));
+    });
     if (slots) {
       // A file without arm conditions at its positions, or whose positions merge into one, keeps the
       // landmark it always had (`slotLandmark`) and no arm of its own.
@@ -705,6 +700,15 @@ async function resolveRoute(
     }
   }
 
+  // Once each: a page its layouts render in several arms has its nodes in every one of them.
+  const idRefs = new Map<string, ResolvedA11y['idRefs'][number]>();
+  for (const { kind, key, attr = '', file, line } of a11yNodes) {
+    // `href="#top"` scrolls to the document top with no element of that id, so it is
+    // never a missing reference (HTML's "top of the document" fragment).
+    if (kind !== 'idref' || (attr === 'href' && isTopFragment(key))) continue;
+    idRefs.set(JSON.stringify([file, line, attr, key]), { id: key, attr, file, line });
+  }
+
   const route = deriveRoute(pageRel);
   return {
     ...(throws ? { neverRenders: true } : {}),
@@ -725,11 +729,7 @@ async function resolveRoute(
       ),
       nestedLandmarks,
       ids,
-      // `href="#top"` scrolls to the document top with no element of that id, so it is
-      // never a missing reference (HTML's "top of the document" fragment).
-      idRefs: a11yNodes
-        .filter((n) => n.kind === 'idref' && !(n.attr === 'href' && isTopFragment(n.key)))
-        .map((n) => ({ id: n.key, attr: n.attr ?? '', file: n.file, line: n.line })),
+      idRefs: [...idRefs.values()],
       idCandidates: [...new Set([...literalIds.map((n) => n.key), ...(appHtmlIds ?? []).map((s) => s.id)])],
       fullyResolved: a11yCtx.state.fullyResolved,
       ...(a11yCtx.state.causes.length > 0 ? { unresolvedCauses: dedupeCauses(a11yCtx.state.causes) } : {}),
