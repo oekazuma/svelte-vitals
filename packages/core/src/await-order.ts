@@ -27,7 +27,11 @@ interface Effects {
   owners: Set<string>;
   /** The paths it writes: `data.posts` in `data.posts = …`. */
   writes: Set<string>;
+  /** The constant it last gives a path, and whether it has waited by then: `false` in `loading = false`. */
+  constants: Map<string, { value: string; late: boolean }>;
 }
+
+const noEffects = (): Effects => ({ reads: new Set(), owners: new Set(), writes: new Set(), constants: new Map() });
 
 const bare = (e: Node): Node => (e?.type === 'ChainExpression' ? unwrapTs(e.expression) : unwrapTs(e));
 const rootName = (path: string): string => path.split('.', 1)[0]!;
@@ -130,9 +134,16 @@ function isKeyed(target: Node): boolean {
 
 /** Adds to `late` the nodes of `code`, outside its nested functions, that run after something it waited for. */
 function markLate(code: Node, late: Set<Node>, waited = false): void {
+  const waits: [number, number][] = [];
   walkEvalScope(code, (n) => {
-    if (waited) late.add(n);
-    waited ||= n.type === 'AwaitExpression' || (n.type === 'ForOfStatement' && n.await);
+    if (n.type === 'AwaitExpression') waits.push([n.start, n.end]);
+    else if (n.type === 'ForOfStatement' && n.await) waits.push([n.start, n.right.end]);
+    return undefined;
+  });
+  if (waits.length === 0 && !waited) return;
+  // What is awaited runs before the wait, and a call runs after the waits in its arguments.
+  walkEvalScope(code, (n) => {
+    if (waited || waits.some(([start, end]) => end <= n.start || (n.start <= start && end <= n.end))) late.add(n);
     return undefined;
   });
 }
@@ -189,6 +200,19 @@ function storesValue(by: Node): boolean {
   return named;
 }
 
+/** The constant a write leaves in its target, as text that tells two of them apart: in `step = 1` and `steps.set('k', 1)`. */
+function constantOf(by: Node): string | undefined {
+  if (storesValue(by)) return undefined;
+  const assigned =
+    by.type === 'AssignmentExpression' && by.operator === '=' && !isKeyed(by.left) ? by.right : undefined;
+  const given = by.type === 'CallExpression' && MUTATING_METHODS.has(bare(by.callee).property?.name);
+  const stored = assigned ?? (given ? by.arguments : undefined);
+  const skipped = new Set(['start', 'end', 'loc', 'raw']);
+  return (
+    stored && JSON.stringify(stored, (key, v) => (skipped.has(key) ? undefined : typeof v === 'bigint' ? String(v) : v))
+  );
+}
+
 /**
  * Whether a write needs the order it runs in: `total += await n()`, `rows.push(...(await page()))` and
  * `view.user = await load()` do, and so does `view.user = user` once the code has waited (`late`);
@@ -200,7 +224,7 @@ function needsOrder(by: Node, late: ReadonlySet<Node>): boolean {
 }
 
 function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
-  const out: Effects = { reads: new Set(), owners: new Set(), writes: new Set() };
+  const out = noEffects();
   const notRead = new Set<Node>();
   const owners = new Map<Node, string>();
   const awaited = new Set<Node>();
@@ -222,7 +246,10 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
         for (const leaf of writeLeaves(n)) {
           const root = rootOf(leaf);
           if (!needsOrder(n, late)) notRead.add(root);
-          if (!shadowed.has(root.name)) out.writes.add(pathOf(leaf)!);
+          if (shadowed.has(root.name)) continue;
+          out.writes.add(pathOf(leaf)!);
+          const value = constantOf(n);
+          if (value) out.constants.set(pathOf(leaf)!, { value, late: late.has(n) });
         }
       if (n.type === 'MemberExpression') {
         if (!n.computed) notRead.add(n.property);
@@ -276,6 +303,9 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   const linked = new PathSet();
   /** Paths a method was awaited on for its effect alone: `session` after `await session.load()`. */
   const filled = new PathSet();
+  /** The constant each path was last given once something was waited for. */
+  const constants = new Map<string, string>();
+  let waited = false;
   const declared = new Map<string, Effects>();
   const lateFunctions = lateFunctionsOf([...outer, ...body]);
   const effects = (node: Node): Effects => effectsOf(node, lateFunctions);
@@ -298,12 +328,13 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     [...e.reads].some((path) => isPathLinked(path) || filled.touches(path)) || [...e.owners].some(isPathLinked);
 
   const declare = (name: string, own: Effects): void => {
-    const seen = declared.get(name) ?? { reads: new Set(), owners: new Set(), writes: new Set() };
+    const seen = declared.get(name) ?? noEffects();
     declared.set(name, seen);
     for (const path of own.reads) seen.reads.add(path);
     for (const path of own.owners) seen.owners.add(path);
     // Being written to is not something the name itself does.
     for (const path of own.writes) if (rootName(path) !== name) seen.writes.add(path);
+    for (const [path, constant] of own.constants) seen.constants.set(path, constant);
     for (const path of [...own.reads, ...own.owners]) {
       const root = rootName(path);
       if (!readers.has(root)) readers.set(root, new Set());
@@ -324,20 +355,29 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     return undefined;
   });
 
-  /** Everything `from` may write, through the functions it leads to. */
-  const writesThrough = (from: Effects): Set<string> => {
+  /** What the functions do that `from` leads to. */
+  const reachedFrom = (from: Effects): Effects[] => {
     const seen = new Set([...from.reads, ...from.owners].map(rootName));
-    const writes = new Set<string>();
+    const reached: Effects[] = [];
     for (const name of seen) {
       const d = declared.get(name);
-      for (const path of d ? [...d.reads, ...d.owners] : []) seen.add(rootName(path));
-      for (const path of d?.writes ?? []) writes.add(path);
+      if (!d) continue;
+      for (const path of [...d.reads, ...d.owners]) seen.add(rootName(path));
+      reached.push(d);
     }
-    return writes;
+    return reached;
   };
 
-  /** Whether `node` may need what an earlier await gave. */
-  const dependsOnEarlier = (node: Node): boolean => isLinked(effects(node));
+  /** Whether `node` may need what an earlier await gave, or gives a path another constant than the code before it. */
+  const dependsOnEarlier = (node: Node): boolean => {
+    const own = effects(node);
+    return (
+      isLinked(own) ||
+      [own, ...reachedFrom(own)].some((e) =>
+        [...e.constants].some(([path, { value }]) => (constants.get(path) ?? value) !== value)
+      )
+    );
+  };
 
   return {
     dependsOnEarlier,
@@ -350,7 +390,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
           : stmt;
       const own = effects(code);
       if (hasAwait(code) || isLinked(own) || [...own.writes].some(isPathLinked)) {
-        for (const path of writesThrough(own)) grow(linked, path);
+        for (const { writes } of reachedFrom(own)) for (const path of writes) grow(linked, path);
         walkEvalScope(code, (n, shadowed) => {
           if (n.type === 'ForOfStatement' && n.await) {
             const names = new Set<string>();
@@ -363,9 +403,14 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
         });
         // A write the statement makes itself matters only for what it writes: `params.set('open', true)` does not.
         walkWrites(code, (path, by) => {
-          if (hasAwait(by) || dependsOnEarlier(by)) grow(linked, path);
+          if (hasAwait(by) || isLinked(effects(by))) grow(linked, path);
         });
       }
+      const waits = hasAwait(code);
+      waited ||= waits;
+      if (waited)
+        for (const e of [own, ...reachedFrom(own)])
+          for (const [path, { value, late }] of e.constants) if (late || !waits) constants.set(path, value);
       // `load = async () => …`, `jobs.push(load())` and `auth.subscribe((u) => …)` give a name something to run or hold.
       walkWrites(code, (path, by) => {
         const given =

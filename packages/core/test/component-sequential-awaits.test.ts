@@ -245,6 +245,67 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       ]
     ],
     [
+      'a property assigned by a function that is called between two waits of one statement',
+      [
+        'const view = $state({});',
+        'function keep(id) { view.id = id; }',
+        'async function show(id) { return fetch(await key(), keep(id)); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a property assigned by a function that is given what was waited for',
+      [
+        'const view = $state({});',
+        'function keep(user) { view.user = user; }',
+        'async function show(id) { keep(await first(id)); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a property two functions give a different constant after their await',
+      [
+        'const view = $state({});',
+        'async function one() { await first(1); view.step = 1; }',
+        'async function two() { await first(2); view.step = 2; }',
+        'await one();',
+        'await two();'
+      ]
+    ],
+    [
+      'a Map two functions give a different constant after their await',
+      [
+        'const steps = new Map();',
+        "const mark = () => { steps.set('k', 1); };",
+        'async function one() { await first(1); mark(); }',
+        "async function two() { await first(2); steps.set('k', 2); }",
+        'await one();',
+        'await two();'
+      ]
+    ],
+    [
+      'a property the second function gives another constant before its await',
+      [
+        'const view = $state({});',
+        'async function one() { await first(1); view.step = 1; }',
+        'async function two() { view.step = 2; await first(2); }',
+        'await one();',
+        'await two();'
+      ]
+    ],
+    [
+      'a constant a statement between the awaits assigns',
+      [
+        'let step = $state(0);',
+        'async function two() { await first(2); step = 2; }',
+        'await first(1);',
+        'step = 1;',
+        'await two();'
+      ]
+    ],
+    [
       'a list two functions add a constant to after their await',
       [
         'const names = $state([]);',
@@ -406,6 +467,46 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         'async function show(id) { keep(id); return fetch(id); }',
         'const a = await show(1);',
         'const b = await show(2);'
+      )
+    ).toEqual([6]);
+    expect(
+      lines(
+        'const view = $state({});',
+        'function keep(id) { view.id = id; return id; }',
+        'async function show(id) { const row = await fetch(keep(id)); return row; }',
+        'const a = await show(1);',
+        'const b = await show(2);'
+      )
+    ).toEqual([6]);
+  });
+
+  it('takes functions that end on the same constant, or set theirs before the other waits, for independent', () => {
+    expect(
+      lines(
+        "let status = $state('');",
+        "async function one() { status = 'busy'; await first(1); status = 'ready'; }",
+        'async function two() { status = "busy"; await first(2); status = "ready"; }',
+        'await one();',
+        'await two();'
+      )
+    ).toEqual([6]);
+    expect(
+      lines(
+        'let step = $state(0);',
+        'step = 5;',
+        'async function one() { step = 1; await first(1); }',
+        'async function two() { step = 2; await first(2); }',
+        'await one();',
+        'await two();'
+      )
+    ).toEqual([7]);
+    expect(
+      lines(
+        'const done = $state({}); const limit = $state({});',
+        'async function one(id) { await first(1); done[id] = 1n; limit.a = 1n; }',
+        'async function two(id) { await first(2); done[id] = 2n; limit.b = 2n; }',
+        'await one(1);',
+        'await two(2);'
       )
     ).toEqual([6]);
   });
