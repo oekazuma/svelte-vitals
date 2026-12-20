@@ -500,6 +500,8 @@ describe('resolveKitHashRouter', () => {
     expect(fromSvelteConfig(`export default mergeConfigs(${hash}, base);`)).toBe(false);
     expect(fromSvelteConfig(`export default { ...base, kit: { router: { type: 'hash' } } };`)).toBe(false);
     expect(fromSvelteConfig(`export default { kit: { router: { type: 'hash', ...extra } } };`)).toBe(false);
+    const changed = `const config = ${hash};\nconfig.kit.router.type = 'pathname';\nexport default config;`;
+    expect(fromSvelteConfig(changed)).toBe(false);
   });
   const vite = (arg: string) => ({
     source: `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit(${arg})] };`
@@ -510,6 +512,10 @@ describe('resolveKitHashRouter', () => {
     expect(resolveKitHashRouter(vite("{ router: { type: 'pathname' } }"), undefined)).toBe(false);
     expect(resolveKitHashRouter(vite("{ ...base, router: { type: 'hash' } }"), undefined)).toBe(false);
     expect(resolveKitHashRouter(vite("mergeConfigs({ router: { type: 'hash' } }, base)"), undefined)).toBe(false);
+    const { source } = vite("{ router: { type: 'hash' } }");
+    const wrapped = source.replace('default {', 'default mergeConfigs({').replace(' };', ' }, base);');
+    expect(wrapped).toContain('mergeConfigs({ plugins');
+    expect(resolveKitHashRouter({ source: wrapped }, undefined)).toBe(false);
   });
   it('lets plugin options decide over svelte.config, and stays silent on unresolvable ones', () => {
     expect(resolveKitHashRouter(vite("{ paths: { base: '/x' } }"), svelte)).toBe(false);

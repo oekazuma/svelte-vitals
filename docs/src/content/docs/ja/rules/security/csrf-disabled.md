@@ -27,6 +27,7 @@ export default {
 - フォーム送信を受け取らないアプリ。フォームの `actions` を持つページも、`POST`・`PUT`・`PATCH`・`DELETE`・`fallback` をエクスポートする `+server` ファイルもない場合です。リモート関数の `form` は数えません。
 - リクエストを自分で検査しているアプリ。`src/hooks.server.*` が `Origin`・`Referer`・`Sec-Fetch-Site` ヘッダーを読んでいるか、CSRF または origin を名前に含むものをインポートするか名前に使っている場合です。その検査の内容は判定しないため、CORS ヘッダーを付けるためだけに `Origin` を読む場合も検出しません。
 - リテラルで書かれていない値。たとえば `checkOrigin: process.env.NODE_ENV === 'production'` です。
+- 書かれたとおりの値になるとは限らない設定。宣言の後で変更されるオブジェクト（`csrf.checkOrigin = true`）と、Vite の `defineConfig` 以外の関数を通した設定です。
 - `kit.files` でルートや hooks の場所を変えているアプリ。
 
 ## なぜ重要か

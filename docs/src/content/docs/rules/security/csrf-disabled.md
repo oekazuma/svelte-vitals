@@ -27,6 +27,7 @@ Not flagged:
 - An app that takes no form submissions: no page with form `actions`, and no `+server` file with a `POST`, `PUT`, `PATCH`, `DELETE` or `fallback` export. Remote `form` functions are not counted.
 - An app that checks requests itself: `src/hooks.server.*` reads the `Origin`, `Referer` or `Sec-Fetch-Site` header, or imports or names something after CSRF or the origin. The rule does not judge that check, so a hook that reads `Origin` only to set CORS headers silences it too.
 - A value that is not written as a literal, such as `checkOrigin: process.env.NODE_ENV === 'production'`.
+- A config that may end up different from what is written: an object changed after its declaration (`csrf.checkOrigin = true`), or one passed through a function other than Vite's `defineConfig`.
 - An app that moves its routes or hooks with `kit.files`.
 
 ## Why it matters

@@ -78,6 +78,41 @@ describe('resolveKitCsrfDisabled', () => {
     expect(resolveKitCsrfDisabled({ ...plugin, source }, undefined)).toBeUndefined();
   });
 
+  it('is undefined when an object on the way is changed after its declaration', () => {
+    const off = 'const csrf = { checkOrigin: false };';
+    const kit = 'export default { kit: { csrf } };';
+    for (const change of [
+      'csrf.checkOrigin = true;',
+      "csrf['checkOrigin'] = true;",
+      '(csrf as any).checkOrigin = true;',
+      'delete csrf.checkOrigin;',
+      'Object.assign(csrf, { checkOrigin: true });',
+      'harden(csrf);',
+      'const own = csrf; own.checkOrigin = true;',
+      'if (prod) { csrf.checkOrigin = true; }'
+    ])
+      expect(read(`${off}\n${change}\n${kit}`), change).toBeUndefined();
+    expect(read(`const origins = ['*'];\norigins.pop();\n${csrf('{ trustedOrigins: origins }')}`)).toBeUndefined();
+    const config = 'const config = { kit: { csrf: { checkOrigin: false } } };';
+    expect(read(`${config}\nconfig.kit.csrf.checkOrigin = true;\nexport default config;`)).toBeUndefined();
+    expect(read(`${config}\nconst { kit } = config;\nkit.csrf = {};\nexport default config;`)).toBeUndefined();
+    expect(read(`${off}\nother.checkOrigin = true;\nconsole.log(other);\n${kit}`)?.option).toBe('checkOrigin');
+  });
+
+  it('is undefined when the plugin list goes through a call that may return another one', () => {
+    const list = (wrap: string) => ({
+      file: 'vite.config.ts',
+      source: [
+        "import { sveltekit } from '@sveltejs/kit/vite';",
+        "import { defineConfig } from 'vite';",
+        `export default ${wrap}({ ...base, plugins: [sveltekit({ csrf: { checkOrigin: false } })] });`
+      ].join('\n')
+    });
+    expect(resolveKitCsrfDisabled(list('secure'), undefined)).toBeUndefined();
+    expect(resolveKitCsrfDisabled(list('secure'), svelte(csrf('{ checkOrigin: false }')))).toBeUndefined();
+    expect(resolveKitCsrfDisabled(list('defineConfig'), undefined)).toMatchObject({ line: 3, option: 'checkOrigin' });
+  });
+
   it("reads through Vite's defineConfig(), and not through a call that may return something else", () => {
     const options = '{ csrf: { checkOrigin: false } }';
     const wrapped = `export default defineConfig({ kit: ${options} });`;

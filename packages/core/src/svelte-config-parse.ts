@@ -7,10 +7,13 @@
  */
 import type { Expression, ObjectExpression, Program, Property } from 'estree';
 import {
+  addBoundNames,
   collectNamedImportAliases,
   collectSuppressions,
   parseModuleProgram,
+  rootObjectName,
   unwrapTs,
+  walkEstree,
   type TsExpression
 } from './module-ast.js';
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
@@ -388,8 +391,40 @@ export function findKitPathsBaseInSvelteConfig(source: string): { value?: string
   return kitObj ? basePathOf(kitObj, bindings, constBindings(program, bindings)) : undefined;
 }
 
+/**
+ * The names of a config file whose object may be changed after its declaration: a member of it is written, a method
+ * of it is called, it is handed to a function other than `readers`, or one of these happens to a name that holds a part of it.
+ */
+function changedNames(program: Program, readers: Set<string>): Set<string> {
+  const memberRoot = (target: TsExpression): string | undefined =>
+    unwrapTs(target).type === 'MemberExpression' ? rootObjectName(target) : undefined;
+  const changed = new Set<string | undefined>();
+  const parts: { names: Set<string>; of: string }[] = [];
+  walkEstree(program, (n) => {
+    if (n.type === 'AssignmentExpression') changed.add(memberRoot(n.left));
+    else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete'))
+      changed.add(memberRoot(n.argument));
+    else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+      changed.add(memberRoot(n.callee));
+      if (n.callee.type === 'Identifier' && readers.has(n.callee.name)) return;
+      for (const arg of n.arguments) changed.add(rootObjectName(arg));
+    } else if (n.type === 'VariableDeclarator') {
+      const of = rootObjectName(n.init);
+      const names = new Set<string>();
+      addBoundNames(n.id, names);
+      if (of) parts.push({ names, of });
+    }
+  });
+  for (let size = -1; size !== changed.size;) {
+    size = changed.size;
+    for (const { names, of } of parts) if ([...names].some((name) => changed.has(name))) changed.add(of);
+  }
+  return changed as Set<string>;
+}
+
 /** The top-level names of a config file that `knownObject` reads through. */
 interface ConfigNames {
+  /** The constants whose object nothing changes after its declaration. */
   consts: Map<string, TsExpression>;
   /** The local names of `defineConfig` from Vite or Vitest, which returns its argument. */
   identity: Set<string>;
@@ -399,25 +434,32 @@ function configNames(program: Program, bindings = collectTopLevelBindings(progra
   const identity = ['vite', 'vitest/config'].flatMap((from) => [
     ...collectNamedImportAliases(program, from, new Set(['defineConfig']))
   ]);
-  return { consts: constBindings(program, bindings), identity: new Set(identity) };
+  const changed = changedNames(program, new Set([...identity, ...sveltekitLocalNames(program)]));
+  const consts = [...constBindings(program, bindings)].filter(([name]) => !changed.has(name));
+  return { consts: new Map(consts), identity: new Set(identity) };
 }
 
 /**
- * `unwrapToObjectExpression`, but only where the literal is the value: a spread, a computed key, a `let`, or a
- * call other than Vite's `defineConfig(config)` could make it something else.
+ * `unwrapToObjectExpression`, but only where the literal is the object itself: a `let`, a constant that is changed, or a
+ * call other than Vite's `defineConfig(config)` could make it another one.
  */
-function knownObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
+function sameObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
   let current = expr;
   for (let i = 0; i < 4 && current; i++) {
     const e = unwrapTs(current);
-    if (e.type === 'ObjectExpression')
-      return e.properties.some((p) => p.type === 'SpreadElement' || p.computed) ? undefined : e;
+    if (e.type === 'ObjectExpression') return e;
     if (e.type === 'Identifier') current = names.consts.get(e.name);
     else if (e.type === 'CallExpression' && e.callee.type === 'Identifier' && names.identity.has(e.callee.name))
       current = e.arguments[0] as Expression;
     else return undefined;
   }
   return undefined;
+}
+
+/** `sameObject`, when every key is written out: no spread and no computed key. */
+function knownObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
+  const obj = sameObject(expr, names);
+  return obj?.properties.some((p) => p.type === 'SpreadElement' || p.computed) ? undefined : obj;
 }
 
 /** A known object's `key`, when that is a known object too. */
@@ -498,6 +540,14 @@ function sveltekitPluginConfig(source: string): PluginConfig {
   return none;
 }
 
+/** The options of the `sveltekit()` call, when its plugin list is the exported one and their value is known. */
+function knownPluginOptions(
+  plugin: Extract<PluginConfig, { kind: 'resolved' }>,
+  names: ConfigNames
+): ObjectExpression | undefined {
+  return sameObject(findExportedExpression(plugin.program), names) && knownObject(plugin.arg, names);
+}
+
 /** `paths.base` from the `sveltekit()` plugin config in a Vite config source. */
 export function findKitPathsBaseInViteConfig(source: string): ViteKitConfigResult {
   const plugin = sveltekitPluginConfig(source);
@@ -539,7 +589,7 @@ export function resolveKitHashRouter(
   if (plugin?.kind === 'unresolvable') return false;
   if (plugin?.kind === 'resolved') {
     const names = configNames(plugin.program, plugin.bindings);
-    return isHashRouter(knownObject(plugin.arg, names), names);
+    return isHashRouter(knownPluginOptions(plugin, names), names);
   }
   return svelteConfig !== undefined && findKitHashRouterInSvelteConfig(svelteConfig.source);
 }
@@ -597,7 +647,7 @@ export function resolveKitCsrfDisabled(
   if (plugin?.kind === 'unresolvable') return undefined;
   if (plugin?.kind === 'resolved') {
     const names = configNames(plugin.program, plugin.bindings);
-    return found(viteConfig!, csrfOffOption(knownObject(plugin.arg, names), names));
+    return found(viteConfig!, csrfOffOption(knownPluginOptions(plugin, names), names));
   }
   const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
   if (!program) return undefined;
