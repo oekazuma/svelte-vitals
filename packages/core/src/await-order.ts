@@ -4,6 +4,7 @@ import {
   rootObjectName,
   TS_VALUE_NODES,
   unwrapTs,
+  walkEstree,
   walkEvalScope
 } from './module-ast.js';
 
@@ -13,6 +14,10 @@ type Node = any;
 
 /** The methods that put what they are given into their object. */
 export const MUTATING_METHODS = new Set(['push', 'unshift', 'splice', 'add', 'set']);
+/** The methods whose result shows the order of the calls even when each is given a constant. */
+const ORDERED_METHODS = new Set(['push', 'unshift', 'splice', 'append']);
+/** The promise methods whose callbacks run once it has settled. */
+const SETTLED_METHODS = new Set(['then', 'catch', 'finally']);
 
 /** What a piece of code does to the names around it, its nested functions included. */
 interface Effects {
@@ -132,9 +137,52 @@ function markLate(code: Node, late: Set<Node>, waited = false): void {
   });
 }
 
-/** Whether a write stores more than a constant: `view.user = user` and `rows.push(row)`, not `loading = false`, `hits += 1` or `log.info(id)`. */
+/**
+ * The functions of `code` that run after something was waited for: the callbacks of `.then()`, `.catch()` and
+ * `.finally()`, and the functions a function makes, calls or hands over after its own await. Names are compared without
+ * regard to scope.
+ */
+function lateFunctionsOf(code: Node[]): Set<Node> {
+  const found = new Set<Node>();
+  const functions: Node[] = [];
+  const named = new Map<string, Node[]>();
+  const callbacks: Node[] = [];
+  walkEstree(code, (n) => {
+    if (isFunctionNode(n)) functions.push(n);
+    const [name, value] =
+      n.type === 'FunctionDeclaration'
+        ? [n.id?.name, n]
+        : n.type === 'VariableDeclarator'
+          ? [n.id.name, unwrapTs(n.init)]
+          : n.type === 'AssignmentExpression'
+            ? [n.left.name, unwrapTs(n.right)]
+            : [];
+    if (name && isFunctionNode(value)) named.set(name, [...(named.get(name) ?? []), value]);
+    if (n.type === 'CallExpression' && SETTLED_METHODS.has(bare(n.callee).property?.name))
+      callbacks.push(...n.arguments);
+  });
+  const add = (value: Node): void => {
+    const v = bare(value);
+    for (const fn of isFunctionNode(v) ? [v] : (named.get(v?.name) ?? [])) found.add(fn);
+  };
+  const enter = (fn: Node, waited: boolean): void => {
+    const late = new Set<Node>();
+    markLate(fn.body, late, waited);
+    for (const n of late) {
+      if (isFunctionNode(n)) found.add(n);
+      else if (n.type === 'CallExpression' || n.type === 'NewExpression') [n.callee, ...n.arguments].forEach(add);
+    }
+  };
+  callbacks.forEach(add);
+  for (const fn of functions) enter(fn, false);
+  for (const fn of found) enter(fn, true);
+  return found;
+}
+
+/** Whether a write stores more than a constant: `view.user = user` and `rows.push('a')`, not `loading = false`, `loading.set(false)`, `hits += 1` or `log.info(id)`. */
 function storesValue(by: Node): boolean {
   const call: Node = by.type === 'ExpressionStatement' ? bare(by.expression) : by;
+  if (call.type === 'CallExpression' && ORDERED_METHODS.has(bare(call.callee).property?.name)) return true;
   const stored = call.type === 'AssignmentExpression' ? call.right : writeLeaves(call).length > 0 && call.arguments;
   let named = false;
   if (stored) walkEvalScope(stored, (n) => (named ||= n.type === 'Identifier'), new Set(), new Set());
@@ -151,14 +199,13 @@ function needsOrder(by: Node, late: ReadonlySet<Node>): boolean {
   return hasAwait(by) || (late.has(by) && storesValue(by));
 }
 
-function effectsOf(node: Node): Effects {
+function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const out: Effects = { reads: new Set(), owners: new Set(), writes: new Set() };
   const notRead = new Set<Node>();
   const owners = new Map<Node, string>();
   const awaited = new Set<Node>();
   const paths = new Map<Node, string>();
   const late = new Set<Node>();
-  const afterPromise = new Set<Node>();
   markLate(node, late);
   const waitsFor = (arg: Node): void => {
     for (const owner of awaitedOwners(arg)) owners.set(rootOf(owner), pathOf(owner)!);
@@ -170,9 +217,7 @@ function effectsOf(node: Node): Effects {
       if (n.type === 'AwaitExpression') awaited.add(bare(n.argument));
       if (n.type === 'AwaitExpression' || n.type === 'ReturnStatement') waitsFor(n.argument);
       else if (n.type === 'ArrowFunctionExpression' && n.expression) waitsFor(n.body);
-      if (isFunctionNode(n)) markLate(n.body, late, afterPromise.has(n));
-      else if (n.type === 'CallExpression' && bare(n.callee).property?.name === 'then')
-        for (const callback of n.arguments) afterPromise.add(callback);
+      if (isFunctionNode(n)) markLate(n.body, late, lateFunctions.has(n));
       if (!awaited.has(n))
         for (const leaf of writeLeaves(n)) {
           const root = rootOf(leaf);
@@ -232,6 +277,8 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   /** Paths a method was awaited on for its effect alone: `session` after `await session.load()`. */
   const filled = new PathSet();
   const declared = new Map<string, Effects>();
+  const lateFunctions = lateFunctionsOf([...outer, ...body]);
+  const effects = (node: Node): Effects => effectsOf(node, lateFunctions);
   const functions = new Set<string>();
   /** The declared names that read each name. */
   const readers = new Map<string, Set<string>>();
@@ -265,13 +312,13 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   };
   walkEvalScope([...outer, ...body], (n) => {
     // `export default function () {}` has no name.
-    if ((n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') && n.id) declare(n.id.name, effectsOf(n));
+    if ((n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') && n.id) declare(n.id.name, effects(n));
     if (isFunctionNode(n.type === 'VariableDeclarator' ? unwrapTs(n.init) : n) && n.id?.type === 'Identifier')
       functions.add(n.id.name);
     if (n.type === 'VariableDeclarator' && n.init) {
       const names = new Set<string>();
       addBoundNames(n.id, names);
-      const own = effectsOf(n.init);
+      const own = effects(n.init);
       for (const name of names) declare(name, own);
     }
     return undefined;
@@ -290,7 +337,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   };
 
   /** Whether `node` may need what an earlier await gave. */
-  const dependsOnEarlier = (node: Node): boolean => isLinked(effectsOf(node));
+  const dependsOnEarlier = (node: Node): boolean => isLinked(effects(node));
 
   return {
     dependsOnEarlier,
@@ -301,7 +348,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
         stmt.type === 'VariableDeclaration'
           ? stmt.declarations.map((d: Node) => d.init).filter((init: Node) => !isFunctionNode(unwrapTs(init)))
           : stmt;
-      const own = effectsOf(code);
+      const own = effects(code);
       if (hasAwait(code) || isLinked(own) || [...own.writes].some(isPathLinked)) {
         for (const path of writesThrough(own)) grow(linked, path);
         walkEvalScope(code, (n, shadowed) => {
@@ -311,7 +358,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
             for (const name of names) grow(linked, name);
           }
           const callback = isFunctionNode(n);
-          if (callback) for (const path of effectsOf(n).writes) if (!shadowed.has(rootName(path))) grow(linked, path);
+          if (callback) for (const path of effects(n).writes) if (!shadowed.has(rootName(path))) grow(linked, path);
           return callback;
         });
         // A write the statement makes itself matters only for what it writes: `params.set('open', true)` does not.
@@ -325,7 +372,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
           by.type === 'ExpressionStatement'
             ? bare(by.expression).arguments.filter((a: Node) => isFunctionNode(a) || functions.has(a.name))
             : by;
-        declare(rootName(path), effectsOf(given));
+        declare(rootName(path), effects(given));
       });
       walkEvalScope(stmt, (n) => {
         if (n.type !== 'ExpressionStatement' || unwrapTs(n.expression)?.type === 'AssignmentExpression')

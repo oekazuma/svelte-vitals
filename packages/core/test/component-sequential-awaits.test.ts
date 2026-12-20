@@ -199,6 +199,62 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       ]
     ],
     [
+      'a property a named then callback assigns',
+      [
+        'const view = $state({});',
+        'const keep = (user) => { view.user = user; };',
+        'await first(1).then(keep);',
+        'await first(2).then(keep);'
+      ]
+    ],
+    [
+      'a property a catch callback assigns',
+      [
+        'const view = $state({});',
+        'await first(1).catch((error) => { view.error = error; });',
+        'await first(2).catch((error) => { view.error = error; });'
+      ]
+    ],
+    [
+      'a property a finally callback assigns',
+      [
+        'const view = $state({});',
+        'async function show(id) { return first(id).finally(() => { view.last = id; }); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a property assigned by a function that is called after an await',
+      [
+        'const view = $state({});',
+        'function keep(user) { view.user = user; }',
+        'const apply = (user) => keep(user);',
+        'async function show(id) { const user = await first(id); apply(user); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a property a callback made after an await assigns',
+      [
+        'const view = $state({});',
+        'async function show(id) { const rows = await first(id); rows.forEach((row) => { view.last = row; }); }',
+        'await show(1);',
+        'await show(2);'
+      ]
+    ],
+    [
+      'a list two functions add a constant to after their await',
+      [
+        'const names = $state([]);',
+        "async function one() { await first(1); names.push('one'); }",
+        "async function two() { await first(2); names.push('two'); }",
+        'await one();',
+        'await two();'
+      ]
+    ],
+    [
       'a property a function assigns under a literal key, called twice',
       [
         'const view = $state({});',
@@ -332,6 +388,26 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         "await load(posts, '/posts');"
       )
     ).toEqual([10]);
+  });
+
+  it('takes functions that store a constant, or store before they wait, for independent', () => {
+    expect(
+      lines(
+        'const user = $state({}); const posts = $state({});',
+        'async function load(target, path) { target.value = await fetch(path); loading.set(false); open.add(1); }',
+        "await load(user, '/user');",
+        "await load(posts, '/posts');"
+      )
+    ).toEqual([5]);
+    expect(
+      lines(
+        'const view = $state({});',
+        'function keep(id) { view.id = id; }',
+        'async function show(id) { keep(id); return fetch(id); }',
+        'const a = await show(1);',
+        'const b = await show(2);'
+      )
+    ).toEqual([6]);
   });
 
   it('takes calls on one object, or calls that each store their own result, for independent', () => {
