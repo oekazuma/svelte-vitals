@@ -555,6 +555,35 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     expect(script('const set = () => { step = 2; }; step = 1; set();', 'step = 2;')).toEqual([7]);
   });
 
+  it('takes the constant a write that may not run leaves for unknown', () => {
+    const script = (two: string) =>
+      lines(
+        'let x = $state(0);',
+        "function mark() { x = 'a'; }",
+        "async function one() { await first(1); x = 'b'; }",
+        `async function two(flag, list) { await first(2); ${two} }`,
+        'await one();',
+        'await two(true, []);'
+      );
+    for (const two of [
+      "if (flag) x = 'a'; else x = 'b';",
+      "if (flag) mark(); else x = 'b';",
+      "flag ? (x = 'a') : (x = 'b');",
+      "x = 'b'; flag || (x = 'a');",
+      "switch (flag) { case 1: x = 'b'; break; default: mark(); }",
+      "x = 'a'; for (const f of list) x = 'b';",
+      "try { mark(); work(); } catch { x = 'b'; }",
+      "x = 'a'; if (flag) return; x = 'b';"
+    ])
+      expect(script(two), two).toBeUndefined();
+    for (const two of [
+      "if (flag) work(); x = 'b';",
+      "for (const f of list) { if (f) break; } x = 'b';",
+      "try { work(); } finally { x = 'b'; }"
+    ])
+      expect(script(two), two).toEqual([7]);
+  });
+
   it('runs the arguments of a call before the function, and keeps the order of what a nested function does', () => {
     const script = (one: string, two: string) =>
       lines(

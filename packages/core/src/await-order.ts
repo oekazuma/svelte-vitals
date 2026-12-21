@@ -4,6 +4,7 @@ import {
   rootObjectName,
   TS_VALUE_NODES,
   unwrapTs,
+  WALK_IGNORED_KEYS,
   walkEstree,
   walkEvalScope
 } from './module-ast.js';
@@ -33,9 +34,14 @@ interface Effects {
 
 /**
  * A step of a piece of code, at the offset it runs at: it gives a path a constant (`false` in `loading = false`), runs
- * a function of that code, or names something declared around it. `late` once the code has waited.
+ * a function of that code, or names something declared around it. `late` once the code has waited, `maybe` when it
+ * may not run though the code does, `leaves` when the function around the code always returns or throws after it.
  */
-type Step = { at: number; late: boolean } & ({ path: string; value: string } | { runs: Step[] } | { name: string });
+type Step = { at: number; late: boolean; maybe: boolean; leaves: boolean } & (
+  | { path: string; value: string }
+  | { runs: Step[] }
+  | { name: string }
+);
 
 const noEffects = (): Effects => ({
   reads: new Set(),
@@ -169,6 +175,80 @@ function markLate(code: Node, late: Set<Node>, waited = false): void {
   });
 }
 
+/** The children of a node that may not run when it does. */
+const MAYBE_KEYS = {
+  IfStatement: ['consequent', 'alternate'],
+  ConditionalExpression: ['consequent', 'alternate'],
+  LogicalExpression: ['right'],
+  ChainExpression: ['expression'],
+  SwitchStatement: ['cases'],
+  ForStatement: ['body', 'update'],
+  ForInStatement: ['body'],
+  ForOfStatement: ['body'],
+  WhileStatement: ['body'],
+  TryStatement: ['handler'],
+  AssignmentPattern: ['right']
+} satisfies Record<string, string[]>;
+const LOGICAL_ASSIGNMENTS = new Set(['||=', '&&=', '??=']);
+const BREAKABLE = new Set([
+  'ForStatement',
+  'ForInStatement',
+  'ForOfStatement',
+  'WhileStatement',
+  'DoWhileStatement',
+  'SwitchStatement'
+]);
+
+/** Whether running `node` may end the code around it early: by a `return` or `throw`, or a `break` or `continue` out of it. */
+function mayLeave(node: Node, inLoop = false): boolean {
+  if (Array.isArray(node)) return node.some((n) => mayLeave(n, inLoop));
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string' || isFunctionNode(node)) return false;
+  if (node.type === 'ReturnStatement' || node.type === 'ThrowStatement') return true;
+  if (node.type === 'BreakStatement' || node.type === 'ContinueStatement') return !inLoop || node.label !== null;
+  const loop = inLoop || BREAKABLE.has(node.type);
+  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && mayLeave(node[key], loop));
+}
+
+/**
+ * Add the nodes of `node` that may not run when it does to `out.maybe`, those after a statement that may leave early
+ * included, and to `out.leaves` those outside its functions that a `return` or `throw` of their own block follows.
+ */
+function markMaybe(
+  node: Node,
+  out: { maybe: Set<Node>; leaves: Set<Node> },
+  maybe = false,
+  inFunction = false,
+  leaves = false
+): void {
+  if (Array.isArray(node)) {
+    let left = maybe;
+    const end = inFunction ? -1 : node.findIndex((n) => n?.type === 'ReturnStatement' || n?.type === 'ThrowStatement');
+    node.forEach((child, i) => {
+      markMaybe(child, out, left, inFunction, leaves || i < end);
+      left ||= mayLeave(child);
+    });
+    return;
+  }
+  if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
+  if (maybe) out.maybe.add(node);
+  if (leaves) out.leaves.add(node);
+  // A function runs whole each time it is called.
+  const fn = isFunctionNode(node);
+  const inner = maybe && !fn;
+  const keys: readonly string[] = MAYBE_KEYS[node.type as keyof typeof MAYBE_KEYS] ?? [];
+  for (const key of Object.keys(node))
+    if (!WALK_IGNORED_KEYS.has(key))
+      markMaybe(
+        node[key],
+        out,
+        inner ||
+          keys.includes(key) ||
+          (key === 'right' && node.type === 'AssignmentExpression' && LOGICAL_ASSIGNMENTS.has(node.operator)),
+        inFunction || fn,
+        leaves && !fn
+      );
+}
+
 /**
  * The functions of `code` that run after something was waited for: the callbacks of `.then()`, `.catch()` and
  * `.finally()`, and the functions a function makes, calls or hands over after its own await. Names are compared without
@@ -284,6 +364,10 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const paths = new Map<Node, string>();
   const late = new Set<Node>();
   markLate(node, late);
+  const maybe = new Set<Node>();
+  const leaves = new Set<Node>();
+  markMaybe(node, { maybe, leaves });
+  const flags = (n: Node) => ({ late: late.has(n), maybe: maybe.has(n), leaves: leaves.has(n) });
   // A function runs once its arguments have: `inner` before `outer` in `outer(inner())`.
   const calledAt = new Map<Node, number>();
   walkEstree(node, (n) => {
@@ -311,7 +395,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
           if (shadowed.has(root.name)) continue;
           out.writes.add(pathOf(leaf)!);
           const value = constantOf(n);
-          if (value) put(n, { path: pathOf(leaf)!, value, at: n.start, late: late.has(n) });
+          if (value) put(n, { path: pathOf(leaf)!, value, at: n.start, ...flags(n) });
         }
       if (n.type === 'MemberExpression') {
         if (!n.computed) notRead.add(n.property);
@@ -322,7 +406,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
         const owner = owners.get(n);
         const path = owner ?? paths.get(n) ?? storeName(n.name);
         (owner ? out.owners : out.reads).add(path);
-        if (!functions.has(n.name)) put(n, { name: rootName(path), at: at(n), late: late.has(n) });
+        if (!functions.has(n.name)) put(n, { name: rootName(path), at: at(n), ...flags(n) });
       }
       return undefined;
     },
@@ -330,7 +414,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
     new Set()
   );
   for (const n of uses)
-    for (const fn of functions.get(n.name)!) put(n, { runs: stepsOf.get(fn)!, at: at(n), late: late.has(n) });
+    for (const fn of functions.get(n.name)!) put(n, { runs: stepsOf.get(fn)!, at: at(n), ...flags(n) });
   return out;
 }
 
@@ -455,7 +539,8 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   };
   /**
    * The constant `code` leaves `path` with: that of the last step that gives it one, followed into what the step runs.
-   * It is unknown when that leads back to code on the way, since which of the functions ends last depends on the run.
+   * It is unknown when that leads back to code on the way, since which of the functions ends last depends on the run,
+   * and when that step may not run, which would leave the constant of a step before it.
    */
   const lastConstant = (code: Step[], path: string) => {
     const seen = new Set<Step[]>();
@@ -469,6 +554,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
       };
       const last = steps.filter(gives).reduce((a, b) => (b.at >= a.at ? b : a));
       late ||= last.late;
+      if (last.maybe) break;
       if ('path' in last) return { value: last.value, late };
       steps = runBy(last)!;
     }
@@ -517,9 +603,11 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
       }
       const waits = hasAwait(code);
       waited ||= waits;
+      // What a branch that leaves the function does is never seen by the statements after it.
+      const seen = own.steps.filter((step) => !step.leaves);
       if (waited)
-        for (const path of constantPaths(own.steps)) {
-          const { value, late } = lastConstant(own.steps, path);
+        for (const path of constantPaths(seen)) {
+          const { value, late } = lastConstant(seen, path);
           if (late || !waits) constants.set(path, value);
         }
       // `load = async () => …`, `jobs.push(load())` and `auth.subscribe((u) => …)` give a name something to run or hold.
