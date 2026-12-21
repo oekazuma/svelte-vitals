@@ -395,6 +395,23 @@ describe('collectProjectFacts — config facts', () => {
     expect(locked.kitPathsBase).toBeUndefined();
   });
 
+  it('reads no Kit option from svelte.config when the Vite config, whose plugin options would outrank it, cannot be read', async () => {
+    const files = {
+      'vite.config.ts': `export default { plugins: [sveltekit({ csrf: { checkOrigin: true } })] };`,
+      'svelte.config.js': `export default { kit: { csrf: { checkOrigin: false }, paths: { base: '/x' } } };`
+    };
+
+    const locked = await collectProjectFacts(unreadable(createMemoryRuntime(files), 'vite.config.ts'), '');
+    expect(locked.csrfDisabled).toBeUndefined();
+    expect(locked.kitPathsBase).toBeUndefined();
+    const absent = await collectProjectFacts(
+      createMemoryRuntime({ 'svelte.config.js': files['svelte.config.js'] }),
+      ''
+    );
+    expect(absent.csrfDisabled).toMatchObject({ file: 'svelte.config.js', option: 'checkOrigin' });
+    expect(absent.kitPathsBase).toEqual({ file: 'svelte.config.js', value: '/x' });
+  });
+
   it('leaves the minify fact unset for a Vite config it cannot read', async () => {
     const rt = createMemoryRuntime({ 'vite.config.ts': `export default { build: { minify: false } };\n` });
 

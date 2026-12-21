@@ -305,20 +305,20 @@ async function detectViteMinifyDisabled(rt: Runtime, cwd: string): Promise<Proje
 /**
  * The first config file that exists, with its source. Only the FIRST existing candidate is
  * considered — that is the one the tool would load — so an unreadable first candidate yields
- * undefined rather than silently falling through to a file that is never loaded.
+ * null rather than silently falling through to a file that is never loaded.
  */
 async function readFirstConfig(
   rt: Runtime,
   cwd: string,
   files: readonly string[]
-): Promise<{ file: string; source: string } | undefined> {
+): Promise<{ file: string; source: string } | null | undefined> {
   for (const file of files) {
     const path = rt.join(cwd, file);
     if (!(await rt.exists(path))) continue;
     try {
       return { file, source: await rt.readFile(path) };
     } catch {
-      return undefined; // unreadable config — don't guess
+      return null; // unreadable config — don't guess
     }
   }
   return undefined;
@@ -336,11 +336,14 @@ async function detectKitConfigFacts(
 ): Promise<
   Pick<Project, 'kitPathsBase' | 'kitHashRouter' | 'csrfDisabled' | 'kitAliases' | 'componentAliases' | 'headAliases'>
 > {
-  const [viteConfig, svelteConfig, packageJson] = await Promise.all([
+  const [vite, svelte, packageJson] = await Promise.all([
     readFirstConfig(rt, cwd, VITE_CONFIG_FILES),
     readFirstConfig(rt, cwd, SVELTE_CONFIG_FILES),
     readFirstConfig(rt, cwd, ['package.json'])
   ]);
+  const viteConfig = vite ?? undefined;
+  // The `sveltekit()` options of a Vite config this read missed would outrank svelte.config.
+  const svelteConfig = vite === null ? undefined : (svelte ?? undefined);
   const kitPathsBase = resolveKitPathsBase(viteConfig, svelteConfig);
   const csrfDisabled = resolveKitCsrfDisabled(viteConfig, svelteConfig);
   const kitAliases = withPackageImports(resolveKitAliases(viteConfig, svelteConfig), packageJson?.source);
