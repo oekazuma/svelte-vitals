@@ -193,7 +193,8 @@ describe('resolveKitCsrfDisabled', () => {
       '() => { const defineConfig = () => shared; return defineConfig({ plugins: [sveltekit()] }); }',
       '() => { const sveltekit = () => shared; return { plugins: [sveltekit()] }; }',
       '{ plugins: [shared] }',
-      '{ plugins: shared }'
+      '{ plugins: shared }',
+      '(sveltekit) => ({ plugins: [sveltekit()] })'
     ])
       expect(from(shared, 'const unused = sveltekit();', `export default ${config};`), config).toBeUndefined();
     for (const config of [
@@ -207,7 +208,26 @@ describe('resolveKitCsrfDisabled', () => {
     expect(from('const plugins = [sveltekit()];', 'export default defineConfig(() => ({ plugins }));')?.file).toBe(
       'svelte.config.js'
     );
+    for (const change of [
+      'plugins[0] = shared;',
+      'plugins.splice(0, 1, shared);',
+      'plugins.length = 0;',
+      'swap(plugins);'
+    ])
+      expect(
+        from(
+          shared,
+          'const plugins = [sveltekit()];',
+          'const config = { plugins };',
+          change,
+          'export default () => config;'
+        ),
+        change
+      ).toBeUndefined();
     for (const config of [
+      'const plugins = [sveltekit()];\nexport default (sveltekit) => ({ plugins });',
+      'const config = { plugins: [sveltekit()] };\nexport default (sveltekit) => config;',
+      'const config = defineConfig({ plugins: [sveltekit()] });\nexport default (defineConfig) => config;',
       'export default { plugins: [shared, ...(await shared()), sveltekit()] };',
       'const plugins = [sveltekit()];\nif (shared) plugins.push(shared);\nexport default defineConfig({ plugins });'
     ])

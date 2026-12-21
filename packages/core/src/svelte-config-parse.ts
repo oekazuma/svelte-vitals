@@ -420,10 +420,10 @@ function namesIn(node: TsExpression): Set<string> {
 
 /**
  * The names of a config file whose object may be changed after its declaration: a member of it is written, a method
- * of it is called, it is handed to a function other than `readers`, or one of these happens to a name that may hold it
- * or a part of it.
+ * of it other than `growing` is called, it is handed to a function other than `readers`, or one of these happens to a
+ * name that may hold it or a part of it.
  */
-function changedNames(program: Program, readers: Set<string>): Set<string> {
+function changedNames(program: Program, readers: Set<string>, growing: Set<string> = new Set()): Set<string> {
   const changed = new Set<string>();
   const holders: { names: Set<string>; of: Set<string> }[] = [];
   const change = (node: TsExpression) => {
@@ -440,7 +440,10 @@ function changedNames(program: Program, readers: Set<string>): Set<string> {
     } else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete')) {
       changeOwner(n.argument);
     } else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
-      changeOwner(n.callee);
+      const callee = unwrapTs(n.callee);
+      const method =
+        callee.type === 'MemberExpression' && !callee.computed ? (callee.property as { name?: string }).name : '';
+      if (!growing.has(method ?? '')) changeOwner(n.callee);
       const { name } = n.callee as { name?: string };
       if (!name || !readers.has(name) || shadowed.has(name)) n.arguments.forEach(change);
     } else if (n.type === 'VariableDeclarator' && n.init) {
@@ -480,18 +483,22 @@ function configNames(program: Program): ConfigNames {
   return { consts: new Map(consts), identity: new Set(identity) };
 }
 
+/** `ConfigNames`, or the names in scope where an expression is written. */
+type NamesAt = ConfigNames | ((at: TsExpression) => ConfigNames);
+
 /**
  * The expression that gives `expr` its value, read through constants that are not changed and Vite's
  * `defineConfig(config)`. It ends at anything that could make the value another one, such as a `let` or another call.
  */
-function sourceOf(expr: TsExpression | undefined, names: ConfigNames): Expression | undefined {
+function sourceOf(expr: TsExpression | undefined, namesAt: NamesAt): Expression | undefined {
   let current = expr && unwrapTs(expr);
   for (let i = 0; i < 3; i++) {
     let next: TsExpression | undefined;
-    if (current?.type === 'Identifier') next = names.consts.get(current.name);
+    const names = current && (typeof namesAt === 'function' ? namesAt(current) : namesAt);
+    if (current?.type === 'Identifier') next = names!.consts.get(current.name);
     else if (current?.type === 'CallExpression') {
       const { name } = current.callee as { name?: string };
-      const same = names.identity ? names.identity.has(name ?? '') : current.arguments.length === 1;
+      const same = names!.identity ? names!.identity.has(name ?? '') : current.arguments.length === 1;
       next = same ? (current.arguments[0] as Expression) : undefined;
     }
     if (!next) break;
@@ -501,9 +508,10 @@ function sourceOf(expr: TsExpression | undefined, names: ConfigNames): Expressio
 }
 
 /** `unwrapToObjectExpression`, but only where the literal is the object itself, without a computed key that may stand for any other. */
-function sameObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
-  const source = sourceOf(expr, names);
+function sameObject(expr: TsExpression | undefined, namesAt: NamesAt): ObjectExpression | undefined {
+  const source = sourceOf(expr, namesAt);
   if (source?.type !== 'ObjectExpression') return undefined;
+  const names = typeof namesAt === 'function' ? namesAt(source) : namesAt;
   return names.identity && source.properties.some((p) => p.type === 'Property' && p.computed) ? undefined : source;
 }
 
@@ -604,11 +612,20 @@ function returnedBy(
   return returned;
 }
 
+type Positioned = { start: number; end: number };
+
+function within(node: TsExpression, outer: Expression | FunctionDeclaration): boolean {
+  const n = node as TsExpression & Positioned;
+  const o = outer as (Expression | FunctionDeclaration) & Positioned;
+  return o.start <= n.start && n.end <= o.end;
+}
+
 /**
  * Whether a Vite config without readable plugin options may still pass some. It passes none when every config the file
  * exports, directly or from a function, is an object written there whose `plugins`, which nothing replaces, is a list
  * written in the file with a `sveltekit()` of its own, and every `sveltekit()` call in the file has no argument. A spread
- * in that list, or a later `push`, can only add a second SvelteKit plugin.
+ * in that list, or a later `push` or `unshift`, can only add a second SvelteKit plugin. Any other change of the list
+ * makes it unknown.
  */
 function mayPassPluginOptions(source: string): boolean {
   const program = programOf(source, 'vite.config.ts');
@@ -620,26 +637,29 @@ function mayPassPluginOptions(source: string): boolean {
     exported?.type === 'FunctionExpression' ||
     exported?.type === 'FunctionDeclaration';
   const locals = sveltekitLocalNames(program);
-  const lists = constBindings(program, collectTopLevelBindings(program));
-  const outside = (shadowed: Set<string>) => ({
-    consts: new Map([...names.consts].filter(([name]) => !shadowed.has(name))),
-    lists: new Map([...lists].filter(([name]) => !shadowed.has(name))),
-    identity: new Set([...names.identity!].filter((name) => !shadowed.has(name))),
-    locals: new Set([...locals].filter((name) => !shadowed.has(name)))
-  });
+  const grown = changedNames(program, new Set([...names.identity!, ...locals]), new Set(['push', 'unshift']));
+  const lists = new Map([...constBindings(program, collectTopLevelBindings(program))].filter(([n]) => !grown.has(n)));
+  const top = { ...names, lists, locals };
   const returned = isFunction
     ? returnedBy(exported)
     : [{ value: exported as Expression | undefined, shadowed: new Set<string>() }];
   const startsKit = ({ value, shadowed }: { value: TsExpression | undefined; shadowed: Set<string> }): boolean => {
-    const inScope = outside(shadowed);
-    const config = sameObject(value, inScope);
+    const inner = {
+      consts: new Map([...names.consts].filter(([name]) => !shadowed.has(name))),
+      lists: new Map([...lists].filter(([name]) => !shadowed.has(name))),
+      identity: new Set([...names.identity!].filter((name) => !shadowed.has(name))),
+      locals: new Set([...locals].filter((name) => !shadowed.has(name)))
+    };
+    // What a top-level constant holds is read in the scope it is written in.
+    const at = (node: TsExpression) => (isFunction && within(node, exported) ? inner : top);
+    const config = sameObject(value, at);
     const listed = config && propOf(config, 'plugins');
-    const list = listed && sourceOf(listed.value as Expression, { ...inScope, consts: inScope.lists });
+    const list = listed && sourceOf(listed.value as Expression, (node) => ({ ...at(node), consts: at(node).lists }));
     if (list?.type !== 'ArrayExpression') return false;
     return list.elements.some((el) => {
       const call = el && unwrapTs(el as Expression);
       return (
-        call?.type === 'CallExpression' && call.callee.type === 'Identifier' && inScope.locals.has(call.callee.name)
+        call?.type === 'CallExpression' && call.callee.type === 'Identifier' && at(call).locals.has(call.callee.name)
       );
     });
   };
