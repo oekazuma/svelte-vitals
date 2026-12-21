@@ -169,6 +169,12 @@ describe('resolveKitCsrfDisabled', () => {
     expect(from("export { default } from './shared-vite.js';")).toBeUndefined();
     expect(from("import shared from './shared-vite.js';", 'export default shared;')).toBeUndefined();
     expect(from("import { plugins } from './shared-vite.js';", 'export default { plugins };')).toBeUndefined();
+    expect(
+      from("import { plugins } from './shared-vite.js';", 'const unused = sveltekit();', 'export default { plugins };')
+    ).toBeUndefined();
+    expect(
+      from("import { replace } from './shared-vite.js';", 'export default { plugins: [replace(sveltekit())] };')
+    ).toBeUndefined();
     expect(from('export default {')).toBeUndefined();
     expect(from(`export default defineConfig(() => ({ plugins: [${on}] }));`)).toBeUndefined();
     expect(from(`const plugins = [${on}];`, 'export default defineConfig({ plugins });')).toBeUndefined();
@@ -183,7 +189,11 @@ describe('resolveKitCsrfDisabled', () => {
       "() => ({ plugins: [sveltekit()], ['plugins']: shared })",
       "{ plugins: [sveltekit()], ['plugins']: shared }",
       '{ plugins: [sveltekit()], ...shared }',
-      '() => {}'
+      '() => {}',
+      '() => { const defineConfig = () => shared; return defineConfig({ plugins: [sveltekit()] }); }',
+      '() => { const sveltekit = () => shared; return { plugins: [sveltekit()] }; }',
+      '{ plugins: [shared] }',
+      '{ plugins: shared }'
     ])
       expect(from(shared, 'const unused = sveltekit();', `export default ${config};`), config).toBeUndefined();
     for (const config of [
@@ -194,6 +204,14 @@ describe('resolveKitCsrfDisabled', () => {
       expect(from(shared, `export default ${config};`)?.file, config).toBe('svelte.config.js');
     expect(from('export default defineConfig(() => ({ plugins: [sveltekit()] }));')?.file).toBe('svelte.config.js');
     expect(from('const plugins = [sveltekit()];', 'export default { plugins };')?.file).toBe('svelte.config.js');
+    expect(from('const plugins = [sveltekit()];', 'export default defineConfig(() => ({ plugins }));')?.file).toBe(
+      'svelte.config.js'
+    );
+    for (const config of [
+      'export default { plugins: [shared, ...(await shared()), sveltekit()] };',
+      'const plugins = [sveltekit()];\nif (shared) plugins.push(shared);\nexport default defineConfig({ plugins });'
+    ])
+      expect(from(shared, config)?.file, config).toBe('svelte.config.js');
   });
 
   it("reads through Vite's defineConfig(), and not through a call that may return something else", () => {

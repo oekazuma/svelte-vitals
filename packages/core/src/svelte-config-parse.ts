@@ -18,6 +18,7 @@ import {
   collectNamedImportAliases,
   collectSuppressions,
   parseModuleProgram,
+  scopeIntroducedNames,
   unwrapTs,
   walkEstree,
   walkEvalScope,
@@ -582,23 +583,32 @@ function sveltekitPluginConfig(source: string): PluginConfig {
   return none;
 }
 
-/** What a function returns: its expression body, or the argument of each `return` outside its nested functions. */
+/**
+ * What a function returns, with the names the function binds there: its expression body, or the argument of each
+ * `return` outside its nested functions.
+ */
 function returnedBy(
   fn: ArrowFunctionExpression | FunctionExpression | FunctionDeclaration
-): (TsExpression | undefined)[] {
-  if (fn.body.type !== 'BlockStatement') return [fn.body];
-  const returned: (TsExpression | undefined)[] = [];
-  walkEvalScope(fn.body, (n) => {
-    if (n.type === 'ReturnStatement') returned.push(n.argument ?? undefined);
-    return undefined;
-  });
+): { value: TsExpression | undefined; shadowed: Set<string> }[] {
+  const params = scopeIntroducedNames(fn);
+  if (fn.body.type !== 'BlockStatement') return [{ value: fn.body, shadowed: params }];
+  const returned: { value: TsExpression | undefined; shadowed: Set<string> }[] = [];
+  walkEvalScope(
+    fn.body,
+    (n, shadowed) => {
+      if (n.type === 'ReturnStatement') returned.push({ value: n.argument ?? undefined, shadowed });
+      return undefined;
+    },
+    params
+  );
   return returned;
 }
 
 /**
  * Whether a Vite config without readable plugin options may still pass some. It passes none when every config the file
- * exports, directly or from a function, is an object written there with a `plugins` key that nothing replaces, and every
- * `sveltekit()` call in the file, at least one, has no argument.
+ * exports, directly or from a function, is an object written there whose `plugins`, which nothing replaces, is a list
+ * written in the file with a `sveltekit()` of its own, and every `sveltekit()` call in the file has no argument. A spread
+ * in that list, or a later `push`, can only add a second SvelteKit plugin.
  */
 function mayPassPluginOptions(source: string): boolean {
   const program = programOf(source, 'vite.config.ts');
@@ -609,18 +619,37 @@ function mayPassPluginOptions(source: string): boolean {
     exported?.type === 'ArrowFunctionExpression' ||
     exported?.type === 'FunctionExpression' ||
     exported?.type === 'FunctionDeclaration';
-  // A name in a function may be a local of it, so no constant is followed there.
-  const configs = isFunction
-    ? returnedBy(exported).map((value) => sameObject(value, { ...names, consts: new Map() }))
-    : [sameObject(exported as Expression | undefined, names)];
-  if (configs.length === 0 || configs.some((config) => !config || !propOf(config, 'plugins'))) return true;
   const locals = sveltekitLocalNames(program);
+  const lists = constBindings(program, collectTopLevelBindings(program));
+  const outside = (shadowed: Set<string>) => ({
+    consts: new Map([...names.consts].filter(([name]) => !shadowed.has(name))),
+    lists: new Map([...lists].filter(([name]) => !shadowed.has(name))),
+    identity: new Set([...names.identity!].filter((name) => !shadowed.has(name))),
+    locals: new Set([...locals].filter((name) => !shadowed.has(name)))
+  });
+  const returned = isFunction
+    ? returnedBy(exported)
+    : [{ value: exported as Expression | undefined, shadowed: new Set<string>() }];
+  const startsKit = ({ value, shadowed }: { value: TsExpression | undefined; shadowed: Set<string> }): boolean => {
+    const inScope = outside(shadowed);
+    const config = sameObject(value, inScope);
+    const listed = config && propOf(config, 'plugins');
+    const list = listed && sourceOf(listed.value as Expression, { ...inScope, consts: inScope.lists });
+    if (list?.type !== 'ArrayExpression') return false;
+    return list.elements.some((el) => {
+      const call = el && unwrapTs(el as Expression);
+      return (
+        call?.type === 'CallExpression' && call.callee.type === 'Identifier' && inScope.locals.has(call.callee.name)
+      );
+    });
+  };
+  if (returned.length === 0 || !returned.every(startsKit)) return true;
   const passed: number[] = [];
   walkEstree(program, (n) => {
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && locals.has(n.callee.name))
       passed.push(n.arguments.length);
   });
-  return passed.length === 0 || passed.some((count) => count > 0);
+  return passed.some((count) => count > 0);
 }
 
 /**
