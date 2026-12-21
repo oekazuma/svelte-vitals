@@ -3359,6 +3359,11 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     });
     return names;
   };
+  /** `catalogs.get` of a `const catalogs = new Map()`. */
+  const isLookup = (callee: Node): boolean =>
+    callee.type === 'MemberExpression' &&
+    lookups.has(callee.object.name) &&
+    LOOKUP_METHODS.has(callee.property.name ?? callee.property.value);
   const link = (names: Set<string>, used: Set<string>) => {
     for (const name of names) uses.set(name, new Set([...(uses.get(name) ?? []), ...used]));
   };
@@ -3398,10 +3403,12 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   for (const stmt of statements) {
     // `fill(registry, user)` may put the state into `registry`. `log.info(user)` must not make every user of `log` reach it.
     const called = new Set<Node>();
+    const lookedUp = new Set<Node>();
     walkEstree(stmt, (n) => {
       if (n.type === 'CallExpression' || n.type === 'NewExpression') called.add(rootObject(n.callee));
+      if (n.type === 'CallExpression' && isLookup(n.callee)) lookedUp.add(n.callee.object);
     });
-    const names = identifiers(stmt);
+    const names = identifiers(stmt, lookedUp);
     const passed = identifiers(stmt, called);
     link(new Set([...names].filter((name) => own.has(name) || (imported.has(name) && passed.has(name)))), names);
   }
@@ -3475,9 +3482,8 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       const onObject = n.callee.object.name === 'Object';
       const into = onObject ? n.arguments[0] : n.callee.object;
       const { property } = n.callee;
-      const method = property.name ?? property.value;
-      if (LOOKUP_METHODS.has(method) && lookups.has(into.name) && !binders.has(into.name)) return;
-      const keeps = onObject || KEEPING_METHODS.has(method);
+      if (isLookup(n.callee) && !binders.has(into.name)) return;
+      const keeps = onObject || KEEPING_METHODS.has(property.name ?? property.value);
       // `catalogs.get(name)` keeps nothing of what `name` was read from.
       putInto(into, keeps ? contentsOf(n.arguments, binders) : identifiers(n.arguments), keeps);
     }

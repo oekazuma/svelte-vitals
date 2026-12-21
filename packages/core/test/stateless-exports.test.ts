@@ -268,6 +268,25 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getCatalogs', 'getKnown', 'getNames']);
   });
 
+  it('lists a Map or list that a top-level statement only looks the state up in', () => {
+    expect(
+      stateless(
+        [
+          "const locale = $state({ current: 'en' });",
+          "const catalogs = new Map(); const names = ['en']; const filled = new Map(); const cache = new Cache();",
+          'catalogs.get(locale.current);',
+          'if (names.includes(locale.current)) console.log(1);',
+          "filled.get('list').push(locale);",
+          'cache.get(locale);',
+          'export const getCatalogs = () => catalogs;',
+          'export const getNames = () => names;',
+          'export const getFilled = () => filled;',
+          'export const getCache = () => cache;'
+        ].join('\n')
+      )
+    ).toEqual(['getCatalogs', 'getNames']);
+  });
+
   it('lists a function that only shares a logger or a method name with a top-level statement on the state', () => {
     expect(
       stateless(
