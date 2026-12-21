@@ -496,8 +496,10 @@ export async function resolveFileTags(
     const info = importOf(parsed.imports, use.name);
     const attributes = forwarded(use.attributes, parsed.heldProps, passed);
 
-    // Layer 2: known-package adapter.
-    const adapter = info ? findAdapter(info) : undefined;
+    // Layer 2: known-package adapter, unless a template tag gives the name another component at this use.
+    const here = parsed.componentUses.get(use.start);
+    const imported = here === undefined || (here.length === 1 && here[0] === use.name);
+    const adapter = info && imported ? findAdapter(info) : undefined;
     if (adapter) {
       const result = adapter.resolve(use);
       const adapted = [...result.tags, ...(use.clientOnly && result.broad ? BROAD_KINDS : [])];
@@ -608,12 +610,12 @@ export async function resolveFileTags(
     ) {
       dynamicHeading = true;
     }
-    // A value of the list that cannot be read may be such a component; the meta-component credit below is for none read.
-    if (followed) continue;
+    // A value of the list that cannot be read may be the declared meta component the credit below is for.
+    if (followed && !config.metaComponents.includes(use.name)) continue;
 
     // Layer 4, a fallback, never an override: a declared meta component is only credited as a
-    // broad source when layer 3 could not follow it (bare specifier, missing file, depth limit,
-    // cycle cut). A resolvable declaration is a no-op — otherwise declaring a local wrapper
+    // broad source when layer 3 could not follow it, or one of the components its name may hold (bare
+    // specifier, missing file, depth limit, cycle cut). A resolvable declaration is a no-op — otherwise declaring a local wrapper
     // would *lose* its resolved tags (e.g. jsonld, which BROAD_KINDS deliberately omits).
     if (config.metaComponents.includes(use.name)) {
       broad = true;

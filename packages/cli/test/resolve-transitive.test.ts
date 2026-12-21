@@ -227,20 +227,6 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
       'src/lib/Plain.svelte': '<p>plain</p>'
     };
     expect((await resolveWith(files, 'src/routes/+page.svelte')).dynamicHeading).toBe(true);
-    const entry = 'src/routes/+page.svelte';
-    const config = { ...defaultConfig, metaComponents: ['C'] };
-    const parsed = parseFile(files[entry], entry);
-    const r = await resolveFileTags(
-      createMemoryRuntime(files),
-      '',
-      entry,
-      parsed,
-      config,
-      5,
-      new Set([entry]),
-      new Map()
-    );
-    expect(r.broad).toBe(false);
   });
 
   it('reads a candidate that may render nothing the same way', async () => {

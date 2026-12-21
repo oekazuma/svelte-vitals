@@ -31,6 +31,40 @@ describe('resolveFileTags (layers 2 & 4)', () => {
     expect(r.broad).toBe(true);
   });
 
+  it('takes no adapter for a use whose name a template tag gives another component there', async () => {
+    const meta = `<script>import { MetaTags } from 'svelte-meta-tags';</script>`;
+    const shadowed = await resolve(`${meta}{const MetaTags = Other}<MetaTags title={data.title} />`);
+    expect(shadowed.tags).not.toContainEqual(expect.objectContaining({ kind: 'title' }));
+    const outside = await resolve(
+      `${meta}{#each items as item}{const MetaTags = Other}{/each}<MetaTags title={data.title} />`
+    );
+    expect(outside.tags).toContainEqual({ kind: 'title', value: 'dynamic' });
+  });
+
+  it('credits a declared meta component for a value of its list that cannot be read, though another one is read', async () => {
+    const files = { 'src/lib/Plain.svelte': '<p>plain</p>' };
+    const credited = async (src: string, metaComponents: string[]) =>
+      (
+        await resolveFileTags(
+          createMemoryRuntime(files),
+          '',
+          'src/routes/+page.svelte',
+          parseFile(src, 'src/routes/+page.svelte'),
+          defineConfig({ metaComponents }),
+          5,
+          new Set()
+        )
+      ).broad;
+    const tag = `<script>import Plain from '$lib/Plain.svelte'; import Seo from '@acme/seo';</script>{const Meta = x ? Plain : Seo}<Meta />`;
+    const script = `<script>import Plain from '$lib/Plain.svelte'; let { other } = $props(); const Meta = $derived(x ? Plain : other);</script><Meta />`;
+    expect(await credited(tag, ['Meta'])).toBe(true);
+    expect(await credited(script, ['Meta'])).toBe(true);
+    expect(await credited(tag, [])).toBe(false);
+    expect(
+      await credited(`<script>import Plain from '$lib/Plain.svelte';</script>{const Meta = Plain}<Meta />`, ['Meta'])
+    ).toBe(false);
+  });
+
   it('marks broad for a metaComponents-declared component', async () => {
     const r = await resolve(`<Widget />`, defineConfig({ metaComponents: ['Widget'] }));
     expect(r.broad).toBe(true);
