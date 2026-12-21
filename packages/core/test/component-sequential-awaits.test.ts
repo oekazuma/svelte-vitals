@@ -590,8 +590,29 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     ).toBeUndefined();
   });
 
-  it('summarizes a deep chain of nested helpers that each call the one before twice', () => {
-    const helpers = Array.from({ length: 30 }, (_, i) => `function f${i + 1}() { f${i}(); f${i}(); }`);
+  it('takes the constant that functions calling each other leave for unknown, whichever was looked at first', () => {
+    const script = (first: string, second: string) =>
+      lines(
+        'let step = $state(0);',
+        'function f(n) { step = 1; if (n) g(n - 1); }',
+        'function g(n) { step = 2; if (n) f(n - 1); }',
+        'function again(n) { step = 3; if (n) again(n - 1); }',
+        `async function one() { await a(); ${first} }`,
+        `async function two() { await b(); ${second} }`,
+        'await one();',
+        'await two();'
+      );
+    for (const call of ['f(1);', 'g(1);'])
+      for (const other of ['f(1);', 'g(1);', 'step = 1;', 'step = 2;']) {
+        expect(script(call, other), `${call} ${other}`).toBeUndefined();
+        expect(script(other, call), `${other} ${call}`).toBeUndefined();
+      }
+    expect(script('f(1); step = 1;', 'g(1); step = 1;')).toEqual([9]);
+    expect(script('again(1);', 'step = 3;')).toEqual([9]);
+  });
+
+  it('summarizes a deep chain of nested helpers that each call the two before', () => {
+    const helpers = Array.from({ length: 60 }, (_, i) => `function f${i + 1}() { f${i}(); f${Math.max(i - 1, 0)}(); }`);
     expect(
       lines(
         'let step = $state(0);',
@@ -600,7 +621,7 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
         '  function f0() { step = 1; }',
         ...helpers.map((h) => `  ${h}`),
         '  await first(2);',
-        '  f30();',
+        '  f60();',
         '}',
         'await one();',
         'await two();'
