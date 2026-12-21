@@ -551,6 +551,8 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     expect(script('mark(); step = 2;', 'step = 1;')).toBeUndefined();
     expect(script('mark(); step = 2;', 'mark(); step = 2;')).toEqual([7]);
     expect(script('step = 2; mark();', 'step = 1;')).toEqual([7]);
+    expect(script('const set = () => { step = 1; }; step = 2; set();', 'step = 2;')).toBeUndefined();
+    expect(script('const set = () => { step = 2; }; step = 1; set();', 'step = 2;')).toEqual([7]);
   });
 
   it('takes calls on one object, or calls that each store their own result, for independent', () => {

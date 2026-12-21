@@ -241,27 +241,46 @@ function needsOrder(by: Node, late: ReadonlySet<Node>): boolean {
   return hasAwait(by) || (late.has(by) && storesValue(by));
 }
 
-/** The functions in `node` that are named once and never again, so that nothing there calls or hands them on. */
-function uncalledFunctions(node: Node): Node[] {
-  const named = new Map<string, Node[]>();
-  const uses = new Map<string, number>();
+/** The functions in `node` that a declaration names, by name, and the identifiers that name them elsewhere in `node`. */
+function namedFunctions(node: Node) {
+  const functions = new Map<string, Node[]>();
+  const ids = new Set<Node>();
+  const identifiers: Node[] = [];
   walkEstree(node, (n) => {
-    if (n.type === 'Identifier') uses.set(n.name, (uses.get(n.name) ?? 0) + 1);
-    const [name, fn] =
+    if (n.type === 'Identifier') identifiers.push(n);
+    const [id, fn] =
       n.type === 'FunctionDeclaration'
-        ? [n.id?.name, n]
+        ? [n.id, n]
         : n.type === 'VariableDeclarator' && n.id.type === 'Identifier'
-          ? [n.id.name, unwrapTs(n.init)]
+          ? [n.id, unwrapTs(n.init)]
           : [];
-    if (name && isFunctionNode(fn) && fn !== node) named.set(name, [...(named.get(name) ?? []), fn]);
+    if (id && isFunctionNode(fn) && fn !== node) {
+      ids.add(id);
+      functions.set(id.name, [...(functions.get(id.name) ?? []), fn]);
+    }
   });
-  return [...named].filter(([name]) => uses.get(name) === 1).flatMap(([, fns]) => fns);
+  return { functions, uses: identifiers.filter((n) => functions.has(n.name) && !ids.has(n)) };
 }
+
+type Placed =
+  | { kind: 'write'; path: string; value: string; late: boolean; at: number }
+  | { kind: 'ref' | 'call'; name: string; late: boolean; at: number };
 
 function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const out = noEffects();
-  const uncalled = uncalledFunctions(node);
-  const runs = (n: Node): boolean => !uncalled.some((fn) => fn.start <= n.start && n.end <= fn.end);
+  // What a function of `node` that a declaration names does is placed where `node` names it, and nowhere when it never does.
+  const { functions, uses } = namedFunctions(node);
+  const nested = [...functions.values()].flat();
+  const ownerOf = (n: Node): Node | undefined =>
+    nested.reduce<Node | undefined>(
+      (best, fn) => (fn.start <= n.start && n.end <= fn.end && (!best || fn.start >= best.start) ? fn : best),
+      undefined
+    );
+  const placed = new Map<Node | undefined, Placed[]>();
+  const put = (n: Node, event: Placed): void => {
+    const owner = ownerOf(n);
+    placed.set(owner, [...(placed.get(owner) ?? []), event]);
+  };
   const notRead = new Set<Node>();
   const owners = new Map<Node, string>();
   const awaited = new Set<Node>();
@@ -286,7 +305,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
           if (shadowed.has(root.name)) continue;
           out.writes.add(pathOf(leaf)!);
           const value = constantOf(n);
-          if (value && runs(n)) out.constants.set(pathOf(leaf)!, { value, late: late.has(n), at: n.start });
+          if (value) put(n, { kind: 'write', path: pathOf(leaf)!, value, late: late.has(n), at: n.start });
         }
       if (n.type === 'MemberExpression') {
         if (!n.computed) notRead.add(n.property);
@@ -297,13 +316,29 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
         const owner = owners.get(n);
         const path = owner ?? paths.get(n) ?? storeName(n.name);
         (owner ? out.owners : out.reads).add(path);
-        if (runs(n)) out.refs.push({ name: rootName(path), at: n.start, late: late.has(n) });
+        if (!functions.has(n.name)) put(n, { kind: 'ref', name: rootName(path), at: n.start, late: late.has(n) });
       }
       return undefined;
     },
     new Set(),
     new Set()
   );
+  for (const n of uses) put(n, { kind: 'call', name: n.name, at: n.start, late: late.has(n) });
+  const place = (owner: Node | undefined, seen: Set<Node>): Placed[] => {
+    const events: Placed[] = [];
+    for (const event of placed.get(owner) ?? []) {
+      if (event.kind !== 'call') events.push(event);
+      else
+        for (const fn of functions.get(event.name) ?? [])
+          if (!seen.has(fn))
+            for (const inner of place(fn, new Set([...seen, fn])))
+              events.push({ ...inner, at: event.at, late: inner.late || event.late });
+    }
+    return events.sort((a, b) => a.at - b.at);
+  };
+  for (const event of place(undefined, new Set()))
+    if (event.kind === 'write') out.constants.set(event.path, { value: event.value, late: event.late, at: event.at });
+    else out.refs.push({ name: event.name, at: event.at, late: event.late });
   return out;
 }
 
