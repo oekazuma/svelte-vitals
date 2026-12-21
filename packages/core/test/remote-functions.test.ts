@@ -130,6 +130,20 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(inSwitch.moduleStateReassignments).toEqual([{ name: 'last', line: 6, inHandler: true }]);
   });
 
+  it('does not take a write to a declaration of a switch case for a write to the import of its name', () => {
+    const { importedStateWrites } = facts(
+      "import { command } from '$app/server';",
+      "import { user } from '$lib/user.svelte';",
+      'export const save = command((kind) => {',
+      '  switch ((user.kind = kind)) {',
+      "    case 'a': const user = {}; user.name = kind; break;",
+      '    default: user.id = kind;',
+      '  }',
+      '});'
+    );
+    expect(importedStateWrites).toEqual([{ name: 'user', line: 4, via: 'assignment' }]);
+  });
+
   it('does not take a function of the same name from elsewhere for a remote function', () => {
     const { moduleStateReassignments } = facts(
       "import { query } from '$lib/db';",

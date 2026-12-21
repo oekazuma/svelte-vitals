@@ -7,6 +7,7 @@ import {
   hoistedVarNames,
   isFunctionNode,
   scopeIntroducedNames,
+  caseScopeNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
   TS_VALUE_NODES,
@@ -1339,7 +1340,7 @@ function walkKit(
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
 
-  const introduced = scopeIntroducedNames(node);
+  const introduced = caseScopeNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   const instanceField = node.type === 'PropertyDefinition' && !node.static;
   const nextInFunction = inFunction || isFunctionNode(node);
@@ -1350,7 +1351,8 @@ function walkKit(
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key)) continue;
     const deferred = nextInFunction || (instanceField && key === 'value');
-    walkKit(node[key], handlerFns, startupFns, visit, scope, deferred, nextInHandler, nextInStartup);
+    const keyScope = node.type === 'SwitchStatement' && key === 'discriminant' ? shadowed : scope;
+    walkKit(node[key], handlerFns, startupFns, visit, keyScope, deferred, nextInHandler, nextInStartup);
   }
 }
 

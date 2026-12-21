@@ -268,6 +268,45 @@ describe('statelessExports: the exports of a runes module that never reach its m
     ).toEqual(['getCatalogs', 'getKnown', 'getNames']);
   });
 
+  it('leaves out a container whose method is named by a variable, or whose class is declared or imported in the file', () => {
+    expect(
+      stateless(
+        [
+          "import { Set } from 'immutable';",
+          'class Map { saved; has(value) { this.saved = value; } }',
+          'const user = $state({});',
+          'const catalogs = new Map(); const known = new Set(); const named = new WeakMap(); const quoted = new WeakMap();',
+          "const get = 'set';",
+          'catalogs.has(user);',
+          'known.has(user);',
+          "named[get]('current', user);",
+          "quoted['get'](user);",
+          'export const getCatalogs = () => catalogs;',
+          'export const getKnown = () => known;',
+          'export const getNamed = () => named;',
+          'export const getQuoted = () => quoted;'
+        ].join('\n')
+      )
+    ).toEqual(['getQuoted']);
+  });
+
+  it('leaves out a container that a call hands to a function, which may put the state into it', () => {
+    expect(
+      stateless(
+        [
+          'const user = $state({});',
+          'const registry = []; const byId = new Map(); const LIMIT = 10;',
+          'function fill(list, value) { list.push(value); }',
+          'function add(list) { list.push(user); }',
+          'export function init() { fill(registry, user); add(byId); log(LIMIT, user); }',
+          'export const getRegistry = () => registry;',
+          'export const getById = () => byId;',
+          'export const getLimit = () => LIMIT;'
+        ].join('\n')
+      )
+    ).toEqual(['getLimit']);
+  });
+
   it('lists a Map or list that a top-level statement only looks the state up in', () => {
     expect(
       stateless(

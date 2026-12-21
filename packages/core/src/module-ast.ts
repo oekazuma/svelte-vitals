@@ -334,12 +334,7 @@ export function walkEvalScope(
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  // The cases of a `switch` share one scope, which the value it tests is outside of (`outerScopeKeys`). The walkers that
-  // call `scopeIntroducedNames` themselves do not make that difference, so it is added here.
-  const introduced =
-    node.type === 'SwitchStatement'
-      ? scopeIntroducedNames({ type: 'BlockStatement', body: node.cases.flatMap((c: Node) => c.consequent) })
-      : scopeIntroducedNames(node);
+  const introduced = caseScopeNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   // Only `walkBound` asks for the binders, so the other walks do not build them.
   const bound = binders && withBinder(binders, ownNames(node, introduced), node);
@@ -363,6 +358,16 @@ export function walkEvalScope(
         walkEvalScope(child, visit, own ? scope : shadowed, boundaries, own ? bound : binders);
       }
   }
+}
+
+/**
+ * `scopeIntroducedNames`, with the one scope the cases of a `switch` share. The value it tests is outside of that scope,
+ * so a walker that uses this keeps `discriminant` in the outer one.
+ */
+export function caseScopeNames(node: Node): Set<string> {
+  return node.type === 'SwitchStatement'
+    ? scopeIntroducedNames({ type: 'BlockStatement', body: node.cases.flatMap((c: Node) => c.consequent) })
+    : scopeIntroducedNames(node);
 }
 
 const BLOCKS = new Set(['BlockStatement', 'SwitchStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement']);

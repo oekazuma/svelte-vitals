@@ -481,16 +481,22 @@ describe('walkBound', () => {
     return starts;
   };
 
-  it('gives a var of a nested block, loop or switch the function as its binder', () => {
-    for (const code of [
-      'function f() { if (x) { var m = 1; } m; }',
-      'const f = () => { for (var m of list) { m; } m; };',
-      'function f() { switch (x) { case 1: var m = 1; } m; }',
-      'function f(m) { if (x) { var m = 1; } m; }',
-      'class A { static { if (x) { var m = 1; } m; } }'
-    ]) {
-      const starts = binderStarts(code, 'm');
-      expect([starts.size, starts.has(undefined)], code).toEqual([1, false]);
+  it('gives a var of a nested block, loop or switch the body of its function as its binder, or the function when a parameter has its name', () => {
+    const cases: [string, (string | number)[]][] = [
+      ['function f() { if (x) { var m = 1; } m; }', ['body']],
+      ['const f = () => { for (var m of list) { m; } m; };', ['declarations', 0, 'init', 'body']],
+      ['function f() { switch (x) { case 1: var m = 1; } m; }', ['body']],
+      ['function f(m) { if (x) { var m = 1; } m; }', []],
+      ['class A { static { if (x) { var m = 1; } m; } }', ['body', 'body', 0]]
+    ];
+    for (const [code, path] of cases) {
+      const ast = program(code);
+      const found = new Set<unknown>();
+      walkBound(ast, (n, binders) => {
+        if (n.type === 'Identifier' && n.name === 'm') found.add(binders.get('m'));
+      });
+      const owner = path.reduce<unknown>((n, key) => (n as Record<string | number, unknown>)[key], ast.body[0]);
+      expect([...found], code).toEqual([owner]);
     }
   });
 

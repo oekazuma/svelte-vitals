@@ -3332,6 +3332,14 @@ const KEEPING_METHODS = new Set(['push', 'unshift', 'splice', 'fill', 'set', 'ad
 /** Methods of `LOOKUP_CLASSES` and of a list that only compare what they are given. */
 const LOOKUP_METHODS = new Set(['get', 'has', 'delete', 'includes', 'indexOf', 'lastIndexOf', 'at']);
 const LOOKUP_CLASSES = new Set(['Map', 'WeakMap', 'Set', 'WeakSet']);
+const PRIMITIVE_INITS = new Set(['Literal', 'TemplateLiteral']);
+
+/** The method a member call names when it is written out: `get` of `m.get(…)` and of `m['get'](…)`, not of `m[get](…)`. */
+function methodName(callee: Node): string | undefined {
+  const { property } = callee;
+  if (!callee.computed) return property.name;
+  return property.type === 'Literal' && typeof property.value === 'string' ? property.value : undefined;
+}
 
 /**
  * The named exports of a module whose code never reaches one of `states`, a variable that holds other
@@ -3349,6 +3357,9 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   const imported = new Set<string>();
   const exports = new Map<string, string>();
   const statements: Node[] = [];
+  const bound = collectProgramBindings(program);
+  /** The constants a call may not put anything into: `10` of `const LIMIT = 10`. */
+  const primitives = new Set<string>();
   const identifiers = (node: Node, except: Iterable<Node> = []): Set<string> => {
     const names = new Set<string>();
     const properties = new Set<Node>(except);
@@ -3361,9 +3372,7 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
   };
   /** `catalogs.get` of a `const catalogs = new Map()`. */
   const isLookup = (callee: Node): boolean =>
-    callee.type === 'MemberExpression' &&
-    lookups.has(callee.object.name) &&
-    LOOKUP_METHODS.has(callee.property.name ?? callee.property.value);
+    callee.type === 'MemberExpression' && lookups.has(callee.object.name) && LOOKUP_METHODS.has(methodName(callee)!);
   const link = (names: Set<string>, used: Set<string>) => {
     for (const name of names) uses.set(name, new Set([...(uses.get(name) ?? []), ...used]));
   };
@@ -3376,9 +3385,12 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
         addBoundNames(d.id, names);
         link(names, identifiers(d));
         const init: Node = unwrapTs(d.init);
-        const looksUp =
-          init?.type === 'ArrayExpression' || (init?.type === 'NewExpression' && LOOKUP_CLASSES.has(init.callee.name));
+        const builtin =
+          init?.type === 'NewExpression' && LOOKUP_CLASSES.has(init.callee.name) && !bound.has(init.callee.name);
+        const looksUp = init?.type === 'ArrayExpression' || builtin;
         if (decl.kind === 'const' && d.id.type === 'Identifier' && looksUp) lookups.add(d.id.name);
+        if (decl.kind === 'const' && d.id.type === 'Identifier' && PRIMITIVE_INITS.has(init?.type) && !init.regex)
+          primitives.add(d.id.name);
         for (const name of names) {
           declared.add(name);
           if (!isFunctionNode(unwrapTs(d.init))) variables.add(name);
@@ -3465,6 +3477,13 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
     link(new Set([...into].filter((name) => own.has(name) || (keeps && imported.has(name)))), used);
   };
   walkBound(program, (n, binders) => {
+    if ((n.type === 'CallExpression' || n.type === 'NewExpression') && !isLookup(n.callee)) {
+      // `fill(registry)` may put the state into `registry` inside `fill`, or wherever it hands `registry` on.
+      const holders = n.arguments
+        .flatMap((a: Node) => rootsOf(a.type === 'SpreadElement' ? a.argument : a))
+        .filter((name: string) => variables.has(name) && !primitives.has(name) && !binders.has(name));
+      if (holders.length > 0) link(new Set(holders), contentsOf([n.callee, ...n.arguments], binders));
+    }
     const loops = n.type === 'ForOfStatement' && n.left.type !== 'VariableDeclaration';
     if (n.type === 'AssignmentExpression' || loops) {
       const defaults: Node[] = [];
@@ -3481,9 +3500,9 @@ function collectStatelessExports(program: Node, states: Set<string>): string[] {
       // `registry.push(user)` and `Object.assign(registry, user)` put the state into `registry`.
       const onObject = n.callee.object.name === 'Object';
       const into = onObject ? n.arguments[0] : n.callee.object;
-      const { property } = n.callee;
       if (isLookup(n.callee) && !binders.has(into.name)) return;
-      const keeps = onObject || KEEPING_METHODS.has(property.name ?? property.value);
+      const method = methodName(n.callee);
+      const keeps = onObject || method === undefined || KEEPING_METHODS.has(method);
       // `catalogs.get(name)` keeps nothing of what `name` was read from.
       putInto(into, keeps ? contentsOf(n.arguments, binders) : identifiers(n.arguments), keeps);
     }
