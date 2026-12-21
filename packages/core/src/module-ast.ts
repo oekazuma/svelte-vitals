@@ -320,13 +320,16 @@ export function walkEvalScope(
   const own = binders ? ownBindings(node, introduced) : undefined;
   const bound =
     own && own.size > 0 ? new Map([...binders!, ...[...own].map((name) => [name, node] as const)]) : binders;
+  // A default value of a parameter does not see the `var`s of the body.
+  const vars = bound && EVAL_SCOPE_BOUNDARIES.has(node.type) ? hoistedVarNames(node.body) : undefined;
+  const inBody = vars?.size ? new Map([...bound!, ...[...vars].map((name) => [name, node] as const)]) : bound;
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
+    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, key === 'body' ? inBody : bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -339,11 +342,9 @@ export function walkEvalScope(
 
 /**
  * The names `node` is the binder of: what it introduces, but a `var` belongs to the function or static block around
- * it, and to none at the top level, as it does for the shadowing `scopeIntroducedNames` gives every block.
+ * it, and to none at the top level.
  */
 function ownBindings(node: Node, introduced: Set<string>): Set<string> {
-  if (VAR_SCOPES.has(node.type) && node.type !== 'StaticBlock' && node.body?.type === 'BlockStatement')
-    return hoistedVarNames(node.body.body, new Set(introduced));
   const vars =
     node.type === 'BlockStatement'
       ? hoistedVarNames(node.body)

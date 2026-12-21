@@ -28,7 +28,7 @@ import {
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
 import {
   findExportedExpression,
-  isModuleExports,
+  moduleExportsOf,
   propOf,
   resolveConfigObject,
   unwrapToObjectExpression
@@ -426,6 +426,7 @@ function namesIn(node: TsExpression): Set<string> {
 function changedNames(program: Program, readers: Set<string>, growing: Set<string> = new Set()): Set<string> {
   const changed = new Set<string>();
   const holders: { names: Set<string>; of: Set<string> }[] = [];
+  const exports = new Set(program.body.map(moduleExportsOf));
   // A top-level name is kept as it is, so a caller can look it up; a local one is told apart by its binder.
   const binderIds = new Map<unknown, number>();
   const keysIn = (node: TsExpression, binders: ReadonlyMap<string, unknown>) =>
@@ -446,7 +447,7 @@ function changedNames(program: Program, readers: Set<string>, growing: Set<strin
     };
     if (n.type === 'AssignmentExpression') {
       // `[o.a] = …` and `({ x: o.a } = …)` write a member too.
-      if (!isModuleExports(n.left)) walkEstree(n.left, changeOwner);
+      if (!exports.has(n)) walkEstree(n.left, changeOwner);
       holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
     } else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete')) {
       changeOwner(n.argument);
@@ -459,6 +460,8 @@ function changedNames(program: Program, readers: Set<string>, growing: Set<strin
       if (!name || !readers.has(name) || binders.has(name)) n.arguments.forEach(change);
     } else if (n.type === 'VariableDeclarator' && n.init) {
       holders.push({ names: keysIn(n.id, binders), of: keysIn(n.init, binders) });
+    } else if (n.type === 'AssignmentPattern') {
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
     } else if (n.type === 'ForOfStatement' || n.type === 'ForInStatement') {
       walkEstree(n.left, changeOwner);
       holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
@@ -481,6 +484,8 @@ interface ConfigNames {
    * certain: any call with one argument is read as that argument, and a computed key is passed over.
    */
   identity?: Set<string>;
+  /** The expression the file exports, unless what `module.exports` holds may be changed after. */
+  exported?: Expression;
 }
 
 /** The names for a value that must be certain. */
@@ -491,7 +496,9 @@ function configNames(program: Program): ConfigNames {
   ]);
   const changed = changedNames(program, new Set([...identity, ...sveltekitLocalNames(program)]));
   const consts = [...constBindings(program, bindings)].filter(([name]) => !changed.has(name));
-  return { consts: new Map(consts), identity: new Set(identity) };
+  const esm = program.body.some((stmt) => stmt.type === 'ExportDefaultDeclaration');
+  const exported = esm || !changed.has('module') ? findExportedExpression(program) : undefined;
+  return { consts: new Map(consts), identity: new Set(identity), exported };
 }
 
 /** `ConfigNames`, or the names in scope where an expression is written. */
@@ -642,7 +649,7 @@ function mayPassPluginOptions(source: string): boolean {
   const program = programOf(source, 'vite.config.ts');
   if (!program) return true;
   const names = configNames(program);
-  const exported = sourceOf(findExportedExpression(program), names) as Expression | FunctionDeclaration | undefined;
+  const exported = sourceOf(names.exported, names) as Expression | FunctionDeclaration | undefined;
   const isFunction =
     exported?.type === 'ArrowFunctionExpression' ||
     exported?.type === 'FunctionExpression' ||
@@ -693,12 +700,14 @@ function knownKitOptions<C extends { source: string }>(
   certain: boolean
 ): { config: C; kit: ObjectExpression; names: ConfigNames } | undefined {
   const namesOf = (program: Program): ConfigNames =>
-    certain ? configNames(program) : { consts: collectTopLevelBindings(program) };
+    certain
+      ? configNames(program)
+      : { consts: collectTopLevelBindings(program), exported: findExportedExpression(program) };
   const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
   if (plugin?.kind === 'unresolvable') return undefined;
   if (plugin?.kind === 'resolved') {
     const names = namesOf(plugin.program);
-    if (certain && !sameObject(findExportedExpression(plugin.program), names)) return undefined;
+    if (certain && !sameObject(names.exported, names)) return undefined;
     const kit = knownObject(plugin.arg, names);
     return kit && { config: viteConfig!, kit, names };
   }
@@ -706,7 +715,7 @@ function knownKitOptions<C extends { source: string }>(
   const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
   if (!program) return undefined;
   const names = namesOf(program);
-  const kit = knownObjectAt(knownObject(findExportedExpression(program), names), 'kit', names);
+  const kit = knownObjectAt(knownObject(names.exported, names), 'kit', names);
   return kit && { config: svelteConfig, kit, names };
 }
 

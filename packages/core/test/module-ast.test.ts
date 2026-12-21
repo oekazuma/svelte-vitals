@@ -315,7 +315,7 @@ const nodesOf = (root: unknown, type: string): AnyNode[] => {
 const introduced = (root: unknown, type: string) => nodesOf(root, type).map((n) => [...scopeIntroducedNames(n)].sort());
 
 describe('walkBound', () => {
-  it('gives a var the binder of the function, static block or module around it, wherever its block is', () => {
+  it('gives a var the binder of the function, static block or module around it, but not in a parameter default', () => {
     const p = program(
       [
         'if (a) { var x = 1; }',
@@ -323,13 +323,14 @@ describe('walkBound', () => {
         'x; i;',
         'function f() { if (a) { var y = 1; } y; }',
         'class C { static { if (a) { var z; } z; } }',
-        'function g() { { let w; w; } w; }'
+        'function g() { { let w; w; } w; }',
+        'function h(p = v) { var v; v; }'
       ].join('\n')
     );
     const seen = new Map<string, (string | undefined)[]>();
     const nodes = new Map<string, Set<unknown>>();
     walkBound(p, (n, binders) => {
-      if (n.type !== 'Identifier' || !'xiyzw'.includes(n.name)) return;
+      if (n.type !== 'Identifier' || !'xiyzwv'.includes(n.name)) return;
       const binder = binders.get(n.name);
       seen.set(n.name, [...(seen.get(n.name) ?? []), binder?.type]);
       nodes.set(n.name, (nodes.get(n.name) ?? new Set()).add(binder));
@@ -339,7 +340,8 @@ describe('walkBound', () => {
       i: [undefined, undefined],
       y: ['FunctionDeclaration', 'FunctionDeclaration'],
       z: ['StaticBlock', 'StaticBlock'],
-      w: ['BlockStatement', 'BlockStatement', undefined]
+      w: ['BlockStatement', 'BlockStatement', undefined],
+      v: [undefined, 'FunctionDeclaration', 'FunctionDeclaration']
     });
     expect(nodes.get('y')?.size).toBe(1);
     expect(nodes.get('z')?.size).toBe(1);

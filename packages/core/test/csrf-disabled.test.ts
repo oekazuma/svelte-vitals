@@ -105,7 +105,10 @@ describe('resolveKitCsrfDisabled', () => {
       'for (csrf.checkOrigin in { on: 1 }) {}',
       'if (prod) { var own = csrf; }\nown.checkOrigin = true;',
       'for (var own of [csrf]) {}\nown.checkOrigin = true;',
-      'function harden() { if (prod) { var own = csrf; } own.checkOrigin = true; }'
+      'function harden() { if (prod) { var own = csrf; } own.checkOrigin = true; }',
+      'function harden(on = (csrf.checkOrigin = true)) { var csrf; }',
+      'function harden(own = csrf) { own.checkOrigin = true; }',
+      'const { own = csrf } = {}; own.checkOrigin = true;'
     ])
       expect(read(`${off}\n${change}\n${kit}`), change).toBeUndefined();
     expect(read(`const origins = ['*'];\norigins.pop();\n${csrf('{ trustedOrigins: origins }')}`)).toBeUndefined();
@@ -115,6 +118,30 @@ describe('resolveKitCsrfDisabled', () => {
     expect(read(`${off}\nother.checkOrigin = true;\nconsole.log(other);\n${kit}`)?.option).toBe('checkOrigin');
     expect(read(`${off}\nother.csrf = {};\nlog({ csrf: 1 });\n${kit}`)?.option).toBe('checkOrigin');
     expect(read(`${config}\nmodule.exports = config;`)?.option).toBe('checkOrigin');
+  });
+
+  it('is undefined when the file changes what it gave module.exports, or gives it something in a branch', () => {
+    const off = 'module.exports = { kit: { csrf: { checkOrigin: false } } };';
+    expect(read(off)?.option).toBe('checkOrigin');
+    expect(read(`module.exports = {};\n${off}`)?.option).toBe('checkOrigin');
+    for (const change of [
+      'module.exports.kit.csrf = {};',
+      'module.exports.kit.csrf.checkOrigin = true;',
+      'delete module.exports.kit;',
+      'Object.assign(module.exports, shared);',
+      'const own = module.exports; own.kit = {};',
+      'if (prod) module.exports = shared;',
+      'module.exports &&= shared;'
+    ])
+      expect(read(`${off}\n${change}`), change).toBeUndefined();
+    expect(read(`module.shared = {};\n${csrf('{ checkOrigin: false }')}`)?.option).toBe('checkOrigin');
+    const plugin = [
+      "const { sveltekit } = require('@sveltejs/kit/vite');",
+      'module.exports = { plugins: [sveltekit({ csrf: { checkOrigin: false } })] };'
+    ].join('\n');
+    const withVite = (source: string) => resolveKitCsrfDisabled({ file: 'vite.config.js', source }, undefined);
+    expect(withVite(plugin)?.option).toBe('checkOrigin');
+    expect(withVite(`${plugin}\nmodule.exports.plugins = [];`)).toBeUndefined();
   });
 
   it('is undefined when a function under the name of defineConfig changes the object', () => {
