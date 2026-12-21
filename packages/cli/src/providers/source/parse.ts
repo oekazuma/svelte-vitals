@@ -412,27 +412,22 @@ function importedCalls(ast: AST.Root, imports: ImportMap): string[] {
  * top-level `{@html}` can sit outside a block or element there (a top-level `<script>` is the component's
  * own), and nothing nested makes a literal claim, like `conditionalTags`.
  */
-function bodyJsonLd(fragment: AST.Fragment, source: string, jsonLdNames: ReadonlySet<string>): ParsedTag[] {
+function bodyJsonLd(
+  fragment: AST.Fragment,
+  source: string,
+  jsonLdNames: ReadonlySet<string>,
+  snippets: RenderedSnippets
+): ParsedTag[] {
   const tags: ParsedTag[] = [];
   // A snippet renders where `{@render}` or the component it is passed to places it, never where it is defined.
-  const rendered = new Set<string>();
-  const findRenders = (node: WalkNode | WalkNode[] | null | undefined): void => {
-    if (Array.isArray(node)) return node.forEach(findRenders);
-    if (!node || typeof node !== 'object') return;
-    if (node.type === 'RenderTag') {
-      const name = renderCallee(node);
-      if (name) rendered.add(name);
-    }
-    for (const key of CHILD_NODE_KEYS) if (key in node) findRenders(childOf(node, key));
-  };
-  findRenders(fragment);
+  const rendered = calledSnippets(snippets);
   const visit = (node: WalkNode | WalkNode[] | null | undefined, nested: boolean, names: ReadonlySet<string>): void => {
     if (Array.isArray(node)) {
       for (const child of node) visit(child, nested, names);
       return;
     }
     if (!node || typeof node !== 'object' || node.type === 'SvelteHead') return;
-    if (node.type === 'SnippetBlock' && !rendered.has(node.expression.name)) return;
+    if (node.type === 'SnippetBlock' && !rendered.has(node)) return;
     if (node.type === 'Component' || node.type === 'SvelteComponent') {
       // A snippet in a component's tag is a prop the component renders.
       for (const child of node.fragment.nodes) visit(child.type === 'SnippetBlock' ? child.body : child, true, names);
@@ -1344,25 +1339,94 @@ function isQrImage(attrs: AST.Attribute[]): boolean {
   return name !== undefined && /qr/i.test(name);
 }
 
-/** Each name's first `{#snippet}` definition, and every name some `{@render name(…)}` calls. */
-function indexSnippets(
-  node: WalkNode | WalkNode[] | null | undefined,
-  acc: { snippets: Map<string, AST.SnippetBlock>; rendered: Set<string> }
-): void {
-  if (Array.isArray(node)) {
-    for (const child of node) indexSnippets(child, acc);
-    return;
+/**
+ * The `{#snippet}` a `{@render name(…)}` calls, `null` when the template binds the name to a value; absent when the
+ * name is a prop's. A name handed to a component is `null` too when it is a snippet's: that renders nothing here.
+ */
+type RenderedSnippets = ReadonlyMap<AST.RenderTag | Expr, AST.SnippetBlock | null>;
+
+/** The expression of `attr={…}` or `{attr}`. */
+function passedExpression(attr: AST.Component['attributes'][number]): Expr | undefined {
+  return attr.type === 'Attribute' && attr.value !== true && !Array.isArray(attr.value)
+    ? attr.value.expression
+    : undefined;
+}
+
+/** The patterns a block binds for its part `key`: snippet parameters, `{#each}` items, `{:then}` and `{:catch}` values. */
+function blockPatterns(node: WalkNode, key: string): unknown[] {
+  if (node.type === 'SnippetBlock') return node.parameters;
+  if (node.type === 'EachBlock' && key === 'body')
+    return [node.context, node.index && { type: 'Identifier', name: node.index }];
+  if (node.type === 'AwaitBlock') return key === 'then' ? [node.value] : key === 'catch' ? [node.error] : [];
+  return [];
+}
+
+/**
+ * What each `{@render name(…)}` calls. A snippet is visible beside its definition and below that, so one
+ * handed to a component in its tag is not what a render outside the tag calls.
+ */
+function renderedSnippets(fragment: AST.Fragment): RenderedSnippets {
+  const out = new Map<AST.RenderTag | Expr, AST.SnippetBlock | null>();
+  type Scope = ReadonlyMap<string, AST.SnippetBlock | null>;
+  const bind = (scope: Scope, patterns: unknown[], own: AST.SnippetBlock[] = []): Scope => {
+    const names = new Set<string>();
+    for (const pattern of patterns) patternNames(pattern, names);
+    if (names.size === 0 && own.length === 0) return scope;
+    const inner = new Map(scope);
+    for (const name of names) inner.set(name, null);
+    for (const snippet of own) inner.set(snippet.expression.name, snippet);
+    return inner;
+  };
+  const walk = (node: WalkNode | WalkNode[] | null | undefined, scope: Scope): void => {
+    if (Array.isArray(node)) {
+      const constants = node.flatMap((n) =>
+        n.type === 'ConstTag' || n.type === 'DeclarationTag' ? n.declaration.declarations.map((d) => d.id) : []
+      );
+      const inner = bind(
+        scope,
+        constants,
+        node.filter((n) => n.type === 'SnippetBlock')
+      );
+      for (const child of node) walk(child, inner);
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'RenderTag') {
+      const called = scope.get(renderCallee(node) ?? '');
+      if (called !== undefined) out.set(node, called);
+    } else if (node.type === 'Component' || node.type === 'SvelteComponent' || node.type === 'SvelteSelf')
+      for (const e of node.attributes.map(passedExpression))
+        if (e?.type === 'Identifier' && scope.has(e.name)) out.set(e, null);
+    for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), bind(scope, blockPatterns(node, key)));
+  };
+  walk(fragment, new Map());
+  return out;
+}
+
+/** The snippets some `{@render}` calls. */
+function calledSnippets(snippets: RenderedSnippets): Set<AST.SnippetBlock> {
+  return new Set([...snippets.values()].filter((s) => s !== null));
+}
+
+/**
+ * Where to start reading snippets that nothing outside them renders (one rendering itself, handed to a
+ * component by name): those that call back every snippet they are called from. What they call is read in its place.
+ */
+function outermostSnippets(snippets: RenderedSnippets): AST.SnippetBlock[] {
+  const called = [...calledSnippets(snippets)].sort((a, b) => a.start - b.start);
+  // A called snippet defined inside another is not read there, so its renders are its own.
+  const calls = new Map(called.map((s) => [s, new Set<AST.SnippetBlock>()]));
+  for (const [tag, to] of snippets) {
+    if (!to || tag.type !== 'RenderTag') continue;
+    const from = called.filter((s) => s.start < tag.start && tag.end < s.end).at(-1);
+    if (from) calls.get(from)!.add(to);
   }
-  if (!node || typeof node !== 'object') return;
-  if (node.type === 'SnippetBlock' && !acc.snippets.has(node.expression.name))
-    acc.snippets.set(node.expression.name, node);
-  if (node.type === 'RenderTag') {
-    const name = renderCallee(node);
-    if (name) acc.rendered.add(name);
-  }
-  for (const key of CHILD_NODE_KEYS) {
-    if (key in node) indexSnippets(childOf(node, key), acc);
-  }
+  const reach = (from: AST.SnippetBlock, seen = new Set<AST.SnippetBlock>()): Set<AST.SnippetBlock> => {
+    for (const to of calls.get(from)!) if (!seen.has(to)) reach(to, seen.add(to));
+    return seen;
+  };
+  const reached = new Map(called.map((s) => [s, reach(s)]));
+  return called.filter((s) => called.every((t) => !reached.get(t)!.has(s) || reached.get(s)!.has(t)));
 }
 
 /**
@@ -1374,15 +1438,15 @@ function collectImages(
   fragment: AST.Fragment,
   source: string,
   imports: ImportMap,
-  props: ReadonlyMap<string, string>
+  props: ReadonlyMap<string, string>,
+  snippets: RenderedSnippets
 ): Pick<ParsedFile, 'images' | 'imagesBeforeChildren'> {
   const acc: ParsedImage[] = [];
   // Where each `{@render children()}` (or `<slot />`) sits among the images; a layout that renders its
   // children in more than one place keeps its images first, as no one position holds for every arm.
   const childrenAt: number[] = [];
   const childrenIn = new Map<AST.SnippetBlock, number>();
-  const index = { snippets: new Map<string, AST.SnippetBlock>(), rendered: new Set<string>() };
-  indexSnippets(fragment, index);
+  const rendered = calledSnippets(snippets);
   const emitted = new Set<AST.SnippetBlock>();
   // The nearest open `<picture>`: its `<source>`s precede its `<img>` (HTML content model), so
   // whether one carries a srcset is known by the time the walk reaches the `<img>`.
@@ -1394,13 +1458,12 @@ function collectImages(
     }
     if (!node || typeof node !== 'object') return;
     if (node.type === 'SnippetBlock') {
-      const name = node.expression.name;
-      if (index.snippets.get(name) === node && index.rendered.has(name)) return;
+      if (rendered.has(node)) return;
       emitted.add(node);
     }
-    if (rendersChildren(node, props)) childrenAt.push(acc.length);
+    if (rendersChildren(node, props, snippets)) childrenAt.push(acc.length);
     if (node.type === 'RenderTag') {
-      const snippet = index.snippets.get(renderCallee(node) ?? '');
+      const snippet = snippets.get(node);
       if (snippet && !emitted.has(snippet)) {
         emitted.add(snippet);
         const before = childrenAt.length;
@@ -1442,7 +1505,11 @@ function collectImages(
   };
   walk(fragment);
   // A snippet whose only {@render} sits somewhere never walked (inside itself) is still collected.
-  for (const snippet of index.snippets.values()) if (!emitted.has(snippet)) walk(snippet.body);
+  for (const snippet of outermostSnippets(snippets)) {
+    if (emitted.has(snippet)) continue;
+    emitted.add(snippet);
+    walk(snippet.body);
+  }
   return { images: acc, ...(childrenAt.length === 1 ? { imagesBeforeChildren: childrenAt[0] } : {}) };
 }
 
@@ -1515,7 +1582,12 @@ export const HOLE = -1;
  * `page.url.pathname` (`$page` too), optionally through a de-localizing call or `|| '/'`, is the path;
  * `startsWith`/`endsWith`/`includes`/`===` against a string literal are the tests it reads.
  */
-function childrenUrlConds(ast: AST.Root, source: string, props: ReadonlyMap<string, string>) {
+function childrenUrlConds(
+  ast: AST.Root,
+  source: string,
+  props: ReadonlyMap<string, string>,
+  snippets: RenderedSnippets
+) {
   const out = new Map<number, UrlCond>();
   // Each `{#if}` whose first test reads the request: decided per route like a flag (`urlGates`).
   const blocks = new Map<number, UrlCond>();
@@ -1660,7 +1732,7 @@ function childrenUrlConds(ast: AST.Root, source: string, props: ReadonlyMap<stri
       );
       return;
     }
-    if (stack.length > 0 && rendersChildren(node, props)) out.set(node.start, { and: stack });
+    if (stack.length > 0 && rendersChildren(node, props, snippets)) out.set(node.start, { and: stack });
     for (const key of CHILD_NODE_KEYS) if (key in node) walk(childOf(node, key), stack);
   };
   walk(ast.fragment, []);
@@ -1694,7 +1766,8 @@ function collectHeadings(
   urls: ReadonlyMap<number, UrlCond> = new Map(),
   flags: ReadonlySet<string> = new Set(),
   urlBlocks: ReadonlyMap<number, UrlCond> = new Map(),
-  titles: ReadonlySet<string> = new Set()
+  titles: ReadonlySet<string> = new Set(),
+  snippets: RenderedSnippets = new Map()
 ) {
   const headings: ParsedHeading[] = [];
   const bound = templateBindings(fragment);
@@ -1706,10 +1779,7 @@ function collectHeadings(
   const renderPaths = new Map<string, BranchStep[]>();
   const renderOffsets = new Map<string, number>();
   const holes = new Map<WalkNode, Map<string, number>>();
-  const index = { snippets: new Map<string, AST.SnippetBlock>(), rendered: new Set<string>() };
-  indexSnippets(fragment, index);
-  const local = (name: string | undefined): AST.SnippetBlock | undefined =>
-    name !== undefined && index.rendered.has(name) ? index.snippets.get(name) : undefined;
+  const rendered = calledSnippets(snippets);
   const reached = new Set<AST.SnippetBlock>();
   let dynamic = false;
   let groups = 0;
@@ -1805,7 +1875,7 @@ function collectHeadings(
       !source.slice(node.start, node.end).includes('foreignObject')
     )
       return;
-    if (node.type === 'SnippetBlock' && local(node.expression.name) === node) return;
+    if (node.type === 'SnippetBlock' && rendered.has(node)) return;
     const sibling = node.type === 'IfBlock' ? shared.get(node) : undefined;
     if (sibling && node.type === 'IfBlock') {
       walk(node.consequent, [...path, sibling], open, at, when && [...when, condOf(node.test, source, opaque)]);
@@ -1865,7 +1935,7 @@ function collectHeadings(
       return;
     }
     if (node.type === 'RenderTag') {
-      const snippet = local(renderCallee(node));
+      const snippet = snippets.get(node);
       const name = renderedProp(node, props);
       if (snippet && !open.includes(snippet)) {
         reached.add(snippet);
@@ -1876,7 +1946,7 @@ function collectHeadings(
           [...(at ?? []), node.start],
           snippet.parameters.length > 0 ? null : when
         );
-      } else if (!snippet && name !== undefined) {
+      } else if (!snippets.has(node) && name !== undefined) {
         if (name === 'children') site(path, at?.[0] ?? node.start, node.start);
         meet(renderPaths, name, path);
         note(renderWhen, name, when);
@@ -1942,10 +2012,8 @@ function collectHeadings(
   };
   walk(fragment, [], []);
   // A snippet rendered only from inside itself is still read once.
-  for (const snippet of index.snippets.values()) {
-    if (local(snippet.expression.name) === snippet && !reached.has(snippet))
-      walk(snippet.body, [], [snippet], undefined, null);
-  }
+  for (const snippet of outermostSnippets(snippets))
+    if (!reached.has(snippet)) walk(snippet.body, [], [snippet], undefined, null);
   const placed = (when: Cond[], get: () => BranchStep[], put: (path: BranchStep[]) => void): Placed => ({
     when,
     get path() {
@@ -2388,7 +2456,8 @@ function collectA11y(
   reassigned: ReadonlySet<string> = new Set(),
   flags: ReadonlySet<string> = new Set(),
   urlBlocks: ReadonlyMap<number, UrlCond> = new Map(),
-  name: (reference: string) => string = (reference) => reference
+  name: (reference: string) => string = (reference) => reference,
+  snippets: RenderedSnippets = new Map()
 ): ParsedA11y {
   const gates = new Map<number, (PropGate | undefined)[]>();
   const flagGates = new Map<number, FlagGate>();
@@ -2515,9 +2584,9 @@ function collectA11y(
       case 'SvelteSelf':
         noteSpread(node);
         for (const attr of node.attributes) {
-          const value = attr.type === 'Attribute' && !Array.isArray(attr.value) ? attr.value : undefined;
-          const e = value && value !== true ? value.expression : undefined;
-          const prop = e?.type === 'Identifier' ? (props.get(e.name) ?? e.name) : e && wholeMember(e, props);
+          const e = passedExpression(attr);
+          if (!e || snippets.has(e)) continue;
+          const prop = e.type === 'Identifier' ? (props.get(e.name) ?? e.name) : wholeMember(e, props);
           if (prop === 'children') childrenPassed = true;
         }
         emit(ctx, {
@@ -2533,11 +2602,11 @@ function collectA11y(
         return;
       case 'SlotElement':
         noteSpread(node);
-        noteSlot(ctx, node.start, !rendersChildren(node, props));
+        noteSlot(ctx, node.start, !rendersChildren(node, props, snippets));
         walk(node.fragment, ctx);
         return;
       case 'RenderTag':
-        if (rendersChildren(node, props)) noteSlot(ctx, node.start);
+        if (rendersChildren(node, props, snippets)) noteSlot(ctx, node.start);
         return;
       default:
         noteSpread(node);
@@ -2660,9 +2729,13 @@ function renderCallee(node: AST.RenderTag): string | undefined {
 }
 
 /** Whether a node renders the file's `children`, under the local name the script gives them, or an unnamed `<slot />`. */
-function rendersChildren(node: WalkNode, props: ReadonlyMap<string, string>): node is AST.RenderTag | AST.SlotElement {
+function rendersChildren(
+  node: WalkNode,
+  props: ReadonlyMap<string, string>,
+  snippets: RenderedSnippets
+): node is AST.RenderTag | AST.SlotElement {
   if (node.type === 'SlotElement') return !node.attributes.some((a) => a.type === 'Attribute' && a.name === 'name');
-  return node.type === 'RenderTag' && renderedProp(node, props) === 'children';
+  return node.type === 'RenderTag' && !snippets.has(node) && renderedProp(node, props) === 'children';
 }
 
 /** The prop a `{@render}` calls: `children` of `{@render kids()}` on `let { children: kids } = $props()`, and of `{@render props.children()}`. */
@@ -2769,7 +2842,8 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   const props = collectProps(ast, reassigned);
   // `{#each tabs as props}` may hide the whole object where the template reads a member of it.
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
-  const urls = childrenUrlConds(ast, source, props);
+  const snippets = renderedSnippets(ast.fragment);
+  const urls = childrenUrlConds(ast, source, props, snippets);
   const imports = collectImports(ast);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);
@@ -2781,7 +2855,8 @@ export function parseFile(raw: string, filename: string): ParsedFile {
     urls.sites,
     flags,
     urls.blocks,
-    dialogTitles(imports, bound)
+    dialogTitles(imports, bound),
+    snippets
   );
   const components: ComponentUse[] = [];
   collectComponents(ast.fragment, components, headingAcc, mounts);
@@ -2790,7 +2865,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   return {
     headTags: [
       ...heads.flatMap((h) => tagsFromHead(h, source, jsonLdNames)),
-      ...bodyJsonLd(ast.fragment, source, jsonLdNames),
+      ...bodyJsonLd(ast.fragment, source, jsonLdNames, snippets),
       ...documentTitle(ast)
     ],
     ...(calls.length > 0 ? { scriptCalls: calls } : {}),
@@ -2800,7 +2875,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
     ...(({ bindings, uses }) => ({ componentBindings: bindings, componentUses: uses }))(
       collectComponentResolution(ast)
     ),
-    ...collectImages(ast.fragment, source, imports, props),
+    ...collectImages(ast.fragment, source, imports, props, snippets),
     headings: headingAcc.headings,
     headingGroups: headingAcc.groups,
     renderPaths: headingAcc.renderPaths,
@@ -2820,7 +2895,8 @@ export function parseFile(raw: string, filename: string): ParsedFile {
       ungated,
       flags,
       urls.blocks,
-      chainNames(ast, imports, reassigned, filename)
+      chainNames(ast, imports, reassigned, filename),
+      snippets
     ),
     template: { source, filename, props, jsonLdNames },
     suppressions: collectSuppressions(source)

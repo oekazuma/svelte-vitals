@@ -70,6 +70,20 @@ describe('gunshi/bone docs — pinned behavior across the argv-shape matrix', ()
   }
 });
 
+describe("the command's own name", () => {
+  it.each([[['docs']], [['docs', 'bogus']], [['docs', 'list']], [['--json', 'docs', 'list']]])(
+    'is not a subcommand of itself: %j',
+    async (args) => {
+      const { code, out, err } = await gunshi(args);
+      expect([code, out, err.split('\n')[0]]).toEqual([
+        2,
+        '',
+        "svelte-vitals: unknown docs subcommand 'docs'; expected list|show."
+      ]);
+    }
+  );
+});
+
 // help-golden.test.ts pins the help text; this only pins that the subcommands resolve to it.
 describe('help aliases', () => {
   for (const args of [

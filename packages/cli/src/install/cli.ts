@@ -26,12 +26,13 @@ export function realIO(): InstallIO {
     log: (line) => console.log(terminalSafe(line)),
     errorLog: (line) => console.error(terminalSafe(line)),
     runCommand: (command, args, cwd) => {
-      const result = spawnSync(command, args, {
-        cwd,
-        stdio: 'inherit',
-        shell: process.platform === 'win32',
-        timeout: 120_000
-      });
+      const options = { cwd, stdio: 'inherit', timeout: 120_000 } as const;
+      // Windows package managers are `.cmd` shims, which only a shell can start. Node deprecates
+      // an args array there because it does not escape it; these are fixed words, so joining is safe.
+      const result =
+        process.platform === 'win32'
+          ? spawnSync([command, ...args].join(' '), { ...options, shell: true })
+          : spawnSync(command, args, options);
       if (result.error) {
         console.error(terminalSafe(`svelte-vitals: ${command} failed to start: ${result.error.message}`));
         return 1;

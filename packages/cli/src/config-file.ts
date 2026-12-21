@@ -326,9 +326,9 @@ async function loadFrom(path: string): Promise<LoadedConfigFile> {
     // A .js config in CJS scope is parsed as CJS, so its `export default` is a SyntaxError
     // that names neither the file nor the fix — rethrow with both. A typo in an ESM config
     // lands here too, and bin.ts prints only `message`, so Node's own text has to stay in
-    // front of the hint or the typo becomes undiagnosable. Only a bare `node` can reach this
-    // (vitest's module runner transforms in-process `import()`), so the assertion lives in
-    // scripts/floor-smoke.js. The hint names the package.json nearest the config file, not
+    // front of the hint or the typo becomes undiagnosable. Only a bare `node` reaches this with a
+    // real CJS-scope config (vitest's module runner transforms in-process `import()`), so that case
+    // is asserted in scripts/floor-smoke.js. The hint names the package.json nearest the config file, not
     // "the project": a `--config` file can live outside the project tree, where the project's
     // own package.json does not govern it.
     if (path.endsWith('.js') && err instanceof SyntaxError) {

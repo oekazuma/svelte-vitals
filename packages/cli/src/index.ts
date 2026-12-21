@@ -357,10 +357,12 @@ export async function analyzeProject(opts: AnalyzeOptions = {}): Promise<Analyze
   // default set always contains rules a scoped run cannot feed.
   if (opts.route !== undefined && opts.allowRules?.length) {
     const starved = rules.filter((r) => opts.allowRules!.includes(r.id) && r.scope === 'component').map((r) => r.id);
-    if (starved.length > 0)
+    if (starved.length > 0) {
+      const [reads, it] = starved.length === 1 ? ['that rule reads', 'it'] : ['those rules read', 'them'];
       warnings.push(
-        `--rules ${starved.map((id) => `'${id}'`).join(', ')} examined nothing: --route analyzes routes only, and that rule reads component/config files — run without --route to check it.`
+        `--rules ${starved.map((id) => `'${id}'`).join(', ')} examined nothing: --route analyzes routes only, and ${reads} component/config files — run without --route to check ${it}.`
       );
+    }
   }
   const { results, examined, failedRules, failedRuleIds, scoringConfig } = await runAnalysis(
     rules,

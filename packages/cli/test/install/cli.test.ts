@@ -146,9 +146,9 @@ describe('realIO().runCommand on Windows', () => {
   // Node starts a shell-mode child through cmd.exe on win32, which only exists there.
   it.skipIf(process.platform === 'win32')('runs the command through a shell, which a POSIX host cannot start', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    // Shell mode with an args array raises DEP0190, and a host that has /bin/sh would run the
-    // command; pointing comspec at nothing keeps the test off any real shell on every host.
-    vi.spyOn(process, 'emitWarning').mockImplementation(() => {});
+    const warnings = vi.spyOn(process, 'emitWarning').mockImplementation(() => {});
+    // A host that has /bin/sh would run the command; pointing comspec at nothing keeps the test
+    // off any real shell on every host.
     vi.stubEnv('comspec', join(tmpdir(), 'svelte-vitals-no-such-shell'));
     const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
     Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
@@ -160,5 +160,6 @@ describe('realIO().runCommand on Windows', () => {
     }
     expect(code).toBe(1);
     expect(String(spy.mock.calls[0]![0])).toContain('failed to start');
+    expect(warnings).not.toHaveBeenCalled();
   });
 });

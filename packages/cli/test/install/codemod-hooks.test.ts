@@ -128,24 +128,66 @@ export const handle = sequence(authHandle, svelteVitalsHandle());
     });
   });
 
-  it('keeps an existing sequence import pointing at its own module', () => {
-    const src = "import { sequence } from 'my-lib';\nexport function handleError() {}\n";
-    const content = codemodHooksServer(src).content!;
-    expect(content.match(/import \{ sequence \}/g)).toHaveLength(1);
-    expect(content).toContain("from 'my-lib'");
+  it.each([
+    ['sequence, no handle', "import { sequence } from 'my-lib';\nexport function handleError() {}\n"],
+    ['sequence, bare handle', "import { sequence } from 'my-lib';\nexport const handle = a;\n"],
+    ['sequence, a default import', "import sequence from '@sveltejs/kit/hooks';\nexport const handle = a;\n"],
+    ['svelteVitalsHandle, no handle', "import { svelteVitalsHandle } from 'my-fork';\nexport const x = 1;\n"],
+    [
+      'svelteVitalsHandle, in a sequence(...) file',
+      `import { svelteVitalsHandle } from 'my-fork';\n${SEQ_IMPORT}\nexport const handle = sequence(a());\n`
+    ],
+    [
+      'svelteVitalsHandle, called',
+      `import { svelteVitalsHandle } from 'my-fork';\n${SEQ_IMPORT}\nexport const handle = sequence(svelteVitalsHandle());\n`
+    ]
+  ])('asks for a hand edit under other names when another import already has the name: %s', (_name, src) => {
+    expect(codemodHooksServer(src)).toEqual({
+      status: 'manual',
+      snippet: `import { svelteVitalsHandle as vitalsHandle } from '@svelte-vitals/vite/hooks';
+import { sequence as kitSequence } from '@sveltejs/kit/hooks';
+// this file already uses the name \`sequence\` or \`svelteVitalsHandle\`, hence the other names
+// wrap your existing \`handle\` in kitSequence(yourHandle, vitalsHandle())`
+    });
   });
 
-  it('keeps an existing svelteVitalsHandle import pointing at its own module', () => {
-    const noHandle = codemodHooksServer(
-      "import { svelteVitalsHandle } from 'my-fork';\nexport const x = 1;\n"
-    ).content!;
-    expect(noHandle.match(/import \{ svelteVitalsHandle \}/g)).toHaveLength(1);
-    expect(noHandle).toContain("from 'my-fork'");
-    const withSequence = codemodHooksServer(
-      "import { svelteVitalsHandle } from 'my-fork';\nimport { sequence } from '@sveltejs/kit/hooks';\nexport const handle = sequence(a());\n"
-    ).content!;
-    expect(withSequence.match(/import \{ svelteVitalsHandle \}/g)).toHaveLength(1);
-    expect(withSequence).toContain("from 'my-fork'");
+  it('reports a file edited by hand under other names as done', () => {
+    const src = `import { sequence } from 'my-lib';
+import { svelteVitalsHandle as vitalsHandle } from '@svelte-vitals/vite/hooks';
+import { sequence as kitSequence } from '@sveltejs/kit/hooks';
+export const handle = kitSequence(a(), vitalsHandle());
+`;
+    expect(codemodHooksServer(src)).toEqual({ status: 'exists' });
+  });
+
+  it('appends to a sequence(...) the file already calls, wherever that comes from', () => {
+    const seq = "import { sequence } from './my-seq';";
+    expect(codemodHooksServer(`${seq}\nexport const handle = sequence(a());\n`)).toEqual({
+      status: 'added',
+      content: `${seq}\n${HANDLE_IMPORT}\nexport const handle = sequence(a(), svelteVitalsHandle());`
+    });
+  });
+
+  it('does not call a type-only import', () => {
+    const src = `import { type sequence as Seq } from '@sveltejs/kit/hooks';\nimport type { svelteVitalsHandle as V } from '@svelte-vitals/vite/hooks';\n`;
+    expect(codemodHooksServer(`${src}export const handle = a;\n`).content).toBe(
+      `import { type sequence as Seq, sequence } from '@sveltejs/kit/hooks';
+import type { svelteVitalsHandle as V } from '@svelte-vitals/vite/hooks';
+${HANDLE_IMPORT}
+export const handle = sequence(a, svelteVitalsHandle());`
+    );
+  });
+
+  it('finds the hook and sequence under any of the names the file gives them', () => {
+    const src = `import { sequence as s, sequence as seq } from '@sveltejs/kit/hooks';\nimport { svelteVitalsHandle as v, svelteVitalsHandle as w } from '@svelte-vitals/vite/hooks';\nexport const handle = seq(a(), w());\n`;
+    expect(codemodHooksServer(src)).toEqual({ status: 'exists' });
+  });
+
+  it('uses the names an import gives them', () => {
+    const src = `import { sequence as seq } from '@sveltejs/kit/hooks';\nimport { svelteVitalsHandle as v } from '@svelte-vitals/vite/hooks';\n`;
+    expect(codemodHooksServer(`${src}export const handle = seq(a());\n`).content).toContain('handle = seq(a(), v());');
+    expect(codemodHooksServer(`${src}export const handle = a;\n`).content).toContain('handle = seq(a, v());');
+    expect(codemodHooksServer(`${src}export const x = 1;\n`).content).toContain('handle = seq(v());');
   });
 
   it('writes a single-quoted import with spaced braces into a sequence(...) file that has no string literals', () => {

@@ -209,6 +209,104 @@ describe('a11y composition: content passed to a component', () => {
   });
 });
 
+describe('a11y composition: content a component does not render', () => {
+  const PROPS = `<script>let { open = false, children } = $props();</script>`;
+  const Shell = `${PROPS}{#if open}<div>{@render children()}</div>{:else}<main>Closed</main>{/if}`;
+  const imports = `<script>import Shell from '$lib/Shell.svelte'; import Card from '$lib/Card.svelte'; let { data } = $props();</script>`;
+  const page = (markup: string, shell = Shell) => ({
+    'src/routes/+page.svelte': `${imports}${markup}`,
+    'src/lib/Shell.svelte': shell,
+    'src/lib/Card.svelte': `<script>let { children } = $props();</script><section>{@render children?.()}<main>card</main></section>`
+  });
+
+  it.each([
+    ['a prop of the use', '<Shell open={false}><main>x</main></Shell>'],
+    ['the default of a prop', '<Shell><main>x</main></Shell>'],
+    ['a prop of a component around it', '<Shell><Shell open><main>x</main></Shell></Shell>'],
+    ['a prop, for a component inside it', '<Shell><Card /></Shell>'],
+    ['a prop, for content of a component inside it', '<Shell><Card><main>x</main></Card></Shell>']
+  ])('leaves out content ruled out by %s', async (_, markup) => {
+    expect((await a11yOf(page(markup))).landmarks.main).toEqual([{ file: 'src/lib/Shell.svelte', line: 1 }]);
+  });
+
+  it('keeps content when the prop that gates it is not decided, in its arm', async () => {
+    const a11y = await a11yOf(page('<Shell open={data.open}><main>x</main><main>y</main></Shell>'));
+    expect(a11y.landmarks.main).toEqual([
+      { file: 'src/routes/+page.svelte', line: 1 },
+      { file: 'src/routes/+page.svelte', line: 1 }
+    ]);
+  });
+
+  it('leaves out content a component hands on to one that does not render it', async () => {
+    const a11y = await a11yOf({
+      ...page('<Outer><main>x</main></Outer>'.replaceAll('Outer', 'Card')),
+      'src/lib/Card.svelte': `<script>import Shell from './Shell.svelte'; let { children } = $props();</script><Shell>{@render children()}</Shell>`
+    });
+    expect(a11y.landmarks.main).toEqual([{ file: 'src/lib/Shell.svelte', line: 1 }]);
+  });
+
+  it.each([
+    [
+      'none of the places it hands it to renders it',
+      '<Shell>{@render children()}</Shell><Shell>{@render children()}</Shell>',
+      2,
+      0
+    ],
+    [
+      'one of the places it hands it to renders it',
+      '<Shell>{@render children()}</Shell><Shell open>{@render children()}</Shell>',
+      1,
+      1
+    ]
+  ])('counts content a component hands on twice by where it ends up: %s', async (_, uses, shells, pages) => {
+    const a11y = await a11yOf({
+      ...page('<Card><main>x</main></Card>'),
+      'src/lib/Card.svelte': `<script>import Shell from './Shell.svelte'; let { children } = $props();</script>${uses}`
+    });
+    const files = a11y.landmarks.main?.map((m) => m.file) ?? [];
+    expect([
+      files.filter((f) => f === 'src/lib/Shell.svelte').length,
+      files.filter((f) => f.includes('+page')).length
+    ]).toEqual([shells, pages]);
+  });
+
+  it('keeps the page below a layout whose component does not render it', async () => {
+    const a11y = await a11yOf({
+      ...page('<main>page</main>'),
+      'src/routes/+layout.svelte': `<script>import Shell from '$lib/Shell.svelte'; let { children } = $props();</script><Shell>{@render children()}</Shell>`
+    });
+    expect(mains(a11y)).toBe(2);
+  });
+
+  it('still takes the ids and references of such content into account', async () => {
+    const a11y = await a11yOf(
+      page(
+        '<Shell><Card>{#snippet label()}<label for="a">l</label>{/snippet}<input id="a" /></Card></Shell><a href="#a">a</a>'
+      )
+    );
+    expect([a11y.idCandidates, a11y.idRefs.map((r) => r.attr)]).toEqual([['a'], ['for', 'href']]);
+  });
+
+  it('counts content once for each candidate component that renders it', async () => {
+    const a11y = await a11yOf({
+      ...page('<C><main>x</main></C>'),
+      'src/routes/+page.svelte': `<script>import Shell from '$lib/Shell.svelte'; import Card from '$lib/Plain.svelte'; let { x } = $props(); const C = $derived(x ? Shell : Card);</script><C><main>x</main></C>`,
+      'src/lib/Plain.svelte': `<script>let { children } = $props();</script><div>{@render children()}</div>`
+    });
+    expect(mains(a11y)).toBe(1);
+  });
+});
+
+describe('a11y composition: a page its layout renders in two arms', () => {
+  it('lists an id reference of the page once', async () => {
+    const a11y = await a11yOf({
+      'src/routes/+layout.svelte': `<script>let { data, children } = $props();</script>{#if data.a}<div>{@render children()}</div>{:else}{@render children()}{/if}`,
+      'src/routes/+page.svelte': '<label for="x">l</label><label for="y">l</label>'
+    });
+    expect(a11y.idRefs.map((r) => r.id)).toEqual(['x', 'y']);
+  });
+});
+
 describe('a11y composition: content passed to a component that is not fully followed', () => {
   const shell = `<script>let { children } = $props();</script>{#if a}{@render children()}{/if}<main>m</main>`;
   const pick = (other: string) =>
