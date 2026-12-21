@@ -183,7 +183,8 @@ export async function analyze(
   cwd: string,
   options: SvelteVitalsOptions,
   extraProjectFacts?: Partial<Project>,
-  resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined }
+  resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined },
+  viteConfigFile?: string
 ): Promise<AnalyzeResult> {
   const { config, warnings } = resolved ?? (await resolveConfig(cwd, options));
   const suppressions = resolved ? resolved.suppressions : loadSuppressions(cwd);
@@ -196,7 +197,7 @@ export async function analyze(
     collectSourceFiles(cwd)
   ]);
   const project = {
-    ...(await collectRenderedProject(cwd, rendered.htmlLang)),
+    ...(await collectRenderedProject(cwd, rendered.htmlLang, viteConfigFile)),
     ...extraProjectFacts
   };
   const [kitModules, components] = await Promise.all([

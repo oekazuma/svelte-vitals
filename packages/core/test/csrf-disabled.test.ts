@@ -212,7 +212,8 @@ describe('resolveKitCsrfDisabled', () => {
       'plugins[0] = shared;',
       'plugins.splice(0, 1, shared);',
       'plugins.length = 0;',
-      'swap(plugins);'
+      'swap(plugins);',
+      'const trim = () => { const list = plugins; list.pop(); };'
     ])
       expect(
         from(
@@ -229,7 +230,9 @@ describe('resolveKitCsrfDisabled', () => {
       'const config = { plugins: [sveltekit()] };\nexport default (sveltekit) => config;',
       'const config = defineConfig({ plugins: [sveltekit()] });\nexport default (defineConfig) => config;',
       'export default { plugins: [shared, ...(await shared()), sveltekit()] };',
-      'const plugins = [sveltekit()];\nif (shared) plugins.push(shared);\nexport default defineConfig({ plugins });'
+      'const plugins = [sveltekit()];\nif (shared) plugins.push(shared);\nexport default defineConfig({ plugins });',
+      'const plugins = [sveltekit()];\nfunction trim(plugins) { plugins.pop(); }\nexport default { plugins };',
+      'const plugins = [sveltekit()];\nconst swap = (plugins) => { plugins[0] = shared; };\nexport default { plugins };'
     ])
       expect(from(shared, config)?.file, config).toBe('svelte.config.js');
   });

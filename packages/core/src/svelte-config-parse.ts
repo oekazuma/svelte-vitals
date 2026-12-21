@@ -22,7 +22,7 @@ import {
   unwrapTs,
   walkEstree,
   walkEvalScope,
-  walkScoped,
+  walkBound,
   type TsExpression
 } from './module-ast.js';
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
@@ -426,17 +426,28 @@ function namesIn(node: TsExpression): Set<string> {
 function changedNames(program: Program, readers: Set<string>, growing: Set<string> = new Set()): Set<string> {
   const changed = new Set<string>();
   const holders: { names: Set<string>; of: Set<string> }[] = [];
-  const change = (node: TsExpression) => {
-    for (const name of namesIn(node)) changed.add(name);
-  };
-  const changeOwner = (target: TsExpression) => {
-    if (unwrapTs(target).type === 'MemberExpression') change(target);
-  };
-  walkScoped(program, (n, shadowed) => {
+  // A top-level name is kept as it is, so a caller can look it up; a local one is told apart by its binder.
+  const binderIds = new Map<unknown, number>();
+  const keysIn = (node: TsExpression, binders: ReadonlyMap<string, unknown>) =>
+    new Set(
+      [...namesIn(node)].map((name) => {
+        const binder = binders.get(name);
+        if (binder === undefined) return name;
+        if (!binderIds.has(binder)) binderIds.set(binder, binderIds.size);
+        return `${name}\0${binderIds.get(binder)}`;
+      })
+    );
+  walkBound(program, (n, binders) => {
+    const change = (node: TsExpression) => {
+      for (const key of keysIn(node, binders)) changed.add(key);
+    };
+    const changeOwner = (target: TsExpression) => {
+      if (unwrapTs(target).type === 'MemberExpression') change(target);
+    };
     if (n.type === 'AssignmentExpression') {
       // `[o.a] = …` and `({ x: o.a } = …)` write a member too.
       if (!isModuleExports(n.left)) walkEstree(n.left, changeOwner);
-      holders.push({ names: namesIn(n.left), of: namesIn(n.right) });
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
     } else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete')) {
       changeOwner(n.argument);
     } else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
@@ -445,12 +456,12 @@ function changedNames(program: Program, readers: Set<string>, growing: Set<strin
         callee.type === 'MemberExpression' && !callee.computed ? (callee.property as { name?: string }).name : '';
       if (!growing.has(method ?? '')) changeOwner(n.callee);
       const { name } = n.callee as { name?: string };
-      if (!name || !readers.has(name) || shadowed.has(name)) n.arguments.forEach(change);
+      if (!name || !readers.has(name) || binders.has(name)) n.arguments.forEach(change);
     } else if (n.type === 'VariableDeclarator' && n.init) {
-      holders.push({ names: namesIn(n.id), of: namesIn(n.init) });
+      holders.push({ names: keysIn(n.id, binders), of: keysIn(n.init, binders) });
     } else if (n.type === 'ForOfStatement' || n.type === 'ForInStatement') {
       walkEstree(n.left, changeOwner);
-      holders.push({ names: namesIn(n.left), of: namesIn(n.right) });
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
     }
   });
   for (let size = -1; size !== changed.size;) {

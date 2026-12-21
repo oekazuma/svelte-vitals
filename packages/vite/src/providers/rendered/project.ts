@@ -1,5 +1,5 @@
 import { access, readFile, readdir } from 'node:fs/promises';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { type Detection } from '@svelte-vitals/core';
 import {
   ROBOTS_SOURCE_PATHS,
@@ -65,13 +65,29 @@ async function readFirstConfig(
   return undefined;
 }
 
-/** Project facts for plugin mode: robots/sitemap from source, htmlLang from rendered HTML. */
-export async function collectRenderedProject(cwd: string, htmlLang: Detection): Promise<Project> {
+/** The Vite config file Vite loaded, as a path relative to `cwd`. */
+async function readViteConfig(cwd: string, file: string): Promise<{ file: string; source: string } | undefined> {
+  try {
+    return { file: relative(cwd, file).split(sep).join('/'), source: await readFile(file, 'utf8') };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Project facts for plugin mode: robots/sitemap from source, htmlLang from rendered HTML. `viteConfigFile` is the
+ * config Vite loaded, which `--config` can make another than the first conventional one.
+ */
+export async function collectRenderedProject(
+  cwd: string,
+  htmlLang: Detection,
+  viteConfigFile?: string
+): Promise<Project> {
   const [hasRobotsFile, hasSitemapFile, endpoints, viteConfig, svelteConfig, packageJson] = await Promise.all([
     existsAny(cwd, ROBOTS_SOURCE_PATHS),
     existsAny(cwd, SITEMAP_SOURCE_PATHS),
     routeEndpoints(cwd),
-    readFirstConfig(cwd, VITE_CONFIG_FILES),
+    viteConfigFile ? readViteConfig(cwd, viteConfigFile) : readFirstConfig(cwd, VITE_CONFIG_FILES),
     readFirstConfig(cwd, SVELTE_CONFIG_FILES),
     readFirstConfig(cwd, ['package.json'])
   ]);

@@ -165,6 +165,21 @@ describe('collectRenderedProject: endpoints and unreadable config', () => {
     expect((await collectRenderedProject(cwd, htmlLang)).kitHashRouter).toBe(true);
   });
 
+  it('reads the Kit options of the Vite config file Vite loaded, not of the first conventional one', async () => {
+    const off = `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ csrf: { checkOrigin: false } })] };`;
+    const on = `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };`;
+    await writeFile(join(cwd, 'vite.config.ts'), off);
+    await writeFile(join(cwd, 'vite.prod.config.ts'), on);
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled?.file).toBe('vite.config.ts');
+    expect(
+      (await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.prod.config.ts'))).csrfDisabled
+    ).toBeUndefined();
+    await writeFile(join(cwd, 'vite.prod.config.ts'), off);
+    expect((await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.prod.config.ts'))).csrfDisabled?.file).toBe(
+      'vite.prod.config.ts'
+    );
+  });
+
   it('reads a disabled cross-site form check and leaves it out otherwise', async () => {
     expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toBeUndefined();
     await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { csrf: { checkOrigin: false } } };`);

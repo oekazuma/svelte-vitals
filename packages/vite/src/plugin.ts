@@ -252,7 +252,8 @@ export function svelteVitals(options: SvelteVitalsOptions = {}): Plugin | Plugin
         root,
         options,
         viteMinifyDisabled ? { viteMinifyDisabled } : undefined,
-        resolvedConfig
+        resolvedConfig,
+        configFile
       );
     } catch (err) {
       // The analysis itself failed (unreadable/malformed output, glob error,
