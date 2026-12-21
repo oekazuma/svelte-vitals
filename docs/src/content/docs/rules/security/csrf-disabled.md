@@ -74,7 +74,7 @@ This check is stricter than SvelteKit's: it covers every content type, so leave 
 
 ## Mode differences
 
-None. The CLI, the Vite plugin's build pass, and the live dashboard's static baseline all read the same config files from source.
+The CLI, the Vite plugin's build pass, and the live dashboard's static baseline all read the config files from source. When Vite is run with `--config <file>`, the build pass reads that file, while the CLI and the live dashboard read the first `vite.config.*` of the project.
 
 ## Disabling
 
