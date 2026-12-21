@@ -1,6 +1,6 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { addReassigned, unwrapTs, walkBound, walkEstree } from '@svelte-vitals/core/internal';
+import { addReassigned, collectProgramBindings, unwrapTs, walkBound, walkEstree } from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -89,39 +89,59 @@ function addBinding(
   out.set(decl.id.name, [...new Set([...(out.get(decl.id.name) ?? []), ...candidates])]);
 }
 
-/** How often a binding is assigned: one a block of the template introduces, or one of the script (no `binder`). */
-type AssignmentCount = (name: string, binder?: Node) => number;
+/** A top-level binding: of the instance script, which the template sees, or of the module script. */
+type Script = 'instance' | 'module';
 
+/** How often a binding is assigned: one a block of the template introduces, or one of a script. */
+type AssignmentCount = (name: string, binder: Node | Script) => number;
+
+/**
+ * What the tags of the template declare. Uses are looked up by name alone, so a name the template uses gets what it
+ * means at each use: what a tag of the block declares, what the script declares at the top level, or `''` under any
+ * other binding. A name the template does not use keeps everything its declarations may hold.
+ */
 function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, out: Map<string, string[]>) {
-  const add = (name: string, candidates: string[]) =>
-    out.set(name, [...new Set([...(out.get(name) ?? []), ...candidates])]);
-  const script = new Set(out.keys());
-  /** The blocks whose tags declare each name. */
-  const blocks = new Map<string, Set<Node | undefined>>();
+  const script = new Map(out);
+  /** What each tag declares, by the block it declares it in. */
+  const declared = new Map<string, Map<Node, string[]>>();
   walkBound(fragment, (n, binders) => {
     if (n.type !== 'ConstTag' && n.type !== 'DeclarationTag') return;
     const { kind, declarations } = (n as AST.ConstTag | AST.DeclarationTag).declaration;
     for (const decl of declarations) {
       const { id, init } = decl;
-      if (id.type !== 'Identifier') continue;
-      blocks.set(id.name, (blocks.get(id.name) ?? new Set()).add(binders.get(id.name)));
+      const block = id.type === 'Identifier' && binders.get(id.name);
+      if (id.type !== 'Identifier' || !block) continue;
+      const own = new Map<string, string[]>();
       // An `{#each}` item, a snippet parameter or another tag hides the import of that name.
-      if (kind === 'const' || (isDerivedCall(init) && assignments(id.name, binders.get(id.name)) === 0))
-        addBinding(decl, out, (name) => !binders.has(name));
-      // A plain `let` is not followed, and it may be what a use of this name in another block refers to.
-      else add(id.name, ['']);
+      if (kind === 'const' || (isDerivedCall(init) && assignments(id.name, block) === 0))
+        addBinding(decl, own, (name) => !binders.has(name));
+      // A plain `let` is not followed.
+      const blocks = declared.get(id.name) ?? new Map<Node, string[]>();
+      declared.set(id.name, blocks.set(block, [...(blocks.get(block) ?? []), ...(own.get(id.name) ?? [''])]));
     }
   });
-  // Uses are looked up by name alone, so a name also gets what it means outside the blocks of its tags.
-  walkBound(fragment, (n, binders) => {
+  const meanings = new Map<string, { script: boolean; blocks: Set<Node>; other: boolean }>();
+  walkBound(fragment, (n, _, outer) => {
     const use = n as AST.TemplateNode;
     const e = use.type === 'SvelteComponent' ? use.expression : undefined;
     const name = use.type === 'Component' ? use.name : e?.type === 'Identifier' ? e.name : '';
-    const own = blocks.get(name);
-    if (!own || own.has(binders.get(name))) return;
-    if (binders.has(name)) add(name, ['']);
-    else if (!script.has(name)) add(name, [name]);
+    const blocks = declared.get(name);
+    if (!blocks) return;
+    const meaning = meanings.get(name) ?? { script: false, blocks: new Set<Node>(), other: false };
+    meanings.set(name, meaning);
+    // The component's own `let:` directives bind its content, not its name.
+    const binder = outer.get(name);
+    if (!binder) meaning.script = true;
+    else if (blocks.has(binder)) meaning.blocks.add(binder);
+    else meaning.other = true;
   });
+  for (const [name, blocks] of declared) {
+    const meaning = meanings.get(name);
+    const own = [...blocks].filter(([block]) => !meaning || meaning.blocks.has(block)).flatMap(([, c]) => c);
+    const outside = meaning?.script ? (script.has(name) ? [] : [name]) : [];
+    const before = !meaning || meaning.script ? (script.get(name) ?? []) : [];
+    out.set(name, [...new Set([...before, ...own, ...outside, ...(meaning?.other ? [''] : [])])]);
+  }
 }
 
 /**
@@ -234,21 +254,34 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
   const out = new Map<string, string[]>();
-  const counts = new Map<Node | undefined, Map<string, number>>();
-  walkBound([ast.instance?.content, ast.module?.content, ast.fragment], (n, binders) => {
-    const names = new Set<string>();
-    addReassigned(n, names);
-    // `bind:value={C}` lets the child set `C`.
-    const bound = n.type === 'BindDirective' ? unwrapTs(n.expression as Expression) : undefined;
-    if (bound?.type === 'Identifier') names.add(bound.name);
-    for (const name of names) {
-      const binder = binders.get(name);
-      const own = counts.get(binder) ?? new Map<string, number>();
-      counts.set(binder, own.set(name, (own.get(name) ?? 0) + 1));
-    }
-  });
+  const counts = new Map<Node | Script, Map<string, number>>();
+  const instanceNames = ast.instance ? collectProgramBindings(ast.instance.content) : new Set<string>();
+  const moduleNames = ast.module ? collectProgramBindings(ast.module.content) : new Set<string>();
+  for (const [root, inModule] of [
+    [ast.instance?.content, false],
+    [ast.module?.content, true],
+    [ast.fragment, false]
+  ] as const) {
+    walkBound(root, (n, binders) => {
+      const names = new Set<string>();
+      addReassigned(n, names);
+      // `bind:value={C}` lets the child set `C`.
+      const bound = n.type === 'BindDirective' ? unwrapTs(n.expression as Expression) : undefined;
+      if (bound?.type === 'Identifier') names.add(bound.name);
+      for (const name of names) {
+        // The instance script and the template see a module script variable that the instance script does not hide.
+        const program = inModule || (moduleNames.has(name) && !instanceNames.has(name)) ? 'module' : 'instance';
+        const binder = binders.get(name) ?? program;
+        const own = counts.get(binder) ?? new Map<string, number>();
+        counts.set(binder, own.set(name, (own.get(name) ?? 0) + 1));
+      }
+    });
+  }
   const assignments: AssignmentCount = (name, binder) => counts.get(binder)?.get(name) ?? 0;
-  for (const program of [ast.instance?.content, ast.module?.content]) {
+  for (const [program, key] of [
+    [ast.instance?.content, 'instance'],
+    [ast.module?.content, 'module']
+  ] as const) {
     if (!program) continue;
     const declared = new Set<string>();
     for (const node of program.body) {
@@ -258,7 +291,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
         // A `let` holding `$derived` is as fixed as a `const` unless something overrides it.
         const fixed =
           node.kind === 'const' ||
-          (isDerivedCall(decl.init) && decl.id.type === 'Identifier' && assignments(decl.id.name) === 0);
+          (isDerivedCall(decl.init) && decl.id.type === 'Identifier' && assignments(decl.id.name, key) === 0);
         if (fixed) addBinding(decl, out);
       }
     }
@@ -271,12 +304,14 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
       if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=' || assign.left.type !== 'Identifier')
         continue;
       const name = assign.left.name;
-      if (!declared.has(name) && assignments(name) === 1)
+      if (!declared.has(name) && assignments(name, key) === 1)
         addBinding({ type: 'VariableDeclarator', id: assign.left, init: assign.right } as VariableDeclarator, out);
     }
   }
   addTagBindings(ast.fragment, assignments, out);
-  for (const [name, candidates] of out) if (candidates.every((c) => c === '')) out.delete(name);
+  // A name left out is looked up as an import of that name, which a tag local may hide.
+  const imported = collectImports(ast);
+  for (const [name, candidates] of out) if (candidates.every((c) => c === '') && !imported.has(name)) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
   addDynamicBindings(ast, bindings);
   return bindings;

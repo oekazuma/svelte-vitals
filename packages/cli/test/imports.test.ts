@@ -121,12 +121,44 @@ describe('collectComponentBindings', () => {
     const script = '<script>let C = $derived(A); function f() { let C; C = 1; }</script><C />';
     expect(
       bindings(`${script}{#if x}{let C = $state(0)}<button onclick={() => (C = 1)}>x</button>{/if}`).get('C')
-    ).toEqual(['A', '']);
+    ).toEqual(['A']);
     expect(
       bindings(
         `{#if x}{let C = $derived(A)}<C />{/if}{#if y}{let C = $derived(B)}<button onclick={() => (C = A)}>x</button>{/if}`
       ).get('C')
-    ).toEqual(['A', '']);
+    ).toEqual(['A']);
+  });
+
+  it('tells the module script variable from the instance script variable of the same name', () => {
+    expect(
+      bindings(`<script module>let C = 0; C = 1;</script><script>let C = $derived(A);</script><C />`).get('C')
+    ).toEqual(['A']);
+    expect(bindings(`<script module>let C = $derived(A);</script><script>C = B;</script><C />`).has('C')).toBe(false);
+    expect(
+      bindings(`<script module>let C = $derived(A);</script><button onclick={() => (C = B)}>x</button><C />`).has('C')
+    ).toBe(false);
+  });
+
+  it('gives a use only what its name means there, when the template uses the name', () => {
+    const script = `<script>import Row from './Row.svelte'; import Other from './Other.svelte';</script>`;
+    expect(bindings(`${script}<Row />{#if x}{@const Row = Other}{/if}`).get('Row')).toEqual(['Row']);
+    expect(bindings(`${script}<Row />{#if x}{@const Row = Other}<Row />{/if}`).get('Row')).toEqual(['Other', 'Row']);
+    expect(bindings(`<script>const C = $derived(A);</script>{#if x}{const C = B}<C />{/if}`).get('C')).toEqual(['B']);
+    expect(bindings(`<script>const C = $derived(A);</script>{#if x}{const C = B}{/if}`).get('C')).toEqual(['A', 'B']);
+  });
+
+  it('reads the name of a component outside the scope of its own let: directives', () => {
+    const script = `<script>import Row from './Row.svelte';</script>`;
+    expect(bindings(`${script}{#if x}{@const C = Row}<C let:C>{C}</C>{/if}`).get('C')).toEqual(['Row']);
+    expect(bindings(`${script}{#if x}{@const C = Row}<svelte:component this={C} let:C />{/if}`).get('C')).toEqual([
+      'Row'
+    ]);
+  });
+
+  it('keeps a tag local that hides an import of its name open, even when it may hold nothing known', () => {
+    expect(bindings(`<script>import C from './C.svelte';</script>{#if x}{let C = other}<C />{/if}`).get('C')).toEqual([
+      ''
+    ]);
   });
 
   it('leaves the component open when a plain {let} tag of another block has the name of a {const}', () => {

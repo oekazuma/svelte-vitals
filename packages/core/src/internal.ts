@@ -40,6 +40,7 @@ export type {
 export { collectComponentConstantLists, collectConstantListExports, parseComponentFacts } from './component-parse.js';
 export {
   addReassigned,
+  collectProgramBindings,
   collectSuppressions,
   parseModuleProgram,
   TS_VALUE_NODES,

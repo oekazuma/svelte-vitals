@@ -91,10 +91,10 @@ export function walkScoped(
  */
 export function walkBound(
   node: Node,
-  visit: (n: Node, binders: ReadonlyMap<string, Node>) => void,
+  visit: (n: Node, binders: ReadonlyMap<string, Node>, outer: ReadonlyMap<string, Node>) => void,
   binders: ReadonlyMap<string, Node> = new Map()
 ): void {
-  walkEvalScope(node, (n, _, bound) => void visit(n, bound), new Set(), NO_BOUNDARIES, binders);
+  walkEvalScope(node, (n, _, bound, outer) => void visit(n, bound, outer), new Set(), NO_BOUNDARIES, binders);
 }
 
 /**
@@ -306,7 +306,12 @@ const BROWSER_SCAN_BOUNDARIES = new Set([...EVAL_SCOPE_BOUNDARIES, 'ClassDeclara
  */
 export function walkEvalScope(
   node: Node,
-  visit: (n: Node, shadowed: Set<string>, binders: ReadonlyMap<string, Node>) => boolean | undefined,
+  visit: (
+    n: Node,
+    shadowed: Set<string>,
+    binders: ReadonlyMap<string, Node>,
+    outer: ReadonlyMap<string, Node>
+  ) => boolean | undefined,
   shadowed: Set<string> = new Set(),
   boundaries: Set<string> = EVAL_SCOPE_BOUNDARIES,
   binders?: ReadonlyMap<string, Node>
@@ -320,7 +325,7 @@ export function walkEvalScope(
   const scope = withNames(shadowed, introduced);
   // Only `walkBound` asks for the binders, so the other walks do not build them.
   const bound = binders && withBinder(binders, ownNames(node, introduced), node);
-  if (visit(node, scope, bound ?? NO_BINDERS)) return;
+  if (visit(node, scope, bound ?? NO_BINDERS, binders ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;

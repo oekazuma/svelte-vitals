@@ -473,6 +473,15 @@ describe('svelte lifecycle imports and calls', () => {
 });
 
 describe('walkBound', () => {
+  it('gives the visitor the binders from outside the names a node binds itself', () => {
+    const outerStarts: (number | undefined)[] = [];
+    const ast = parse('<script>function f(m) { return m; }</script>', { modern: true });
+    walkBound(ast.instance!.content, (n, binders, outer) => {
+      if (n.type === 'FunctionDeclaration') outerStarts.push(binders.get('m')?.start, outer.get('m')?.start);
+    });
+    expect(outerStarts).toEqual([8, undefined]);
+  });
+
   const binderTypes = (code: string, name: string) => {
     const types: (string | undefined)[] = [];
     const ast = parse(`<script>${code}</script>`, { modern: true });
