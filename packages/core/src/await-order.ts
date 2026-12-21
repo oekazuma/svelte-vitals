@@ -28,10 +28,17 @@ interface Effects {
   /** The paths it writes: `data.posts` in `data.posts = …`. */
   writes: Set<string>;
   /** The constant it last gives a path, where, and whether it has waited by then: `false` in `loading = false`. */
-  constants: Map<string, { value: string; late: boolean; at: number }>;
+  constants: Map<string, { value: string; late: boolean; at: Position }>;
   /** Where it names a name it reads or waits on, so that what a function does is placed where it is called. */
-  refs: { name: string; at: number; late: boolean }[];
+  refs: { name: string; at: Position; late: boolean }[];
 }
+
+/** Where something runs: the offset of the code that runs it, then its offset inside each function called on the way. */
+type Position = readonly number[];
+const byPosition = (a: { at: Position }, b: { at: Position }): number => {
+  for (let i = 0; i < Math.min(a.at.length, b.at.length); i++) if (a.at[i] !== b.at[i]) return a.at[i]! - b.at[i]!;
+  return a.at.length - b.at.length;
+};
 
 const noEffects = (): Effects => ({
   reads: new Set(),
@@ -263,8 +270,15 @@ function namedFunctions(node: Node) {
 }
 
 type Placed =
-  | { kind: 'write'; path: string; value: string; late: boolean; at: number }
-  | { kind: 'ref' | 'call'; name: string; late: boolean; at: number };
+  | { kind: 'write'; path: string; value: string; late: boolean; at: Position }
+  | { kind: 'ref' | 'call'; name: string; late: boolean; at: Position };
+
+/** The last write to each path and the last mention of each name: an earlier one leaves nothing that a later one does not replace. */
+function lastOfEach(events: Placed[]): Placed[] {
+  const key = (e: Placed): string => (e.kind === 'write' ? `w ${e.path}` : `${e.kind} ${e.name}`);
+  const last = new Map(events.map((e, i) => [key(e), i]));
+  return events.filter((e, i) => last.get(key(e)) === i);
+}
 
 function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const out = noEffects();
@@ -287,6 +301,15 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const paths = new Map<Node, string>();
   const late = new Set<Node>();
   markLate(node, late);
+  // A function runs once its arguments have: `inner` before `outer` in `outer(inner())`.
+  const calledAt = new Map<Node, number>();
+  walkEstree(node, (n) => {
+    if (n.type !== 'CallExpression' && n.type !== 'NewExpression') return;
+    let callee: Node = unwrapTs(n.callee);
+    while (callee?.type === 'MemberExpression') callee = unwrapTs(callee.object);
+    if (callee?.type === 'Identifier') calledAt.set(callee, n.end);
+  });
+  const at = (n: Node): Position => [calledAt.get(n) ?? n.start];
   const waitsFor = (arg: Node): void => {
     for (const owner of awaitedOwners(arg)) owners.set(rootOf(owner), pathOf(owner)!);
   };
@@ -305,7 +328,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
           if (shadowed.has(root.name)) continue;
           out.writes.add(pathOf(leaf)!);
           const value = constantOf(n);
-          if (value) put(n, { kind: 'write', path: pathOf(leaf)!, value, late: late.has(n), at: n.start });
+          if (value) put(n, { kind: 'write', path: pathOf(leaf)!, value, late: late.has(n), at: [n.start] });
         }
       if (n.type === 'MemberExpression') {
         if (!n.computed) notRead.add(n.property);
@@ -316,25 +339,26 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
         const owner = owners.get(n);
         const path = owner ?? paths.get(n) ?? storeName(n.name);
         (owner ? out.owners : out.reads).add(path);
-        if (!functions.has(n.name)) put(n, { kind: 'ref', name: rootName(path), at: n.start, late: late.has(n) });
+        if (!functions.has(n.name)) put(n, { kind: 'ref', name: rootName(path), at: at(n), late: late.has(n) });
       }
       return undefined;
     },
     new Set(),
     new Set()
   );
-  for (const n of uses) put(n, { kind: 'call', name: n.name, at: n.start, late: late.has(n) });
+  for (const n of uses) put(n, { kind: 'call', name: n.name, at: at(n), late: late.has(n) });
   const place = (owner: Node | undefined, seen: Set<Node>): Placed[] => {
     const events: Placed[] = [];
-    for (const event of placed.get(owner) ?? []) {
+    // Only the last call of a function is expanded: it gives again everything an earlier call gave.
+    for (const event of lastOfEach([...(placed.get(owner) ?? [])].sort(byPosition))) {
       if (event.kind !== 'call') events.push(event);
       else
         for (const fn of functions.get(event.name) ?? [])
           if (!seen.has(fn))
             for (const inner of place(fn, new Set([...seen, fn])))
-              events.push({ ...inner, at: event.at, late: inner.late || event.late });
+              events.push({ ...inner, at: [...event.at, ...inner.at], late: inner.late || event.late });
     }
-    return events.sort((a, b) => a.at - b.at);
+    return lastOfEach(events.sort(byPosition));
   };
   for (const event of place(undefined, new Set()))
     if (event.kind === 'write') out.constants.set(event.path, { value: event.value, late: event.late, at: event.at });
@@ -445,22 +469,37 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     return reached;
   };
 
-  /** The constant each path is last given by `e`, with what a function it names does placed where it names it. */
-  const lastConstants = (e: Effects, seen = new Set([e])): Map<string, { value: string; late: boolean }> => {
+  /**
+   * `lastConstants` of `e`, and the pieces of code around it on the way that it named but was not followed into.
+   * Only a result that skipped none but `e` itself is complete, and only that one is kept.
+   */
+  const compose = (e: Effects, seen: Set<Effects>) => {
     const cached = composed.get(e);
-    if (cached) return cached;
+    if (cached) return { last: cached, skipped: new Set<Effects>() };
+    const skipped = new Set<Effects>();
     const events = [...e.constants].map(([path, { value, late, at }]) => ({ path, value, late, at }));
-    for (const ref of e.refs) {
+    const refs = new Map<string, Effects['refs'][number]>();
+    for (const ref of e.refs) if (byPosition(ref, refs.get(ref.name) ?? ref) >= 0) refs.set(ref.name, ref);
+    for (const ref of refs.values()) {
       const d = declared.get(ref.name);
-      if (!d || seen.has(d)) continue;
-      for (const [path, { value, late }] of lastConstants(d, new Set([...seen, d])))
+      if (!d) continue;
+      if (seen.has(d)) {
+        skipped.add(d);
+        continue;
+      }
+      const inner = compose(d, new Set([...seen, d]));
+      for (const s of inner.skipped) skipped.add(s);
+      for (const [path, { value, late }] of inner.last)
         events.push({ path, value, late: late || ref.late, at: ref.at });
     }
-    events.sort((a, b) => a.at - b.at);
+    events.sort(byPosition);
     const last = new Map(events.map(({ path, value, late }) => [path, { value, late }]));
-    composed.set(e, last);
-    return last;
+    skipped.delete(e);
+    if (skipped.size === 0) composed.set(e, last);
+    return { last, skipped };
   };
+  /** The constant each path is last given by `e`, with what a function it names does placed where it names it. */
+  const lastConstants = (e: Effects): Map<string, { value: string; late: boolean }> => compose(e, new Set([e])).last;
 
   /** Whether `node` may need what an earlier await gave, or gives a path another constant than the code before it. */
   const dependsOnEarlier = (node: Node): boolean => {

@@ -555,6 +555,59 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     expect(script('const set = () => { step = 2; }; step = 1; set();', 'step = 2;')).toEqual([7]);
   });
 
+  it('runs the arguments of a call before the function, and keeps the order of what a nested function does', () => {
+    const script = (one: string, two: string) =>
+      lines(
+        'let step = $state(0);',
+        'function inner() { step = 2; }',
+        'function outer() { step = 1; }',
+        'function mark() { step = 1; }',
+        `async function one() { await first(1); step = ${one}; }`,
+        `async function two() { await first(2); ${two} }`,
+        'await one();',
+        'await two();'
+      );
+    expect(script('2', 'outer(inner());')).toBeUndefined();
+    expect(script('2', 'inner(outer());')).toEqual([9]);
+    expect(script('1', 'const set = () => { mark(); step = 2; }; set();')).toBeUndefined();
+    expect(script('1', 'const set = () => { step = 2; mark(); }; set();')).toEqual([9]);
+  });
+
+  it('gives a function that calls back into its caller everything it does, whichever was looked at first', () => {
+    expect(
+      lines(
+        'let x = $state(0);',
+        'let y = $state(0);',
+        'function f() { y = 2; g(); }',
+        'function g() { x = 1; f(); }',
+        'async function viaG() { await first(1); g(); }',
+        'async function setX() { await first(2); x = 5; }',
+        'async function viaF() { await first(3); f(); }',
+        'await viaG();',
+        'await setX();',
+        'await viaF();'
+      )
+    ).toBeUndefined();
+  });
+
+  it('summarizes a deep chain of nested helpers that each call the one before twice', () => {
+    const helpers = Array.from({ length: 30 }, (_, i) => `function f${i + 1}() { f${i}(); f${i}(); }`);
+    expect(
+      lines(
+        'let step = $state(0);',
+        'async function one() { await first(1); step = 2; }',
+        'async function two() {',
+        '  function f0() { step = 1; }',
+        ...helpers.map((h) => `  ${h}`),
+        '  await first(2);',
+        '  f30();',
+        '}',
+        'await one();',
+        'await two();'
+      )
+    ).toBeUndefined();
+  });
+
   it('takes calls on one object, or calls that each store their own result, for independent', () => {
     expect(
       lines(
