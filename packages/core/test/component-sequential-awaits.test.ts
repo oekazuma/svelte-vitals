@@ -511,6 +511,48 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
     ).toEqual([6]);
   });
 
+  it('reads a function called in the binding of a for await as one that runs after the wait, and one in its iterable as one before it', () => {
+    const script = (loop: string) =>
+      lines(
+        "import { getUser, rows } from './data.remote';",
+        'const view = $state({});',
+        'function keep(id) { view.user = id; return id; }',
+        `async function list() { ${loop} }`,
+        'view.user = await getUser();',
+        'await list();'
+      );
+    expect(script('for await (const [x = keep(1)] of rows()) {}')).toBeUndefined();
+    expect(script('for await (const x of rows(keep(1))) {}')).toEqual([7]);
+  });
+
+  it('does not count the constants of a nested function that nothing calls', () => {
+    const script = (nested: string) =>
+      lines(
+        'const view = $state({});',
+        'async function one() { await first(1); view.step = 1; }',
+        `async function two() { await first(2); ${nested} }`,
+        'await one();',
+        'await two();'
+      );
+    expect(script('const unused = () => { view.step = 2; };')).toEqual([6]);
+    expect(script('const set = () => { view.step = 2; }; set();')).toBeUndefined();
+  });
+
+  it('gives a path the constant of the write that runs last, a call to a function included', () => {
+    const script = (one: string, two: string) =>
+      lines(
+        'let step = $state(0);',
+        'function mark() { step = 1; }',
+        `async function one() { await first(1); ${one} }`,
+        `async function two() { await first(2); ${two} }`,
+        'await one();',
+        'await two();'
+      );
+    expect(script('mark(); step = 2;', 'step = 1;')).toBeUndefined();
+    expect(script('mark(); step = 2;', 'mark(); step = 2;')).toEqual([7]);
+    expect(script('step = 2; mark();', 'step = 1;')).toEqual([7]);
+  });
+
   it('takes calls on one object, or calls that each store their own result, for independent', () => {
     expect(
       lines(

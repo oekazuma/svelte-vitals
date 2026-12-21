@@ -27,11 +27,19 @@ interface Effects {
   owners: Set<string>;
   /** The paths it writes: `data.posts` in `data.posts = …`. */
   writes: Set<string>;
-  /** The constant it last gives a path, and whether it has waited by then: `false` in `loading = false`. */
-  constants: Map<string, { value: string; late: boolean }>;
+  /** The constant it last gives a path, where, and whether it has waited by then: `false` in `loading = false`. */
+  constants: Map<string, { value: string; late: boolean; at: number }>;
+  /** Where it names a name it reads or waits on, so that what a function does is placed where it is called. */
+  refs: { name: string; at: number; late: boolean }[];
 }
 
-const noEffects = (): Effects => ({ reads: new Set(), owners: new Set(), writes: new Set(), constants: new Map() });
+const noEffects = (): Effects => ({
+  reads: new Set(),
+  owners: new Set(),
+  writes: new Set(),
+  constants: new Map(),
+  refs: []
+});
 
 const bare = (e: Node): Node => (e?.type === 'ChainExpression' ? unwrapTs(e.expression) : unwrapTs(e));
 const rootName = (path: string): string => path.split('.', 1)[0]!;
@@ -135,15 +143,25 @@ function isKeyed(target: Node): boolean {
 /** Adds to `late` the nodes of `code`, outside its nested functions, that run after something it waited for. */
 function markLate(code: Node, late: Set<Node>, waited = false): void {
   const waits: [number, number][] = [];
+  /** The bindings of a `for await`, which take each value once it has been waited for. */
+  const bindings: [number, number][] = [];
   walkEvalScope(code, (n) => {
     if (n.type === 'AwaitExpression') waits.push([n.start, n.end]);
-    else if (n.type === 'ForOfStatement' && n.await) waits.push([n.start, n.right.end]);
+    else if (n.type === 'ForOfStatement' && n.await) {
+      waits.push([n.start, n.right.end]);
+      bindings.push([n.left.start, n.left.end]);
+    }
     return undefined;
   });
   if (waits.length === 0 && !waited) return;
   // What is awaited runs before the wait, and a call runs after the waits in its arguments.
   walkEvalScope(code, (n) => {
-    if (waited || waits.some(([start, end]) => end <= n.start || (n.start <= start && end <= n.end))) late.add(n);
+    if (
+      waited ||
+      waits.some(([start, end]) => end <= n.start || (n.start <= start && end <= n.end)) ||
+      bindings.some(([start, end]) => start <= n.start && n.end <= end)
+    )
+      late.add(n);
     return undefined;
   });
 }
@@ -223,8 +241,27 @@ function needsOrder(by: Node, late: ReadonlySet<Node>): boolean {
   return hasAwait(by) || (late.has(by) && storesValue(by));
 }
 
+/** The functions in `node` that are named once and never again, so that nothing there calls or hands them on. */
+function uncalledFunctions(node: Node): Node[] {
+  const named = new Map<string, Node[]>();
+  const uses = new Map<string, number>();
+  walkEstree(node, (n) => {
+    if (n.type === 'Identifier') uses.set(n.name, (uses.get(n.name) ?? 0) + 1);
+    const [name, fn] =
+      n.type === 'FunctionDeclaration'
+        ? [n.id?.name, n]
+        : n.type === 'VariableDeclarator' && n.id.type === 'Identifier'
+          ? [n.id.name, unwrapTs(n.init)]
+          : [];
+    if (name && isFunctionNode(fn) && fn !== node) named.set(name, [...(named.get(name) ?? []), fn]);
+  });
+  return [...named].filter(([name]) => uses.get(name) === 1).flatMap(([, fns]) => fns);
+}
+
 function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
   const out = noEffects();
+  const uncalled = uncalledFunctions(node);
+  const runs = (n: Node): boolean => !uncalled.some((fn) => fn.start <= n.start && n.end <= fn.end);
   const notRead = new Set<Node>();
   const owners = new Map<Node, string>();
   const awaited = new Set<Node>();
@@ -249,7 +286,7 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
           if (shadowed.has(root.name)) continue;
           out.writes.add(pathOf(leaf)!);
           const value = constantOf(n);
-          if (value) out.constants.set(pathOf(leaf)!, { value, late: late.has(n) });
+          if (value && runs(n)) out.constants.set(pathOf(leaf)!, { value, late: late.has(n), at: n.start });
         }
       if (n.type === 'MemberExpression') {
         if (!n.computed) notRead.add(n.property);
@@ -258,8 +295,9 @@ function effectsOf(node: Node, lateFunctions: ReadonlySet<Node>): Effects {
       } else if (n.type === 'Property' && !n.computed && !n.shorthand) notRead.add(n.key);
       else if (n.type === 'Identifier' && !notRead.has(n) && !shadowed.has(n.name)) {
         const owner = owners.get(n);
-        if (owner) out.owners.add(owner);
-        else out.reads.add(paths.get(n) ?? storeName(n.name));
+        const path = owner ?? paths.get(n) ?? storeName(n.name);
+        (owner ? out.owners : out.reads).add(path);
+        if (runs(n)) out.refs.push({ name: rootName(path), at: n.start, late: late.has(n) });
       }
       return undefined;
     },
@@ -307,6 +345,8 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
   const constants = new Map<string, string>();
   let waited = false;
   const declared = new Map<string, Effects>();
+  /** `lastConstants` of each piece of code, until a name is declared again. */
+  const composed = new Map<Effects, Map<string, { value: string; late: boolean }>>();
   const lateFunctions = lateFunctionsOf([...outer, ...body]);
   const effects = (node: Node): Effects => effectsOf(node, lateFunctions);
   const functions = new Set<string>();
@@ -335,6 +375,8 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     // Being written to is not something the name itself does.
     for (const path of own.writes) if (rootName(path) !== name) seen.writes.add(path);
     for (const [path, constant] of own.constants) seen.constants.set(path, constant);
+    seen.refs.push(...own.refs);
+    composed.clear();
     for (const path of [...own.reads, ...own.owners]) {
       const root = rootName(path);
       if (!readers.has(root)) readers.set(root, new Set());
@@ -368,14 +410,28 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
     return reached;
   };
 
+  /** The constant each path is last given by `e`, with what a function it names does placed where it names it. */
+  const lastConstants = (e: Effects, seen = new Set([e])): Map<string, { value: string; late: boolean }> => {
+    const cached = composed.get(e);
+    if (cached) return cached;
+    const events = [...e.constants].map(([path, { value, late, at }]) => ({ path, value, late, at }));
+    for (const ref of e.refs) {
+      const d = declared.get(ref.name);
+      if (!d || seen.has(d)) continue;
+      for (const [path, { value, late }] of lastConstants(d, new Set([...seen, d])))
+        events.push({ path, value, late: late || ref.late, at: ref.at });
+    }
+    events.sort((a, b) => a.at - b.at);
+    const last = new Map(events.map(({ path, value, late }) => [path, { value, late }]));
+    composed.set(e, last);
+    return last;
+  };
+
   /** Whether `node` may need what an earlier await gave, or gives a path another constant than the code before it. */
   const dependsOnEarlier = (node: Node): boolean => {
     const own = effects(node);
     return (
-      isLinked(own) ||
-      [own, ...reachedFrom(own)].some((e) =>
-        [...e.constants].some(([path, { value }]) => (constants.get(path) ?? value) !== value)
-      )
+      isLinked(own) || [...lastConstants(own)].some(([path, { value }]) => (constants.get(path) ?? value) !== value)
     );
   };
 
@@ -409,8 +465,7 @@ export function trackAwaitOrder(body: Node[], tainted: Set<string>, outer: Node[
       const waits = hasAwait(code);
       waited ||= waits;
       if (waited)
-        for (const e of [own, ...reachedFrom(own)])
-          for (const [path, { value, late }] of e.constants) if (late || !waits) constants.set(path, value);
+        for (const [path, { value, late }] of lastConstants(own)) if (late || !waits) constants.set(path, value);
       // `load = async () => …`, `jobs.push(load())` and `auth.subscribe((u) => …)` give a name something to run or hold.
       walkWrites(code, (path, by) => {
         const given =
