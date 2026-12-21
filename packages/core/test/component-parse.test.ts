@@ -596,6 +596,13 @@ describe('parseComponentFacts — constable $state (correctness/unmutated-state)
     expect(names('<script>let a = $state([]); a.push(1);</script>')).toEqual([]);
     expect(names('<script>let x = $state(0); use(x);</script>')).toEqual([]);
   });
+  it('does not flag a $state mutated through a var that a switch case declares again', () => {
+    expect(
+      names(
+        '<script>let rows = $state([]); var list = rows; switch (0) { default: var list; list.push(1); }</script><p>{rows.length}</p>'
+      )
+    ).toEqual([]);
+  });
   it('does not flag a $state mutated through a local holding part of it', () => {
     expect(
       names('<script>let days = $state([]); function f() { for (const day of days) day.blocks = []; }</script>')

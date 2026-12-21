@@ -5,6 +5,7 @@ import {
   unwrapTs,
   addBoundNames,
   hoistedVarNames,
+  walkEvalScope,
   scopeIntroducedNames,
   caseScopeNames,
   rootObjectName,
@@ -219,12 +220,17 @@ function buildOnlyRanges(program: Node): [number, number][] {
   });
   walkScoped(program, (n, shadowed) => {
     if (n.type !== 'CallExpression' || !prerender.has(n.callee.name) || shadowed.has(n.callee.name)) return;
-    // A function named only where it is declared and here has no other caller.
-    const args = n.arguments
-      .map(unwrapTs)
-      .map((a: Node) =>
-        a.type === 'Identifier' && !shadowed.has(a.name) && mentions.get(a.name) === 2 ? (bindings.get(a.name) ?? a) : a
-      );
+    // A function named only where it is declared and here, or through names that are, has no other caller.
+    const args = n.arguments.map(unwrapTs).map((a: Node) => {
+      const seen = new Set<string>();
+      while (a.type === 'Identifier' && !shadowed.has(a.name) && mentions.get(a.name) === 2 && !seen.has(a.name)) {
+        seen.add(a.name);
+        const value = bindings.get(a.name);
+        if (!value) break;
+        a = unwrapTs(value);
+      }
+      return a;
+    });
     const at = args.findLastIndex(isFunctionNode);
     const options = unwrapTs(n.arguments[at + 1]);
     const known =
@@ -239,6 +245,18 @@ function buildOnlyRanges(program: Node): [number, number][] {
     if (at !== -1 && known) out.push([args[at].start, args[at].end]);
   });
   return out;
+}
+
+/** Add the functions `fn` returns where it is written, by its concise body or a `return` of its own. */
+function addReturnedFunctions(fn: Node, out: Set<Node>): void {
+  const body = unwrapTs(fn.body);
+  if (isFunctionNode(body)) out.add(body);
+  else
+    walkEvalScope(body, (n) => {
+      const value = n.type === 'ReturnStatement' ? unwrapTs(n.argument) : undefined;
+      if (isFunctionNode(value)) out.add(value);
+      return undefined;
+    });
 }
 
 /**
@@ -262,7 +280,10 @@ function collectHandlerFunctions(program: Node): Set<Node> {
     if (value?.type === 'CallExpression' && remote.has(rootObjectName(value.callee) ?? '')) {
       for (const a of value.arguments) {
         const fn = resolveTopLevel(unwrapTs(a), bindings);
-        if (isFunctionNode(fn)) handlers.add(fn);
+        if (!isFunctionNode(fn)) continue;
+        handlers.add(fn);
+        // `query.batch` calls the function once per batch and the resolver it returns once per call.
+        if ((value.callee as Node).property?.name === 'batch') addReturnedFunctions(fn, handlers);
       }
     } else if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
     else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
@@ -1773,7 +1794,13 @@ export function parseKitModuleFacts(
     if (!fn?.body) return;
     const params = new Set<string>();
     for (const p of fn.params ?? []) addBoundNames(p, params);
-    for (const r of collectBrowserGlobalRefs(fn.body, wrapped, { guards, bound: new Set([...bound, ...params]) })) {
+    // The scanner reads its node's `body` as a list of statements, which a concise body that is a function is not.
+    const { body } = fn;
+    const scanned =
+      body.type === 'BlockStatement'
+        ? body
+        : { type: 'ExpressionStatement', expression: body, start: body.start, end: body.end };
+    for (const r of collectBrowserGlobalRefs(scanned, wrapped, { guards, bound: new Set([...bound, ...params]) })) {
       browserGlobalRefs.push({
         name: r.name,
         line: shiftLine(r.line),
@@ -1859,7 +1886,7 @@ export function parseKitModuleFacts(
           if (isLocalStateSpecifier(spec, filename, aliases)) {
             writes.push({ name: r, via: 'set-call' });
             // The collector drops it when the target module shows a persistence client instead.
-            if (inHandler) storeWriteTargets.push(target);
+            if (inHandler && !reachedOnlyByBrowser(n.start)) storeWriteTargets.push(target);
           } else if (resolved !== undefined && inHandler && !reachedOnlyByBrowser(n.start)) {
             // In a server-only location: the call shape cannot tell a persistence client from
             // a hand-rolled store, so defer to the collector, which can read the target module.

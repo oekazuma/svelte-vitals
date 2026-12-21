@@ -43,6 +43,49 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(browserGlobalRefs).toHaveLength(1);
   });
 
+  it('reads a function named through an alias as build-only when prerender is all that takes either name', () => {
+    const { moduleStateReassignments } = facts(
+      "import { prerender, query } from '$app/server';",
+      'let last;',
+      'const work = () => { last = 1; };',
+      'const alias = work;',
+      'export const a = prerender(alias);',
+      'const shared = () => { last = 2; };',
+      'const other = shared;',
+      'export const b = prerender(other);',
+      'export const c = query(shared);'
+    );
+    expect(moduleStateReassignments).toEqual([{ name: 'last', line: 6, inHandler: true }]);
+  });
+
+  it('reads a file whose handler returns a function by its concise body', () => {
+    expect(() =>
+      parseKitModuleFacts('export const GET = () => () => window.name;', 'src/routes/api/+server.ts')
+    ).not.toThrow();
+  });
+
+  it('scans the resolver a query.batch function returns as a request handler', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "export const a = query.batch('unchecked', async (ids) => (id) => window.name);",
+      "export const b = query.batch('unchecked', async (ids) => { return (id) => document.title; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line, inHandler }) => ({ name, line, inHandler }))).toEqual([
+      { name: 'window', line: 2, inHandler: true },
+      { name: 'document', line: 3, inHandler: true }
+    ]);
+  });
+
+  it('records no store-write target for a write that only a build-time prerender makes', () => {
+    const { storeWriteTargets, importedStateWrites } = facts(
+      "import { prerender, command } from '$app/server';",
+      "import * as ns from '$lib/state';",
+      "export const warm = prerender(() => ns.client.set('warm', '1')); export const save = command(() => ns.user.set('u'));"
+    );
+    expect(importedStateWrites).toEqual([{ name: 'ns', line: 3, via: 'set-call' }]);
+    expect(storeWriteTargets).toEqual([{ name: 'ns', imported: 'user', resolved: 'src/lib/state', line: 3 }]);
+  });
+
   it('reads a function named elsewhere in the file as build-only when prerender is all that takes it', () => {
     const { moduleStateReassignments } = facts(
       "import { prerender, query } from '$app/server';",

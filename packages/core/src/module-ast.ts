@@ -343,9 +343,12 @@ export function walkEvalScope(
  * so a walker that uses this keeps `discriminant` in the outer one.
  */
 export function caseScopeNames(node: Node): Set<string> {
-  return node.type === 'SwitchStatement'
-    ? scopeIntroducedNames({ type: 'BlockStatement', body: node.cases.flatMap((c: Node) => c.consequent) })
-    : scopeIntroducedNames(node);
+  if (node.type !== 'SwitchStatement') return scopeIntroducedNames(node);
+  const body = node.cases.flatMap((c: Node) => c.consequent);
+  // A `var` in a case belongs to the function or module around the `switch`.
+  const names = scopeIntroducedNames({ type: 'BlockStatement', body });
+  for (const name of hoistedVarNames(body)) names.delete(name);
+  return names;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
