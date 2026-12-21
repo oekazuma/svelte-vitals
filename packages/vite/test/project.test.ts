@@ -180,6 +180,18 @@ describe('collectRenderedProject: endpoints and unreadable config', () => {
     );
   });
 
+  it('reads no Kit options of svelte.config when the Vite config file Vite loaded cannot be read', async () => {
+    await writeFile(
+      join(cwd, 'svelte.config.js'),
+      `export default { kit: { csrf: { checkOrigin: false }, paths: { base: '/app' }, alias: { $a: 'src/a' } } };`
+    );
+    const loaded = await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.gone.config.ts'));
+    expect(loaded.csrfDisabled).toBeUndefined();
+    expect(loaded.kitPathsBase).toBeUndefined();
+    expect(loaded.kitAliases).toBeUndefined();
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled?.file).toBe('svelte.config.js');
+  });
+
   it('reads a disabled cross-site form check and leaves it out otherwise', async () => {
     expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toBeUndefined();
     await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { csrf: { checkOrigin: false } } };`);

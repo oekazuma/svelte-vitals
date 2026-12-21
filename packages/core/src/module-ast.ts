@@ -317,10 +317,9 @@ export function walkEvalScope(
   const introduced = scopeIntroducedNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   // Only `walkBound` asks for the binders, so the other walks do not build them.
+  const own = binders ? ownBindings(node, introduced) : undefined;
   const bound =
-    binders && introduced.size > 0
-      ? new Map([...binders, ...[...introduced].map((name) => [name, node] as const)])
-      : binders;
+    own && own.size > 0 ? new Map([...binders!, ...[...own].map((name) => [name, node] as const)]) : binders;
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
@@ -336,6 +335,22 @@ export function walkEvalScope(
         walkEvalScope(child, visit, own ? scope : shadowed, boundaries, own ? bound : binders);
       }
   }
+}
+
+/**
+ * The names `node` is the binder of: what it introduces, but a `var` belongs to the function or static block around
+ * it, and to none at the top level, as it does for the shadowing `scopeIntroducedNames` gives every block.
+ */
+function ownBindings(node: Node, introduced: Set<string>): Set<string> {
+  if (VAR_SCOPES.has(node.type) && node.type !== 'StaticBlock' && node.body?.type === 'BlockStatement')
+    return hoistedVarNames(node.body.body, new Set(introduced));
+  const vars =
+    node.type === 'BlockStatement'
+      ? hoistedVarNames(node.body)
+      : node.type === 'ForStatement' || node.type === 'ForOfStatement' || node.type === 'ForInStatement'
+        ? hoistedVarNames(node.type === 'ForStatement' ? node.init : node.left)
+        : undefined;
+  return vars?.size ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */

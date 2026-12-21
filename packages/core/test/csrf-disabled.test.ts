@@ -102,7 +102,10 @@ describe('resolveKitCsrfDisabled', () => {
       '({ ...csrf.checkOrigin } = {});',
       'for (csrf.checkOrigin of [true]) {}',
       'for ([csrf.checkOrigin] of [[true]]) {}',
-      'for (csrf.checkOrigin in { on: 1 }) {}'
+      'for (csrf.checkOrigin in { on: 1 }) {}',
+      'if (prod) { var own = csrf; }\nown.checkOrigin = true;',
+      'for (var own of [csrf]) {}\nown.checkOrigin = true;',
+      'function harden() { if (prod) { var own = csrf; } own.checkOrigin = true; }'
     ])
       expect(read(`${off}\n${change}\n${kit}`), change).toBeUndefined();
     expect(read(`const origins = ['*'];\norigins.pop();\n${csrf('{ trustedOrigins: origins }')}`)).toBeUndefined();
@@ -213,7 +216,9 @@ describe('resolveKitCsrfDisabled', () => {
       'plugins.splice(0, 1, shared);',
       'plugins.length = 0;',
       'swap(plugins);',
-      'const trim = () => { const list = plugins; list.pop(); };'
+      'const trim = () => { const list = plugins; list.pop(); };',
+      'if (shared) { var list = plugins; }\nlist.pop();',
+      'const trim = () => { if (shared) { var list = plugins; } list.pop(); };'
     ])
       expect(
         from(

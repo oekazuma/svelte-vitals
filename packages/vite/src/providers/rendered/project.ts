@@ -92,9 +92,11 @@ export async function collectRenderedProject(
     readFirstConfig(cwd, ['package.json'])
   ]);
   const robotsReferencesSitemap = await robotsRefsSitemap(cwd);
-  const kitPathsBase = resolveKitPathsBase(viteConfig, svelteConfig);
-  const csrfDisabled = resolveKitCsrfDisabled(viteConfig, svelteConfig);
-  const kitAliases = withPackageImports(resolveKitAliases(viteConfig, svelteConfig), packageJson?.source);
+  // The `sveltekit()` options of a loaded config this read missed would outrank svelte.config.
+  const kitConfig = viteConfigFile && !viteConfig ? undefined : svelteConfig;
+  const kitPathsBase = resolveKitPathsBase(viteConfig, kitConfig);
+  const csrfDisabled = resolveKitCsrfDisabled(viteConfig, kitConfig);
+  const kitAliases = withPackageImports(resolveKitAliases(viteConfig, kitConfig), packageJson?.source);
   const componentAliases = withWorkspacePackages(
     kitAliases,
     await findWorkspacePackages(createNodeRuntime(), cwd, packageJson?.source)
@@ -105,7 +107,7 @@ export async function collectRenderedProject(
     htmlLang,
     ...(robotsReferencesSitemap !== undefined ? { robotsReferencesSitemap } : {}),
     ...(kitPathsBase ? { kitPathsBase } : {}),
-    ...(resolveKitHashRouter(viteConfig, svelteConfig) ? { kitHashRouter: true as const } : {}),
+    ...(resolveKitHashRouter(viteConfig, kitConfig) ? { kitHashRouter: true as const } : {}),
     ...(csrfDisabled ? { csrfDisabled } : {}),
     ...(kitAliases ? { kitAliases } : {}),
     ...(componentAliases !== kitAliases ? { componentAliases } : {})
