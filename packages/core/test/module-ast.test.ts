@@ -496,7 +496,8 @@ describe('walkBound', () => {
         if (n.type === 'Identifier' && n.name === 'm') found.add(binders.get('m'));
       });
       const owner = path.reduce<unknown>((n, key) => (n as Record<string | number, unknown>)[key], ast.body[0]);
-      expect([...found], code).toEqual([owner]);
+      expect(found.size, code).toBe(1);
+      expect(found.has(owner), code).toBe(true);
     }
   });
 
