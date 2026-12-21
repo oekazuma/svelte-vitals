@@ -304,19 +304,23 @@ async function resolveExportAt(
 
 /**
  * The `.svelte` files a component tag may render — several when a local holds one of several
- * components (`parsed.componentBindings`) — whether that list is everything it may render, and
- * which of them only ever mount in the browser (loaded with `import()` in a function).
+ * components (`parsed.componentBindings`, or `parsed.componentUses` for the tag at `at`) — whether that
+ * list is everything it may render, and which of them only ever mount in the browser (loaded with
+ * `import()` in a function).
  */
 export async function resolveComponentFiles(
   ctx: ResolveCtx,
   name: string,
   parsed: ParsedFile,
-  fileRel: string
+  fileRel: string,
+  at?: number
 ): Promise<{ files: string[]; complete: boolean; clientOnly?: Set<string> }> {
   const files = new Set<string>();
   const loaded = new Set<string>();
   let complete = true;
-  for (const candidate of parsed.componentBindings.get(name) ?? [name]) {
+  const candidates = (at === undefined ? undefined : parsed.componentUses.get(at)) ??
+    parsed.componentBindings.get(name) ?? [name];
+  for (const candidate of candidates) {
     const info =
       typeof candidate !== 'string' ? candidate : candidate ? importOf(parsed.imports, candidate) : undefined;
     const file = info ? await resolveExport(ctx, info.source, fileRel, info.imported) : undefined;
@@ -507,7 +511,7 @@ export async function resolveFileTags(
     }
 
     // Layer 3: transitively resolve a user component in src/.
-    const found = depth > 0 ? await resolveComponentFiles(ctx, use.name, parsed, fileRel) : undefined;
+    const found = depth > 0 ? await resolveComponentFiles(ctx, use.name, parsed, fileRel, use.start) : undefined;
     const unvisited = found?.files.filter((f) => !visited.has(f)) ?? [];
     // The component pass already skips and reports a component that does not parse; following it must not fail the run.
     const read = await Promise.all(unvisited.map((f) => readAndParse(rt, cwd, f, cache).catch(() => undefined)));
@@ -515,6 +519,7 @@ export async function resolveFileTags(
     const parsedFiles = read.filter((p) => p !== undefined);
     // A file that does not parse stays unfollowed; the ones that parse are still alternatives.
     const unreadable = files.length < unvisited.length;
+    let followed = false;
     if (found && files.length > 0) {
       // Which of several components renders, or whether one renders at all, is runtime state.
       const exclusive = files.length > 1 || !found.complete || files.length < found.files.length;
@@ -589,7 +594,8 @@ export async function resolveFileTags(
       if (found.complete && !unreadable && headed.length === found.files.length)
         nested.push({ headings: [{ ...headed[0]!, level: 0 }], at: use.path, base: groupSpan, offset: use.offset });
       tags.push(...maybe.values());
-      if (!unreadable) continue;
+      followed = !unreadable;
+      if (followed && found.complete) continue;
     }
 
     // A component we cannot follow may render its heading from a prop (`<Heading tag="h1">`), so,
@@ -602,6 +608,8 @@ export async function resolveFileTags(
     ) {
       dynamicHeading = true;
     }
+    // A value of the list that cannot be read may be such a component; the meta-component credit below is for none read.
+    if (followed) continue;
 
     // Layer 4, a fallback, never an override: a declared meta component is only credited as a
     // broad source when layer 3 could not follow it (bare specifier, missing file, depth limit,

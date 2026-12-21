@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { parse } from 'svelte/compiler';
-import { collectComponentBindings, collectImports, importOf } from '../src/providers/source/imports.js';
+import {
+  collectComponentBindings,
+  collectComponentResolution,
+  collectImports,
+  importOf
+} from '../src/providers/source/imports.js';
 
 function imports(src: string) {
   return collectImports(parse(src, { modern: true }));
@@ -39,6 +44,24 @@ describe('importOf', () => {
 
 describe('collectComponentBindings', () => {
   const bindings = (src: string) => collectComponentBindings(parse(src, { modern: true }));
+
+  it('hides the import of each name a destructured tag binds, with a value it does not follow', () => {
+    for (const tag of ['{const { A } = x}', '{@const { A } = x}'])
+      expect(bindings(`<script>import A from './A.svelte';</script>{#if y}${tag}<A />{/if}`).get('A'), tag).toEqual([
+        ''
+      ]);
+  });
+
+  it('gives each use of a name what it means there', () => {
+    const { uses } = collectComponentResolution(
+      parse(
+        "<script>import C from './C.svelte'; import Panel from './Panel.svelte';</script>" +
+          '<C open />{#if x}{const C = Panel}<C />{/if}<svelte:component this={C} />',
+        { modern: true }
+      )
+    );
+    expect([...uses].sort(([a], [b]) => a - b).map(([, c]) => c)).toEqual([['C'], ['Panel'], ['C']]);
+  });
   const dyn = (source: string) => ({ source, imported: 'default' });
 
   it('reads undefined as no component', () => {
@@ -171,12 +194,9 @@ describe('collectComponentBindings', () => {
     expect(bindings(`${script}${tag}`).get('C')).toEqual(['Other']);
     for (const use of ['<C />', '<svelte:component this={C} />', '{#if x}<p><C /></p>{/if}'])
       expect(bindings(`${script}${use}${tag}`).get('C'), use).toEqual(['Other', 'C']);
-    for (const use of [
-      '{#each list as C}<C />{/each}',
-      '{#snippet row(C)}<C />{/snippet}',
-      '{#if y}{const { C } = item}<C />{/if}'
-    ])
+    for (const use of ['{#each list as C}<C />{/each}', '{#snippet row(C)}<C />{/snippet}'])
       expect(bindings(`${script}${use}${tag}`).get('C'), use).toEqual(['Other', '']);
+    expect(bindings(`${script}{#if y}{const { C } = item}<C />{/if}${tag}`).get('C')).toEqual(['', 'Other']);
     expect(bindings(`<script>const C = $derived(A);</script><C />${tag}`).get('C')).toEqual(['A', 'Other']);
     expect(bindings(`{const C = A}<C />{#if x}<C />{/if}`).get('C')).toEqual(['A']);
   });

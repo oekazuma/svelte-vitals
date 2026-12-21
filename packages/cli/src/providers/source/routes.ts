@@ -240,7 +240,7 @@ async function composeA11y(
       continue;
     }
     // Package (incl. adapter) imports and `<svelte:self>` resolve to no repo-local file.
-    const found = depth > 0 ? await resolveComponentFiles(ctx, node.key, parsed, fileRel) : undefined;
+    const found = depth > 0 ? await resolveComponentFiles(ctx, node.key, parsed, fileRel, node.at) : undefined;
     const unvisited = found?.files.filter((f) => !visited.has(f)) ?? [];
     // The component pass already skips and reports a component that does not parse; it stays unresolved here.
     const read = await Promise.all(unvisited.map((f) => readAndParse(rt, cwd, f, ctx.cache).catch(() => undefined)));

@@ -201,18 +201,46 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
     expect(r.dynamicHeading).toBe(true);
   });
 
-  it('reads a {@const} name bound to a different component per arm as one of several', async () => {
+  it('reads a {@const} name bound to a different component per arm as the component of its arm', async () => {
     const r = await resolveWith(
       page(`import { Seo, Other } from '$lib';`, '{#if x}{@const C = Seo}<C />{:else}{@const C = Other}<C />{/if}'),
       'src/routes/+page.svelte'
     );
-    // One dynamic title per `<C />`, never Other's static one.
+    // One title per `<C />`, each in its arm.
     expect(r.tags).toEqual([
       { kind: 'title', value: 'dynamic' },
       { kind: 'title', value: 'dynamic' }
     ]);
-    expect(r.headings.map((h) => h.level)).toEqual([0, 0]);
-    expect(r.dynamicHeading).toBe(true);
+    expect(r.headings.map((h) => [h.level, h.path])).toEqual([
+      [1, [{ group: 0, branch: 0 }]],
+      [1, [{ group: 0, branch: 1 }]]
+    ]);
+    expect(r.dynamicHeading).toBe(false);
+  });
+
+  it('reads a heading prop of a use whose candidates are not all known, though one of them is read', async () => {
+    const files = {
+      ...page(
+        `import Plain from '$lib/Plain.svelte'; let { other } = $props(); const C = $derived(x ? Plain : other);`,
+        '<C tag="h1" />'
+      ),
+      'src/lib/Plain.svelte': '<p>plain</p>'
+    };
+    expect((await resolveWith(files, 'src/routes/+page.svelte')).dynamicHeading).toBe(true);
+    const entry = 'src/routes/+page.svelte';
+    const config = { ...defaultConfig, metaComponents: ['C'] };
+    const parsed = parseFile(files[entry], entry);
+    const r = await resolveFileTags(
+      createMemoryRuntime(files),
+      '',
+      entry,
+      parsed,
+      config,
+      5,
+      new Set([entry]),
+      new Map()
+    );
+    expect(r.broad).toBe(false);
   });
 
   it('reads a candidate that may render nothing the same way', async () => {

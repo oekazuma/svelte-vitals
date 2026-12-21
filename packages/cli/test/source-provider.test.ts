@@ -634,6 +634,18 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     ).toEqual(['Heading level skipped (<h1> to <h3>)']);
   });
 
+  it('composes each use of a name with what it means there, not with a tag of that name elsewhere', async () => {
+    const files = {
+      'src/lib/Panel.svelte': '<script>let { open } = $props();</script>{#if open}<div id="panel">p</div>{/if}',
+      'src/lib/Plain.svelte': '<p>plain</p>',
+      'src/routes/+page.svelte':
+        "<script>import C from '$lib/Plain.svelte'; import Panel from '$lib/Panel.svelte';</script>" +
+        '<C open />{#if x}{const C = Panel}<C />{/if}<a href="#panel">p</a>'
+    };
+    const { a11y } = await collectRoutes(createMemoryRuntime(files), '');
+    expect(a11y.find((a) => a.route === '/')!.ids.panel).toBeUndefined();
+  });
+
   it('follows a heading with the one arm of an earlier {:else} block its own conditions select', async () => {
     const page = `<script>import Title from '$lib/Title.svelte';</script><h1>Rule</h1>{#if !rule}<p>None</p>{:else}<Title />{/if}{#if open && rule}<h3>Save</h3>{/if}`;
     const files = { 'src/lib/Title.svelte': '<h2>Schedule</h2>', 'src/routes/+page.svelte': page };

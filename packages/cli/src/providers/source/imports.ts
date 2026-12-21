@@ -1,6 +1,13 @@
 import type { Expression, Node, Pattern, Program, VariableDeclarator } from 'estree';
 import type { AST } from 'svelte/compiler';
-import { addReassigned, collectProgramBindings, unwrapTs, walkBound, walkEstree } from '@svelte-vitals/core/internal';
+import {
+  addBoundNames,
+  addReassigned,
+  collectProgramBindings,
+  unwrapTs,
+  walkBound,
+  walkEstree
+} from '@svelte-vitals/core/internal';
 
 /** A resolved import binding: which module, and which export ('default' for default imports, '*' for a namespace). */
 export interface ImportInfo {
@@ -95,32 +102,53 @@ type Script = 'instance' | 'module';
 /** How often a binding is assigned: one a block of the template introduces, or one of a script. */
 type AssignmentCount = (name: string, binder: Node | Script) => number;
 
+/** What one use of a name a tag declares renders: what the tag declares, or, without `candidates`, what the script does. */
+interface TagNameUse {
+  name: string;
+  candidates?: string[];
+}
+
 /**
- * What the tags of the template declare. Uses are looked up by name alone, so a name the template uses gets what it
- * means at each use: what a tag of the block declares, what the script declares at the top level, or `''` under any
- * other binding. A name the template does not use keeps everything its declarations may hold.
+ * What the tags of the template declare, by name and by use. A use gets what its name means there: what a tag of the
+ * block declares, what the script declares at the top level, or `''` under any other binding. By name, a name the
+ * template uses gets what it means at its uses, and one it does not use keeps everything its declarations may hold.
  */
-function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, out: Map<string, string[]>) {
+function addTagBindings(
+  fragment: AST.Fragment,
+  assignments: AssignmentCount,
+  out: Map<string, string[]>
+): Map<number, TagNameUse> {
   const script = new Map(out);
   /** What each tag declares, by the block it declares it in. */
   const declared = new Map<string, Map<Node, string[]>>();
   walkBound(fragment, (n, binders) => {
     if (n.type !== 'ConstTag' && n.type !== 'DeclarationTag') return;
     const { kind, declarations } = (n as AST.ConstTag | AST.DeclarationTag).declaration;
+    const add = (name: string, block: Node, candidates: string[]) => {
+      const blocks = declared.get(name) ?? new Map<Node, string[]>();
+      declared.set(name, blocks.set(block, [...(blocks.get(block) ?? []), ...candidates]));
+    };
     for (const decl of declarations) {
       const { id, init } = decl;
-      const block = id.type === 'Identifier' && binders.get(id.name);
-      if (id.type !== 'Identifier' || !block) continue;
+      if (id.type !== 'Identifier') {
+        const names = new Set<string>();
+        addBoundNames(id, names);
+        // Each name of `{const { A } = x}` hides the import of that name, with a value that is not followed.
+        for (const name of names) if (binders.get(name)) add(name, binders.get(name)!, ['']);
+        continue;
+      }
+      const block = binders.get(id.name);
+      if (!block) continue;
       const own = new Map<string, string[]>();
       // An `{#each}` item, a snippet parameter or another tag hides the import of that name.
       if (kind === 'const' || (isDerivedCall(init) && assignments(id.name, block) === 0))
         addBinding(decl, own, (name) => !binders.has(name));
       // A plain `let` is not followed.
-      const blocks = declared.get(id.name) ?? new Map<Node, string[]>();
-      declared.set(id.name, blocks.set(block, [...(blocks.get(block) ?? []), ...(own.get(id.name) ?? [''])]));
+      add(id.name, block, own.get(id.name) ?? ['']);
     }
   });
   const meanings = new Map<string, { script: boolean; blocks: Set<Node>; other: boolean }>();
+  const uses = new Map<number, TagNameUse>();
   walkBound(fragment, (n, _, outer) => {
     const use = n as AST.TemplateNode;
     const e = use.type === 'SvelteComponent' ? use.expression : undefined;
@@ -134,6 +162,7 @@ function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, ou
     if (!binder) meaning.script = true;
     else if (blocks.has(binder)) meaning.blocks.add(binder);
     else meaning.other = true;
+    uses.set(use.start, { name, ...(binder ? { candidates: blocks.get(binder) ?? [''] } : {}) });
   });
   for (const [name, blocks] of declared) {
     const meaning = meanings.get(name);
@@ -142,6 +171,7 @@ function addTagBindings(fragment: AST.Fragment, assignments: AssignmentCount, ou
     const before = !meaning || meaning.script ? (script.get(name) ?? []) : [];
     out.set(name, [...new Set([...before, ...own, ...outside, ...(meaning?.other ? [''] : [])])]);
   }
+  return uses;
 }
 
 /**
@@ -253,6 +283,17 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
  * `import()` — mapped to what they can hold. Any other `let` is not followed: it can be reassigned to a component this cannot see.
  */
 export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCandidate[]> {
+  return collectComponentResolution(ast).bindings;
+}
+
+/** What each component local may hold, and what each use of a name a template tag declares renders, by the offset of its tag. */
+export interface ComponentResolution {
+  bindings: Map<string, ComponentCandidate[]>;
+  /** A name a tag declares may mean something else at another use. */
+  uses: Map<number, ComponentCandidate[]>;
+}
+
+export function collectComponentResolution(ast: AST.Root): ComponentResolution {
   const out = new Map<string, string[]>();
   const counts = new Map<Node | Script, Map<string, number>>();
   const instanceNames = ast.instance ? collectProgramBindings(ast.instance.content) : new Set<string>();
@@ -308,11 +349,16 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
         addBinding({ type: 'VariableDeclarator', id: assign.left, init: assign.right } as VariableDeclarator, out);
     }
   }
-  addTagBindings(ast.fragment, assignments, out);
+  const script = new Map<string, ComponentCandidate[]>(out);
+  addDynamicBindings(ast, script);
+  const tagUses = addTagBindings(ast.fragment, assignments, out);
   // A name left out is looked up as an import of that name, which a tag local may hide.
   const imported = collectImports(ast);
   for (const [name, candidates] of out) if (candidates.every((c) => c === '') && !imported.has(name)) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
   addDynamicBindings(ast, bindings);
-  return bindings;
+  const uses = new Map(
+    [...tagUses].map(([at, { name, candidates }]) => [at, candidates ?? script.get(name) ?? [name]] as const)
+  );
+  return { bindings, uses };
 }

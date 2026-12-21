@@ -136,7 +136,8 @@ describe('a11y nodes', () => {
       key: 'X',
       line: 1,
       repeatable: false,
-      path: []
+      path: [],
+      at: expect.any(Number)
     });
     expect(nodes('<A a="b">{#snippet s()}x{/snippet}</A>')[0]).toHaveProperty('snippets', ['s']);
   });
