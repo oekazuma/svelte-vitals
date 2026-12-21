@@ -41,6 +41,32 @@ describe('resolveFileTags (layers 2 & 4)', () => {
     expect(outside.tags).toContainEqual({ kind: 'title', value: 'dynamic' });
   });
 
+  it('takes the adapter of the import a template tag gives the name at a use', async () => {
+    const meta = `<script>import { MetaTags, MetaTags as Alias, JsonLd } from 'svelte-meta-tags';</script>`;
+    const same = await resolve(`${meta}{const MetaTags = Alias}<MetaTags title={data.title} />`);
+    expect(same.tags).toContainEqual({ kind: 'title', value: 'dynamic' });
+    const other = await resolve(`${meta}{const MetaTags = JsonLd}<MetaTags schema={data.schema} />`);
+    expect(other.tags).toContainEqual({ kind: 'jsonld', value: 'dynamic' });
+    expect(other.tags).not.toContainEqual(expect.objectContaining({ kind: 'title' }));
+  });
+
+  it('credits a declared meta component used only in the browser with client-only tags, not the route', async () => {
+    const r = await resolveFileTags(
+      createMemoryRuntime({ 'src/lib/Plain.svelte': '<p>plain</p>' }),
+      '',
+      'src/routes/+page.svelte',
+      parseFile(
+        `<script>import { onMount } from 'svelte'; import Plain from '$lib/Plain.svelte'; let { other } = $props(); const Meta = $derived(other ?? Plain); let ready = $state(false); onMount(() => { ready = true; });</script>{#if ready}<Meta />{/if}`,
+        'src/routes/+page.svelte'
+      ),
+      defineConfig({ metaComponents: ['Meta'] }),
+      5,
+      new Set()
+    );
+    expect(r.broad).toBe(false);
+    expect(r.tags).toContainEqual({ kind: 'title', value: 'dynamic', clientOnly: true });
+  });
+
   it('credits a declared meta component for a value of its list that cannot be read, though another one is read', async () => {
     const files = { 'src/lib/Plain.svelte': '<p>plain</p>' };
     const credited = async (src: string, metaComponents: string[]) =>

@@ -227,6 +227,18 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
       'src/lib/Plain.svelte': '<p>plain</p>'
     };
     expect((await resolveWith(files, 'src/routes/+page.svelte')).dynamicHeading).toBe(true);
+    const inBrowser = await resolveWith(
+      {
+        ...page(
+          `import { onMount } from 'svelte'; import Plain from '$lib/Plain.svelte'; let { other } = $props(); const C = $derived(other ?? Plain); let ready = $state(false); onMount(() => { ready = true; });`,
+          '{#if ready}<C tag="h1" />{/if}'
+        ),
+        'src/lib/Plain.svelte': '<p>plain</p>'
+      },
+      'src/routes/+page.svelte'
+    );
+    expect(inBrowser.dynamicHeading).toBe(false);
+    expect(inBrowser.clientOnlyHeading).toBe(true);
   });
 
   it('reads a candidate that may render nothing the same way', async () => {

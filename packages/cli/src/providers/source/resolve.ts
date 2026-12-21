@@ -496,10 +496,15 @@ export async function resolveFileTags(
     const info = importOf(parsed.imports, use.name);
     const attributes = forwarded(use.attributes, parsed.heldProps, passed);
 
-    // Layer 2: known-package adapter, unless a template tag gives the name another component at this use.
+    // Layer 2: known-package adapter, of the import the name means at this use.
     const here = parsed.componentUses.get(use.start);
-    const imported = here === undefined || (here.length === 1 && here[0] === use.name);
-    const adapter = info && imported ? findAdapter(info) : undefined;
+    const target =
+      here === undefined
+        ? info
+        : here.length === 1 && typeof here[0] === 'string'
+          ? importOf(parsed.imports, here[0])
+          : undefined;
+    const adapter = target ? findAdapter(target) : undefined;
     if (adapter) {
       const result = adapter.resolve(use);
       const adapted = [...result.tags, ...(use.clientOnly && result.broad ? BROAD_KINDS : [])];
@@ -608,7 +613,8 @@ export async function resolveFileTags(
         (a) => a.type === 'Attribute' && HEADING_TAG_PROPS.has(a.name) && attrTextOf(a)?.trim().toLowerCase() === 'h1'
       )
     ) {
-      dynamicHeading = true;
+      if (use.clientOnly) clientOnlyHeading = true;
+      else dynamicHeading = true;
     }
     // A value of the list that cannot be read may be the declared meta component the credit below is for.
     if (followed && !config.metaComponents.includes(use.name)) continue;
@@ -618,7 +624,8 @@ export async function resolveFileTags(
     // specifier, missing file, depth limit, cycle cut). A resolvable declaration is a no-op — otherwise declaring a local wrapper
     // would *lose* its resolved tags (e.g. jsonld, which BROAD_KINDS deliberately omits).
     if (config.metaComponents.includes(use.name)) {
-      broad = true;
+      if (use.clientOnly) tags.push(...BROAD_KINDS.map((t) => ({ ...t, clientOnly: true as const })));
+      else broad = true;
       continue;
     }
 
