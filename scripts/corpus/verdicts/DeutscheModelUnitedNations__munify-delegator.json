@@ -2000,6 +2000,16 @@
     "basis": "read zip-api/+server.ts:8-36: zipMap is a lazy process-wide cache of a static public ZIP->geocoord CSV (constant CSV_URL) — no request/user data; docs name a deliberate process-wide cache as a suppress case"
   },
   {
+    "key": "DeutscheModelUnitedNations/munify-delegator::security/shared-state-import::src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/newPaper/+page.server.ts:7::\"$lib/services/nationTranslationHelper.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
+    "verdict": "design",
+    "basis": "read: imports getFullTranslatedCountryNameFromISO3Code, which reads the frozen NationIso3ToLocalNamesMap (static nation-name table) and paraglide getLocale(); the module's $state (translatedNationCodeAddressFormOptions, nationTranslationHelper.svelte.ts:300) is never touched server-side and holds no per-user data — shared instance exists as documented but no leak is demonstrable"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::security/shared-state-import::src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/newResolution/+page.server.ts:7::\"$lib/services/nationTranslationHelper.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
+    "verdict": "design",
+    "basis": "read: imports getFullTranslatedCountryNameFromISO3Code, which reads the frozen NationIso3ToLocalNamesMap (static nation-name table) and paraglide getLocale(); the module's $state (translatedNationCodeAddressFormOptions, nationTranslationHelper.svelte.ts:300) is never touched server-side and holds no per-user data — shared instance exists as documented but no leak is demonstrable"
+  },
+  {
     "key": "DeutscheModelUnitedNations/munify-delegator::seo/canonical-url::src/routes/(authenticated)/assignment-assistant/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "design",
     "basis": "<link rel=\"canonical\"> absent (script-verified (reach6.py, comments stripped): no <link rel=\"canonical\"> in page, 3 ancestor layout(s), 18 transitively imported local files (aliases/barrels) or app.html/hooks; repo-wide no og:*/twitter:*/rel=canonical in src or app.html (root +layout.svelte:50-59 head has only title/icons/theme-color); no meta-tag library; all 14 reachable Svelte npm deps scanned on jsDelivr at bun.lock versions: none emits og/twitter/canonical (munify-resolution-editor@0.6.0 head is print CSS, @svelte-plugins/datepicker@1.0.11 head a font stylesheet)) but not a search target (auth-gated: (authenticated)/+layout.server.ts:17-55 redirects every guest to the OIDC sign-in), so absence is not demonstrably a defect"

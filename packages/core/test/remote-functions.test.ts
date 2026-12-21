@@ -160,18 +160,4 @@ describe('parseKitModuleFacts: remote functions', () => {
     );
     expect(moduleStateReassignments).toEqual([{ name: 'last', line: 2, inHandler: true }]);
   });
-
-  it('records the exported name of a renamed, default or namespace import of a runes module', () => {
-    const { runesModuleImports } = facts(
-      "import def, { format as f, user } from '$lib/user.svelte';",
-      "import * as all from '$lib/user.svelte';"
-    );
-    const inherited = facts("import { format as f, user as constructor, toString } from '$lib/user.svelte';");
-    const { exportedAs = {} } = inherited.runesModuleImports[0]!;
-    expect([exportedAs['constructor'], exportedAs['toString']]).toEqual(['user', undefined]);
-    expect(runesModuleImports.map(({ names, exportedAs }) => ({ names, exportedAs }))).toEqual([
-      { names: ['def', 'f', 'user'], exportedAs: { def: 'default', f: 'format' } },
-      { names: ['all'], exportedAs: { all: '*' } }
-    ]);
-  });
 });

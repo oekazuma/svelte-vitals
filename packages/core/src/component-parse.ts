@@ -47,7 +47,6 @@ import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
   addReassigned,
-  assignmentTargets,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
   collectDerivedGuardBindings,
@@ -55,10 +54,8 @@ import {
   collectProgramBindings,
   collectSuppressions,
   collectSvelteLifecycleImports,
-  isFunctionNode,
   matchLifecycleCall,
   parseModuleProgram,
-  rootObject,
   rootObjectName,
   scopeIntroducedNames,
   unwrapExport,
@@ -3327,198 +3324,6 @@ function collectModuleStateDecls(program: Node, source: string): { name: string;
   return out.sort((a, b) => a.line - b.line);
 }
 
-/** Methods that keep what they are given, whatever the object is. */
-const KEEPING_METHODS = new Set(['push', 'unshift', 'splice', 'fill', 'set', 'add']);
-/** Methods of `LOOKUP_CLASSES` and of a list that only compare what they are given. */
-const LOOKUP_METHODS = new Set(['get', 'has', 'delete', 'includes', 'indexOf', 'lastIndexOf', 'at']);
-const LOOKUP_CLASSES = new Set(['Map', 'WeakMap', 'Set', 'WeakSet']);
-const PRIMITIVE_INITS = new Set(['Literal', 'TemplateLiteral']);
-
-/** The method a member call names when it is written out: `get` of `m.get(…)` and of `m['get'](…)`, not of `m[get](…)`. */
-function methodName(callee: Node): string | undefined {
-  const { property } = callee;
-  if (!callee.computed) return property.name;
-  return property.type === 'Literal' && typeof property.value === 'string' ? property.value : undefined;
-}
-
-/**
- * The named exports of a module whose code never reaches one of `states`, a variable that holds other
- * `$state` (`createSession()`, `new Cart()`) or an import from another runes module, directly or through
- * another top-level name of the file. Names are compared without regard to scope, so one that merely
- * repeats a state's name counts as reaching it.
- */
-function collectStatelessExports(program: Node, states: Set<string>): string[] {
-  const shared = new Set(states);
-  const variables = new Set<string>();
-  /** The constants that hold a Map, a Set or a list. */
-  const lookups = new Set<string>();
-  const uses = new Map<string, Set<string>>();
-  const own = new Set<string>();
-  const imported = new Set<string>();
-  const exports = new Map<string, string>();
-  const statements: Node[] = [];
-  const bound = collectProgramBindings(program);
-  /** The constants a call may not put anything into: `10` of `const LIMIT = 10`. */
-  const primitives = new Set<string>();
-  const identifiers = (node: Node, except: Iterable<Node> = []): Set<string> => {
-    const names = new Set<string>();
-    const properties = new Set<Node>(except);
-    walkEstree(node, (n) => {
-      if (n.type === 'MemberExpression' && !n.computed) properties.add(n.property);
-      if (n.type === 'Property' && !n.computed && !n.shorthand) properties.add(n.key);
-      if (n.type === 'Identifier' && !properties.has(n)) names.add(n.name);
-    });
-    return names;
-  };
-  /** `catalogs.get` of a `const catalogs = new Map()`. */
-  const isLookup = (callee: Node): boolean =>
-    callee.type === 'MemberExpression' && lookups.has(callee.object.name) && LOOKUP_METHODS.has(methodName(callee)!);
-  const link = (names: Set<string>, used: Set<string>) => {
-    for (const name of names) uses.set(name, new Set([...(uses.get(name) ?? []), ...used]));
-  };
-  for (const stmt of program.body ?? []) {
-    const decl = unwrapExport(stmt);
-    const declared = new Set<string>();
-    if (decl.type === 'VariableDeclaration') {
-      for (const d of decl.declarations) {
-        const names = new Set<string>();
-        addBoundNames(d.id, names);
-        link(names, identifiers(d));
-        const init: Node = unwrapTs(d.init);
-        const builtin =
-          init?.type === 'NewExpression' && LOOKUP_CLASSES.has(init.callee.name) && !bound.has(init.callee.name);
-        const looksUp = init?.type === 'ArrayExpression' || builtin;
-        if (decl.kind === 'const' && d.id.type === 'Identifier' && looksUp) lookups.add(d.id.name);
-        if (decl.kind === 'const' && d.id.type === 'Identifier' && PRIMITIVE_INITS.has(init?.type) && !init.regex)
-          primitives.add(d.id.name);
-        for (const name of names) {
-          declared.add(name);
-          if (!isFunctionNode(unwrapTs(d.init))) variables.add(name);
-        }
-      }
-    } else if (stmt.type === 'ImportDeclaration') {
-      for (const s of stmt.specifiers) imported.add(s.local.name);
-      if (stmt.importKind === 'type' || !/\.svelte(\.[jt]s)?$/.test(stmt.source.value)) continue;
-      for (const s of stmt.specifiers) if (s.importKind !== 'type') shared.add(s.local.name);
-    } else if ((decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration') && decl.id) {
-      declared.add(decl.id.name);
-      link(declared, identifiers(decl));
-    } else if (stmt.type !== 'ExportNamedDeclaration') statements.push(stmt);
-    for (const name of declared) own.add(name);
-    if (stmt.type !== 'ExportNamedDeclaration' || stmt.source) continue;
-    for (const name of declared) exports.set(name, name);
-    for (const s of stmt.specifiers ?? []) {
-      if (s.exportKind !== 'type' && s.exported?.type === 'Identifier' && s.exported.name !== 'default')
-        exports.set(s.exported.name, s.local.name);
-    }
-  }
-  for (const stmt of statements) {
-    // `fill(registry, user)` may put the state into `registry`. `log.info(user)` must not make every user of `log` reach it.
-    const called = new Set<Node>();
-    const lookedUp = new Set<Node>();
-    walkEstree(stmt, (n) => {
-      if (n.type === 'CallExpression' || n.type === 'NewExpression') called.add(rootObject(n.callee));
-      if (n.type === 'CallExpression' && isLookup(n.callee)) lookedUp.add(n.callee.object);
-    });
-    const names = identifiers(stmt, lookedUp);
-    const passed = identifiers(stmt, called);
-    link(new Set([...names].filter((name) => own.has(name) || (imported.has(name) && passed.has(name)))), names);
-  }
-  /** The variables `value` may be, or be part of: `a` and `b` for `cond ? a.list : b`. */
-  const rootsOf = (value: Node): string[] => {
-    const v = unwrapTs(value);
-    if (v?.type === 'ConditionalExpression') return [...rootsOf(v.consequent), ...rootsOf(v.alternate)];
-    if (v?.type === 'LogicalExpression') return [...rootsOf(v.left), ...rootsOf(v.right)];
-    const root = rootObjectName(v);
-    return root ? [root] : [];
-  };
-  const aliases = new Map<string, Set<string>>();
-  type Binders = ReadonlyMap<string, Node>;
-  /** What the local names of each scope are given. */
-  const given = new Map<Node, { name: string; value: Node; binders: Binders }[]>();
-  const give = (target: Node, value: Node, binders: Binders) => {
-    const pairs: [Node, Node][] = value ? [[target, value]] : [];
-    // `x` of `{ x = user }` may be the default.
-    walkEstree(target, (t) => {
-      if (t.type === 'AssignmentPattern') pairs.push([t.left, t.right]);
-    });
-    for (const [to, value] of pairs) {
-      const names = new Set<string>();
-      addBoundNames(to, names);
-      for (const name of names) {
-        aliases.set(name, new Set([...(aliases.get(name) ?? []), ...rootsOf(value)]));
-        const scope = binders.get(name);
-        if (scope) given.set(scope, [...(given.get(scope) ?? []), { name, value, binders }]);
-      }
-    }
-  };
-  walkBound(program, (n, binders) => {
-    if (n.type === 'VariableDeclarator') give(n.id, n.init, binders);
-    else if (n.type === 'AssignmentExpression') give(n.left, n.right, binders);
-    else if (n.type === 'ForOfStatement') give(n.left.declarations?.[0].id ?? n.left, n.right, binders);
-    else if (isFunctionNode(n)) for (const p of n.params) give(p, undefined, binders);
-  });
-  /** The names in `node` and in what its local names are given, so that `held.user = local` leads to the `user` of `const local = user`. */
-  const contentsOf = (node: Node, binders: Binders, names = new Set<string>(), seen = new Set<Node>()): Set<string> => {
-    for (const name of identifiers(node)) {
-      names.add(name);
-      for (const g of given.get(binders.get(name)) ?? []) {
-        if (g.name !== name || seen.has(g.value)) continue;
-        contentsOf(g.value, g.binders, names, seen.add(g.value));
-      }
-    }
-    return names;
-  };
-  const putInto = (target: Node, used: Set<string>, keeps: boolean) => {
-    const root = rootObjectName(target);
-    const into = root ? new Set([root]) : identifiers(target);
-    for (const name of into) for (const other of aliases.get(name) ?? []) into.add(other);
-    // `console.log(user)` must not make every user of `console` reach the state, nor `log.info(user)` of an imported `log`.
-    link(new Set([...into].filter((name) => own.has(name) || (keeps && imported.has(name)))), used);
-  };
-  walkBound(program, (n, binders) => {
-    if ((n.type === 'CallExpression' || n.type === 'NewExpression') && !isLookup(n.callee)) {
-      // `fill(registry)` may put the state into `registry` inside `fill`, or wherever it hands `registry` on.
-      const holders = n.arguments
-        .flatMap((a: Node) => rootsOf(a.type === 'SpreadElement' ? a.argument : a))
-        .filter((name: string) => variables.has(name) && !primitives.has(name) && !binders.has(name));
-      if (holders.length > 0) link(new Set(holders), contentsOf([n.callee, ...n.arguments], binders));
-    }
-    const loops = n.type === 'ForOfStatement' && n.left.type !== 'VariableDeclaration';
-    if (n.type === 'AssignmentExpression' || loops) {
-      const defaults: Node[] = [];
-      walkEstree(n.left, (t) => {
-        if (t.type === 'AssignmentPattern') defaults.push(t.right);
-      });
-      const used = contentsOf([n.right, ...defaults], binders);
-      for (const target of assignmentTargets(n.left)) {
-        if (target.type === 'MemberExpression') putInto(target, used, true);
-        // `current = user` gives `current` another value and leaves what it stood for as it was.
-        else if (own.has(target.name) || imported.has(target.name)) link(new Set([target.name]), used);
-      }
-    } else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.arguments.length > 0) {
-      // `registry.push(user)` and `Object.assign(registry, user)` put the state into `registry`.
-      const onObject = n.callee.object.name === 'Object';
-      const into = onObject ? n.arguments[0] : n.callee.object;
-      if (isLookup(n.callee) && !binders.has(into.name)) return;
-      const method = methodName(n.callee);
-      const keeps = onObject || method === undefined || KEEPING_METHODS.has(method);
-      // `catalogs.get(name)` keeps nothing of what `name` was read from.
-      putInto(into, keeps ? contentsOf(n.arguments, binders) : identifiers(n.arguments), keeps);
-    }
-  });
-  const reaches = (name: string, targets: Set<string>): boolean => {
-    const seen = new Set([name]);
-    for (const n of seen) {
-      if (targets.has(n)) return true;
-      for (const used of uses.get(n) ?? []) seen.add(used);
-    }
-    return false;
-  };
-  for (const name of variables) if (reaches(name, new Set(['$state']))) shared.add(name);
-  return [...exports].filter(([, local]) => own.has(local) && !reaches(local, shared)).map(([name]) => name);
-}
-
 /**
  * Facts for a `.svelte.ts`/`.svelte.js` runes module (correctness/orphan-effect, correctness/orphan-lifecycle, correctness/server-browser-global,
  * performance/heavy-import, performance/namespace-import, architecture/private-scope-import, architecture/route-component-import).
@@ -3584,11 +3389,7 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
     orphanEffects,
     orphanLifecycleCalls,
     browserGlobalRefs,
-    moduleStateDecls,
-    ...(program &&
-      moduleStateDecls.length > 0 && {
-        statelessExports: collectStatelessExports(program, new Set(moduleStateDecls.map((d) => d.name)))
-      })
+    moduleStateDecls
   };
 }
 

@@ -145,31 +145,11 @@ export function addReassigned(n: Node, acc: Set<string>): void {
   addBoundNames(target, acc);
 }
 
-export function isFunctionNode(n: Node): boolean {
-  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
-}
-
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
 export function rootObjectName(node: Node): string | undefined {
-  const root = rootObject(node);
-  return root?.type === 'Identifier' ? root.name : undefined;
-}
-
-/** The expression a (possibly nested) member expression starts from: `a` for `a.b.c`, the call for `f().b`. */
-export function rootObject(node: Node): Node {
   let cur: Node = unwrapTs(node);
   while (cur?.type === 'MemberExpression') cur = unwrapTs(cur.object);
-  return cur;
-}
-
-/** The identifiers and member expressions an assignment target writes, through every destructuring form. */
-export function assignmentTargets(target: Node): Node[] {
-  const t: Node = unwrapTs(target);
-  if (t?.type === 'ObjectPattern') return t.properties.flatMap((p: Node) => assignmentTargets(p.value ?? p.argument));
-  if (t?.type === 'ArrayPattern') return t.elements.flatMap(assignmentTargets);
-  if (t?.type === 'AssignmentPattern') return assignmentTargets(t.left);
-  if (t?.type === 'RestElement') return assignmentTargets(t.argument);
-  return t ? [t] : [];
+  return cur?.type === 'Identifier' ? cur.name : undefined;
 }
 
 const VAR_SCOPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression', 'StaticBlock']);
@@ -337,19 +317,17 @@ export function walkEvalScope(
   const introduced = caseScopeNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   // Only `walkBound` asks for the binders, so the other walks do not build them.
-  const bound = binders && withBinder(binders, ownNames(node, introduced), node);
+  const bound =
+    binders && introduced.size > 0
+      ? new Map([...binders, ...[...introduced].map((name) => [name, node] as const)])
+      : binders;
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
-      const vars = hoistedVarNames(node.body);
-      // `var x` next to a parameter `x` is the parameter.
-      for (const name of introduced) vars.delete(name);
-      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, vars, node.body));
-    } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
+    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -368,19 +346,6 @@ export function caseScopeNames(node: Node): Set<string> {
   return node.type === 'SwitchStatement'
     ? scopeIntroducedNames({ type: 'BlockStatement', body: node.cases.flatMap((c: Node) => c.consequent) })
     : scopeIntroducedNames(node);
-}
-
-const BLOCKS = new Set(['BlockStatement', 'SwitchStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement']);
-
-/** `introduced` without the `var`s of a block or loop: those belong to the function around it, or to the top level. */
-function ownNames(node: Node, introduced: Set<string>): Set<string> {
-  if (introduced.size === 0 || !BLOCKS.has(node.type)) return introduced;
-  const vars = hoistedVarNames(node);
-  return vars.size > 0 ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
-}
-
-function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {
-  return names.size > 0 ? new Map([...binders, ...[...names].map((name) => [name, node] as const)]) : binders;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */

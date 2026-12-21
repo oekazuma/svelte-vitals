@@ -1235,6 +1235,11 @@
     "basis": "read apps/web/src/hooks.server.ts:70-85: `installed` is a process-wide flag caching the forum's install status from /api/install/status (no per-request or user data) — run-once init state (ledger run-once-flag convention)"
   },
   {
+    "key": "vokartz/inkforum:apps/web::security/shared-state-import::src/routes/+layout.ts:3::\"$lib/i#n.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
+    "verdict": "design",
+    "basis": "read src/routes/+layout.ts:3,36 + lib/i18n.svelte.ts: the root load only calls loadCatalog, which fills the catalogs Map and the plain `contentLocale` (forum-wide default) and never touches the module's $state i18n.locale (set in +layout.svelte during the synchronous render) — server never reads/writes the shared state through this import"
+  },
+  {
     "key": "vokartz/inkforum:apps/web::security/shared-state-import::src/routes/admin/policies/[id]/+page.ts:3::\"$lib/i#n.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
     "verdict": "tp",
     "basis": "read admin/policies/[id]/+page.ts:3,26 + lib/i18n.svelte.ts:20-23,66-69: the universal load calls t() on the server (404 message), which reads the module-scope $state i18n.locale that each request's synchronous render sets via setLocale — an async load reads whichever visitor's locale was set last, so the error can come out in another user's language"

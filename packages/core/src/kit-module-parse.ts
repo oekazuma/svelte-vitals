@@ -5,7 +5,6 @@ import {
   unwrapTs,
   addBoundNames,
   hoistedVarNames,
-  isFunctionNode,
   scopeIntroducedNames,
   caseScopeNames,
   rootObjectName,
@@ -13,7 +12,6 @@ import {
   TS_VALUE_NODES,
   collectSvelteLifecycleImports,
   matchLifecycleCall,
-  assignmentTargets,
   browserOnlyRanges,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -56,6 +54,10 @@ const HANDLER_NAMES = new Set([
 function isUpdaterArgument(arg: Node | undefined, localFunctions: ReadonlySet<string>): boolean {
   const e = arg ? unwrapTs(arg) : undefined;
   return isFunctionNode(e) || (e?.type === 'Identifier' && localFunctions.has(e.name));
+}
+
+function isFunctionNode(n: Node): boolean {
+  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /**
@@ -1711,20 +1713,11 @@ export function parseKitModuleFacts(
     if (stmt?.type !== 'ImportDeclaration' || stmt.importKind === 'type') continue;
     const spec = typeof stmt.source?.value === 'string' ? stmt.source.value : '';
     const names: string[] = [];
-    // No prototype, so that a local name such as `toString` reads as not renamed.
-    const exportedAs: Record<string, string> = Object.create(null);
     for (const s of stmt.specifiers ?? []) {
       if (s?.importKind === 'type' || s?.local?.type !== 'Identifier') continue;
       names.push(s.local.name);
       importedSpecifiers.set(s.local.name, spec);
       if (s.type === 'ImportNamespaceSpecifier') namespaceImports.add(s.local.name);
-      const exported =
-        s.type === 'ImportNamespaceSpecifier'
-          ? '*'
-          : s.type === 'ImportDefaultSpecifier'
-            ? 'default'
-            : (s.imported?.name ?? s.imported?.value);
-      if (exported !== s.local.name) exportedAs[s.local.name] = exported;
       importedNames.set(
         s.local.name,
         s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' ? s.imported.name : s.local.name
@@ -1732,14 +1725,7 @@ export function parseKitModuleFacts(
     }
     if (names.length === 0) continue;
     const resolved = resolveRunesModuleSpecifier(spec, filename, aliases);
-    if (resolved)
-      runesModuleImports.push({
-        source: spec,
-        resolved,
-        names,
-        line: line(stmt.start),
-        ...(Object.keys(exportedAs).length > 0 && { exportedAs })
-      });
+    if (resolved) runesModuleImports.push({ source: spec, resolved, names, line: line(stmt.start) });
   }
 
   // Module-scope let/var bindings (top-level, export-unwrapped) — security/server-module-state's targets.
@@ -1885,10 +1871,25 @@ export function parseKitModuleFacts(
       // Destructuring-assignment targets: `[state.x] = arr`, `({ a: state.y } = obj)`.
       // Only TARGET positions count — a computed key (`[state.key]:`) and a default
       // value (`= state.fallback`) are reads, not writes.
-      for (const target of assignmentTargets(assigned)) {
-        const r = target.type === 'MemberExpression' ? importedRoot(target) : undefined;
-        if (r && !writes.some((w) => w.name === r)) writes.push({ name: r, via: 'assignment' });
-      }
+      const scanPatternTargets = (pat: Node): void => {
+        if (!pat) return;
+        if (pat.type === 'MemberExpression') {
+          const r = importedRoot(pat);
+          if (r && !writes.some((w) => w.name === r)) writes.push({ name: r, via: 'assignment' });
+        } else if (pat.type === 'ObjectPattern') {
+          for (const p of pat.properties ?? []) {
+            if (p?.type === 'Property') scanPatternTargets(p.value);
+            else if (p?.type === 'RestElement') scanPatternTargets(p.argument);
+          }
+        } else if (pat.type === 'ArrayPattern') {
+          for (const el of pat.elements ?? []) scanPatternTargets(el);
+        } else if (pat.type === 'AssignmentPattern') {
+          scanPatternTargets(pat.left);
+        } else if (pat.type === 'RestElement') {
+          scanPatternTargets(pat.argument);
+        }
+      };
+      scanPatternTargets(assigned);
     }
     // A write only the browser reaches changes that visitor's own copy of the module, never shared state.
     if (writes.length > 0 && !reachedOnlyByBrowser(n.start)) {
