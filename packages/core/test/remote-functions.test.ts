@@ -76,6 +76,58 @@ describe('parseKitModuleFacts: remote functions', () => {
     ]);
   });
 
+  it('scans a query.batch resolver returned by name or by a branch', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      'const shared = (id) => window.name;',
+      'const other = (id) => document.title;',
+      "export const a = query.batch('unchecked', async (ids) => shared);",
+      "export const b = query.batch('unchecked', async (ids) => { const pick = other; return ids.length ? pick : (id) => location.href; });",
+      "export const c = query.batch('unchecked', async (ids) => { function own(id) { return history.length; } return own; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line, inHandler }) => ({ name, line, inHandler }))).toEqual([
+      { name: 'window', line: 2, inHandler: true },
+      { name: 'document', line: 3, inHandler: true },
+      { name: 'location', line: 5, inHandler: true },
+      { name: 'history', line: 6, inHandler: true }
+    ]);
+  });
+
+  it('reads the name a query.batch function returns in the scope it is returned from', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      'const pick = (id) => window.name;',
+      "export const a = query.batch('unchecked', async (ids) => { const pick = (id) => id; return pick; });",
+      "export const b = query.batch('unchecked', async (pick) => pick);",
+      "export const c = query.batch('unchecked', async (ids) => { let own = (id) => window.name; own = make(ids); return own; });",
+      "export const d = query.batch('unchecked', async (ids) => { const one = two; const two = one; return one; });"
+    );
+    expect(browserGlobalRefs).toEqual([]);
+  });
+
+  it('reads the names the function around a query.batch resolver binds as its own', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "export const a = query.batch('unchecked', async (ids) => { const document = await read(ids); return (id) => document.title; });",
+      "export const b = query.batch('unchecked', async (location) => (id) => location.href);",
+      "export const c = query.batch('unchecked', async (ids) => { const document = await read(ids); return (id) => window.name; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([{ name: 'window', line: 4 }]);
+  });
+
+  it('does not scan a query.batch resolver that only the browser would return', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "import { browser } from '$app/environment';",
+      'const shared = (id) => window.name;',
+      "export const a = query.batch('unchecked', async (ids) => { if (browser) return (id) => window.name; return (id) => id; });",
+      "export const b = query.batch('unchecked', async (ids) => { if (browser) return shared; return (id) => id; });",
+      "export const c = query.batch('unchecked', async (ids) => (browser ? shared : (id) => id));",
+      "export const d = query.batch('unchecked', async (ids) => { const live = typeof window !== 'undefined'; return (id) => (live ? window.name : id); });"
+    );
+    expect(browserGlobalRefs).toEqual([]);
+  });
+
   it('records no store-write target for a write that only a build-time prerender makes', () => {
     const { storeWriteTargets, importedStateWrites } = facts(
       "import { prerender, command } from '$app/server';",

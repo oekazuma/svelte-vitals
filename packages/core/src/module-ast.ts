@@ -755,12 +755,13 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
  * `BlockStatement`/`Program`, a terminating early-return guard (`if (!browser) return
  * {};`) stops the scan of the remaining statements in that container — they are
  * server-unreachable in the guarded environment. `extra.guards` adds guard bindings
- * beyond this program's own `$app/environment` import.
+ * beyond this program's own `$app/environment` import, and `extra.entered` holds the functions the
+ * scan enters where they are written instead of stopping at them.
  */
 export function collectBrowserGlobalRefs(
   program: Node,
   source: string,
-  extra?: { guards?: Set<string>; bound?: Set<string> }
+  extra?: { guards?: Set<string>; bound?: Set<string>; entered?: ReadonlySet<Node> }
 ): { name: string; line: number; definedMember?: string; absentMember?: string }[] {
   const out: { name: string; line: number; definedMember?: string; absentMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
@@ -821,7 +822,7 @@ export function collectBrowserGlobalRefs(
       return;
     }
     if (typeof n !== 'object' || typeof n.type !== 'string') return;
-    if (BROWSER_SCAN_BOUNDARIES.has(n.type)) return;
+    if (BROWSER_SCAN_BOUNDARIES.has(n.type) && !extra?.entered?.has(n)) return;
 
     if ((n.type === 'IfStatement' || n.type === 'ConditionalExpression') && isBrowserGuardTest(n.test, guards)) return;
     // `browser && x` evaluates `x` only in the browser; `!browser || x` likewise. `browser || x` evaluates `x` on the server.

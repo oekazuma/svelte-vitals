@@ -247,16 +247,51 @@ function buildOnlyRanges(program: Node): [number, number][] {
   return out;
 }
 
-/** Add the functions `fn` returns where it is written, by its concise body or a `return` of its own. */
-function addReturnedFunctions(fn: Node, out: Set<Node>): void {
-  const body = unwrapTs(fn.body);
-  if (isFunctionNode(body)) out.add(body);
+/**
+ * Add the functions `fn`, a top-level function of the file, can return on the server to `out`: by its concise body or a
+ * `return` of its own, either branch of a condition included, inline or by a name `fn` or the file binds and does not
+ * assign again.
+ */
+function addReturnedFunctions(
+  fn: Node,
+  bindings: Map<string, Node>,
+  reachedOnlyByBrowser: (at: number) => boolean,
+  out: Set<Node>
+): void {
+  const blockScopes = new Map<Node, ReadonlyMap<string, Node>>();
+  const seen = new Set<Node>();
+  const add = (expr: Node, binders: ReadonlyMap<string, Node>): void => {
+    const value: Node = unwrapTs(expr);
+    if (!value || seen.has(value) || reachedOnlyByBrowser(value.start)) return;
+    seen.add(value);
+    if (isFunctionNode(value)) out.add(value);
+    else if (value.type === 'ConditionalExpression') {
+      add(value.consequent, binders);
+      add(value.alternate, binders);
+    } else if (value.type === 'Identifier') {
+      const binder = binders.get(value.name);
+      if (!binder) add(bindings.get(value.name), new Map());
+      else if (binder.type === 'BlockStatement')
+        add(
+          unreassignedTopLevelBindings({ type: 'Program', body: binder.body }).get(value.name),
+          blockScopes.get(binder)!
+        );
+    }
+  };
+  const own = new Map([...scopeIntroducedNames(fn)].map((name) => [name, fn] as const));
+  if (fn.body.type !== 'BlockStatement') add(fn.body, own);
   else
-    walkEvalScope(body, (n) => {
-      const value = n.type === 'ReturnStatement' ? unwrapTs(n.argument) : undefined;
-      if (isFunctionNode(value)) out.add(value);
-      return undefined;
-    });
+    walkEvalScope(
+      fn.body,
+      (n, _, binders) => {
+        if (n.type === 'BlockStatement') blockScopes.set(n, binders);
+        else if (n.type === 'ReturnStatement') add(n.argument, binders);
+        return undefined;
+      },
+      undefined,
+      undefined,
+      own
+    );
 }
 
 /**
@@ -270,7 +305,7 @@ function addReturnedFunctions(fn: Node, out: Set<Node>): void {
  * (`export const GET = handler`) or through an alias export (`export { handler as GET }`);
  * imported names, cross-file re-exports and names the file assigns again are not resolved.
  */
-function collectHandlerFunctions(program: Node): Set<Node> {
+function collectHandlerFunctions(program: Node, reachedOnlyByBrowser: (at: number) => boolean): Set<Node> {
   const handlers = new Set<Node>();
   const sequence = collectNamedImportAliases(program, '@sveltejs/kit/hooks', SEQUENCE_NAMES);
   const isSequence = (n: Node): boolean =>
@@ -283,7 +318,8 @@ function collectHandlerFunctions(program: Node): Set<Node> {
         if (!isFunctionNode(fn)) continue;
         handlers.add(fn);
         // `query.batch` calls the function once per batch and the resolver it returns once per call.
-        if ((value.callee as Node).property?.name === 'batch') addReturnedFunctions(fn, handlers);
+        if ((value.callee as Node).property?.name === 'batch')
+          addReturnedFunctions(fn, bindings, reachedOnlyByBrowser, handlers);
       }
     } else if (HANDLER_NAMES.has(name) && isFunctionNode(value)) handlers.add(value);
     else if (name === 'handle' && isSequence(value)) addSequenceFunctions(value, isSequence, bindings, handlers);
@@ -1758,7 +1794,11 @@ export function parseKitModuleFacts(
     }
   }
 
-  const handlerFns = collectHandlerFunctions(program);
+  const browserImports = collectBrowserGuardImports(program);
+  const browserOnly = [...browserOnlyRanges(program, browserImports), ...buildOnlyRanges(program)];
+  const reachedOnlyByBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
+
+  const handlerFns = collectHandlerFunctions(program, reachedOnlyByBrowser);
   const startupFns = collectStartupFunctions(program);
   // A function exported both as a handler and as `init` also runs per request: handler wins.
   for (const fn of handlerFns) startupFns.delete(fn);
@@ -1767,7 +1807,8 @@ export function parseKitModuleFacts(
   // correctness/server-browser-global — browser-global reads in server-executed positions. The scanner stops
   // at function boundaries, so run it once over the program (top level) and once per
   // handler/init body; closures nested inside handlers are deliberately not entered
-  // (they are typically client-side callbacks returned to components).
+  // (they are typically client-side callbacks returned to components), except one that is a handler
+  // itself: it is read there, with the names and guards around it, and not again on its own.
   const ssrOptOut = findFalseOptOut(program, wrapped, 'ssr');
   const csrOptOut = findFalseOptOut(program, wrapped, 'csr');
   const waterfalls = collectLoadWaterfalls(program, wrapped);
@@ -1778,7 +1819,6 @@ export function parseKitModuleFacts(
   // Union of the raw `$app/environment` browser imports and module-level derived
   // guard bindings, so per-handler scans (whose own pre-pass only sees the handler
   // body) still recognise `const canUse = browser;` declared at module level.
-  const browserImports = collectBrowserGuardImports(program);
   const guards = new Set([...browserImports, ...collectDerivedGuardBindings(program, browserImports)]);
   const bound = collectProgramBindings(program);
   for (const r of collectBrowserGlobalRefs(program, wrapped, { guards, bound })) {
@@ -1800,7 +1840,11 @@ export function parseKitModuleFacts(
       body.type === 'BlockStatement'
         ? body
         : { type: 'ExpressionStatement', expression: body, start: body.start, end: body.end };
-    for (const r of collectBrowserGlobalRefs(scanned, wrapped, { guards, bound: new Set([...bound, ...params]) })) {
+    for (const r of collectBrowserGlobalRefs(scanned, wrapped, {
+      guards,
+      bound: new Set([...bound, ...params]),
+      entered: handlerFns
+    })) {
       browserGlobalRefs.push({
         name: r.name,
         line: shiftLine(r.line),
@@ -1811,12 +1855,10 @@ export function parseKitModuleFacts(
       });
     }
   };
-  for (const fn of handlerFns) scanFn(fn, true);
+  const isNested = (fn: Node) => [...handlerFns].some((h) => h !== fn && h.start <= fn.start && fn.end <= h.end);
+  for (const fn of handlerFns) if (!isNested(fn)) scanFn(fn, true);
   for (const fn of startupFns) scanFn(fn, false);
 
-  const envGuards = collectBrowserGuardImports(program);
-  const browserOnly = [...browserOnlyRanges(program, envGuards), ...buildOnlyRanges(program)];
-  const reachedOnlyByBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
   walkKit(program, handlerFns, startupFns, (n, shadowed, inFunction, inHandler, inStartup) => {
     // A `for…of`/`for…in` head that declares nothing assigns to its target on every iteration.
     const assigned: Node =
