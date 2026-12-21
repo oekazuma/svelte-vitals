@@ -64,13 +64,32 @@ describe('collectComponentBindings', () => {
   });
   const dyn = (source: string) => ({ source, imported: 'default' });
 
-  it('reads undefined as no component', () => {
-    expect(bindings(`<script>const C = cond ? A : undefined;</script>`).get('C')).toEqual(['A', '']);
+  it('reads undefined and null as no component', () => {
+    for (const none of ['undefined', 'null'])
+      expect(bindings(`<script>const C = cond ? A : ${none};</script>`).get('C'), none).toEqual(['A', 'undefined']);
+  });
+
+  it('reads a let that import() fills as no component before that only when it starts without one', () => {
+    const start = (init: string) =>
+      bindings(
+        `<script lang="ts">let C${init}; onMount(async () => { C = (await import('./a.svelte')).default; });</script>`
+      ).get('C')?.[0];
+    for (const init of [
+      '',
+      ': any',
+      ' = null',
+      ' = $state()',
+      ' = $state.raw<any>(undefined)',
+      ' = $state(null as any)'
+    ])
+      expect(start(init), init).toBe('undefined');
+    for (const init of [' = other', ' = $state(other)', ' = $state(Plain)', ' = $derived(null)'])
+      expect(start(init), init).toBe('');
   });
 
   it('reads the operands of a logical expression', () => {
     const map = bindings(`<script>const C = flag && B; const D = flag || E; const F = flag ?? G;</script>`);
-    expect(map.get('C')).toEqual(['', 'B']);
+    expect(map.get('C')).toEqual(['undefined', 'B']);
     expect(map.get('D')).toEqual(['flag', 'E']);
     expect(map.get('F')).toEqual(['flag', 'G']);
   });
@@ -203,7 +222,7 @@ describe('collectComponentBindings', () => {
 
   it('keeps what a tag declares next to what a function loads into a script let of that name', () => {
     const script = `<script>let C = $state(null); onMount(async () => { C = (await import('./a.svelte')).default; });</script>`;
-    expect(bindings(`${script}{#if x}{const C = A}<C />{/if}`).get('C')).toEqual(['A', '', dyn('./a.svelte')]);
+    expect(bindings(`${script}{#if x}{const C = A}<C />{/if}`).get('C')).toEqual(['A', 'undefined', dyn('./a.svelte')]);
   });
 
   it('unwraps $derived only for a single argument', () => {
@@ -237,9 +256,9 @@ describe('collectComponentBindings', () => {
         onMount(async () => { E = (await import('./c.svelte')).default; });
       </script>`
     );
-    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
-    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
-    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
+    expect(map.get('C')).toEqual(['undefined', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['undefined', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['undefined', dyn('./c.svelte')]);
   });
 
   it('follows a module a function loads with Promise.all', () => {
@@ -252,7 +271,7 @@ describe('collectComponentBindings', () => {
         });
       </script>`
     );
-    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+    expect(map.get('C')).toEqual(['undefined', dyn('./a.svelte')]);
   });
 
   it('tells modules apart that two functions load into a local of the same name', () => {
@@ -268,10 +287,10 @@ describe('collectComponentBindings', () => {
         async function fourth() { const { default: x } = await import('./d.svelte'); F = x; }
       </script>`
     );
-    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
-    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
-    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
-    expect(map.get('F')).toEqual(['', dyn('./d.svelte')]);
+    expect(map.get('C')).toEqual(['undefined', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['undefined', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['undefined', dyn('./c.svelte')]);
+    expect(map.get('F')).toEqual(['undefined', dyn('./d.svelte')]);
   });
 
   it('follows a var that a nested block loads a module into', () => {
@@ -285,9 +304,9 @@ describe('collectComponentBindings', () => {
         async function third() { for (const x of y) { var [m] = await Promise.all([import('./c.svelte')]); } E = m.default; }
       </script>`
     );
-    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
-    expect(map.get('D')).toEqual(['', dyn('./b.svelte')]);
-    expect(map.get('E')).toEqual(['', dyn('./c.svelte')]);
+    expect(map.get('C')).toEqual(['undefined', dyn('./a.svelte')]);
+    expect(map.get('D')).toEqual(['undefined', dyn('./b.svelte')]);
+    expect(map.get('E')).toEqual(['undefined', dyn('./c.svelte')]);
   });
 
   it('does not take an assignment to a local of a function for one to the script variable of that name', () => {
@@ -299,7 +318,7 @@ describe('collectComponentBindings', () => {
         const third = async (C) => { C = (await import('./c.svelte')).default; };
       </script>`
     );
-    expect(map.get('C')).toEqual(['', dyn('./a.svelte')]);
+    expect(map.get('C')).toEqual(['undefined', dyn('./a.svelte')]);
   });
 
   it('does not read other calls as Promise.all', () => {

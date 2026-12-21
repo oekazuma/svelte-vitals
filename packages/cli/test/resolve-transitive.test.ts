@@ -35,7 +35,11 @@ describe('resolveComponentFiles', () => {
 
   it('resolves nothing for a package, a missing file, or an escaping relative path', async () => {
     for (const spec of ['svelte-meta-tags', '$lib/Missing.svelte', '../../../../C.svelte']) {
-      expect(await filesOf(`import C from '${spec}';`, 'C', C)).toEqual({ files: [], complete: false });
+      expect(await filesOf(`import C from '${spec}';`, 'C', C)).toEqual({
+        files: [],
+        complete: false,
+        missing: 'server'
+      });
     }
   });
 
@@ -95,8 +99,16 @@ describe('resolveComponentFiles', () => {
       'src/lib/b.ts': "export * from './a';",
       'src/lib/broken.ts': 'export { from'
     };
-    expect(await filesOf(`import { X } from '$lib/a';`, 'X', files)).toEqual({ files: [], complete: false });
-    expect(await filesOf(`import { X } from '$lib/broken';`, 'X', files)).toEqual({ files: [], complete: false });
+    expect(await filesOf(`import { X } from '$lib/a';`, 'X', files)).toEqual({
+      files: [],
+      complete: false,
+      missing: 'server'
+    });
+    expect(await filesOf(`import { X } from '$lib/broken';`, 'X', files)).toEqual({
+      files: [],
+      complete: false,
+      missing: 'server'
+    });
   });
 
   it('resolves nothing, without rejecting, when a module exists but cannot be read', async () => {
@@ -114,7 +126,7 @@ describe('resolveComponentFiles', () => {
         parseFile(source, entry),
         entry
       )
-    ).toEqual({ files: [], complete: false });
+    ).toEqual({ files: [], complete: false, missing: 'server' });
   });
 
   it('visits each barrel state once in branching export * cycles', async () => {
@@ -134,7 +146,7 @@ describe('resolveComponentFiles', () => {
       parseFile(source, entry),
       entry
     );
-    expect(r).toEqual({ files: [], complete: false });
+    expect(r).toEqual({ files: [], complete: false, missing: 'server' });
     // 3 modules × 9 hop depths, ≤ 5 probes each; unmemoised this is 2^9 visits.
     expect(probes).toBeLessThanOrEqual(3 * 9 * 5);
   });
@@ -239,6 +251,15 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
     );
     expect(inBrowser.dynamicHeading).toBe(false);
     expect(inBrowser.clientOnlyHeading).toBe(true);
+    const loaded = await resolveWith(
+      page(
+        `import { onMount } from 'svelte'; let C = $state(null); onMount(async () => { C = (await import('@acme/ui')).Title; });`,
+        '<C tag="h1" />'
+      ),
+      'src/routes/+page.svelte'
+    );
+    expect(loaded.dynamicHeading).toBe(false);
+    expect(loaded.clientOnlyHeading).toBe(true);
   });
 
   it('reads a candidate that may render nothing the same way', async () => {

@@ -60,15 +60,16 @@ export function importOf(imports: ImportMap, name: string): ImportInfo | undefin
 }
 
 /**
- * The identifiers a component expression can evaluate to (`cond ? A : B`, `a ?? B`), with `''`
- * standing for any other value — nothing rendered, or something not followed.
+ * The identifiers a component expression can evaluate to (`cond ? A : B`, `a ?? B`), with `'undefined'`
+ * standing for a value that renders nothing and `''` for any other one, which is not followed.
  */
 function candidatesOf(expr: Expression): string[] {
-  if (expr.type === 'Identifier') return expr.name === 'undefined' ? [''] : [expr.name];
+  if (expr.type === 'Identifier') return [expr.name];
+  if (expr.type === 'Literal' && expr.value === null && expr.raw === 'null') return ['undefined'];
   if (expr.type === 'ConditionalExpression') return [...candidatesOf(expr.consequent), ...candidatesOf(expr.alternate)];
   if (expr.type === 'LogicalExpression') {
     // `a && B` renders `a`'s falsy value when it does not render B.
-    return [...(expr.operator === '&&' ? [''] : candidatesOf(expr.left)), ...candidatesOf(expr.right)];
+    return [...(expr.operator === '&&' ? ['undefined'] : candidatesOf(expr.left)), ...candidatesOf(expr.right)];
   }
   return [''];
 }
@@ -175,7 +176,7 @@ function addTagBindings(
 }
 
 /**
- * What a component local may hold: an identifier (`''`: anything else), or a module a function
+ * What a component local may hold: an identifier (`'undefined'`: nothing, `''`: anything else), or a module a function
  * body loads with `import()` — mounted only in the browser, after that function runs.
  */
 export type ComponentCandidate = string | ImportInfo;
@@ -236,16 +237,28 @@ function dynamicExport(expr: Expression, locals: DynamicLocals, keyOf: KeyOf): I
 
 const FUNCTION_TYPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
 
+/** Whether a `let` starts out holding no component: `let C`, `let C = null`, `let C = $state()`. */
+function startsEmpty(init: Expression | null | undefined): boolean {
+  let value = unwrapTs(init ?? undefined);
+  if (value?.type === 'CallExpression') {
+    const callee = value.callee.type === 'MemberExpression' ? value.callee.object : value.callee;
+    if (callee.type !== 'Identifier' || callee.name !== '$state') return false;
+    value = unwrapTs(value.arguments[0] as Expression | undefined);
+  }
+  return !value || candidatesOf(value).every((c) => c === 'undefined');
+}
+
 /**
  * Top-level `let`s (`$state`) a function assigns a component loaded with `import()` —
- * `onMount(async () => { C = (await import('./C.svelte')).default })`. Every other value they may
- * hold counts as `''`, since a `let` is runtime state.
+ * `onMount(async () => { C = (await import('./C.svelte')).default })`. The value they start with is
+ * not followed, since a `let` is runtime state: it counts as `''`, or as `'undefined'` when it is no component.
  */
 function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]>): void {
-  const lets = new Set<string>();
+  const lets = new Map<string, string>();
   for (const node of ast.instance?.content.body ?? []) {
     if (node.type !== 'VariableDeclaration' || node.kind !== 'let') continue;
-    for (const decl of node.declarations) if (decl.id.type === 'Identifier') lets.add(decl.id.name);
+    for (const { id, init } of node.declarations)
+      if (id.type === 'Identifier') lets.set(id.name, startsEmpty(init) ? 'undefined' : '');
   }
   if (lets.size === 0) return;
   const roots = [ast.instance?.content, ast.fragment];
@@ -269,7 +282,7 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
     if (n.type !== 'AssignmentExpression' || n.operator !== '=' || n.left.type !== 'Identifier') return;
     if (!lets.has(n.left.name) || binders.has(n.left.name)) return;
     const loaded = deferred.has(n) ? dynamicExport(n.right, locals, keyIn(binders)) : undefined;
-    const list = found.get(n.left.name) ?? [''];
+    const list = found.get(n.left.name) ?? [lets.get(n.left.name)!];
     found.set(n.left.name, [...list, ...(loaded ? [loaded] : candidatesOf(n.right))]);
   });
   for (const [name, candidates] of found) {
@@ -354,7 +367,8 @@ export function collectComponentResolution(ast: AST.Root): ComponentResolution {
   const tagUses = addTagBindings(ast.fragment, assignments, out);
   // A name left out is looked up as an import of that name, which a tag local may hide.
   const imported = collectImports(ast);
-  for (const [name, candidates] of out) if (candidates.every((c) => c === '') && !imported.has(name)) out.delete(name);
+  for (const [name, candidates] of out)
+    if (candidates.every((c) => c === '' || c === 'undefined') && !imported.has(name)) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
   addDynamicBindings(ast, bindings);
   const uses = new Map(

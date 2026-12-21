@@ -13,4 +13,4 @@ Two readings of the bindings around them are corrected, for the script's declara
 
 Two more writes and loads are read correctly, in the script too. An assignment through a type assertion (`(n as number) = 1`) counts as a write, so `correctness/unmutated-state` no longer calls such a state constant. Two functions that each load a component into a local of the same name (`const m = await import('./A.svelte')`) are told apart, and an assignment to a function's own variable no longer counts as one to the script's `let` of that name.
 
-A component that renders only in the browser and may take its heading level from a prop (`<C tag="h1" />`), or is listed in `metaComponents`, no longer counts as a heading or as head tags the server renders, when the component cannot be read.
+A component that renders only in the browser, one loaded with `import()` included, and may take its heading level from a prop (`<C tag="h1" />`), or is listed in `metaComponents`, no longer counts as a heading or as head tags the server renders, when the component cannot be read.

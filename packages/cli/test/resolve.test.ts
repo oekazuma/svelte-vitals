@@ -91,6 +91,31 @@ describe('resolveFileTags (layers 2 & 4)', () => {
     ).toBe(false);
   });
 
+  it('credits a declared meta component by where what is not read of it can render', async () => {
+    const credited = async (script: string) => {
+      const r = await resolveFileTags(
+        createMemoryRuntime({ 'src/lib/Plain.svelte': '<p>plain</p>', 'src/lib/Other.svelte': '<p>other</p>' }),
+        '',
+        'src/routes/+page.svelte',
+        parseFile(
+          `<script>import { onMount } from 'svelte'; import Plain from '$lib/Plain.svelte'; ${script}</script><Meta />`,
+          'src/routes/+page.svelte'
+        ),
+        defineConfig({ metaComponents: ['Meta'] }),
+        5,
+        new Set()
+      );
+      return r.broad ? 'route' : r.tags.some((t) => t.kind === 'title' && t.clientOnly) ? 'browser' : 'none';
+    };
+    const load = (...sources: string[]) =>
+      `onMount(async () => { ${sources.map((s) => `Meta = (await import('${s}')).default;`).join(' ')} });`;
+    expect(await credited(`let Meta = $state(null); ${load('$lib/Plain.svelte', '@acme/seo')}`)).toBe('browser');
+    expect(await credited(`let Meta = $state(null); ${load('@acme/seo')}`)).toBe('browser');
+    expect(await credited(`let Meta = $state(other); ${load('$lib/Plain.svelte')}`)).toBe('route');
+    expect(await credited(`let Meta = $state(null); ${load('$lib/Plain.svelte', '$lib/Other.svelte')}`)).toBe('none');
+    expect(await credited('const Meta = $derived(shown && Plain);')).toBe('none');
+  });
+
   it('marks broad for a metaComponents-declared component', async () => {
     const r = await resolve(`<Widget />`, defineConfig({ metaComponents: ['Widget'] }));
     expect(r.broad).toBe(true);
