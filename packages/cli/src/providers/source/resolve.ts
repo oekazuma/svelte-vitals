@@ -304,28 +304,42 @@ async function resolveExportAt(
 
 /**
  * The `.svelte` files a component tag may render — several when a local holds one of several
- * components (`parsed.componentBindings`) — whether that list is everything it may render, and
- * which of them only ever mount in the browser (loaded with `import()` in a function).
+ * components (`parsed.componentBindings`, or `parsed.componentUses` for the tag at `at`) — whether that
+ * list is everything it may render, which of them only ever mount in the browser (loaded with
+ * `import()` in a function), and where a component of it that was not found can render: on the
+ * server too, or only in the browser.
  */
 export async function resolveComponentFiles(
   ctx: ResolveCtx,
   name: string,
   parsed: ParsedFile,
-  fileRel: string
-): Promise<{ files: string[]; complete: boolean; clientOnly?: Set<string> }> {
+  fileRel: string,
+  at?: number
+): Promise<{ files: string[]; complete: boolean; clientOnly?: Set<string>; missing?: 'server' | 'browser' }> {
   const files = new Set<string>();
   const loaded = new Set<string>();
   let complete = true;
-  for (const candidate of parsed.componentBindings.get(name) ?? [name]) {
+  let missing: 'server' | 'browser' | undefined;
+  const candidates = (at === undefined ? undefined : parsed.componentUses.get(at)) ??
+    parsed.componentBindings.get(name) ?? [name];
+  for (const candidate of candidates) {
     const info =
       typeof candidate !== 'string' ? candidate : candidate ? importOf(parsed.imports, candidate) : undefined;
     const file = info ? await resolveExport(ctx, info.source, fileRel, info.imported) : undefined;
-    if (!file) complete = false;
-    else if (typeof candidate === 'string') files.add(file);
+    if (!file) {
+      complete = false;
+      if (typeof candidate !== 'string') missing ??= 'browser';
+      else if (candidate !== 'undefined') missing = 'server';
+    } else if (typeof candidate === 'string') files.add(file);
     else loaded.add(file);
   }
   const clientOnly = new Set([...loaded].filter((f) => !files.has(f)));
-  return { files: [...files, ...clientOnly], complete, ...(clientOnly.size > 0 ? { clientOnly } : {}) };
+  return {
+    files: [...files, ...clientOnly],
+    complete,
+    ...(clientOnly.size > 0 ? { clientOnly } : {}),
+    ...(missing ? { missing } : {})
+  };
 }
 
 /**
@@ -492,8 +506,15 @@ export async function resolveFileTags(
     const info = importOf(parsed.imports, use.name);
     const attributes = forwarded(use.attributes, parsed.heldProps, passed);
 
-    // Layer 2: known-package adapter.
-    const adapter = info ? findAdapter(info) : undefined;
+    // Layer 2: known-package adapter, of the import the name means at this use.
+    const here = parsed.componentUses.get(use.start);
+    const target =
+      here === undefined
+        ? info
+        : here.length === 1 && typeof here[0] === 'string'
+          ? importOf(parsed.imports, here[0])
+          : undefined;
+    const adapter = target ? findAdapter(target) : undefined;
     if (adapter) {
       const result = adapter.resolve(use);
       const adapted = [...result.tags, ...(use.clientOnly && result.broad ? BROAD_KINDS : [])];
@@ -507,7 +528,7 @@ export async function resolveFileTags(
     }
 
     // Layer 3: transitively resolve a user component in src/.
-    const found = depth > 0 ? await resolveComponentFiles(ctx, use.name, parsed, fileRel) : undefined;
+    const found = depth > 0 ? await resolveComponentFiles(ctx, use.name, parsed, fileRel, use.start) : undefined;
     const unvisited = found?.files.filter((f) => !visited.has(f)) ?? [];
     // The component pass already skips and reports a component that does not parse; following it must not fail the run.
     const read = await Promise.all(unvisited.map((f) => readAndParse(rt, cwd, f, cache).catch(() => undefined)));
@@ -589,8 +610,13 @@ export async function resolveFileTags(
       if (found.complete && !unreadable && headed.length === found.files.length)
         nested.push({ headings: [{ ...headed[0]!, level: 0 }], at: use.path, base: groupSpan, offset: use.offset });
       tags.push(...maybe.values());
-      if (!unreadable) continue;
     }
+
+    // What the fallbacks below stand for: the components the use may render that were not followed.
+    const skipped = (files.length > 0 ? unvisited : (found?.files ?? [])).filter((f) => !files.includes(f));
+    const onServer = !found || found.missing === 'server' || skipped.some((f) => !found.clientOnly?.has(f));
+    if (!onServer && !found.missing && skipped.length === 0) continue;
+    const browserOnly = use.clientOnly || !onServer;
 
     // A component we cannot follow may render its heading from a prop (`<Heading tag="h1">`), so,
     // like an undeterminable `<svelte:element>`, it rules out the "no <h1>" claim. Only element props and
@@ -600,15 +626,17 @@ export async function resolveFileTags(
         (a) => a.type === 'Attribute' && HEADING_TAG_PROPS.has(a.name) && attrTextOf(a)?.trim().toLowerCase() === 'h1'
       )
     ) {
-      dynamicHeading = true;
+      if (browserOnly) clientOnlyHeading = true;
+      else dynamicHeading = true;
     }
 
     // Layer 4, a fallback, never an override: a declared meta component is only credited as a
-    // broad source when layer 3 could not follow it (bare specifier, missing file, depth limit,
-    // cycle cut). A resolvable declaration is a no-op — otherwise declaring a local wrapper
+    // broad source when layer 3 could not follow it, or one of the components its name may hold (bare
+    // specifier, missing file, depth limit, cycle cut). A resolvable declaration is a no-op — otherwise declaring a local wrapper
     // would *lose* its resolved tags (e.g. jsonld, which BROAD_KINDS deliberately omits).
     if (config.metaComponents.includes(use.name)) {
-      broad = true;
+      if (browserOnly) tags.push(...BROAD_KINDS.map((t) => ({ ...t, clientOnly: true as const })));
+      else broad = true;
       continue;
     }
 

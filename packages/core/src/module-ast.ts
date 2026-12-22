@@ -91,10 +91,10 @@ export function walkScoped(
  */
 export function walkBound(
   node: Node,
-  visit: (n: Node, binders: ReadonlyMap<string, Node>) => void,
+  visit: (n: Node, binders: ReadonlyMap<string, Node>, outer: ReadonlyMap<string, Node>) => void,
   binders: ReadonlyMap<string, Node> = new Map()
 ): void {
-  walkEvalScope(node, (n, _, bound) => void visit(n, bound), new Set(), NO_BOUNDARIES, binders);
+  walkEvalScope(node, (n, _, bound, outer) => void visit(n, bound, outer), new Set(), NO_BOUNDARIES, binders);
 }
 
 /**
@@ -104,7 +104,9 @@ export function walkBound(
  * false-positive correctness/effect-as-onmount flag, so this must cover the full pattern grammar.
  * Shared with the Kit-module parser (the security kit-module rules).
  */
-export function addBoundNames(id: Node, acc: Set<string>): void {
+export function addBoundNames(target: Node, acc: Set<string>): void {
+  // An assignment target may be asserted: `(a as T) = 1`, `[b!] = list`.
+  const id: Node = unwrapTs(target);
   if (!id) return;
   switch (id.type) {
     case 'Identifier':
@@ -308,7 +310,12 @@ const BROWSER_SCAN_BOUNDARIES = new Set([...EVAL_SCOPE_BOUNDARIES, 'ClassDeclara
  */
 export function walkEvalScope(
   node: Node,
-  visit: (n: Node, shadowed: Set<string>, binders: ReadonlyMap<string, Node>) => boolean | undefined,
+  visit: (
+    n: Node,
+    shadowed: Set<string>,
+    binders: ReadonlyMap<string, Node>,
+    outer: ReadonlyMap<string, Node>
+  ) => boolean | undefined,
   shadowed: Set<string> = new Set(),
   boundaries: Set<string> = EVAL_SCOPE_BOUNDARIES,
   binders?: ReadonlyMap<string, Node>
@@ -319,21 +326,26 @@ export function walkEvalScope(
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
   const introduced = scopeIntroducedNames(node);
-  const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+  const scope = withNames(shadowed, introduced);
   // Only `walkBound` asks for the binders, so the other walks do not build them.
-  const own = binders ? ownBindings(node, introduced) : undefined;
-  const bound =
-    own && own.size > 0 ? new Map([...binders!, ...[...own].map((name) => [name, node] as const)]) : binders;
-  // A default value of a parameter does not see the `var`s of the body.
-  const vars = bound && EVAL_SCOPE_BOUNDARIES.has(node.type) ? hoistedVarNames(node.body) : undefined;
-  const inBody = vars?.size ? new Map([...bound!, ...[...vars].map((name) => [name, node] as const)]) : bound;
-  if (visit(node, scope, bound ?? NO_BINDERS)) return;
+  const bound = binders && withBinder(binders, ownNames(node, introduced), node);
+  if (visit(node, scope, bound ?? NO_BINDERS, binders ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, key === 'body' ? inBody : bound);
+    if (node.type === 'AwaitBlock' && !outer?.has(key)) {
+      // `{:then}` does not see what `{:catch}` binds, nor the other way round.
+      const names = new Set<string>();
+      const pattern = key === 'then' || key === 'value' ? node.value : node.error;
+      if (pattern) addBoundNames(pattern, names);
+      const own = binders && withBinder(binders, names, node);
+      walkEvalScope(node[key], visit, withNames(shadowed, names), boundaries, own);
+    } else if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
+      // A default value of a parameter does not see the `var`s of the body.
+      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, hoistedVarNames(node.body), node));
+    } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -344,27 +356,33 @@ export function walkEvalScope(
   }
 }
 
-/**
- * The names `node` is the binder of: what it introduces, but a `var` belongs to the function or static block around
- * it, and to none at the top level.
- */
-function ownBindings(node: Node, introduced: Set<string>): Set<string> {
-  const vars =
-    node.type === 'BlockStatement'
-      ? hoistedVarNames(node.body)
-      : node.type === 'ForStatement' || node.type === 'ForOfStatement' || node.type === 'ForInStatement'
-        ? hoistedVarNames(node.type === 'ForStatement' ? node.init : node.left)
-        : undefined;
-  return vars?.size ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
+function withNames(shadowed: Set<string>, names: Set<string>): Set<string> {
+  return names.size > 0 ? new Set([...shadowed, ...names]) : shadowed;
+}
+
+const BLOCKS = new Set(['BlockStatement', 'ForStatement', 'ForOfStatement', 'ForInStatement']);
+
+/** `introduced` without the `var`s of a block or loop: those belong to the function around it, or to the top level. */
+function ownNames(node: Node, introduced: Set<string>): Set<string> {
+  if (introduced.size === 0 || !BLOCKS.has(node.type)) return introduced;
+  const vars = hoistedVarNames(node);
+  return vars.size > 0 ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
+}
+
+function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {
+  return names.size > 0 ? new Map([...binders, ...[...names].map((name) => [name, node] as const)]) : binders;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {
-  if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS;
+  if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS[node.type as 'EachBlock'];
   if (Array.isArray(node.attributes) && node.fragment) return ATTRIBUTE_KEYS;
   return undefined;
 }
-const OUTER_SCOPE_KEYS = new Set(['expression']);
+const OUTER_SCOPE_KEYS = {
+  EachBlock: new Set(['expression', 'fallback']),
+  AwaitBlock: new Set(['expression', 'pending'])
+};
 const ATTRIBUTE_KEYS = new Set(['attributes']);
 
 /**
