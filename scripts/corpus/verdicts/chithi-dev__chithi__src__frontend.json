@@ -305,6 +305,61 @@
     "basis": "read: parent() -> prefetch(Instance*) into the TanStack queryClient the root +layout.ts creates; the hop is real (parent waits on the root layout's auth prefetch) but the dependency is on a client-side QueryClient object, which a server load cannot hand over — the docs remedy does not apply"
   },
   {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:11::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:11: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:12::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:12: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:13::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(login_required)/admin/config/+page.svelte:13: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(login_required)/admin/user/+page.svelte:8::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(login_required)/admin/user/+page.svelte:8: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(login_required)/admin/users/+page.svelte:12::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(login_required)/admin/users/+page.svelte:12: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(navbar_and_footer)/speedtest/+page.svelte:23::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(navbar_and_footer)/speedtest/+page.svelte:23: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:17::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:17: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:18::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:18: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:21::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:21: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:22::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/(needs_onboarding)/(navbar_and_footer)/upload/+page.svelte:22: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
+    "key": "chithi-dev/chithi:src/frontend::performance/sequential-awaits::src/routes/onboarding/+page.svelte:14::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/onboarding/+page.svelte:14: each `await import(…)` of a sibling component waits for the one before it and uses nothing from it: on a client navigation the chunks are fetched one after another; Promise.all would fetch them together"
+  },
+  {
     "key": "chithi-dev/chithi:src/frontend::security/raw-html::src/routes/(needs_onboarding)/(login_required)/admin/config/site_description_card.svelte:83::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read: markdown_to_html (lib/markdown/markdown.ts:8) = remark -> rehype-sanitize -> stringify over the admin site_description — sanitized, reported per docs, not a demonstrable XSS"

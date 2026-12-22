@@ -1065,11 +1065,6 @@
     "basis": "read projects/[id=number]/+page.server.ts:62-63: getSiteParam('projects', ...) uses nothing from the preceding getSiteParam('software-updates', ...) — independent DB reads serialized"
   },
   {
-    "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/projects/[id=number]/+page.server.ts:66::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "read projects/[id=number]/+page.server.ts:62-66: getProjectDetails(projectId) uses nothing from the preceding getSiteParam reads — independent DB reads serialized"
-  },
-  {
     "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/projects/import/[id=number]/+page.server.ts:50::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read projects/import/[id=number]/+page.server.ts:26-50: applicationTypes.findMany uses nothing from the preceding organization lookup, which only serves as a 404 gate (auth is the sync requireHasRole before it) — per convention the DB reads serialize on the normal path"
@@ -1078,16 +1073,6 @@
     "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/projects/new/[id=number]/+page.server.ts:41::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read projects/new/[id=number]/+page.server.ts:16-41: applicationTypes.findMany uses nothing from the preceding organization lookup, which only serves as a 404 gate (auth is the sync requireHasRole before it) — per convention the DB reads serialize on the normal path"
-  },
-  {
-    "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/users/[id=number]/settings/groups/+page.server.ts:26::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "design",
-    "basis": "read users/[id]/settings/groups/+page.server.ts:18-26: preceding await is the subject-user lookup feeding requireAdminOfOrgIn (403 authorization) — the org query deliberately runs after the authorization gate"
-  },
-  {
-    "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/users/[id=number]/settings/roles/+page.server.ts:28::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "design",
-    "basis": "read users/[id]/settings/roles/+page.server.ts:20-28: preceding await is the subject-user lookup feeding requireAdminOfOrgIn (403 authorization) — the org query deliberately runs after the authorization gate"
   },
   {
     "key": "sillsdev/appbuilder-portal::performance/sequential-awaits::src/routes/(authenticated)/users/invite/+page.server.ts:22::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
