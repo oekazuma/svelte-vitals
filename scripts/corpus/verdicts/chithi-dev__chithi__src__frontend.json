@@ -376,8 +376,8 @@
   },
   {
     "key": "chithi-dev/chithi:src/frontend::security/shared-state-import::src/lib/remote/auth.remote.ts:3::\"$lib/store/user.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
-    "verdict": "tp",
-    "basis": "read src/lib/remote/auth.remote.ts:47-52 + lib/store/user.svelte.ts: the logout command calls user_store.unauthenticate(), which sets the module-scope $state on the server, so one visitor logging out changes the value every other request renders with"
+    "verdict": "design",
+    "basis": "read src/lib/remote/auth.remote.ts:47-52 + lib/store/user.svelte.ts: the logout command calls user_store.unauthenticate(), which sets the module-scope $state on the server, but nothing reads is_authenticated there (reads are browser-guarded in queries/auth.ts:12 or under the ssr=false (login_required) layout) — the shared write exists as documented but no effect on another request is demonstrable, like the +layout.ts entry"
   },
   {
     "key": "chithi-dev/chithi:src/frontend::security/shared-state-import::src/routes/+layout.ts:2::\"$lib/store/user.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
