@@ -36,6 +36,17 @@ describe('content-model evaluation', () => {
     expect(await lines('<p>\n  <ins>\n    <div>x</div>\n  </ins>\n</p>')).toEqual([3]);
   });
 
+  it('judges a <span> or <fieldset> at the top of a component, where an unseen menu may sit above it', async () => {
+    const src = [
+      '<span><div>x</div></span>',
+      '<span><p>x</p></span>',
+      '<span><b>x</b></span>',
+      '<fieldset><li>x</li></fieldset>',
+      '<fieldset><legend>x</legend><div>y</div></fieldset>'
+    ].join('\n');
+    expect(await graded(src)).toEqual(['1 info', '2 info', '4 warning']);
+  });
+
   it('matches link attributes by name and literal value, and stays silent when they are unknowable', async () => {
     const src = [
       '<p><link href="/x" /></p>',
