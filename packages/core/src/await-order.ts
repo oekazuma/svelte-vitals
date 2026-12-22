@@ -199,9 +199,17 @@ const BREAKABLE = new Set([
   'SwitchStatement'
 ]);
 
-/** Whether a `throw` in the `key` of `node` ends in a `catch` of it. */
-const isCaught = (node: Node, key: string): boolean =>
-  node.type === 'TryStatement' && key === 'block' && node.handler !== null;
+const EXITS = new Set(['ReturnStatement', 'ThrowStatement']);
+
+/** Whether a `throw` in the `key` of `node` ends in a `catch` that lets the code go on; `caught` is the same for one in `node`. */
+function isCaught(node: Node, key: string, caught: boolean): boolean {
+  if (node.type !== 'TryStatement' || key !== 'block' || !node.handler) return caught;
+  const body: Node[] = node.handler.body.body;
+  const end = body.findIndex((n) => EXITS.has(n.type));
+  // A `continue` before the last `throw` of a retry loop goes on too.
+  if (end === -1 || mayLeave(body.slice(0, end))) return true;
+  return body[end].type === 'ThrowStatement' && caught;
+}
 
 /** Whether running `node` may end the code around it early: by a `return` or `throw`, or a `break` or `continue` out of it. */
 function mayLeave(node: Node, inLoop = false, caught = false): boolean {
@@ -212,7 +220,7 @@ function mayLeave(node: Node, inLoop = false, caught = false): boolean {
   if (node.type === 'BreakStatement' || node.type === 'ContinueStatement') return !inLoop || node.label !== null;
   const loop = inLoop || BREAKABLE.has(node.type);
   return Object.keys(node).some(
-    (key) => !WALK_IGNORED_KEYS.has(key) && mayLeave(node[key], loop, caught || isCaught(node, key))
+    (key) => !WALK_IGNORED_KEYS.has(key) && mayLeave(node[key], loop, isCaught(node, key, caught))
   );
 }
 
@@ -252,7 +260,7 @@ function markMaybe(
           keys.includes(key) ||
           (key === 'right' && node.type === 'AssignmentExpression' && LOGICAL_ASSIGNMENTS.has(node.operator)),
         leaves: leaves && !fn,
-        caught: at.caught || isCaught(node, key),
+        caught: isCaught(node, key, at.caught),
         inFunction: at.inFunction || fn
       });
 }

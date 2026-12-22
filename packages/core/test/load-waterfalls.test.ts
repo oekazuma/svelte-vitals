@@ -314,12 +314,17 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
       "return { value: (x = 'c') };",
       "{ return { value: (x = 'c') }; }",
       "throw make((x = 'c'));",
-      "{ try { x = 'c'; return; } catch {} }"
+      "{ try { x = 'c'; return; } catch {} }",
+      "{ try { x = 'c'; throw 0; } catch { return; } }",
+      "{ try { x = 'c'; throw 0; } catch (e) { log(e); throw e; } }"
     ])
       expect(waterfalls(branch), branch).toEqual({ dependentLines: [], independentLines: [7] });
     for (const branch of [
       "x = 'c';",
       "{ try { x = 'c'; throw 0; } catch {} }",
+      "{ try { x = 'c'; throw 0; } catch (e) { if (e) return; } }",
+      "{ try { try { x = 'c'; throw 0; } catch (e) { throw e; } } catch {} }",
+      "for (const n of [1, 2]) { try { x = 'c'; throw 0; } catch (e) { if (n < 2) continue; throw e; } }",
       "try { throw make((x = 'c')); } catch {}",
       "{ const f = () => { x = 'c'; return; }; f(); }"
     ])
