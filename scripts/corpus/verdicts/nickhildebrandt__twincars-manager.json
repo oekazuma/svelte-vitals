@@ -255,6 +255,21 @@
     "basis": "script-verified: <img> has no srcset, no spread, src not a literal .svg; read: logoData is a FileReader data: URL of the logo the user just picked (setup/+page.svelte:84) — no alternate sizes exist"
   },
   {
+    "key": "nickhildebrandt/twincars-manager::performance/sequential-awaits::src/routes/employees/[id]/+page.svelte:47::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/employees/[id]/+page.svelte:47: listEmployeePayrollRemote() takes the route id, nothing from the getEmployeeRemote() or the absences query before it; independent database queries serialize"
+  },
+  {
+    "key": "nickhildebrandt/twincars-manager::performance/sequential-awaits::src/routes/payroll/+page.svelte:32::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/payroll/+page.svelte:32: the employee list for the filter does not read the payroll entries that the ensureAutoPayrollRemote() before it creates; only the entry list further down does, so this one can start at once"
+  },
+  {
+    "key": "nickhildebrandt/twincars-manager::performance/sequential-awaits::src/routes/reminders/+page.svelte:35::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "tp",
+    "basis": "read src/routes/reminders/+page.svelte:35: listRemindersRemote() uses nothing from listOpenInvoicesRemote(); independent database queries serialize, and the page itself refetches both with Promise.all"
+  },
+  {
     "key": "nickhildebrandt/twincars-manager::performance/state-raw::src/routes/invoices/new/+page.svelte:293::\"zeroRows\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to the binding in src/routes/invoices/new/+page.svelte (and each {#each} body over it): only whole-binding reassignments and read-only template/expression uses (member reads, .length, {@const} reads passed on only as primitives); no member writes, mutating calls, bind:, call-arg/prop escapes; each items only read — $state.raw fits"

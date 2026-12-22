@@ -1,6 +1,6 @@
 // Shared AST-analysis toolkit: the estree/TS helpers, scoped walkers, program-level
-// collectors, and directive/suppression scanner. The component, Kit-module, and config
-// parsers all depend on this toolkit rather than on each other.
+// collectors, and directive/suppression scanner, for the component, Kit-module, and config
+// parsers.
 
 import { parse } from 'svelte/compiler';
 import type { Expression } from 'estree';
@@ -145,6 +145,10 @@ export function addReassigned(n: Node, acc: Set<string>): void {
           ? n.left
           : undefined;
   addBoundNames(target, acc);
+}
+
+export function isFunctionNode(n: Node): boolean {
+  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /** The base identifier name of a (possibly nested) member expression or identifier, else undefined. Shared with the Kit-module parser (the security kit-module rules). */
@@ -428,19 +432,19 @@ const LIFECYCLE_NAMES = new Set([
 ]);
 
 /**
- * Tracked svelte lifecycle/context bindings in a module program (correctness/orphan-lifecycle): local
- * alias → canonical name for named value imports from 'svelte', plus namespace locals
+ * Tracked bindings of `names` in a module program, by default svelte's lifecycle/context functions
+ * (correctness/orphan-lifecycle): local alias → canonical name for named value imports from 'svelte', plus namespace locals
  * (`import * as s from 'svelte'`). Type-only imports/specifiers excluded; same-named
  * imports from any other module are never tracked. Shared with the Kit-module parser.
  */
-export function collectSvelteLifecycleImports(program: Node) {
+export function collectSvelteLifecycleImports(program: Node, names: ReadonlySet<string> = LIFECYCLE_NAMES) {
   const locals = new Map<string, string>();
   const namespaces = new Set<string>();
   for (const stmt of program.body ?? []) {
     if (stmt?.type !== 'ImportDeclaration' || stmt.importKind === 'type' || stmt.source?.value !== 'svelte') continue;
     for (const s of stmt.specifiers ?? []) {
       if (s?.importKind === 'type' || s?.local?.type !== 'Identifier') continue;
-      if (s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' && LIFECYCLE_NAMES.has(s.imported.name)) {
+      if (s.type === 'ImportSpecifier' && s.imported?.type === 'Identifier' && names.has(s.imported.name)) {
         locals.set(s.local.name, s.imported.name);
       } else if (s.type === 'ImportNamespaceSpecifier') {
         namespaces.add(s.local.name);
@@ -458,7 +462,8 @@ export function collectSvelteLifecycleImports(program: Node) {
  */
 export function matchLifecycleCall(
   n: Node,
-  imports: { locals: Map<string, string>; namespaces: Set<string> }
+  imports: { locals: Map<string, string>; namespaces: Set<string> },
+  names: ReadonlySet<string> = LIFECYCLE_NAMES
 ): { canonical: string; local: string } | undefined {
   const c = n?.callee;
   if (c?.type === 'Identifier') {
@@ -471,7 +476,7 @@ export function matchLifecycleCall(
     c.object?.type === 'Identifier' &&
     imports.namespaces.has(c.object.name) &&
     c.property?.type === 'Identifier' &&
-    LIFECYCLE_NAMES.has(c.property.name)
+    names.has(c.property.name)
   ) {
     return { canonical: c.property.name, local: c.object.name };
   }

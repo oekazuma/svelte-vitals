@@ -701,7 +701,7 @@ Measured on 660 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-245782 of 245807 corpus findings have a verdict.
+245788 of 245813 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -772,7 +772,7 @@ Measured on 660 apps, each pinned to a commit:
 | [`performance/preload-missing-as`](../../docs/src/content/docs/rules/performance/preload-missing-as.md)               | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/render-blocking-script`](../../docs/src/content/docs/rules/performance/render-blocking-script.md)       | 7               | 5    | 7 / 0 / 0 / 0                         | 100% (7/7)         | 0% (0/7)          |
 | [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3430            | 407  | 2897 / 4 / 529 / 0                    | 100% (2897/2901)   | 15% (529/3430)    |
-| [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3240            | 293  | 1782 / 5 / 1450 / 3                   | 100% (1782/1787)   | 45% (1450/3240)   |
+| [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3248            | 298  | 1792 / 4 / 1449 / 3                   | 100% (1792/1796)   | 45% (1449/3248)   |
 | [`performance/state-raw`](../../docs/src/content/docs/rules/performance/state-raw.md)                                 | 1306            | 305  | 1306 / 0 / 0 / 0                      | 100% (1306/1306)   | 0% (0/1306)       |
 | [`security/csrf-disabled`](../../docs/src/content/docs/rules/security/csrf-disabled.md)                               | 15              | 15   | 9 / 0 / 5 / 1                         | 100% (9/9)         | 33% (5/15)        |
 | [`security/handler-state-write`](../../docs/src/content/docs/rules/security/handler-state-write.md)                   | 31              | 12   | 21 / 0 / 10 / 0                       | 100% (21/21)       | 32% (10/31)       |

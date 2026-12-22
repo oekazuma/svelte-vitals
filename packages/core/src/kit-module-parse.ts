@@ -6,6 +6,7 @@ import {
   addBoundNames,
   hoistedVarNames,
   walkEvalScope,
+  isFunctionNode,
   scopeIntroducedNames,
   blockStatements,
   caseScopeNames,
@@ -25,6 +26,7 @@ import {
   walkScoped,
   addReassigned
 } from './module-ast.js';
+import { isDerivedCall, MUTATING_METHODS, trackAwaitOrder } from './await-order.js';
 import { lineOf } from './svelte-ast.js';
 import { isRootRelativePath } from './base-path.js';
 import type { KitModuleFacts } from './kit-module.js';
@@ -56,10 +58,6 @@ const HANDLER_NAMES = new Set([
 function isUpdaterArgument(arg: Node | undefined, localFunctions: ReadonlySet<string>): boolean {
   const e = arg ? unwrapTs(arg) : undefined;
   return isFunctionNode(e) || (e?.type === 'Identifier' && localFunctions.has(e.name));
-}
-
-function isFunctionNode(n: Node): boolean {
-  return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
 /**
@@ -499,7 +497,6 @@ function collectAwaits(node: Node, out: Node[] = []): Node[] {
   return out;
 }
 
-const MUTATING_METHODS = new Set(['push', 'unshift', 'splice', 'add', 'set']);
 const ITERATING_METHODS = new Set(['forEach', 'map', 'flatMap', 'filter', 'some', 'every', 'reduce']);
 const REDIRECT_NAMES = new Set(['redirect']);
 // `error()` throws too: the route then renders its `+error` page, never the page itself.
@@ -1192,23 +1189,23 @@ function refsTainted(node: Node, tainted: Set<string>): boolean {
 }
 
 /**
- * Awaits that only run when a tainted value says so — `a ?? await x`, `t ? await x : y` — and so
+ * Awaits that only run when a value `decides` accepts says so — `a ?? await x`, `t ? await x : y` — and so
  * cannot start before the earlier await that decides them.
  */
-function guardedAwaits(node: Node, tainted: Set<string>, out = new Set<Node>()): Set<Node> {
+function guardedAwaits(node: Node, decides: (test: Node) => boolean, out = new Set<Node>()): Set<Node> {
   if (Array.isArray(node)) {
-    for (const child of node) guardedAwaits(child, tainted, out);
+    for (const child of node) guardedAwaits(child, decides, out);
     return out;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string' || isFunctionNode(node)) return out;
-  if (node.type === 'LogicalExpression' && refsTainted(node.left, tainted)) {
+  if (node.type === 'LogicalExpression' && decides(node.left)) {
     for (const a of collectAwaits(node.right)) out.add(a);
-  } else if (node.type === 'ConditionalExpression' && refsTainted(node.test, tainted)) {
+  } else if (node.type === 'ConditionalExpression' && decides(node.test)) {
     for (const a of collectAwaits([node.consequent, node.alternate])) out.add(a);
   }
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key)) continue;
-    guardedAwaits(node[key], tainted, out);
+    guardedAwaits(node[key], decides, out);
   }
   return out;
 }
@@ -1230,14 +1227,27 @@ function guardedAwaits(node: Node, tainted: Set<string>, out = new Set<Node>()):
  * returned in ORIGINAL-source coordinates (the −1 wrap shift is applied here).
  */
 function collectLoadWaterfalls(program: Node, wrapped: string) {
+  const body: Node = findLoadFunction(program)?.body;
+  return classifyAwaits(
+    body?.type === 'BlockStatement' ? body.body : [],
+    (start) => Math.max(0, lineOf(wrapped, start) - 1),
+    program.body
+  );
+}
+
+/** The functions of `svelte` whose calls can be awaited without starting a request. */
+const SVELTE_WAITS = new Set(['tick', 'settled', 'untrack']);
+
+/**
+ * The dependent and independent awaits among `body`, the statements of a `load` or of a component's
+ * script (`outer`: the module around it, whose functions they may call). An await in `$derived(…)` is no site: Svelte warns about such a sequence itself.
+ */
+export function classifyAwaits(body: Node[], line: (start: number) => number, outer: Node[] = []) {
   const dependentLines: number[] = [];
   const independentLines: number[] = [];
-  const load = findLoadFunction(program);
-  if (!load?.body || load.body.type !== 'BlockStatement') return { dependentLines, independentLines };
-
-  const line = (start: number) => Math.max(0, lineOf(wrapped, start) - 1);
+  if (collectAwaits(body).length === 0) return { dependentLines, independentLines };
   const tainted = new Set<string>();
-  // Objects the load creates itself (`const auth = getAuth()`), in the statements it classifies; an
+  // Objects the body creates itself (`const auth = getAuth()`), in the statements it classifies; an
   // alias of an import (`const client = redis`) is not one.
   const ownBindings = new Set<string>();
   const collectOwn = (body: Node[]): void => {
@@ -1251,13 +1261,25 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
       }
     }
   };
-  collectOwn(load.body.body);
+  collectOwn(body);
   // Tainted names that can hold a request started after the earlier await: bound without an await
   // from an expression that starts work (`const p = fetch(user.url)`) or from such a name. A name
   // bound from an await result or a plain read (`const p = deferred.state`) holds only a promise
   // that is already in flight.
   const syncTainted = new Set<string>();
   let sawAwaitSite = false;
+
+  const order = trackAwaitOrder(body, tainted, outer);
+
+  const svelteImports = collectSvelteLifecycleImports({ body: [...outer, ...body] }, SVELTE_WAITS);
+  const svelteCall = (arg: Node) => matchLifecycleCall(unwrapTs(arg), svelteImports, SVELTE_WAITS)?.canonical;
+  /** `await tick()` and `await settled()` wait for Svelte, not for a request. */
+  const isTickCall = (arg: Node): boolean => ['tick', 'settled'].includes(svelteCall(arg) ?? '');
+  /** `await untrack(() => query)` waits for a promise it did not start, like an await of the name itself. */
+  const isUntrackedRead = (arg: Node): boolean => {
+    const call: Node = unwrapTs(arg);
+    return svelteCall(call) === 'untrack' && isFunctionNode(call.arguments[0]) && !containsWork(call.arguments[0].body);
+  };
 
   const taintTarget = (target: Node, rhs: Node): void => {
     const awaited = collectAwaits(rhs).length > 0;
@@ -1346,12 +1368,14 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
   };
 
   const processStatements = (body: Node[]): void => {
-    for (const stmt of body ?? []) {
-      if (!stmt) continue;
+    for (const statement of body ?? []) {
+      if (!statement) continue;
+      const stmt = unwrapExport(statement);
       if (stmt.type === 'TryStatement') {
         if (stmt.block?.type === 'BlockStatement') processStatements(stmt.block.body);
         if (stmt.handler) taintOnly(stmt.handler);
         if (stmt.finalizer) taintOnly(stmt.finalizer);
+        order.follow(stmt);
         continue;
       }
       if (
@@ -1359,9 +1383,16 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
         stmt.type === 'ExpressionStatement' ||
         stmt.type === 'ReturnStatement'
       ) {
-        const sites = collectAwaits(stmt).filter((a) => !isParentCall(a.argument) && !isBodyParseCall(a.argument));
+        const derived = new Set(
+          (stmt.declarations ?? [])
+            .filter((d: Node) => isDerivedCall(d.init))
+            .flatMap((d: Node) => collectAwaits(d.init))
+        );
+        const sites = collectAwaits(stmt).filter(
+          (a) => !derived.has(a) && !isParentCall(a.argument) && !isBodyParseCall(a.argument)
+        );
         if (sites.length > 0) {
-          const guarded = guardedAwaits(stmt, tainted);
+          const guarded = guardedAwaits(stmt, (test) => refsTainted(test, tainted));
           // A dependent await that starts no request only resumes a promise already in flight.
           const dependent = sites.filter(
             (a) =>
@@ -1372,15 +1403,18 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
             const anchor = dependent.reduce((m, a) => (a.start < m.start ? a : m));
             dependentLines.push(line(anchor.start));
           } else if (sawAwaitSite) {
+            const mayWait = guardedAwaits(stmt, order.dependsOnEarlier);
             // Awaiting an already-created promise (`await p`, `await obj.p`) starts no request —
             // only awaits that start work can be needlessly sequential.
-            const workSites = sites.filter((a) => startsWork(a.argument));
+            const workSites = sites.some((a) => mayWait.has(a) || order.dependsOnEarlier(a))
+              ? []
+              : sites.filter((a) => startsWork(a.argument) && !isUntrackedRead(a.argument) && !isTickCall(a.argument));
             if (workSites.length > 0) {
               const anchor = workSites.reduce((m, a) => (a.start < m.start ? a : m));
               independentLines.push(line(anchor.start));
             }
           }
-          sawAwaitSite = true;
+          sawAwaitSite ||= sites.some((a) => !isTickCall(a.argument));
         }
         if (stmt.type === 'VariableDeclaration') {
           for (const d of stmt.declarations ?? []) {
@@ -1396,7 +1430,7 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
             taintMutation(expr);
             taintLoopFill(expr);
           }
-          // A method of an object the load made itself, awaited for its effect alone
+          // A method of an object the body made itself, awaited for its effect alone
           // (`const auth = getAuth(); await auth.initialize()`), fills that object's state.
           const call: Node = expr?.type === 'AwaitExpression' ? unwrapTs(expr.argument) : undefined;
           const callee: Node = call?.type === 'CallExpression' ? unwrapTs(call.callee) : undefined;
@@ -1407,10 +1441,11 @@ function collectLoadWaterfalls(program: Node, wrapped: string) {
       } else {
         taintOnly(stmt);
       }
+      order.follow(stmt);
     }
   };
 
-  processStatements(load.body.body);
+  processStatements(body);
   return { dependentLines, independentLines };
 }
 

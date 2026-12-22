@@ -290,6 +290,21 @@
     "basis": "read: <img> has no srcset, no spread; src = event.thumbnail ({id}/thumbnail.webp raster, lib/s3.ts:48) ?? placehold.co (events/[id]/+page.svelte:18) shown up to max-w-2xl — one fixed-size asset"
   },
   {
+    "key": "KK92-Inc/KKApp:App.Frontend::performance/sequential-awaits::src/routes/(app)/users/[userId]/projects/[projectId]/+page.svelte:10::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/routes/(app)/users/[userId]/projects/[projectId]/+page.svelte:10 + projects/[projectId]/+layout.svelte:34: getByUserAndProject() takes only ids from the page context, but the layout's script has already awaited the same Project.get() remote query, so the first await returns from the cache and no round trip serializes (cached remote queries, docs Limitations)"
+  },
+  {
+    "key": "KK92-Inc/KKApp:App.Frontend::performance/sequential-awaits::src/routes/(app)/users/[userId]/projects/[projectId]/blob/[branch]/[...path]/+page.svelte:17::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/routes/(app)/users/[userId]/projects/[projectId]/blob/[branch]/[...path]/+page.svelte:17 + projects/[projectId]/+layout.svelte:34: getByUserAndProject() takes only ids from the page context, but the layout's script has already awaited the same Project.get() remote query, so the first await returns from the cache and no round trip serializes (cached remote queries, docs Limitations)"
+  },
+  {
+    "key": "KK92-Inc/KKApp:App.Frontend::performance/sequential-awaits::src/routes/(app)/users/[userId]/projects/[projectId]/tree/[branch]/[...path]/+page.svelte:17::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/routes/(app)/users/[userId]/projects/[projectId]/tree/[branch]/[...path]/+page.svelte:17 + projects/[projectId]/+layout.svelte:34: getByUserAndProject() takes only ids from the page context, but the layout's script has already awaited the same Project.get() remote query, so the first await returns from the cache and no round trip serializes (cached remote queries, docs Limitations)"
+  },
+  {
     "key": "KK92-Inc/KKApp:App.Frontend::security/raw-html::src/lib/components/explorer/explorer-file.svelte:102::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read src/lib/components/explorer/explorer-file.svelte:102 + markdown/render.ts: Markdown.highlight = shiki highlighter.codeToHtml(source) which escapes the code - escaped by construction, reported per docs"

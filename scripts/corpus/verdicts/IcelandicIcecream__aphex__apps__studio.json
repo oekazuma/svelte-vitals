@@ -270,26 +270,6 @@
     "basis": "read (protected)/admin/+page.server.ts:27-29: findUserProfileById(auth.user.id) uses nothing from listDocumentTypes() (a Drizzle query, postgresql-adapter/schema-adapter.ts:74) — independent DB queries serialized"
   },
   {
-    "key": "IcelandicIcecream/aphex:apps/studio::performance/sequential-awaits::src/routes/(site)/video-lab/+page.server.ts:89::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "fp",
-    "basis": "read (site)/video-lab/+page.server.ts:37-89: probe() reads the closure variable playbackUrl, set at :48-53 from `selected` (findAssetById/findAssets result) and injectAssetUrls — the first probe genuinely depends on the earlier awaits; the analyzer does not follow reads inside the called closure"
-  },
-  {
-    "key": "IcelandicIcecream/aphex:apps/studio::performance/sequential-awaits::src/routes/(site)/video-lab/+page.server.ts:90::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "read (site)/video-lab/+page.server.ts:89-92: this probe() GET uses nothing from the probe before it (each only reads playbackUrl, already resolved) — the four header-only probes serialize for no reason; Promise.all of the four would work"
-  },
-  {
-    "key": "IcelandicIcecream/aphex:apps/studio::performance/sequential-awaits::src/routes/(site)/video-lab/+page.server.ts:91::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "read (site)/video-lab/+page.server.ts:89-92: this probe() GET uses nothing from the probe before it (each only reads playbackUrl, already resolved) — the four header-only probes serialize for no reason; Promise.all of the four would work"
-  },
-  {
-    "key": "IcelandicIcecream/aphex:apps/studio::performance/sequential-awaits::src/routes/(site)/video-lab/+page.server.ts:92::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "read (site)/video-lab/+page.server.ts:89-92: this probe() GET uses nothing from the probe before it (each only reads playbackUrl, already resolved) — the four header-only probes serialize for no reason; Promise.all of the four would work"
-  },
-  {
     "key": "IcelandicIcecream/aphex:apps/studio::performance/sequential-awaits::src/routes/login/+page.server.ts:21::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read login/+page.server.ts:9-21: only preceding await is the getSession() check that redirects authenticated users — auth-before-query gate, docs Limitations"

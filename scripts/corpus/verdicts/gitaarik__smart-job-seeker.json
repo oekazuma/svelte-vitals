@@ -2000,11 +2000,6 @@
     "basis": "script-verified: <img> has no srcset, no spread, src not a literal .svg; read: assetUrl(t.config.thumbnail), a raster template preview — one fixed-size asset"
   },
   {
-    "key": "gitaarik/smart-job-seeker::performance/sequential-awaits::src/routes/(app)/+layout.server.ts:89::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
-    "verdict": "tp",
-    "basis": "script-verified + read src/routes/(app)/+layout.server.ts:89: independent Postgres query (drizzle over pg.Pool, lib/server/db/index.ts:11-14) using only params/user ids, after unrelated queries or a 404/no-profile gate on the exceptional path — serialized on the normal path; Promise.all would work (ledger 404-gate tp convention)"
-  },
-  {
     "key": "gitaarik/smart-job-seeker::performance/sequential-awaits::src/routes/(app)/admin/costs/+page.server.ts:129::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "script-verified + read src/routes/(app)/admin/costs/+page.server.ts:129: independent Postgres query (drizzle over pg.Pool, lib/server/db/index.ts:11-14) using only params/user ids, after unrelated queries or a 404/no-profile gate on the exceptional path — serialized on the normal path; Promise.all would work (ledger 404-gate tp convention)"

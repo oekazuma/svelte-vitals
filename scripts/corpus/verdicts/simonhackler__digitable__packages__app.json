@@ -998,5 +998,15 @@
     "key": "simonhackler/digitable:packages/app::correctness/prop-mutation::src/routes/games/create-menu.svelte:50::Prop \"activeGame\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/games/create-menu.svelte:50 activeGame!.decks = … writes into the non-bindable activeGame prop (line 23), the same write as the tp entries at :28 and :36 behind a non-null assertion"
+  },
+  {
+    "key": "simonhackler/digitable:packages/app::performance/sequential-awaits::src/lib/play/PlaySurface.svelte:1245::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/lib/play/PlaySurface.svelte:1245: initApp() sets up the local PixiJS renderer and the await before it reads the table from the browser file system: neither is a request, so nothing meaningful is serialized (local-file-read convention)"
+  },
+  {
+    "key": "simonhackler/digitable:packages/app::performance/sequential-awaits::src/routes/games/[gameName]/export/tts/+page.svelte:56::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
+    "verdict": "design",
+    "basis": "read src/routes/games/[gameName]/export/tts/+page.svelte:56: createExportRun() creates the output folder in the browser file system after the project data was read from it: local file work with a write, ordered on purpose (local-file-read convention)"
   }
 ]
