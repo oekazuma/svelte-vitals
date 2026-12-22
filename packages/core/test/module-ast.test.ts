@@ -505,3 +505,45 @@ describe('svelte lifecycle imports and calls', () => {
     expect([...collectNamedImportAliases(program(src), '$app/navigation', new Set(['goto']))]).toEqual(['go']);
   });
 });
+
+describe('walkBound', () => {
+  it('gives the visitor the binders from outside the names a node binds itself', () => {
+    const outerStarts: (number | undefined)[] = [];
+    const ast = parse('<script>function f(m) { return m; }</script>', { modern: true });
+    walkBound(ast.instance!.content, (n, binders, outer) => {
+      if (n.type === 'FunctionDeclaration') outerStarts.push(binders.get('m')?.start, outer.get('m')?.start);
+    });
+    expect(outerStarts).toEqual([8, undefined]);
+  });
+
+  const binderTypes = (code: string, name: string) => {
+    const types: (string | undefined)[] = [];
+    const ast = parse(`<script>${code}</script>`, { modern: true });
+    walkBound(ast.instance!.content, (n, binders) => {
+      if (n.type === 'Identifier' && n.name === name) types.push(binders.get(name)?.start);
+    });
+    return new Set(types);
+  };
+
+  it('gives a var of a nested block or loop the function as its binder', () => {
+    for (const code of [
+      'function f() { if (x) { var m = 1; } m; }',
+      'const f = () => { for (var m of list) { m; } m; };',
+      'function f(m) { if (x) { var m = 1; } m; }',
+      'class A { static { if (x) { var m = 1; } m; } }'
+    ]) {
+      const binders = binderTypes(code, 'm');
+      expect([binders.size, binders.has(undefined)], code).toEqual([1, false]);
+    }
+  });
+
+  it('gives a var of a block outside functions no binder, since it is a top-level name', () => {
+    expect(binderTypes('if (x) { var m = 1; } m;', 'm')).toEqual(new Set([undefined]));
+  });
+
+  it('tells apart the let of a nested block and the var of a nested function', () => {
+    expect(binderTypes('function f() { { let m = 1; } { let m = 2; } m; }', 'm').size).toBe(3);
+    expect(binderTypes('function f() { var m; function g() { if (x) { var m; } m; } }', 'm').size).toBe(2);
+    expect(binderTypes('function f(a = m) { var m; }', 'm').size).toBe(2);
+  });
+});
