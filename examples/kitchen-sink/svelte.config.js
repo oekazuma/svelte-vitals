@@ -13,6 +13,8 @@ const config = {
     alias: {
       '$clean-real-world': fileURLToPath(new URL('./src/lib/clean/real-world', import.meta.url))
     },
+    // planted defect: security/csrf-disabled has no pass state, only fail
+    csrf: { trustedOrigins: ['*'] },
     prerender: {
       // Several gallery routes reference asset/route paths that don't exist
       // (e.g. /img/hero.jpg, /fonts/inter.woff2, a nested-button anchor's href)

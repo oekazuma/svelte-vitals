@@ -81,6 +81,10 @@ export interface KitModuleFacts {
   loadGated?: true;
   /** Sequential-await analysis of the exported `load` function (performance/load-waterfall, performance/sequential-awaits): 1-based lines of await sites that depend on an earlier await's result, and of sites independent of all earlier awaits. Set only when at least one list is non-empty. */
   loadWaterfalls?: { dependentLines: number[]; independentLines: number[] };
+  /** Set when this file takes form submissions: form `actions`, or a `POST`/`PUT`/`PATCH`/`DELETE`/`fallback` endpoint (security/csrf-disabled). */
+  acceptsForms?: true;
+  /** Set on a hooks file that reads the request's `Origin`, `Referer` or `Sec-Fetch-Site` header, imports something named after the origin, or names something after CSRF: the app checks cross-site requests itself (security/csrf-disabled). */
+  checksRequestOrigin?: true;
   /** Inline `svelte-vitals-disable-next-line` directives in this file. */
   suppressions: SuppressionDirective[];
   /** Set when the file failed to read or parse and these facts are the empty fallback — the file was NOT analyzed. */

@@ -1820,6 +1820,11 @@
     "basis": "read :16-27: getBrandingForClient(client_id) uses only the validated param; the getClient result only feeds the 400 gates at :17-24 (exceptional path) — independent MongoDB queries serialized (ledger 404-gate tp convention)"
   },
   {
+    "key": "Ak-sara/sso::security/csrf-disabled::svelte.config.js:12::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; the login, register and password-reset actions under src/routes/(auth) need no cookie, so a cross-site form reaches them; src/hooks.server only names CSRF in a comment about /oauth paths"
+  },
+  {
     "key": "Ak-sara/sso::security/raw-html::src/lib/components/DataTable.svelte:218::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read DataTable.svelte:71,218 + the only caller realms/+page.svelte:315: header_before is a literal <p> string — constant markup, reported per docs"

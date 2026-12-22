@@ -339,10 +339,8 @@ export function walkEvalScope(
       const own = binders && withBinder(binders, names, node);
       walkEvalScope(node[key], visit, withNames(shadowed, names), boundaries, own);
     } else if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
-      const vars = hoistedVarNames(node.body);
-      // `var x` next to a parameter `x` is the parameter.
-      for (const name of introduced) vars.delete(name);
-      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, vars, node.body));
+      // A default value of a parameter does not see the `var`s of the body.
+      walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, hoistedVarNames(node.body), node));
     } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.

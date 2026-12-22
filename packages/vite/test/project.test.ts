@@ -164,6 +164,42 @@ describe('collectRenderedProject: endpoints and unreadable config', () => {
     await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { router: { type: 'hash' } } };`);
     expect((await collectRenderedProject(cwd, htmlLang)).kitHashRouter).toBe(true);
   });
+
+  it('reads the Kit options of the Vite config file Vite loaded, not of the first conventional one', async () => {
+    const off = `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ csrf: { checkOrigin: false } })] };`;
+    const on = `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };`;
+    await writeFile(join(cwd, 'vite.config.ts'), off);
+    await writeFile(join(cwd, 'vite.prod.config.ts'), on);
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled?.file).toBe('vite.config.ts');
+    expect(
+      (await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.prod.config.ts'))).csrfDisabled
+    ).toBeUndefined();
+    await writeFile(join(cwd, 'vite.prod.config.ts'), off);
+    expect((await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.prod.config.ts'))).csrfDisabled?.file).toBe(
+      'vite.prod.config.ts'
+    );
+  });
+
+  it('reads no Kit options of svelte.config when the Vite config file Vite loaded cannot be read', async () => {
+    await writeFile(
+      join(cwd, 'svelte.config.js'),
+      `export default { kit: { csrf: { checkOrigin: false }, paths: { base: '/app' }, alias: { $a: 'src/a' } } };`
+    );
+    const loaded = await collectRenderedProject(cwd, htmlLang, join(cwd, 'vite.gone.config.ts'));
+    expect(loaded.csrfDisabled).toBeUndefined();
+    expect(loaded.kitPathsBase).toBeUndefined();
+    expect(loaded.kitAliases).toBeUndefined();
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled?.file).toBe('svelte.config.js');
+  });
+
+  it('reads a disabled cross-site form check and leaves it out otherwise', async () => {
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toBeUndefined();
+    await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: { csrf: { checkOrigin: false } } };`);
+    expect((await collectRenderedProject(cwd, htmlLang)).csrfDisabled).toMatchObject({
+      file: 'svelte.config.js',
+      line: 1
+    });
+  });
 });
 
 describe('collectRenderedProject: workspace packages', () => {
