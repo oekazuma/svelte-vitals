@@ -216,7 +216,7 @@ function buildOnlyRanges(program: Node): [number, number][] {
   walkEstree(program, (n) => {
     if (n.type === 'Identifier') mention(n.name);
     // Another file can call what is exported where it is declared.
-    else if (n.type === 'ExportNamedDeclaration')
+    else if (n.type === 'ExportNamedDeclaration' || n.type === 'ExportDefaultDeclaration')
       collectTopLevelBindings({ body: [n] }).forEach((_, name) => mention(name));
   });
   walkScoped(program, (n, shadowed) => {

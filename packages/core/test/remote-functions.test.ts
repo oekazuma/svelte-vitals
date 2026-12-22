@@ -162,6 +162,37 @@ describe('parseKitModuleFacts: remote functions', () => {
     ]);
   });
 
+  it('takes a variable of a block for a browser guard only when nothing assigns it again', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "import { browser } from '$app/environment';",
+      "export const a = query('unchecked', async (id) => { if (id) { let live = browser; if (id > 1) live = true; if (live) return document.title; } });",
+      "export const b = query('unchecked', async (id) => { switch (id) { default: let live = browser; live ||= id > 1; return live ? window.name : id; } });",
+      "export const c = query('unchecked', async (id) => { if (id) { let live = browser; if (live) return document.title; } });",
+      "export const d = query('unchecked', async (id) => { let live = browser; if (id > 1) live = false; if (live) return document.title; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
+      { name: 'document', line: 3 },
+      { name: 'window', line: 4 }
+    ]);
+  });
+
+  it('takes typeof of a name bound where it is read for no browser guard', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "export const a = query('unchecked', async (id) => { if (id) { const window = { id }; const live = typeof window !== 'undefined'; if (live) return document.title; } });",
+      "export const b = query('unchecked', async (window) => (typeof window !== 'undefined' ? document.title : null));",
+      "export const c = query('unchecked', async (id) => { const window = await open(id); if (typeof window === 'undefined') return id; return document.title; });",
+      "export const d = query('unchecked', async (id) => { if (id) { const window = { id }; use(window); } return typeof window !== 'undefined' ? document.title : null; });",
+      "export const e = query('unchecked', async (id) => { const live = typeof window !== 'undefined'; if (id) { const window = { id }; return live ? document.title : window; } });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
+      { name: 'document', line: 2 },
+      { name: 'document', line: 3 },
+      { name: 'document', line: 4 }
+    ]);
+  });
+
   it('does not scan a query.batch resolver that only the browser would return', () => {
     const { browserGlobalRefs } = facts(
       "import { query } from '$app/server';",
@@ -211,6 +242,23 @@ describe('parseKitModuleFacts: remote functions', () => {
       'src/routes/api/+server.ts'
     );
     expect(moduleStateReassignments).toEqual([3, 4].map((line) => ({ name: 'last', line, inHandler: true })));
+  });
+
+  it('reads a function that is exported where it is declared as one another file can call', () => {
+    for (const [how, found] of [
+      ['export default function work() { last = 1; }', true],
+      ['export function work() { last = 1; }', true],
+      ['function work() { last = 1; } export default work;', true],
+      ['function work() { last = 1; } export default function other() {}', false]
+    ] as const) {
+      const { moduleStateReassignments } = facts(
+        "import { prerender } from '$app/server';",
+        'let last;',
+        how,
+        'export const a = prerender(work);'
+      );
+      expect(moduleStateReassignments.length > 0, how).toBe(found);
+    }
   });
 
   it('reads the dynamic option of a prerender only as off when it is a literal false', () => {
