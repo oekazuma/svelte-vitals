@@ -184,7 +184,7 @@ export async function analyze(
   options: SvelteVitalsOptions,
   extraProjectFacts?: Partial<Project>,
   resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined },
-  viteConfigFile?: string
+  viteConfigFile?: string | null
 ): Promise<AnalyzeResult> {
   const { config, warnings } = resolved ?? (await resolveConfig(cwd, options));
   const suppressions = resolved ? resolved.suppressions : loadSuppressions(cwd);

@@ -76,18 +76,22 @@ async function readViteConfig(cwd: string, file: string): Promise<{ file: string
 
 /**
  * Project facts for plugin mode: robots/sitemap from source, htmlLang from rendered HTML. `viteConfigFile` is the
- * config Vite loaded, which `--config` can make another than the first conventional one.
+ * config Vite loaded, which `--config` can make another than the first conventional one, or `null` when it loaded none.
  */
 export async function collectRenderedProject(
   cwd: string,
   htmlLang: Detection,
-  viteConfigFile?: string
+  viteConfigFile?: string | null
 ): Promise<Project> {
   const [hasRobotsFile, hasSitemapFile, endpoints, viteConfig, svelteConfig, packageJson] = await Promise.all([
     existsAny(cwd, ROBOTS_SOURCE_PATHS),
     existsAny(cwd, SITEMAP_SOURCE_PATHS),
     routeEndpoints(cwd),
-    viteConfigFile ? readViteConfig(cwd, viteConfigFile) : readFirstConfig(cwd, VITE_CONFIG_FILES),
+    viteConfigFile === undefined
+      ? readFirstConfig(cwd, VITE_CONFIG_FILES)
+      : viteConfigFile === null
+        ? undefined
+        : readViteConfig(cwd, viteConfigFile),
     readFirstConfig(cwd, SVELTE_CONFIG_FILES),
     readFirstConfig(cwd, ['package.json'])
   ]);
