@@ -25,7 +25,7 @@
   <meta property="og:image" content="https://example.com/og.png" />
   <meta property="og:url" content="https://example.com/clean/alias" />
   <meta property="twitter:card" content="summary_large_image" />
-  <svelte:element this={"script"} type="application/ld+json">{JSON.stringify(ld)}</svelte:element>
+  <svelte:element this={'script'} type="application/ld+json">{JSON.stringify(ld)}</svelte:element>
 </svelte:head>
 
 <PageHeading>Computed alias canary</PageHeading>
