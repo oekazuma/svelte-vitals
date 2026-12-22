@@ -517,6 +517,10 @@ describe('resolveKitHashRouter', () => {
   });
   it('reads svelte.config when the plugin carries no options', () => {
     expect(resolveKitHashRouter(vite(''), svelte)).toBe(true);
+    const renamed = vite('').source.replace('export', 'const kit = sveltekit;\nexport').replace('[sveltekit(', '[kit(');
+    expect(renamed).toContain('plugins: [kit()]');
+    expect(resolveKitHashRouter({ source: renamed }, svelte)).toBe(true);
+    expect(resolveKitHashRouter({ source: "export { default } from './shared-vite.js';" }, svelte)).toBe(true);
     expect(resolveKitHashRouter(undefined, svelte)).toBe(true);
     expect(resolveKitHashRouter(undefined, undefined)).toBe(false);
   });

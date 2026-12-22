@@ -8730,6 +8730,11 @@
     "basis": "script-listed every reference to \"syncStatus\" in src/routes/qhse/incidents/+page.svelte (d_refs.py): $state container literal/typed array only ever reassigned whole; every other use is a read (.length, member read, read-only {#each}/{@const}); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing — $state.raw fits"
   },
   {
+    "key": "it-bcs-tech/erp-bcs-frontend::security/csrf-disabled::svelte.config.js:16::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment turns the check off \"for now\" to get past a 403 behind a reverse proxy, and the login action (src/routes/login/+page.server.ts) reads a form and needs no cookie, so a cross-site form reaches it; src/hooks.server has no origin check"
+  },
+  {
     "key": "it-bcs-tech/erp-bcs-frontend::security/raw-html::src/lib/components/Chatbot.svelte:278::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read src/lib/components/Chatbot.svelte:278: {@html DOMPurify.sanitize(marked.parse(msg.content))} with DOMPurify from isomorphic-dompurify (:5), so it sanitizes on the server too — sanitized, reported per docs"

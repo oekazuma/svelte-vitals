@@ -240,14 +240,20 @@ describe('collectProjectFacts — shell head', () => {
     expect(tags.map((t) => t.kind)).toEqual(['meta', 'title']);
   });
 
-  it('reads a JSON-LD script however its type attribute is written', async () => {
+  it('reads a JSON-LD script however its type attribute and closing tag are written', async () => {
     const ld = '{"@type":"Thing"}';
     const variants = [
       `<script type="application/ld+json">${ld}</script>`,
       `<script data-x="1" id="y" type="application/ld+json">${ld}</script>`,
       `<script type = "application/ld+json">${ld}</script>`,
       `<script type=application/ld+json>${ld}</script>`,
-      `<script type='application/ld+json'>${ld}</script>`
+      `<script type='application/ld+json'>${ld}</script>`,
+      `<script type="application/ld+json">${ld}</script >`,
+      `<script type="application/ld+json">${ld}</script\n>`,
+      `<script type="application/ld+json">${ld}</SCRIPT>`,
+      `<SCRIPT type="application/ld+json">${ld}</SCRIPT>`,
+      `<script type="application/ld+json">${ld}</script/>`,
+      `<script type="application/ld+json">${ld}</script x>`
     ];
     for (const script of variants) {
       expect([script, (await head(`${script}<title>T</title>`)).map((t) => t.kind)]).toEqual([
@@ -255,6 +261,21 @@ describe('collectProjectFacts — shell head', () => {
         ['jsonld', 'title']
       ]);
     }
+  });
+
+  it('keeps the case of what looks like a tag in a value', async () => {
+    const tags = await head(
+      `<META name="description" content="Use <MyWidget>"><SCRIPT type="application/ld+json">{"name":"<Brand></B>"}</SCRIPT>`
+    );
+
+    expect(JSON.stringify(tags)).toContain('Use <MyWidget>');
+    expect(JSON.stringify(tags)).toContain('<Brand></B>');
+  });
+
+  it('reads tag names in any case', async () => {
+    const tags = await head('<SCRIPT>if (a < b) {}</SCRIPT><TITLE>T</TITLE><Meta name="description" content="d">');
+
+    expect(tags.map((t) => t.kind)).toEqual(['title', 'meta']);
   });
 
   it('reads two JSON-LD scripts and drops the scripts around them', async () => {
@@ -372,6 +393,23 @@ describe('collectProjectFacts — config facts', () => {
     expect(both.kitPathsBase).toEqual({ file: 'svelte.config.js', value: '/js' });
     const locked = await collectProjectFacts(unreadable(createMemoryRuntime(files), 'svelte.config.js'), '');
     expect(locked.kitPathsBase).toBeUndefined();
+  });
+
+  it('reads no Kit option from svelte.config when the Vite config, whose plugin options would outrank it, cannot be read', async () => {
+    const files = {
+      'vite.config.ts': `export default { plugins: [sveltekit({ csrf: { checkOrigin: true } })] };`,
+      'svelte.config.js': `export default { kit: { csrf: { checkOrigin: false }, paths: { base: '/x' } } };`
+    };
+
+    const locked = await collectProjectFacts(unreadable(createMemoryRuntime(files), 'vite.config.ts'), '');
+    expect(locked.csrfDisabled).toBeUndefined();
+    expect(locked.kitPathsBase).toBeUndefined();
+    const absent = await collectProjectFacts(
+      createMemoryRuntime({ 'svelte.config.js': files['svelte.config.js'] }),
+      ''
+    );
+    expect(absent.csrfDisabled).toMatchObject({ file: 'svelte.config.js', option: 'checkOrigin' });
+    expect(absent.kitPathsBase).toEqual({ file: 'svelte.config.js', value: '/x' });
   });
 
   it('leaves the minify fact unset for a Vite config it cannot read', async () => {

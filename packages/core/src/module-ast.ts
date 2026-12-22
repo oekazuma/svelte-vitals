@@ -317,17 +317,19 @@ export function walkEvalScope(
   const introduced = caseScopeNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   // Only `walkBound` asks for the binders, so the other walks do not build them.
+  const own = binders ? ownBindings(node, introduced) : undefined;
   const bound =
-    binders && introduced.size > 0
-      ? new Map([...binders, ...[...introduced].map((name) => [name, node] as const)])
-      : binders;
+    own && own.size > 0 ? new Map([...binders!, ...[...own].map((name) => [name, node] as const)]) : binders;
+  // A default value of a parameter does not see the `var`s of the body.
+  const vars = bound && EVAL_SCOPE_BOUNDARIES.has(node.type) ? hoistedVarNames(node.body) : undefined;
+  const inBody = vars?.size ? new Map([...bound!, ...[...vars].map((name) => [name, node] as const)]) : bound;
   if (visit(node, scope, bound ?? NO_BINDERS)) return;
   if (boundaries.has(node.type)) return;
   const instanceFieldValue = boundaries.size > 0 && node.type === 'PropertyDefinition' && !node.static;
   const outer = introduced.size > 0 ? outerScopeKeys(node) : undefined;
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key) || (instanceFieldValue && key === 'value')) continue;
-    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
+    if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, key === 'body' ? inBody : bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
     else
@@ -355,6 +357,20 @@ export function caseScopeNames(node: Node): Set<string> {
 export function blockStatements(node: Node): Node[] {
   if (node.type === 'SwitchStatement') return node.cases.flatMap((c: Node) => c.consequent);
   return node.type === 'BlockStatement' ? node.body : [];
+}
+
+/**
+ * The names `node` is the binder of: what it introduces, but a `var` belongs to the function or static block around
+ * it, and to none at the top level.
+ */
+function ownBindings(node: Node, introduced: Set<string>): Set<string> {
+  const vars =
+    node.type === 'BlockStatement'
+      ? hoistedVarNames(node.body)
+      : node.type === 'ForStatement' || node.type === 'ForOfStatement' || node.type === 'ForInStatement'
+        ? hoistedVarNames(node.type === 'ForStatement' ? node.init : node.left)
+        : undefined;
+  return vars?.size ? new Set([...introduced].filter((name) => !vars.has(name))) : introduced;
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */

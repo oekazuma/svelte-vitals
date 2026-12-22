@@ -1120,6 +1120,11 @@
     "basis": "script-listed every reference to errors: whole reassignments :357/:545, template reads errors.<field>/errors[doc.errorKey] only — reassign-only"
   },
   {
+    "key": "RajeshPandey057/orderhive::security/csrf-disabled::svelte.config.js:29::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives the reason (a device that posts forms without an Origin header), and that path validates the serial number of the device"
+  },
+  {
     "key": "RajeshPandey057/orderhive::security/raw-html::src/lib/components/seo.svelte:63::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read seo.svelte:31-43,63 + routes/+layout.svelte:46-50: JSON-LD of the literal title/image the only caller passes, a schemaType literal, and canonicalUrl from page.url.pathname (URL-encoded, cannot carry a raw '<') — effectively a literal block, not a demonstrable XSS"

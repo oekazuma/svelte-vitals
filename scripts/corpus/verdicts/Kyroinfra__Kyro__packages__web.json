@@ -215,6 +215,11 @@
     "basis": "script-listed every reference to \"collections\" in src/routes/(app)/dashboard/ask/+page.svelte: declared at :36, whole reassignment at :48 (await getCollections), read via .length (:196) and {#each} rendering <option> text (:203-205); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing — reassign-only, $state.raw fits"
   },
   {
+    "key": "Kyroinfra/Kyro:packages/web::security/csrf-disabled::svelte.config.js:12::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; the login and register actions ((auth)/login, (auth)/register) read a form and need no cookie, so a cross-site form reaches them; src/hooks.server has no origin check"
+  },
+  {
     "key": "Kyroinfra/Kyro:packages/web::seo/canonical-url::src/routes/(app)/dashboard/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "design",
     "basis": "<link rel=\"canonical\"> absent on /dashboard (no og:*/twitter:*/rel=canonical anywhere in packages/web/src or app.html (page heads are <title> only; root +layout.svelte renders Toast + children); workspace @kyro/shared exports only OpenAPI YAML/JSON; no Svelte npm deps; route renders (no load always redirects)) but not a search target (auth-gated: (app)/+layout.server.ts:5-7 redirects to /login when !locals.user), so absence is not demonstrably a defect"

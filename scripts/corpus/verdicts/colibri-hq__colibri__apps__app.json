@@ -370,6 +370,11 @@
     "basis": "(library)/+layout.server.ts:6-9: the only preceding await is ensureLoggedIn (lib/server/utilities.ts:35-49), which redirects signed-out users — deliberate auth-before-query ordering, docs Limitations (ledger auth-gate convention)"
   },
   {
+    "key": "colibri-hq/colibri:apps/app::security/csrf-disabled::svelte.config.js:10::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; the login actions (src/routes/auth/login/+page.server.ts) read a form and need no cookie, so a cross-site form reaches them; src/hooks.server has no origin check"
+  },
+  {
     "key": "colibri-hq/colibri:apps/app::security/raw-html::src/lib/components/Search/ContentSearchResults.svelte:77::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "tp",
     "basis": "ContentSearchResults.svelte:77 + sdk/resources/search.ts:229 + ebooks/extract-text.ts:188: raw ts_headline over text extracted from uploaded ebooks, no sanitizer; PostgreSQL does not guarantee its output is safe markup, so the source comment \"safe\" does not hold"

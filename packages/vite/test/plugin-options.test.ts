@@ -164,6 +164,27 @@ describe('svelteVitals options', () => {
   const stdoutWrites = (writeSpy: ReturnType<typeof vi.spyOn>): string[] =>
     writeSpy.mock.calls.map((c: unknown[]) => String(c[0]));
 
+  it('reads no conventional Vite config file in a build that loaded none', async () => {
+    await mkdir(join(cwd, 'src/routes'), { recursive: true });
+    await writeFile(join(cwd, 'src/routes/+page.server.js'), `export const actions = { default: () => {} };\n`);
+    const off = '{ csrf: { checkOrigin: false } }';
+    const configFile = join(cwd, 'vite.config.ts');
+    await writeFile(
+      configFile,
+      `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit(${off})] };\n`
+    );
+    const csrf = async (loaded?: string) => {
+      const p = svelteVitals({ cwd, ui: false, report: false, outFile: 'report.json' }) as Plugin;
+      resolve(p, { root: cwd, configFile: loaded, build: { ssr: true } });
+      await closeBundleOf(p)().catch(() => {});
+      return JSON.parse(await readFile(join(cwd, 'report.json'), 'utf8')).rules['security/csrf-disabled'].findings;
+    };
+    expect(await csrf(configFile)).toBe(1);
+    expect(await csrf()).toBe(0);
+    await writeFile(join(cwd, 'svelte.config.js'), `export default { kit: ${off} };\n`);
+    expect(await csrf()).toBe(1);
+  });
+
   it('keeps the default prerendered dir when the build outDir only contains output/server mid-path', async () => {
     const routesFor = async (outDir: string) => {
       const p = svelteVitals({ cwd, ui: false, report: false, outFile: 'r.json' }) as Plugin;

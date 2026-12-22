@@ -183,7 +183,8 @@ export async function analyze(
   cwd: string,
   options: SvelteVitalsOptions,
   extraProjectFacts?: Partial<Project>,
-  resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined }
+  resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined },
+  viteConfigFile?: string | null
 ): Promise<AnalyzeResult> {
   const { config, warnings } = resolved ?? (await resolveConfig(cwd, options));
   const suppressions = resolved ? resolved.suppressions : loadSuppressions(cwd);
@@ -196,7 +197,7 @@ export async function analyze(
     collectSourceFiles(cwd)
   ]);
   const project = {
-    ...(await collectRenderedProject(cwd, rendered.htmlLang)),
+    ...(await collectRenderedProject(cwd, rendered.htmlLang, viteConfigFile)),
     ...extraProjectFacts
   };
   const [kitModules, components] = await Promise.all([
@@ -237,10 +238,10 @@ export async function analyze(
   }
   // Rendered-mode route findings anchor to the prerendered HTML with `line: 0`, so directives reach
   // only what has a source line here: the component and Kit-module findings, plus
-  // performance/minify-disabled in the Vite config. The pass runs all the same, so a rule gaining a
+  // the project rules that point into a config file. The pass runs all the same, so a rule gaining a
   // line-anchored finding is covered in both pipelines without a second wiring step.
   const directives = new Map<string, readonly SuppressionDirective[]>();
-  addFactsDirectives(directives, { components, kitModules, viteMinifyDisabled: project.viteMinifyDisabled });
+  addFactsDirectives(directives, { ...project, components, kitModules });
   const analysis = await runAnalysis(
     selected,
     { heads, headings, images, a11y, project, components, config, kitModules, sourceFiles },
