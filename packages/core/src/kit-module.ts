@@ -9,7 +9,7 @@ import type { Project } from './types.js';
 export interface KitModuleFacts {
   /** Repo-relative source file. */
   file: string;
-  /** 'server' = runs only on the server (+*.server, +server, hooks.server); 'universal' = +page.ts/+layout.ts (still runs on the server during SSR). */
+  /** 'server' = runs only on the server (+*.server, +server, hooks.server, *.remote); 'universal' = +page.ts/+layout.ts (still runs on the server during SSR). */
   kind: 'server' | 'universal';
   /** Module-scope let/var reassigned from inside a function (security/server-module-state). */
   moduleStateReassignments: { name: string; line: number; inHandler: boolean }[];

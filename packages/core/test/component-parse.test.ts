@@ -596,6 +596,13 @@ describe('parseComponentFacts — constable $state (correctness/unmutated-state)
     expect(names('<script>let a = $state([]); a.push(1);</script>')).toEqual([]);
     expect(names('<script>let x = $state(0); use(x);</script>')).toEqual([]);
   });
+  it('does not flag a $state mutated through a var that a switch case declares again', () => {
+    expect(
+      names(
+        '<script>let rows = $state([]); var list = rows; switch (0) { default: var list; list.push(1); }</script><p>{rows.length}</p>'
+      )
+    ).toEqual([]);
+  });
   it('does not flag a $state mutated through a local holding part of it', () => {
     expect(
       names('<script>let days = $state([]); function f() { for (const day of days) day.blocks = []; }</script>')
@@ -1429,6 +1436,10 @@ describe('parseComponentFacts — orphan lifecycle calls (correctness/orphan-lif
 
 describe('parseComponentFacts — browser-global refs (correctness/server-browser-global/009)', () => {
   const refs = (src: string, file = 'src/lib/store.svelte.ts') => parseComponentFacts(src, file).browserGlobalRefs;
+
+  it('reads the value a switch tests outside the scope of its cases', () => {
+    expect(refs('switch (window.location) {\n  default: const window = 0;\n}')?.map((r) => r.name)).toEqual(['window']);
+  });
 
   it('flags bare and member-object reads at module scope', () => {
     const src = 'const w = window.innerWidth;\nlocalStorage.setItem("k", "v");\ndocument.title = "x";';

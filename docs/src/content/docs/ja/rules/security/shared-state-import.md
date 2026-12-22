@@ -7,7 +7,7 @@ description: server / universal ファイルが、モジュールスコープに
 
 ## チェック内容
 
-SvelteKit のルート/フックファイルの import のうち、解決先がリポジトリ内の `.svelte.ts`/`.svelte.js` モジュールで、そのモジュールが**モジュールスコープの `$state`**（トップレベルの `$state(...)` 宣言、または `$state` フィールドを持つクラスのモジュールスコープインスタンス）を持つものを検出します。検出には2つの形があります。
+SvelteKit のルート、フック、リモート関数（`*.remote.ts`）のファイルの import のうち、解決先がリポジトリ内の `.svelte.ts`/`.svelte.js` モジュールで、そのモジュールが**モジュールスコープの `$state`**（トップレベルの `$state(...)` 宣言、または `$state` フィールドを持つクラスのモジュールスコープインスタンス）を持つものを検出します。検出には2つの形があります。
 
 - サーバーコードがその状態を**変異させている**（handler 外での書き込み。handler 内の書き込みは `security/handler-state-write` が critical で報告します）
 - import が**読み取り専用**（それでもサーバー上では、起動時の値を持ち続ける1つのインスタンスを全リクエストが共有します）。[サーバー専用の場所](/ja/rules/security/handler-state-write)にあるモジュールへの handler の `.set()`/`.update()` 呼び出しのうち、`security/handler-state-write` が除外するものは書き込みとして数えないので、その import はこちらの形で報告されます

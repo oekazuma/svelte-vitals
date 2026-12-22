@@ -11,7 +11,7 @@ Svelte の lifecycle / context 関数（`onMount`、`onDestroy`、`beforeUpdate`
 
 - `.svelte.ts`/`.svelte.js` runes モジュールや `.svelte` の `<script module>` ブロックの**モジュールスコープ**（そこで宣言したクラスの static ブロック、static フィールドの初期化子、計算キーを含む）
 - **モジュールスコープでインスタンス化されるクラスの constructor** 内（同一ファイル）
-- SvelteKit の **`load` 関数、form action、エンドポイント/フック handler、`init` フック内、またはそれらのファイルのトップレベル**（典型は `load` 内での `getContext`）。同じファイルの名前で export した handler と `init` フック、`sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです。
+- SvelteKit の **`load` 関数、form action、エンドポイント/フック handler、リモート関数、`init` フック内、またはそれらのファイルのトップレベル**（典型は `load` 内での `getContext`）。同じファイルの名前で export した handler と `init` フック、`sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです。
 
 検出対象外:
 
@@ -25,7 +25,7 @@ load/handler/`init` の本体の**内側で定義された関数**は、そこ�
 
 これらの関数はアクティブなコンポーネントコンテキストを必要とします。`getContext`/`setContext`/`hasContext`/`getAllContexts` は、ない状態で呼ぶとあらゆる環境でランタイムに `lifecycle_outside_component` エラーになります。コンパイラはどのパターンも警告なしでコンパイルするため、コードパスが実行されて初めて顕在化します（`load` 内なら、そのルートへの全アクセスが 500 に）。
 
-`onMount`/`beforeUpdate`/`afterUpdate`/`createEventDispatcher` はブラウザでは同じエラーを throw します。しかしサーバーでしか実行されない Kit モジュール（`+page.server.ts`、`+server.ts`、`hooks.server.ts`）ではブラウザに到達すること自体がないため、呼び出しは何もしない no-op になります。クラッシュせず、何も起きません。`onDestroy` だけはそこでも例外です。自前のコンポーネントコンテキストガードを持たないため、呼び出せば依然としてクラッシュしますが、`lifecycle_outside_component` ではなく素の `TypeError` になります（`load`/handler 内なら、そのルートへの全リクエストで 500 になる点は変わりません）。`+page.ts`/`+layout.ts` の universal モジュールやコンポーネント内のコードでは、同じコードがブラウザでも実行されるため、9つすべてが `lifecycle_outside_component` を throw します。
+`onMount`/`beforeUpdate`/`afterUpdate`/`createEventDispatcher` はブラウザでは同じエラーを throw します。しかしサーバーでしか実行されない Kit モジュール（`+page.server.ts`、`+server.ts`、`hooks.server.ts`、`*.remote.ts`）ではブラウザに到達すること自体がないため、呼び出しは何もしない no-op になります。クラッシュせず、何も起きません。`onDestroy` だけはそこでも例外です。自前のコンポーネントコンテキストガードを持たないため、呼び出せば依然としてクラッシュしますが、`lifecycle_outside_component` ではなく素の `TypeError` になります（`load`/handler 内なら、そのルートへの全リクエストで 500 になる点は変わりません）。`+page.ts`/`+layout.ts` の universal モジュールやコンポーネント内のコードでは、同じコードがブラウザでも実行されるため、9つすべてが `lifecycle_outside_component` を throw します。
 
 ## 修正方法
 

@@ -375,6 +375,11 @@
     "basis": "read: logo imported from $lib/assets/logo.svg?raw — repo asset, reported per docs, not a demonstrable XSS"
   },
   {
+    "key": "chithi-dev/chithi:src/frontend::security/shared-state-import::src/lib/remote/auth.remote.ts:3::\"$lib/store/user.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
+    "verdict": "design",
+    "basis": "read src/lib/remote/auth.remote.ts:47-52 + lib/store/user.svelte.ts: the logout command calls user_store.unauthenticate(), which sets the module-scope $state on the server, but nothing reads is_authenticated there (reads are browser-guarded in queries/auth.ts:12 or under the ssr=false (login_required) layout) — the shared write exists as documented but no effect on another request is demonstrable, like the +layout.ts entry"
+  },
+  {
     "key": "chithi-dev/chithi:src/frontend::security/shared-state-import::src/routes/+layout.ts:2::\"$lib/store/user.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
     "verdict": "design",
     "basis": "read: +layout.ts imports user_store ($lib/store/user.svelte.ts, module $state authenticated); on the server it only ever calls unauthenticate() and nothing reads is_authenticated server-side (reads are browser-guarded in queries/auth.ts:12 or under the ssr=false (login_required) layout) — the shared instance exists as documented but no cross-request leak is demonstrable"

@@ -325,7 +325,7 @@ export function walkEvalScope(
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  const introduced = scopeIntroducedNames(node);
+  const introduced = caseScopeNames(node);
   const scope = withNames(shadowed, introduced);
   // Only `walkBound` asks for the binders, so the other walks do not build them.
   const bound = binders && withBinder(binders, ownNames(node, introduced), node);
@@ -356,6 +356,25 @@ export function walkEvalScope(
   }
 }
 
+/**
+ * `scopeIntroducedNames`, with the one scope the cases of a `switch` share. The value it tests is outside of that scope,
+ * so a walker that uses this keeps `discriminant` in the outer one.
+ */
+export function caseScopeNames(node: Node): Set<string> {
+  if (node.type !== 'SwitchStatement') return scopeIntroducedNames(node);
+  const body = blockStatements(node);
+  // A `var` in a case belongs to the function or module around the `switch`.
+  const names = scopeIntroducedNames({ type: 'BlockStatement', body });
+  for (const name of hoistedVarNames(body)) names.delete(name);
+  return names;
+}
+
+/** The statements whose declarations a block, or the scope the cases of a `switch` share, binds. */
+export function blockStatements(node: Node): Node[] {
+  if (node.type === 'SwitchStatement') return node.cases.flatMap((c: Node) => c.consequent);
+  return node.type === 'BlockStatement' ? node.body : [];
+}
+
 function withNames(shadowed: Set<string>, names: Set<string>): Set<string> {
   return names.size > 0 ? new Set([...shadowed, ...names]) : shadowed;
 }
@@ -376,6 +395,7 @@ function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {
   if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS[node.type as 'EachBlock'];
+  if (node.type === 'SwitchStatement') return DISCRIMINANT_KEYS;
   if (Array.isArray(node.attributes) && node.fragment) return ATTRIBUTE_KEYS;
   return undefined;
 }
@@ -383,6 +403,7 @@ const OUTER_SCOPE_KEYS = {
   EachBlock: new Set(['expression', 'fallback']),
   AwaitBlock: new Set(['expression', 'pending'])
 };
+const DISCRIMINANT_KEYS = new Set(['discriminant']);
 const ATTRIBUTE_KEYS = new Set(['attributes']);
 
 /**
@@ -582,18 +603,20 @@ function guardTerminates(consequent: Node): boolean {
  * Whether a guard-clause test establishes a browser environment: it references the
  * `$app/environment` `browser` binding, or contains a
  * `typeof <tracked-global>` comparison against any type string (`'undefined'`, `'function'`, …)
- * on a tracked global outside `SERVER_DEFINED_GLOBALS`
+ * on a tracked global outside `SERVER_DEFINED_GLOBALS` that `isLocal` does not name as a binding of the code
  * (correctness/server-browser-global, correctness/instance-browser-global).
  * Over-matching here only widens the skip — a conservative miss, never a false positive.
  */
-function isBrowserGuardTest(test: Node, guardBindings: Set<string>): boolean {
+function isBrowserGuardTest(test: Node, guardBindings: Set<string>, isLocal: (name: string) => boolean): boolean {
   // `a || b` is truthy on the server whenever `b` is, so it only guards when both sides do.
   if (test?.type === 'LogicalExpression' && test.operator !== '&&') {
     // `typeof navigator === 'undefined'` is false in a browser and on a server that defines it: the other side decides.
     const neutral = (side: Node) => SERVER_DEFINED_GLOBALS.has(missingGlobalOf(side) ?? '');
-    if (neutral(test.right)) return isBrowserGuardTest(test.left, guardBindings);
-    if (neutral(test.left)) return isBrowserGuardTest(test.right, guardBindings);
-    return isBrowserGuardTest(test.left, guardBindings) && isBrowserGuardTest(test.right, guardBindings);
+    if (neutral(test.right)) return isBrowserGuardTest(test.left, guardBindings, isLocal);
+    if (neutral(test.left)) return isBrowserGuardTest(test.right, guardBindings, isLocal);
+    return (
+      isBrowserGuardTest(test.left, guardBindings, isLocal) && isBrowserGuardTest(test.right, guardBindings, isLocal)
+    );
   }
   let guarded = false;
   walkEstree(test, (n) => {
@@ -601,7 +624,7 @@ function isBrowserGuardTest(test: Node, guardBindings: Set<string>): boolean {
     if (n.type === 'BinaryExpression' && ['===', '!==', '==', '!='].includes(n.operator)) {
       const sides = [n.left, n.right];
       const hasTypeofGlobal = sides.some(
-        (s: Node) => isTypeofGlobal(s) && !SERVER_DEFINED_GLOBALS.has(s.argument.name)
+        (s: Node) => isTypeofGlobal(s) && !SERVER_DEFINED_GLOBALS.has(s.argument.name) && !isLocal(s.argument.name)
       );
       const type = sides.find((s: Node) => s?.type === 'Literal' && typeof s.value === 'string')?.value;
       // `'undefined'` guards either way (`if (typeof window === 'undefined') return;`); any other type only
@@ -631,13 +654,22 @@ function missingGlobalOf(n: Node): string | undefined {
  * recognised inside handlers / the instance script (correctness/server-browser-global, correctness/instance-browser-global).
  * Shared with the Kit-module parser.
  */
-export function collectDerivedGuardBindings(program: Node, guards: Set<string>): Set<string> {
+export function collectDerivedGuardBindings(
+  program: Node,
+  guards: Set<string>,
+  isLocal?: (name: string) => boolean
+): Set<string> {
+  const own = collectProgramBindings(program);
   const derived = new Set<string>();
   for (const stmt of program.body ?? []) {
     const decl = unwrapExport(stmt);
     if (decl?.type !== 'VariableDeclaration' || (decl.kind !== 'const' && decl.kind !== 'let')) continue;
     for (const d of decl.declarations ?? []) {
-      if (d?.id?.type === 'Identifier' && d.init && isBrowserGuardTest(d.init, guards)) {
+      if (
+        d?.id?.type === 'Identifier' &&
+        d.init &&
+        isBrowserGuardTest(d.init, guards, isLocal ?? ((name) => own.has(name)))
+      ) {
         derived.add(d.id.name);
       }
     }
@@ -775,21 +807,23 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
  * handler's parameters), and skips guard clauses ENTIRELY — if/ternary/logical whose
  * test passes `isBrowserGuardTest` — including their else branches (a documented
  * conservative miss). A guard binding derived from another guard, one level deep
- * (`const canUse = browser && !!window.matchMedia;`), is recognised too. Within a
+ * (`const canUse = browser && !!window.matchMedia;`), is recognised too, in the scope that declares it. Within a
  * `BlockStatement`/`Program`, a terminating early-return guard (`if (!browser) return
  * {};`) stops the scan of the remaining statements in that container — they are
  * server-unreachable in the guarded environment. `extra.guards` adds guard bindings
- * beyond this program's own `$app/environment` import.
+ * beyond this program's own `$app/environment` import, and `extra.entered` holds the functions the
+ * scan enters where they are written instead of stopping at them.
  */
 export function collectBrowserGlobalRefs(
   program: Node,
   source: string,
-  extra?: { guards?: Set<string>; bound?: Set<string> }
+  extra?: { guards?: Set<string>; bound?: Set<string>; entered?: ReadonlySet<Node> }
 ): { name: string; line: number; definedMember?: string; absentMember?: string }[] {
   const out: { name: string; line: number; definedMember?: string; absentMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
-  const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
-  for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
+  const rootGuards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
+  for (const name of collectDerivedGuardBindings(program, rootGuards, (local) => bound.has(local)))
+    rootGuards.add(name);
   let parents: WeakMap<Node, { parent: Node; key: string }> | undefined;
   const parentOf = (n: Node) => {
     if (!parents) {
@@ -838,35 +872,50 @@ export function collectBrowserGlobalRefs(
     }
   };
 
-  const visit = (n: Node, shadowed: Set<string>): void => {
+  const visit = (n: Node, shadowed: Set<string>, guards: Set<string>): void => {
     if (!n) return;
     if (Array.isArray(n)) {
-      for (const c of n) visit(c, shadowed);
+      for (const c of n) visit(c, shadowed, guards);
       return;
     }
     if (typeof n !== 'object' || typeof n.type !== 'string') return;
-    if (BROWSER_SCAN_BOUNDARIES.has(n.type)) return;
+    if (BROWSER_SCAN_BOUNDARIES.has(n.type) && !extra?.entered?.has(n)) return;
 
-    if ((n.type === 'IfStatement' || n.type === 'ConditionalExpression') && isBrowserGuardTest(n.test, guards)) return;
+    const isGuard = (test: Node) => isBrowserGuardTest(test, guards, (name) => bound.has(name) || shadowed.has(name));
+    if ((n.type === 'IfStatement' || n.type === 'ConditionalExpression') && isGuard(n.test)) return;
     // `browser && x` evaluates `x` only in the browser; `!browser || x` likewise. `browser || x` evaluates `x` on the server.
     if (
       n.type === 'LogicalExpression' &&
       (n.operator === '&&'
-        ? isBrowserGuardTest(n.left, guards)
-        : n.left?.type === 'UnaryExpression' && n.left.operator === '!' && isBrowserGuardTest(n.left.argument, guards))
+        ? isGuard(n.left)
+        : n.left?.type === 'UnaryExpression' && n.left.operator === '!' && isGuard(n.left.argument))
     )
       return;
     // `typeof G === 'undefined' || x` evaluates `x` only where `G` is defined: a browser when `G` is DOM-only,
     // otherwise perhaps a server that defines `G` too (Node's `localStorage`), so only `G` is safe in `x`.
     const missing = n.type === 'LogicalExpression' && n.operator === '||' ? missingGlobalOf(n.left) : undefined;
     if (missing && !SERVER_DEFINED_GLOBALS.has(missing) && !bound.has(missing) && !shadowed.has(missing)) {
-      visit(n.left, shadowed);
-      if (!DOM_ONLY_GLOBALS.has(missing)) visit(n.right, new Set([...shadowed, missing]));
+      visit(n.left, shadowed, guards);
+      if (!DOM_ONLY_GLOBALS.has(missing)) visit(n.right, new Set([...shadowed, missing]), guards);
       return;
     }
 
-    const introduced = scopeIntroducedNames(n);
+    const introduced = caseScopeNames(n);
     const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+    const isLocal = (name: string) => bound.has(name) || scope.has(name);
+    // A name bound here is a guard only when it is derived from one here and keeps that value.
+    const live = introduced.size > 0 ? new Set([...guards].filter((name) => !introduced.has(name))) : guards;
+    if (introduced.size > 0) {
+      const derived = collectDerivedGuardBindings({ body: blockStatements(n) }, live, isLocal);
+      const reassigned = new Set<string>();
+      if (derived.size > 0 && n !== program)
+        walkBound(blockStatements(n), (m, binders) => {
+          const names = new Set<string>();
+          addReassigned(m, names);
+          for (const name of names) if ((binders.get(name) ?? n) === n) reassigned.add(name);
+        });
+      for (const name of derived) if (!reassigned.has(name)) live.add(name);
+    }
 
     switch (n.type) {
       case 'Identifier':
@@ -895,18 +944,22 @@ export function collectBrowserGlobalRefs(
           });
           return;
         }
-        visit(n.object, scope);
-        if (n.computed) visit(n.property, scope);
+        visit(n.object, scope, live);
+        if (n.computed) visit(n.property, scope, live);
         return;
       case 'Property':
-        if (n.computed) visit(n.key, scope);
-        visit(n.value, scope);
+        if (n.computed) visit(n.key, scope, live);
+        visit(n.value, scope, live);
         return;
       case 'VariableDeclarator':
-        visit(n.init, scope); // the id is a binding target, not a read
+        visit(n.init, scope, live); // the id is a binding target, not a read
+        return;
+      case 'SwitchStatement':
+        visit(n.discriminant, shadowed, guards);
+        visit(n.cases, scope, live);
         return;
       case 'LabeledStatement':
-        visit(n.body, scope);
+        visit(n.body, scope, live);
         return;
       case 'BreakStatement':
       case 'ContinueStatement':
@@ -926,10 +979,10 @@ export function collectBrowserGlobalRefs(
         // IfStatement check above; `Program` can't contain a `return`, so its
         // early-break only ever triggers on a `throw`-terminated guard.
         for (const stmt of n.body ?? []) {
-          visit(stmt, scope);
+          visit(stmt, scope, live);
           if (
             stmt?.type === 'IfStatement' &&
-            isBrowserGuardTest(stmt.test, guards) &&
+            isBrowserGuardTest(stmt.test, live, isLocal) &&
             guardTerminates(stmt.consequent)
           ) {
             break;
@@ -950,17 +1003,17 @@ export function collectBrowserGlobalRefs(
             n.type === 'TSNonNullExpression' ||
             n.type === 'TSInstantiationExpression'
           ) {
-            visit(n.expression, scope);
+            visit(n.expression, scope, live);
           }
           return;
         }
     }
     for (const key of Object.keys(n)) {
       if (WALK_IGNORED_KEYS.has(key)) continue;
-      visit(n[key], scope);
+      visit(n[key], scope, live);
     }
   };
-  visit(program, new Set());
+  visit(program, new Set(), rootGuards);
   return out;
 }
 

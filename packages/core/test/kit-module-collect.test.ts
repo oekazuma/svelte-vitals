@@ -542,6 +542,20 @@ describe('collectKitModuleFacts — module lookup and write arbitration edges', 
     ]);
   });
 
+  it('collects a remote file anywhere under src as a server module', async () => {
+    const facts = await collectKitModuleFacts(
+      createMemoryRuntime({
+        'src/lib/data.remote.ts':
+          "import { query } from '$app/server';\nlet n = 0;\nexport const a = query(() => ++n);",
+        'src/lib/data.ts': 'let n = 0;\nexport const a = () => ++n;'
+      }),
+      ''
+    );
+    expect(facts.map((f) => [f.file, f.kind, f.moduleStateReassignments])).toEqual([
+      ['src/lib/data.remote.ts', 'server', [{ name: 'n', line: 3, inHandler: true }]]
+    ]);
+  });
+
   it('marks a module that does not parse as parseFailed with empty facts', async () => {
     const facts = await collectKitModuleFacts(
       createMemoryRuntime({ 'src/routes/+page.server.ts': 'export const = ;' }),

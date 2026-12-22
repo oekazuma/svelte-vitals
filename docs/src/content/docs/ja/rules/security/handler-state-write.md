@@ -7,7 +7,7 @@ description: load 関数や action が、import したモジュールの状態�
 
 ## チェック内容
 
-サーバーで実行される handler（`load`、form action、`+server` の HTTP handler、`hooks.server` の handler。同じファイルの名前で export した handler と `sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです）の内部から、**import した binding** への書き込みを検出します。対象はプロパティ代入（`state.user = …`）、インクリメント/`delete`、`.set(...)` / `.update(...)` 呼び出しです。
+サーバーで実行される handler（`load`、form action、`+server` の HTTP handler、`hooks.server` の handler、`*.remote.ts` のリモート関数。同じファイルの名前で export した handler と `sequence(…)` に渡した関数の扱いは [correctness/server-browser-global](/ja/rules/correctness/server-browser-global) と同じです）の内部から、**import した binding** への書き込みを検出します。対象はプロパティ代入（`state.user = …`）、インクリメント/`delete`、`.set(...)` / `.update(...)` 呼び出しです。
 
 universal な `+page.ts`/`+layout.ts` の load も対象です。SSR 時はサーバーで実行されるためです。
 
@@ -16,6 +16,7 @@ universal な `+page.ts`/`+layout.ts` の load も対象です。SSR 時はサ�
 - ルートがサーバーでレンダリングされない universal な `+page.ts`/`+layout.ts`。ページ自身の `+page` ファイル、続いてレイアウトチェーン（`+page@`/`+layout@` によるリセットに従います）の順にたどり、最も近い `ssr` の export が `ssr = false` なら、そのルートはサーバーでレンダリングされません。`svelte.config.js` の `kit.router.type: 'hash'` か、Vite 設定の `sveltekit()` に渡すオプションの `router.type: 'hash'` を指定したアプリでは、どのルートもサーバーでレンダリングされません。`ssr = dev`（`dev` は `$app/environment` か SvelteKit 3 の `$app/env` のもの）は、本番ビルドでの値である `false` として扱います。それ以外の値で export された `ssr` は、SSR を再び有効にするものとみなします。同じ階層の universal モジュール（`+page.ts`/`+layout.ts`）と server モジュールの両方が export している場合は、SvelteKit と同じく universal 側を採用します。レイアウトは配下のすべてのページがこれに当たる場合に限り、ルートレイアウトは自身が `ssr = false` を export する場合に限り対象外です。ただし、SvelteKit がサーバーで import しないレイアウトのファイル（[correctness/server-browser-global](/ja/rules/correctness/server-browser-global) を参照）は、どちらの条件も満たさなくても対象外です。その load はサーバーで実行されないため、全リクエストが共有するサーバー上の状態に書き込むことはありません。`+page.server.ts` は `ssr` の値に関わらず常にサーバーで実行されるため、server 系のファイルはこの除外の対象外です。
 - 読み取り、その他のメソッド呼び出し（`logger.info(…)`）、ローカル変数への書き込み。
 - ブラウザでしか実行されない書き込み。`if (!browser) return;` のような早期 return の後、`if (browser)` の中、`browser && …` の右辺にあるものです（`browser` は `$app/environment` か SvelteKit 3 の `$app/env` のもの、または `typeof window` の判定）。ブラウザでは、訪問者ごとにモジュールのコピーを持つためです。ガードのサーバー側にある書き込み（`if (!browser) user.set(…)`）は引き続き報告します。
+- `$app/server` の `prerender(…)` だけに渡した関数の中の書き込み。ただし `dynamic: true` を指定した場合は検出します。SvelteKit がビルド時に実行するため、リクエスト間で共有されません。
 - インストール済みパッケージからの import への `.set()`/`.update()`。
 - 引数が更新関数（関数リテラル、またはモジュール内で関数に束縛した名前）でない `.update()`。ストアの `update` は更新関数を受け取りますが、データベースクライアントの `update` はテーブルやオプションを受け取ります（`prisma.post.update({ … })`、`db.update(table)`）。クライアントをどこから import していても同じです。
 - サーバー専用の場所にある **永続化クライアント**への `.set()`/`.update()`。Drizzle の `db.update(...).set(...)` のような呼び出しは永続化であり、共有状態への書き込みではないためです。サーバー専用の場所は次の 3 つです。`src/lib/server`（ディレクトリエントリポイントの `import { db } from '$lib/server'` とその配下すべて）、`src/routes` と `static` の外にあるその他の `server` ディレクトリ、名前に `server` セグメントを持つファイル（`db.server.ts`）。これらは SvelteKit 3 がサーバー専用として扱う場所で、svelte-vitals は SvelteKit 2 のプロジェクトにも同じ扱いを適用します。

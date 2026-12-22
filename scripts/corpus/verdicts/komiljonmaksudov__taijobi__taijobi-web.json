@@ -245,6 +245,11 @@
     "basis": "read marketplace/+page.svelte:33-38,166: chip.label comes from the in-file literal FILTERS array of constant strings — repo-authored, reported per docs"
   },
   {
+    "key": "komiljonmaksudov/taijobi:taijobi-web::security/shared-state-import::src/lib/marketplace.remote.ts:12::\"$lib/catalog-store.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
+    "verdict": "design",
+    "basis": "read lib/marketplace.remote.ts:12-17,66-77 + lib/catalog-store.svelte.ts:62-77,94,127: the prerender queries import only the pure function normalizeEntry (and types) and call it on parsed static/packs/catalog.json at build time; the module's $state (CatalogStore.entries, catalogStore instance) is never touched on the server — same shape as the og/[id].png entry"
+  },
+  {
     "key": "komiljonmaksudov/taijobi:taijobi-web::security/shared-state-import::src/routes/og/[id].png/+server.ts:4::\"$lib/catalog-store.svelte\" holds module-scope $state — on the server it is shared by every request and keeps its boot-time value (a leak if it ever holds per-user data)",
     "verdict": "design",
     "basis": "read og/[id].png/+server.ts:4,44-58 + lib/catalog-store.svelte.ts:62-84,93-127: the prerendered endpoint imports only the pure functions tagLabel/normalizeEntry (and a type); the module's $state (CatalogStore.entries, catalogStore instance) is never touched on the server — same shape as the ledger's pure-function-import design entries"
