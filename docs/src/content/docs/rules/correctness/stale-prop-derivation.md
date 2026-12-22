@@ -7,7 +7,7 @@ description: 'A value computed from a prop without $derived is evaluated once, s
 
 ## What it checks
 
-Flags a top-level `const`/`let` whose initializer is computed from a `$props()` prop without `$derived`, when that binding is rendered in the template:
+Flags a `const`/`let`, declared at the top level of the script or in a `{const …}`/`{let …}` tag, whose initializer is computed from a `$props()` prop without `$derived`, when that binding is rendered in the template:
 
 ```svelte
 <script>
@@ -19,6 +19,8 @@ Flags a top-level `const`/`let` whose initializer is computed from a `$props()` 
 
 <p class={color}>...</p>
 ```
+
+A tag is left out where the content around it may run again and read the prop afresh: inside `{#key}`, `{#await}`, `{#snippet}`, `<svelte:element>` or `<svelte:component>`, and in the content of a component that is not an import, such as one passed as a prop.
 
 Detection is deliberately conservative. All of these must hold:
 

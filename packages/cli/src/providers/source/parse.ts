@@ -29,7 +29,13 @@ import {
   walkEstree,
   walkEvalScope
 } from '@svelte-vitals/core/internal';
-import { collectComponentBindings, collectImports, type ComponentCandidate, type ImportMap } from './imports.js';
+import {
+  collectComponentResolution,
+  collectImports,
+  componentName,
+  type ComponentCandidate,
+  type ImportMap
+} from './imports.js';
 import type { UrlCond } from './url-cond.js';
 
 /** A head tag parsed from one file, before layout-chain presence is assigned. */
@@ -472,6 +478,8 @@ export interface ComponentUse {
   holes?: ReadonlyMap<string, number>;
   /** Where it sits in the file's document order: its tag's offset, or the `{@render}` of the snippet holding it. */
   offset: number;
+  /** Its tag's offset, by which `componentUses` gives what it renders. */
+  start: number;
 }
 
 /** The names a member-path component tag walks: `['pageData', 'post', 'component']` for `<pageData.post.component />` or `<svelte:component this={pageData.post.component}>`. */
@@ -491,21 +499,6 @@ function memberPath(node: AST.Component | AST.SvelteComponent): string[] {
     );
   }
   return path.length > 0 && e.type === 'Identifier' ? [e.name, ...path] : [];
-}
-
-/** The name a component tag renders: `<svelte:component this={X}>` renders whatever `X` holds, like `<X>`. */
-function componentName(node: AST.Component | AST.SvelteComponent | AST.SvelteSelf): string {
-  if (node.type !== 'SvelteComponent') return node.name;
-  const e = node.expression;
-  if (e.type === 'Identifier') return e.name;
-  if (
-    e.type === 'MemberExpression' &&
-    !e.computed &&
-    e.object.type === 'Identifier' &&
-    e.property.type === 'Identifier'
-  )
-    return `${e.object.name}.${e.property.name}`;
-  return node.name;
 }
 
 function collectComponents(
@@ -530,6 +523,7 @@ function collectComponents(
       path: heading.componentPaths.get(node) ?? [],
       ...(holes ? { holes } : {}),
       offset: heading.componentOffsets.get(node) ?? node.start,
+      start: node.start,
       ...at
     });
   }
@@ -2362,6 +2356,8 @@ export interface A11yNode {
   attributes?: AST.Component['attributes'];
   /** for kind 'component': the snippet props its content supplies (`decidedArms`) */
   snippets?: string[];
+  /** for kind 'component': its tag's offset, by which `componentUses` gives what it renders */
+  at?: number;
   /** The conditions of the `{#if}` arms above it, with references the route's chain shares named alike (`chainNames`). */
   when?: Cond[];
   /** `nodes` index of the component whose content holds it, outside any snippet */
@@ -2588,6 +2584,7 @@ function collectA11y(
           kind: 'component',
           key: componentName(node),
           line: lineOf(source, node.start),
+          at: node.start,
           ...(node.type === 'Component'
             ? { attributes: node.attributes, snippets: suppliedSnippets(node.fragment) }
             : {})
@@ -2754,6 +2751,8 @@ export interface ParsedFile {
   imports: ImportMap;
   /** Locals holding a component chosen at runtime → what they can hold (see `ComponentCandidate`). */
   componentBindings: Map<string, ComponentCandidate[]>;
+  /** What each use of a name a template tag declares renders, by the offset of its tag. */
+  componentUses: Map<number, ComponentCandidate[]>;
   images: ParsedImage[];
   /** How many of `images` render before the one `{@render children()}` (or `<slot />`); unset without exactly one. */
   imagesBeforeChildren?: number;
@@ -2864,7 +2863,9 @@ export function parseFile(raw: string, filename: string): ParsedFile {
     ...(scriptAlwaysThrows(ast, imports) ? { alwaysThrows: true } : {}),
     components,
     imports,
-    componentBindings: collectComponentBindings(ast),
+    ...(({ bindings, uses }) => ({ componentBindings: bindings, componentUses: uses }))(
+      collectComponentResolution(ast)
+    ),
     ...collectImages(ast.fragment, source, imports, props, snippets),
     headings: headingAcc.headings,
     headingGroups: headingAcc.groups,

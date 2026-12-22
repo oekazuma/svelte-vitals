@@ -35,7 +35,11 @@ describe('resolveComponentFiles', () => {
 
   it('resolves nothing for a package, a missing file, or an escaping relative path', async () => {
     for (const spec of ['svelte-meta-tags', '$lib/Missing.svelte', '../../../../C.svelte']) {
-      expect(await filesOf(`import C from '${spec}';`, 'C', C)).toEqual({ files: [], complete: false });
+      expect(await filesOf(`import C from '${spec}';`, 'C', C)).toEqual({
+        files: [],
+        complete: false,
+        missing: 'server'
+      });
     }
   });
 
@@ -95,8 +99,16 @@ describe('resolveComponentFiles', () => {
       'src/lib/b.ts': "export * from './a';",
       'src/lib/broken.ts': 'export { from'
     };
-    expect(await filesOf(`import { X } from '$lib/a';`, 'X', files)).toEqual({ files: [], complete: false });
-    expect(await filesOf(`import { X } from '$lib/broken';`, 'X', files)).toEqual({ files: [], complete: false });
+    expect(await filesOf(`import { X } from '$lib/a';`, 'X', files)).toEqual({
+      files: [],
+      complete: false,
+      missing: 'server'
+    });
+    expect(await filesOf(`import { X } from '$lib/broken';`, 'X', files)).toEqual({
+      files: [],
+      complete: false,
+      missing: 'server'
+    });
   });
 
   it('resolves nothing, without rejecting, when a module exists but cannot be read', async () => {
@@ -114,7 +126,7 @@ describe('resolveComponentFiles', () => {
         parseFile(source, entry),
         entry
       )
-    ).toEqual({ files: [], complete: false });
+    ).toEqual({ files: [], complete: false, missing: 'server' });
   });
 
   it('visits each barrel state once in branching export * cycles', async () => {
@@ -134,7 +146,7 @@ describe('resolveComponentFiles', () => {
       parseFile(source, entry),
       entry
     );
-    expect(r).toEqual({ files: [], complete: false });
+    expect(r).toEqual({ files: [], complete: false, missing: 'server' });
     // 3 modules × 9 hop depths, ≤ 5 probes each; unmemoised this is 2^9 visits.
     expect(probes).toBeLessThanOrEqual(3 * 9 * 5);
   });
@@ -176,10 +188,11 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
     }
   });
 
-  it('follows a component held by a $derived or a {@const}, or passed to <svelte:component>', async () => {
+  it('follows a component held by a $derived, a {@const} or a {const}, or passed to <svelte:component>', async () => {
     for (const files of [
       page(`import { Seo } from '$lib'; const C = $derived(Seo);`, '<C />'),
       page(`import { Seo } from '$lib';`, '<svelte:boundary>{@const C = Seo}<C /></svelte:boundary>'),
+      page(`import { Seo } from '$lib';`, '{const C = Seo}<C />'),
       page(`import { Seo } from '$lib';`, '<svelte:component this={Seo} />'),
       page(`import * as Ui from '$lib';`, '<svelte:component this={Ui.Seo} />')
     ]) {
@@ -200,18 +213,53 @@ describe('resolveFileTags through barrels, namespaces and runtime-chosen compone
     expect(r.dynamicHeading).toBe(true);
   });
 
-  it('reads a {@const} name bound to a different component per arm as one of several', async () => {
+  it('reads a {@const} name bound to a different component per arm as the component of its arm', async () => {
     const r = await resolveWith(
       page(`import { Seo, Other } from '$lib';`, '{#if x}{@const C = Seo}<C />{:else}{@const C = Other}<C />{/if}'),
       'src/routes/+page.svelte'
     );
-    // One dynamic title per `<C />`, never Other's static one.
+    // One title per `<C />`, each in its arm.
     expect(r.tags).toEqual([
       { kind: 'title', value: 'dynamic' },
       { kind: 'title', value: 'dynamic' }
     ]);
-    expect(r.headings.map((h) => h.level)).toEqual([0, 0]);
-    expect(r.dynamicHeading).toBe(true);
+    expect(r.headings.map((h) => [h.level, h.path])).toEqual([
+      [1, [{ group: 0, branch: 0 }]],
+      [1, [{ group: 0, branch: 1 }]]
+    ]);
+    expect(r.dynamicHeading).toBe(false);
+  });
+
+  it('reads a heading prop of a use whose candidates are not all known, though one of them is read', async () => {
+    const files = {
+      ...page(
+        `import Plain from '$lib/Plain.svelte'; let { other } = $props(); const C = $derived(x ? Plain : other);`,
+        '<C tag="h1" />'
+      ),
+      'src/lib/Plain.svelte': '<p>plain</p>'
+    };
+    expect((await resolveWith(files, 'src/routes/+page.svelte')).dynamicHeading).toBe(true);
+    const inBrowser = await resolveWith(
+      {
+        ...page(
+          `import { onMount } from 'svelte'; import Plain from '$lib/Plain.svelte'; let { other } = $props(); const C = $derived(other ?? Plain); let ready = $state(false); onMount(() => { ready = true; });`,
+          '{#if ready}<C tag="h1" />{/if}'
+        ),
+        'src/lib/Plain.svelte': '<p>plain</p>'
+      },
+      'src/routes/+page.svelte'
+    );
+    expect(inBrowser.dynamicHeading).toBe(false);
+    expect(inBrowser.clientOnlyHeading).toBe(true);
+    const loaded = await resolveWith(
+      page(
+        `import { onMount } from 'svelte'; let C = $state(null); onMount(async () => { C = (await import('@acme/ui')).Title; });`,
+        '<C tag="h1" />'
+      ),
+      'src/routes/+page.svelte'
+    );
+    expect(loaded.dynamicHeading).toBe(false);
+    expect(loaded.clientOnlyHeading).toBe(true);
   });
 
   it('reads a candidate that may render nothing the same way', async () => {

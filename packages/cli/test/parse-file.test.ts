@@ -210,9 +210,9 @@ describe('parseFile — components loaded with import()', () => {
           C = c;
         });`)
     ).toEqual({
-      A: ['', { source: './A.svelte', imported: 'default' }],
-      B: ['', { source: '$lib/B.svelte', imported: 'Named' }],
-      C: ['', { source: './C.svelte', imported: 'default' }]
+      A: ['undefined', { source: './A.svelte', imported: 'default' }],
+      B: ['undefined', { source: '$lib/B.svelte', imported: 'Named' }],
+      C: ['undefined', { source: './C.svelte', imported: 'default' }]
     });
   });
 
