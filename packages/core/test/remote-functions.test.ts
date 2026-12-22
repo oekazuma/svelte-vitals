@@ -115,6 +115,53 @@ describe('parseKitModuleFacts: remote functions', () => {
     expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([{ name: 'window', line: 4 }]);
   });
 
+  it('reads a query.batch resolver declared in a switch case, with the names the cases share', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "export const a = query.batch('unchecked', async (ids) => { switch (ids.length) { default: const own = (id) => window.name; return own; } });",
+      "export const b = query.batch('unchecked', async (ids) => { switch (ids.length) { case 0: const document = await read(ids); default: return (id) => document.title; } });",
+      "export const c = query.batch('unchecked', async (ids) => { switch (history.length) { default: const history = await read(ids); return (id) => history.length; } });",
+      "export const d = query.batch('unchecked', async (ids) => { switch (ids.length) { case 0: let own = (id) => window.name; default: own = make(ids); return own; } });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
+      { name: 'window', line: 2 },
+      { name: 'history', line: 4 }
+    ]);
+  });
+
+  it('reads a browser guard that a query.batch resolver declares, only in that resolver', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "export const a = query.batch('unchecked', async (ids) => (id) => { const live = typeof window !== 'undefined'; return live ? window.name : id; });",
+      "export const b = query.batch('unchecked', async (ids) => (id) => { const live = typeof window !== 'undefined'; if (!live) return id; return window.name; });",
+      "export const c = query.batch('unchecked', async (ids) => (id) => { const live = typeof window !== 'undefined'; return live ? id : id + document.title + (live && window.name); });",
+      "export const d = query.batch('unchecked', async (ids) => (id) => { const live = typeof window !== 'undefined'; return window.name; });",
+      "export const e = query.batch('unchecked', async (live) => { const own = (id) => { const live = typeof window !== 'undefined'; return live; }; return live ? own : location.href; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
+      { name: 'window', line: 5 },
+      { name: 'location', line: 6 }
+    ]);
+  });
+
+  it('does not take a name a function binds itself for the browser guard of the same name around it', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      "const live = typeof window !== 'undefined';",
+      "export const a = query.batch('unchecked', async (ids) => (live) => (live ? window.name : null));",
+      "export const b = query('unchecked', async (live) => (live ? window.name : null));",
+      "export const c = query('unchecked', async (id) => { const live = await isLive(id); if (live) return id; return window.name; });",
+      "export const d = query('unchecked', async (id) => { if (id) { const live = await isLive(id); return live && window.name; } return live && window.name; });",
+      "export const e = query('unchecked', async (id) => { const live = typeof document !== 'undefined'; return live ? window.name : null; });"
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
+      { name: 'window', line: 3 },
+      { name: 'window', line: 4 },
+      { name: 'window', line: 5 },
+      { name: 'window', line: 6 }
+    ]);
+  });
+
   it('does not scan a query.batch resolver that only the browser would return', () => {
     const { browserGlobalRefs } = facts(
       "import { query } from '$app/server';",

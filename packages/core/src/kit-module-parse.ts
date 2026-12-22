@@ -7,6 +7,7 @@ import {
   hoistedVarNames,
   walkEvalScope,
   scopeIntroducedNames,
+  blockStatements,
   caseScopeNames,
   rootObjectName,
   WALK_IGNORED_KEYS,
@@ -271,9 +272,9 @@ function addReturnedFunctions(
     } else if (value.type === 'Identifier') {
       const binder = binders.get(value.name);
       if (!binder) add(bindings.get(value.name), new Map());
-      else if (binder.type === 'BlockStatement')
+      else if (blockScopes.has(binder))
         add(
-          unreassignedTopLevelBindings({ type: 'Program', body: binder.body }).get(value.name),
+          unreassignedTopLevelBindings({ type: 'Program', body: blockStatements(binder) }).get(value.name),
           blockScopes.get(binder)!
         );
     }
@@ -284,7 +285,7 @@ function addReturnedFunctions(
     walkEvalScope(
       fn.body,
       (n, _, binders) => {
-        if (n.type === 'BlockStatement') blockScopes.set(n, binders);
+        if (n.type === 'BlockStatement' || n.type === 'SwitchStatement') blockScopes.set(n, binders);
         else if (n.type === 'ReturnStatement') add(n.argument, binders);
         return undefined;
       },
@@ -1841,7 +1842,7 @@ export function parseKitModuleFacts(
         ? body
         : { type: 'ExpressionStatement', expression: body, start: body.start, end: body.end };
     for (const r of collectBrowserGlobalRefs(scanned, wrapped, {
-      guards,
+      guards: new Set([...guards].filter((name) => !params.has(name))),
       bound: new Set([...bound, ...params]),
       entered: handlerFns
     })) {

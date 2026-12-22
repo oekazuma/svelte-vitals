@@ -344,11 +344,17 @@ export function walkEvalScope(
  */
 export function caseScopeNames(node: Node): Set<string> {
   if (node.type !== 'SwitchStatement') return scopeIntroducedNames(node);
-  const body = node.cases.flatMap((c: Node) => c.consequent);
+  const body = blockStatements(node);
   // A `var` in a case belongs to the function or module around the `switch`.
   const names = scopeIntroducedNames({ type: 'BlockStatement', body });
   for (const name of hoistedVarNames(body)) names.delete(name);
   return names;
+}
+
+/** The statements whose declarations a block, or the scope the cases of a `switch` share, binds. */
+export function blockStatements(node: Node): Node[] {
+  if (node.type === 'SwitchStatement') return node.cases.flatMap((c: Node) => c.consequent);
+  return node.type === 'BlockStatement' ? node.body : [];
 }
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
@@ -751,7 +757,7 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
  * handler's parameters), and skips guard clauses ENTIRELY — if/ternary/logical whose
  * test passes `isBrowserGuardTest` — including their else branches (a documented
  * conservative miss). A guard binding derived from another guard, one level deep
- * (`const canUse = browser && !!window.matchMedia;`), is recognised too. Within a
+ * (`const canUse = browser && !!window.matchMedia;`), is recognised too, in the scope that declares it. Within a
  * `BlockStatement`/`Program`, a terminating early-return guard (`if (!browser) return
  * {};`) stops the scan of the remaining statements in that container — they are
  * server-unreachable in the guarded environment. `extra.guards` adds guard bindings
@@ -765,8 +771,8 @@ export function collectBrowserGlobalRefs(
 ): { name: string; line: number; definedMember?: string; absentMember?: string }[] {
   const out: { name: string; line: number; definedMember?: string; absentMember?: string }[] = [];
   const bound = new Set([...collectProgramBindings(program), ...(extra?.bound ?? [])]);
-  const guards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
-  for (const name of collectDerivedGuardBindings(program, guards)) guards.add(name);
+  const rootGuards = new Set([...collectBrowserGuardImports(program), ...(extra?.guards ?? [])]);
+  for (const name of collectDerivedGuardBindings(program, rootGuards)) rootGuards.add(name);
   let parents: WeakMap<Node, { parent: Node; key: string }> | undefined;
   const parentOf = (n: Node) => {
     if (!parents) {
@@ -815,10 +821,10 @@ export function collectBrowserGlobalRefs(
     }
   };
 
-  const visit = (n: Node, shadowed: Set<string>): void => {
+  const visit = (n: Node, shadowed: Set<string>, guards: Set<string>): void => {
     if (!n) return;
     if (Array.isArray(n)) {
-      for (const c of n) visit(c, shadowed);
+      for (const c of n) visit(c, shadowed, guards);
       return;
     }
     if (typeof n !== 'object' || typeof n.type !== 'string') return;
@@ -837,13 +843,17 @@ export function collectBrowserGlobalRefs(
     // otherwise perhaps a server that defines `G` too (Node's `localStorage`), so only `G` is safe in `x`.
     const missing = n.type === 'LogicalExpression' && n.operator === '||' ? missingGlobalOf(n.left) : undefined;
     if (missing && !SERVER_DEFINED_GLOBALS.has(missing) && !bound.has(missing) && !shadowed.has(missing)) {
-      visit(n.left, shadowed);
-      if (!DOM_ONLY_GLOBALS.has(missing)) visit(n.right, new Set([...shadowed, missing]));
+      visit(n.left, shadowed, guards);
+      if (!DOM_ONLY_GLOBALS.has(missing)) visit(n.right, new Set([...shadowed, missing]), guards);
       return;
     }
 
-    const introduced = scopeIntroducedNames(n);
+    const introduced = caseScopeNames(n);
     const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+    // A name bound here is a guard only when it is derived from one here.
+    const live = introduced.size > 0 ? new Set([...guards].filter((name) => !introduced.has(name))) : guards;
+    if (introduced.size > 0)
+      for (const name of collectDerivedGuardBindings({ body: blockStatements(n) }, live)) live.add(name);
 
     switch (n.type) {
       case 'Identifier':
@@ -872,18 +882,22 @@ export function collectBrowserGlobalRefs(
           });
           return;
         }
-        visit(n.object, scope);
-        if (n.computed) visit(n.property, scope);
+        visit(n.object, scope, live);
+        if (n.computed) visit(n.property, scope, live);
         return;
       case 'Property':
-        if (n.computed) visit(n.key, scope);
-        visit(n.value, scope);
+        if (n.computed) visit(n.key, scope, live);
+        visit(n.value, scope, live);
         return;
       case 'VariableDeclarator':
-        visit(n.init, scope); // the id is a binding target, not a read
+        visit(n.init, scope, live); // the id is a binding target, not a read
+        return;
+      case 'SwitchStatement':
+        visit(n.discriminant, shadowed, guards);
+        visit(n.cases, scope, live);
         return;
       case 'LabeledStatement':
-        visit(n.body, scope);
+        visit(n.body, scope, live);
         return;
       case 'BreakStatement':
       case 'ContinueStatement':
@@ -903,12 +917,8 @@ export function collectBrowserGlobalRefs(
         // IfStatement check above; `Program` can't contain a `return`, so its
         // early-break only ever triggers on a `throw`-terminated guard.
         for (const stmt of n.body ?? []) {
-          visit(stmt, scope);
-          if (
-            stmt?.type === 'IfStatement' &&
-            isBrowserGuardTest(stmt.test, guards) &&
-            guardTerminates(stmt.consequent)
-          ) {
+          visit(stmt, scope, live);
+          if (stmt?.type === 'IfStatement' && isBrowserGuardTest(stmt.test, live) && guardTerminates(stmt.consequent)) {
             break;
           }
         }
@@ -927,17 +937,17 @@ export function collectBrowserGlobalRefs(
             n.type === 'TSNonNullExpression' ||
             n.type === 'TSInstantiationExpression'
           ) {
-            visit(n.expression, scope);
+            visit(n.expression, scope, live);
           }
           return;
         }
     }
     for (const key of Object.keys(n)) {
       if (WALK_IGNORED_KEYS.has(key)) continue;
-      visit(n[key], scope);
+      visit(n[key], scope, live);
     }
   };
-  visit(program, new Set());
+  visit(program, new Set(), rootGuards);
   return out;
 }
 
