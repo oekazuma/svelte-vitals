@@ -392,7 +392,7 @@ export function judgeContent(
         }
         if (applies === 'unknown') {
           // Undecidable: the laxest reading — the union of every branch.
-          if (flattenLaxest(ev, ancestors[i]!, cond, entries, filters)) return undefined;
+          if (flattenLaxest(ev, ancestors[i]!, childIdx, cond, entries, filters)) return undefined;
         }
       }
     }
@@ -447,30 +447,33 @@ function modelSlots(tags: readonly string[]): string[][] | true {
 
 /**
  * Flatten an undecided arm into `entries`/`filters`; `true` when it admits anything. An undecided
- * `:is(a, b) x` arm whose `x` is transparent (`*`) hands `x`'s children to an ancestor that may not
- * exist. Read laxest, they may be what a listed ancestor admits in a slot `x` itself could fill —
- * not `<optgroup>`'s leading `<legend>` or `<select>`'s leading `<button>`, and not anything, which
- * the bare `*` would say, silencing every `x` whose chain starts at a boundary.
+ * `:is(a, b) x` arm whose `x` is transparent hands the children its filter lets through to an
+ * ancestor that may not exist. Read laxest, they may be what a listed ancestor admits in a slot `x`
+ * itself could fill — not `<optgroup>`'s leading `<legend>` or `<select>`'s leading `<button>`, and
+ * not anything, which the bare filter would say, silencing every `x` whose chain starts at a boundary.
  */
 function flattenLaxest(
   ev: Evaluator,
   holderIdx: number,
+  childIdx: number,
   cond: { condition: string; contents: unknown },
   entries: string[],
   filters: string[]
 ): boolean {
   const is = IS_DESCENDANT.exec(cond.condition);
   const c = cond.contents;
-  const pureTransparent =
-    Array.isArray(c) && c.length === 1 && (c[0] as { transparent?: unknown } | null)?.transparent === '*';
-  if (is && pureTransparent) {
-    const slots = modelSlots(splitTop(is[1]!));
-    if (slots === true) return true;
-    for (const slot of slots) if (slot.some((e) => ev.matchSelector(e, holderIdx) !== false)) entries.push(...slot);
+  if (c === true) return true;
+  if (c === false) return false;
+  if (!is) {
+    flatten(c, entries, filters);
     return false;
   }
-  if (c === true) return true;
-  if (c !== false) flatten(c, entries, filters);
+  const own: string[] = [];
+  flatten(c, entries, own);
+  if (own.length === 0 || own.some((f) => ev.matchSelector(f, childIdx) === false)) return false;
+  const slots = modelSlots(splitTop(is[1]!));
+  if (slots === true) return true;
+  for (const slot of slots) if (slot.some((e) => ev.matchSelector(e, holderIdx) !== false)) entries.push(...slot);
   return false;
 }
 
