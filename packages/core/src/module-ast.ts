@@ -104,7 +104,9 @@ export function walkBound(
  * false-positive correctness/effect-as-onmount flag, so this must cover the full pattern grammar.
  * Shared with the Kit-module parser (the security kit-module rules).
  */
-export function addBoundNames(id: Node, acc: Set<string>): void {
+export function addBoundNames(target: Node, acc: Set<string>): void {
+  // `(d as any) = …` assigns `d`.
+  const id: Node = unwrapTs(target);
   if (!id) return;
   switch (id.type) {
     case 'Identifier':
@@ -885,7 +887,12 @@ export function collectBrowserGlobalRefs(
     if (introduced.size > 0) {
       const derived = collectDerivedGuardBindings({ body: blockStatements(n) }, live, isLocal);
       const reassigned = new Set<string>();
-      if (derived.size > 0 && n !== program) walkEstree(n, (m) => addReassigned(m, reassigned));
+      if (derived.size > 0 && n !== program)
+        walkBound(n, (m, binders) => {
+          const names = new Set<string>();
+          addReassigned(m, names);
+          for (const name of names) if ((binders.get(name) ?? n) === n) reassigned.add(name);
+        });
       for (const name of derived) if (!reassigned.has(name)) live.add(name);
     }
 

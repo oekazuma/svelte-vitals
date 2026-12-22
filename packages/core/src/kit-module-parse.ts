@@ -281,7 +281,9 @@ function addReturnedFunctions(
   };
   const own = new Map([...scopeIntroducedNames(fn)].map((name) => [name, fn] as const));
   if (fn.body.type !== 'BlockStatement') add(fn.body, own);
-  else
+  else {
+    // The walk leaves the binder of a `var` to the function around it, which starts here at its body.
+    for (const name of hoistedVarNames(fn.body)) own.set(name, fn.body);
     walkEvalScope(
       fn.body,
       (n, _, binders) => {
@@ -293,6 +295,7 @@ function addReturnedFunctions(
       undefined,
       own
     );
+  }
 }
 
 /**

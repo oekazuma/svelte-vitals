@@ -83,13 +83,15 @@ describe('parseKitModuleFacts: remote functions', () => {
       'const other = (id) => document.title;',
       "export const a = query.batch('unchecked', async (ids) => shared);",
       "export const b = query.batch('unchecked', async (ids) => { const pick = other; return ids.length ? pick : (id) => location.href; });",
-      "export const c = query.batch('unchecked', async (ids) => { function own(id) { return history.length; } return own; });"
+      "export const c = query.batch('unchecked', async (ids) => { function own(id) { return history.length; } return own; });",
+      "export const d = query.batch('unchecked', async (ids) => { var own = (id) => screen.width; return own; });"
     );
     expect(browserGlobalRefs.map(({ name, line, inHandler }) => ({ name, line, inHandler }))).toEqual([
       { name: 'window', line: 2, inHandler: true },
       { name: 'document', line: 3, inHandler: true },
       { name: 'location', line: 5, inHandler: true },
-      { name: 'history', line: 6, inHandler: true }
+      { name: 'history', line: 6, inHandler: true },
+      { name: 'screen', line: 7, inHandler: true }
     ]);
   });
 
@@ -100,7 +102,8 @@ describe('parseKitModuleFacts: remote functions', () => {
       "export const a = query.batch('unchecked', async (ids) => { const pick = (id) => id; return pick; });",
       "export const b = query.batch('unchecked', async (pick) => pick);",
       "export const c = query.batch('unchecked', async (ids) => { let own = (id) => window.name; own = make(ids); return own; });",
-      "export const d = query.batch('unchecked', async (ids) => { const one = two; const two = one; return one; });"
+      "export const d = query.batch('unchecked', async (ids) => { const one = two; const two = one; return one; });",
+      "export const e = query.batch('unchecked', async (ids) => { if (ids.length) { var pick = make(ids); } return pick; });"
     );
     expect(browserGlobalRefs).toEqual([]);
   });
@@ -169,11 +172,17 @@ describe('parseKitModuleFacts: remote functions', () => {
       "export const a = query('unchecked', async (id) => { if (id) { let live = browser; if (id > 1) live = true; if (live) return document.title; } });",
       "export const b = query('unchecked', async (id) => { switch (id) { default: let live = browser; live ||= id > 1; return live ? window.name : id; } });",
       "export const c = query('unchecked', async (id) => { if (id) { let live = browser; if (live) return document.title; } });",
-      "export const d = query('unchecked', async (id) => { let live = browser; if (id > 1) live = false; if (live) return document.title; });"
+      "export const d = query('unchecked', async (id) => { let live = browser; if (id > 1) live = false; if (live) return document.title; });",
+      "export const e = query('unchecked', async (id) => { if (id) { const live = browser; { let live = false; live = true; } if (live) return document.title; } });",
+      "export const f = query('unchecked', async (id) => { if (id) { const live = browser; const set = (live) => { live = id; }; if (live) return document.title; } });",
+      "export const g = query('unchecked', async (id) => { if (id) { let live = browser; const set = () => { live = true; }; if (live) return document.title; } });",
+      "export const h = query('unchecked', async (id) => { if (id) { let live = browser; (live as boolean) = true; if (live) return document.title; } });"
     );
     expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
       { name: 'document', line: 3 },
-      { name: 'window', line: 4 }
+      { name: 'window', line: 4 },
+      { name: 'document', line: 9 },
+      { name: 'document', line: 10 }
     ]);
   });
 
