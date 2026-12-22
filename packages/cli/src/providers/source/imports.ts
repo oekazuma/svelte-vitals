@@ -118,15 +118,15 @@ type Script = 'instance' | 'module';
 /** How often a binding is assigned: one a block of the template introduces, or one of a script. */
 type AssignmentCount = (name: string, binder: Node | Script) => number;
 
-/** What one use of a name a tag declares renders: what the tag declares, or, without `candidates`, what the script does. */
+/** What one use of a name the template binds renders: what a tag or block binds, or, without `candidates`, what the script does. */
 interface TagNameUse {
   name: string;
   candidates?: string[];
 }
 
 /**
- * What the tags of the template declare, by name and by use. A use gets what its name means there: what a tag of the
- * block declares, what the script declares at the top level, or `''` under any other binding. By name, a name the
+ * What the template binds: by name what its tags declare, and by use what a name means there, which is what a tag of
+ * the block declares, what the script declares at the top level, or `''` under any other binding. By name, a name the
  * template uses gets what it means at its uses, and one it does not use keeps everything its declarations may hold.
  */
 function addTagBindings(
@@ -171,9 +171,8 @@ function addTagBindings(
     const name = componentName(use);
     const [root = name] = name.split('.');
     const blocks = declared.get(root);
-    if (!blocks) return;
-    if (root !== name) {
-      // `<Ui.Title>` is a member of the import `Ui` only where nothing in the template binds `Ui`.
+    if (!blocks || root !== name) {
+      // `<C>` is the import `C`, and `<Ui.Title>` a member of the import `Ui`, only where no block binds the name.
       if (outer.has(root)) uses.set(use.start, { name, candidates: [''] });
       return;
     }
@@ -272,9 +271,9 @@ function initialCandidates(init: Expression | null | undefined): string[] {
 /**
  * Top-level `let`s (`$state`) a function assigns a component loaded with `import()` —
  * `onMount(async () => { C = (await import('./C.svelte')).default })`. The value they start with is what the
- * server renders.
+ * server renders. A write other than `C = …` adds an unknown value.
  */
-function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]>): void {
+function addDynamicBindings(ast: AST.Root, assignments: AssignmentCount, out: Map<string, ComponentCandidate[]>): void {
   const lets = new Map<string, string[]>();
   for (const node of ast.instance?.content.body ?? []) {
     if (node.type !== 'VariableDeclaration' || node.kind !== 'let') continue;
@@ -299,15 +298,19 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
     if (FUNCTION_TYPES.has(n.type) && !deferred.has(n)) walkEstree(n, (inner) => deferred.add(inner));
   });
   const found = new Map<string, ComponentCandidate[]>();
+  const followed = new Map<string, number>();
   walkBound(roots, (n, binders) => {
     if (n.type !== 'AssignmentExpression' || n.operator !== '=' || n.left.type !== 'Identifier') return;
     if (!lets.has(n.left.name) || binders.has(n.left.name)) return;
     const loaded = deferred.has(n) ? dynamicExport(n.right, locals, keyIn(binders)) : undefined;
+    followed.set(n.left.name, (followed.get(n.left.name) ?? 0) + 1);
     const list = found.get(n.left.name) ?? lets.get(n.left.name)!;
     found.set(n.left.name, [...list, ...(loaded ? [loaded] : candidatesOf(n.right))]);
   });
   for (const [name, candidates] of found) {
-    if (candidates.some((c) => typeof c !== 'string')) out.set(name, [...(out.get(name) ?? []), ...candidates]);
+    if (candidates.every((c) => typeof c === 'string')) continue;
+    const unknown = assignments(name, 'instance') > followed.get(name)! ? [''] : [];
+    out.set(name, [...(out.get(name) ?? []), ...candidates, ...unknown]);
   }
 }
 
@@ -320,7 +323,7 @@ export function collectComponentBindings(ast: AST.Root): Map<string, ComponentCa
   return collectComponentResolution(ast).bindings;
 }
 
-/** What each component local may hold, and what each use of a name a template tag declares renders, by the offset of its tag. */
+/** What each component local may hold, and what each use of a name the template binds renders, by the offset of its tag. */
 export interface ComponentResolution {
   bindings: Map<string, ComponentCandidate[]>;
   /** A name a tag declares may mean something else at another use. */
@@ -384,14 +387,14 @@ export function collectComponentResolution(ast: AST.Root): ComponentResolution {
     }
   }
   const script = new Map<string, ComponentCandidate[]>(out);
-  addDynamicBindings(ast, script);
+  addDynamicBindings(ast, assignments, script);
   const tagUses = addTagBindings(ast.fragment, assignments, out);
   // A name left out is looked up as an import of that name, which a tag local may hide.
   const imported = collectImports(ast);
   for (const [name, candidates] of out)
     if (candidates.every((c) => c === '' || c === 'undefined') && !imported.has(name)) out.delete(name);
   const bindings = new Map<string, ComponentCandidate[]>(out);
-  addDynamicBindings(ast, bindings);
+  addDynamicBindings(ast, assignments, bindings);
   const uses = new Map(
     [...tagUses].map(([at, { name, candidates }]) => [at, candidates ?? script.get(name) ?? [name]] as const)
   );

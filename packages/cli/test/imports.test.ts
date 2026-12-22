@@ -76,6 +76,27 @@ describe('collectComponentBindings', () => {
     expect(uses('<Ui.Title />{#if x}{const Ui = Other}{/if}')).toEqual([]);
   });
 
+  it('does not take a name a block binds for the import of that name', () => {
+    const uses = (template: string) => [
+      ...collectComponentResolution(
+        parse(`<script>import C from './C.svelte'; import * as Ui from './ui';</script>${template}`, { modern: true })
+      ).uses.values()
+    ];
+    for (const template of [
+      '{#each items as C}<C />{/each}',
+      '{#each items as Ui}<Ui.Title />{/each}',
+      '{#snippet row(C)}<C />{/snippet}',
+      '{#await load() then C}<svelte:component this={C} />{/await}'
+    ])
+      expect(uses(template), template).toEqual([['']]);
+    for (const template of [
+      '<C />',
+      '{#each items as C}{C}{/each}<C />',
+      '{#each items as item}<C /><Ui.Title />{/each}'
+    ])
+      expect(uses(template), template).toEqual([]);
+  });
+
   const dyn = (source: string) => ({ source, imported: 'default' });
 
   it('reads undefined and null as no component', () => {
@@ -100,6 +121,20 @@ describe('collectComponentBindings', () => {
     for (const init of [' = Plain', ' = $state(Plain)', ' = $state.raw(Plain as any)', ' = $state(x ? Plain : null)'])
       expect(start(init), init).toBe('Plain');
     for (const init of [' = make()', ' = $state(make())', ' = $derived(null)']) expect(start(init), init).toBe('');
+  });
+
+  it('keeps a write it cannot follow as an unknown value of a let that import() fills', () => {
+    const held = (script: string, template = '') =>
+      bindings(
+        `<script lang="ts">let C = $state(Plain); ${script} onMount(async () => { C = (await import('./a.svelte')).default; });</script>${template}`
+      ).get('C');
+    const loaded = dyn('./a.svelte');
+    for (const write of ['({ C } = { C: Other });', '[C] = [Other];', '(C as any) = Other;', 'C ??= Other;'])
+      expect(held(write), write).toEqual(['Plain', loaded, '']);
+    expect(held('', '<Picker bind:value={C} />')).toEqual(['Plain', loaded, '']);
+    expect(held('')).toEqual(['Plain', loaded]);
+    expect(held('C = Other;')).toEqual(['Plain', 'Other', loaded]);
+    expect(held('function other(C) { [C] = [1]; }')).toEqual(['Plain', loaded]);
   });
 
   it('reads the operands of a logical expression', () => {
