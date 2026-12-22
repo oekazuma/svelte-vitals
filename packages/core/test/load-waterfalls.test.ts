@@ -294,6 +294,38 @@ describe('collectLoadWaterfalls — exclusions and scope', () => {
     expect(wf(src)).toEqual({ dependentLines: [], independentLines: [5] });
   });
 
+  it('leaves out what a branch does only on its way out of the load', () => {
+    const waterfalls = (branch: string) =>
+      wf(
+        [
+          'export async function load({ url }) {',
+          "  let x = 'a';",
+          "  async function one() { await first(1); x = 'b'; }",
+          "  async function two() { await first(2); x = 'b'; }",
+          '  await one();',
+          `  if (url.hash) ${branch}`,
+          '  await two();',
+          '}'
+        ].join('\n')
+      );
+    for (const branch of [
+      "{ x = 'c'; return; }",
+      "{ x = 'c'; throw 0; }",
+      "return { value: (x = 'c') };",
+      "{ return { value: (x = 'c') }; }",
+      "throw make((x = 'c'));",
+      "{ try { x = 'c'; return; } catch {} }"
+    ])
+      expect(waterfalls(branch), branch).toEqual({ dependentLines: [], independentLines: [7] });
+    for (const branch of [
+      "x = 'c';",
+      "{ try { x = 'c'; throw 0; } catch {} }",
+      "try { throw make((x = 'c')); } catch {}",
+      "{ const f = () => { x = 'c'; return; }; f(); }"
+    ])
+      expect(waterfalls(branch), branch).toBeUndefined();
+  });
+
   it('does not take await event.parent() for something that fills the event', () => {
     const src = [
       'export async function load(event) {',

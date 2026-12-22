@@ -573,13 +573,17 @@ describe('sequentialAwaits: top-level awaits of a component script', () => {
       "switch (flag) { case 1: x = 'b'; break; default: mark(); }",
       "x = 'a'; for (const f of list) x = 'b';",
       "try { mark(); work(); } catch { x = 'b'; }",
-      "x = 'a'; if (flag) return; x = 'b';"
+      "x = 'a'; if (flag) return; x = 'b';",
+      "x = 'a'; try { if (flag) return; } catch {} x = 'b';",
+      "x = 'a'; try { if (flag) throw 0; x = 'b'; } catch {}"
     ])
       expect(script(two), two).toBeUndefined();
     for (const two of [
       "if (flag) work(); x = 'b';",
       "for (const f of list) { if (f) break; } x = 'b';",
-      "try { work(); } finally { x = 'b'; }"
+      "try { work(); } finally { x = 'b'; }",
+      "try { throw 0; } catch {} x = 'b';",
+      "try { if (flag) throw 0; } catch {} x = 'b';"
     ])
       expect(script(two), two).toEqual([7]);
   });

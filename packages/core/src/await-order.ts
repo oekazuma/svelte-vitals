@@ -199,54 +199,62 @@ const BREAKABLE = new Set([
   'SwitchStatement'
 ]);
 
+/** Whether a `throw` in the `key` of `node` ends in a `catch` of it. */
+const isCaught = (node: Node, key: string): boolean =>
+  node.type === 'TryStatement' && key === 'block' && node.handler !== null;
+
 /** Whether running `node` may end the code around it early: by a `return` or `throw`, or a `break` or `continue` out of it. */
-function mayLeave(node: Node, inLoop = false): boolean {
-  if (Array.isArray(node)) return node.some((n) => mayLeave(n, inLoop));
+function mayLeave(node: Node, inLoop = false, caught = false): boolean {
+  if (Array.isArray(node)) return node.some((n) => mayLeave(n, inLoop, caught));
   if (!node || typeof node !== 'object' || typeof node.type !== 'string' || isFunctionNode(node)) return false;
-  if (node.type === 'ReturnStatement' || node.type === 'ThrowStatement') return true;
+  if (node.type === 'ReturnStatement') return true;
+  if (node.type === 'ThrowStatement') return !caught;
   if (node.type === 'BreakStatement' || node.type === 'ContinueStatement') return !inLoop || node.label !== null;
   const loop = inLoop || BREAKABLE.has(node.type);
-  return Object.keys(node).some((key) => !WALK_IGNORED_KEYS.has(key) && mayLeave(node[key], loop));
+  return Object.keys(node).some(
+    (key) => !WALK_IGNORED_KEYS.has(key) && mayLeave(node[key], loop, caught || isCaught(node, key))
+  );
 }
 
 /**
  * Add the nodes of `node` that may not run when it does to `out.maybe`, those after a statement that may leave early
- * included, and to `out.leaves` those outside its functions that a `return` or `throw` of their own block follows.
+ * included, and to `out.leaves` those outside its functions that run only on the way to a `return` or `throw` that
+ * leaves it: the statement itself and those before it in its block.
  */
 function markMaybe(
   node: Node,
   out: { maybe: Set<Node>; leaves: Set<Node> },
-  maybe = false,
-  inFunction = false,
-  leaves = false
+  at = { maybe: false, leaves: false, caught: false, inFunction: false }
 ): void {
+  const exits = (n: Node): boolean =>
+    !at.inFunction && (n?.type === 'ReturnStatement' || (n?.type === 'ThrowStatement' && !at.caught));
   if (Array.isArray(node)) {
-    let left = maybe;
-    const end = inFunction ? -1 : node.findIndex((n) => n?.type === 'ReturnStatement' || n?.type === 'ThrowStatement');
+    let { maybe } = at;
+    const end = node.findIndex(exits);
     node.forEach((child, i) => {
-      markMaybe(child, out, left, inFunction, leaves || i < end);
-      left ||= mayLeave(child);
+      markMaybe(child, out, { ...at, maybe, leaves: at.leaves || i < end });
+      maybe ||= mayLeave(child);
     });
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (maybe) out.maybe.add(node);
+  const leaves = at.leaves || exits(node);
+  if (at.maybe) out.maybe.add(node);
   if (leaves) out.leaves.add(node);
-  // A function runs whole each time it is called.
   const fn = isFunctionNode(node);
-  const inner = maybe && !fn;
   const keys: readonly string[] = MAYBE_KEYS[node.type as keyof typeof MAYBE_KEYS] ?? [];
   for (const key of Object.keys(node))
     if (!WALK_IGNORED_KEYS.has(key))
-      markMaybe(
-        node[key],
-        out,
-        inner ||
+      markMaybe(node[key], out, {
+        // A function runs whole each time it is called.
+        maybe:
+          (at.maybe && !fn) ||
           keys.includes(key) ||
           (key === 'right' && node.type === 'AssignmentExpression' && LOGICAL_ASSIGNMENTS.has(node.operator)),
-        inFunction || fn,
-        leaves && !fn
-      );
+        leaves: leaves && !fn,
+        caught: at.caught || isCaught(node, key),
+        inFunction: at.inFunction || fn
+      });
 }
 
 /**
