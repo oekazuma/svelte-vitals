@@ -62,6 +62,20 @@ describe('collectComponentBindings', () => {
     );
     expect([...uses].sort(([a], [b]) => a - b).map(([, c]) => c)).toEqual([['C'], ['Panel'], ['C']]);
   });
+  it('does not take a member of what a tag declares for one of the namespace import of that name', () => {
+    const uses = (template: string) => [
+      ...collectComponentResolution(
+        parse(`<script>import * as Ui from './ui'; import Other from './Other.svelte';</script>${template}`, {
+          modern: true
+        })
+      ).uses.values()
+    ];
+    for (const tag of ['{const Ui = Other}', '{@const Ui = Other}', '{const { Ui } = x}'])
+      expect(uses(`{#if x}${tag}<Ui.Title />{/if}`), tag).toEqual([['']]);
+    expect(uses('{#if x}{const Ui = Other}<svelte:component this={Ui.Title} />{/if}')).toEqual([['']]);
+    expect(uses('<Ui.Title />{#if x}{const Ui = Other}{/if}')).toEqual([]);
+  });
+
   const dyn = (source: string) => ({ source, imported: 'default' });
 
   it('reads undefined and null as no component', () => {
@@ -69,7 +83,7 @@ describe('collectComponentBindings', () => {
       expect(bindings(`<script>const C = cond ? A : ${none};</script>`).get('C'), none).toEqual(['A', 'undefined']);
   });
 
-  it('reads a let that import() fills as no component before that only when it starts without one', () => {
+  it('reads what a let that import() fills holds before that', () => {
     const start = (init: string) =>
       bindings(
         `<script lang="ts">let C${init}; onMount(async () => { C = (await import('./a.svelte')).default; });</script>`
@@ -83,8 +97,9 @@ describe('collectComponentBindings', () => {
       ' = $state(null as any)'
     ])
       expect(start(init), init).toBe('undefined');
-    for (const init of [' = other', ' = $state(other)', ' = $state(Plain)', ' = $derived(null)'])
-      expect(start(init), init).toBe('');
+    for (const init of [' = Plain', ' = $state(Plain)', ' = $state.raw(Plain as any)', ' = $state(x ? Plain : null)'])
+      expect(start(init), init).toBe('Plain');
+    for (const init of [' = make()', ' = $state(make())', ' = $derived(null)']) expect(start(init), init).toBe('');
   });
 
   it('reads the operands of a logical expression', () => {

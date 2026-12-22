@@ -59,6 +59,21 @@ export function importOf(imports: ImportMap, name: string): ImportInfo | undefin
   return ns?.imported === '*' && !member.includes('.') ? { source: ns.source, imported: member } : undefined;
 }
 
+/** The name a component tag renders: `<svelte:component this={X}>` renders whatever `X` holds, like `<X>`. */
+export function componentName(node: AST.Component | AST.SvelteComponent | AST.SvelteSelf): string {
+  if (node.type !== 'SvelteComponent') return node.name;
+  const e = node.expression;
+  if (e.type === 'Identifier') return e.name;
+  if (
+    e.type === 'MemberExpression' &&
+    !e.computed &&
+    e.object.type === 'Identifier' &&
+    e.property.type === 'Identifier'
+  )
+    return `${e.object.name}.${e.property.name}`;
+  return node.name;
+}
+
 /**
  * The identifiers a component expression can evaluate to (`cond ? A : B`, `a ?? B`), with `'undefined'`
  * standing for a value that renders nothing and `''` for any other one, which is not followed.
@@ -152,10 +167,16 @@ function addTagBindings(
   const uses = new Map<number, TagNameUse>();
   walkBound(fragment, (n, _, outer) => {
     const use = n as AST.TemplateNode;
-    const e = use.type === 'SvelteComponent' ? use.expression : undefined;
-    const name = use.type === 'Component' ? use.name : e?.type === 'Identifier' ? e.name : '';
-    const blocks = declared.get(name);
+    if (use.type !== 'Component' && use.type !== 'SvelteComponent') return;
+    const name = componentName(use);
+    const [root = name] = name.split('.');
+    const blocks = declared.get(root);
     if (!blocks) return;
+    if (root !== name) {
+      // `<Ui.Title>` is a member of the import `Ui` only where nothing in the template binds `Ui`.
+      if (outer.has(root)) uses.set(use.start, { name, candidates: [''] });
+      return;
+    }
     const meaning = meanings.get(name) ?? { script: false, blocks: new Set<Node>(), other: false };
     meanings.set(name, meaning);
     // The component's own `let:` directives bind its content, not its name.
@@ -237,28 +258,28 @@ function dynamicExport(expr: Expression, locals: DynamicLocals, keyOf: KeyOf): I
 
 const FUNCTION_TYPES = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
 
-/** Whether a `let` starts out holding no component: `let C`, `let C = null`, `let C = $state()`. */
-function startsEmpty(init: Expression | null | undefined): boolean {
+/** What a `let` may hold before anything is assigned to it, read through `$state()`. */
+function initialCandidates(init: Expression | null | undefined): string[] {
   let value = unwrapTs(init ?? undefined);
   if (value?.type === 'CallExpression') {
     const callee = value.callee.type === 'MemberExpression' ? value.callee.object : value.callee;
-    if (callee.type !== 'Identifier' || callee.name !== '$state') return false;
+    if (callee.type !== 'Identifier' || callee.name !== '$state') return [''];
     value = unwrapTs(value.arguments[0] as Expression | undefined);
   }
-  return !value || candidatesOf(value).every((c) => c === 'undefined');
+  return value ? candidatesOf(value) : ['undefined'];
 }
 
 /**
  * Top-level `let`s (`$state`) a function assigns a component loaded with `import()` —
- * `onMount(async () => { C = (await import('./C.svelte')).default })`. The value they start with is
- * not followed, since a `let` is runtime state: it counts as `''`, or as `'undefined'` when it is no component.
+ * `onMount(async () => { C = (await import('./C.svelte')).default })`. The value they start with is what the
+ * server renders.
  */
 function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]>): void {
-  const lets = new Map<string, string>();
+  const lets = new Map<string, string[]>();
   for (const node of ast.instance?.content.body ?? []) {
     if (node.type !== 'VariableDeclaration' || node.kind !== 'let') continue;
     for (const { id, init } of node.declarations)
-      if (id.type === 'Identifier') lets.set(id.name, startsEmpty(init) ? 'undefined' : '');
+      if (id.type === 'Identifier') lets.set(id.name, initialCandidates(init));
   }
   if (lets.size === 0) return;
   const roots = [ast.instance?.content, ast.fragment];
@@ -282,7 +303,7 @@ function addDynamicBindings(ast: AST.Root, out: Map<string, ComponentCandidate[]
     if (n.type !== 'AssignmentExpression' || n.operator !== '=' || n.left.type !== 'Identifier') return;
     if (!lets.has(n.left.name) || binders.has(n.left.name)) return;
     const loaded = deferred.has(n) ? dynamicExport(n.right, locals, keyIn(binders)) : undefined;
-    const list = found.get(n.left.name) ?? [lets.get(n.left.name)!];
+    const list = found.get(n.left.name) ?? lets.get(n.left.name)!;
     found.set(n.left.name, [...list, ...(loaded ? [loaded] : candidatesOf(n.right))]);
   });
   for (const [name, candidates] of found) {

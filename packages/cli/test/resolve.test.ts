@@ -114,6 +114,9 @@ describe('resolveFileTags (layers 2 & 4)', () => {
     expect(await credited(`let Meta = $state(other); ${load('$lib/Plain.svelte')}`)).toBe('route');
     expect(await credited(`let Meta = $state(null); ${load('$lib/Plain.svelte', '$lib/Other.svelte')}`)).toBe('none');
     expect(await credited('const Meta = $derived(shown && Plain);')).toBe('none');
+    // What the server renders first is `Plain`, which is read.
+    expect(await credited(`let Meta = $state(Plain); ${load('$lib/Other.svelte')}`)).toBe('none');
+    expect(await credited(`let Meta = $state(Plain); ${load('@acme/seo')}`)).toBe('browser');
   });
 
   it('marks broad for a metaComponents-declared component', async () => {

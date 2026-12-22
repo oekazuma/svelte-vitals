@@ -29,7 +29,13 @@ import {
   walkEstree,
   walkEvalScope
 } from '@svelte-vitals/core/internal';
-import { collectComponentResolution, collectImports, type ComponentCandidate, type ImportMap } from './imports.js';
+import {
+  collectComponentResolution,
+  collectImports,
+  componentName,
+  type ComponentCandidate,
+  type ImportMap
+} from './imports.js';
 import type { UrlCond } from './url-cond.js';
 
 /** A head tag parsed from one file, before layout-chain presence is assigned. */
@@ -493,21 +499,6 @@ function memberPath(node: AST.Component | AST.SvelteComponent): string[] {
     );
   }
   return path.length > 0 && e.type === 'Identifier' ? [e.name, ...path] : [];
-}
-
-/** The name a component tag renders: `<svelte:component this={X}>` renders whatever `X` holds, like `<X>`. */
-function componentName(node: AST.Component | AST.SvelteComponent | AST.SvelteSelf): string {
-  if (node.type !== 'SvelteComponent') return node.name;
-  const e = node.expression;
-  if (e.type === 'Identifier') return e.name;
-  if (
-    e.type === 'MemberExpression' &&
-    !e.computed &&
-    e.object.type === 'Identifier' &&
-    e.property.type === 'Identifier'
-  )
-    return `${e.object.name}.${e.property.name}`;
-  return node.name;
 }
 
 function collectComponents(
