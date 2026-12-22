@@ -904,7 +904,7 @@ export function collectBrowserGlobalRefs(
       const derived = collectDerivedGuardBindings({ body: blockStatements(n) }, live, isLocal);
       const reassigned = new Set<string>();
       if (derived.size > 0 && n !== program)
-        walkBound(n, (m, binders) => {
+        walkBound(blockStatements(n), (m, binders) => {
           const names = new Set<string>();
           addReassigned(m, names);
           for (const name of names) if ((binders.get(name) ?? n) === n) reassigned.add(name);

@@ -176,7 +176,8 @@ describe('parseKitModuleFacts: remote functions', () => {
       "export const e = query('unchecked', async (id) => { if (id) { const live = browser; { let live = false; live = true; } if (live) return document.title; } });",
       "export const f = query('unchecked', async (id) => { if (id) { const live = browser; const set = (live) => { live = id; }; if (live) return document.title; } });",
       "export const g = query('unchecked', async (id) => { if (id) { let live = browser; const set = () => { live = true; }; if (live) return document.title; } });",
-      "export const h = query('unchecked', async (id) => { if (id) { let live = browser; (live as boolean) = true; if (live) return document.title; } });"
+      "export const h = query('unchecked', async (id) => { if (id) { let live = browser; (live as boolean) = true; if (live) return document.title; } });",
+      "export const i = query('unchecked', async (id) => { let live = id; switch ((live = id + 1)) { default: const live = browser; if (live) return document.title; } });"
     );
     expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([
       { name: 'document', line: 3 },
