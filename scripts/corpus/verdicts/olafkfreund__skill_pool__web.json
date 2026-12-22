@@ -185,6 +185,11 @@
     "basis": "read profile/+page.server.ts:36-45: listMyTokens(auth) uses nothing from whoami(auth), which is not a gate (null identity is allowed and returned) — independent API requests serialized; lib/server/api.ts talks HTTP to the separate Rust API server (SKILL_POOL_API_BASE, server/)"
   },
   {
+    "key": "olafkfreund/skill_pool:web::security/csrf-disabled::svelte.config.js:32::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives a reason (a self-hosted app reached under several origins) and relies on SameSite=Lax cookies, but the login action reads a form and needs no cookie, so a cross-site form reaches it; src/hooks.server has no origin check"
+  },
+  {
     "key": "olafkfreund/skill_pool:web::security/raw-html::src/routes/(authed)/help/[slug]/+page.svelte:27::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read help/[slug]/+page.server.ts + lib/server/docs.ts:15-28: data.doc.html is marked over the repo's own docs/*.md and docs/examples/*.md bundled with import.meta.glob at build time — repo-authored markdown, reported per docs"

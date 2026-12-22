@@ -2725,6 +2725,11 @@
     "basis": "script-listed every reference to \"volumeUsage\" in src/routes/volumes/VolumeBrowserModal.svelte (d_refs.py): only whole-binding reassignments (:29) and read-only uses ({#each} :72 whose body only reads fields and .length); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing — $state.raw fits (ledger state-raw tp convention)"
   },
   {
+    "key": "Finsys/dockhand::security/csrf-disabled::svelte.config.js:13::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "tp",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: no reason given in the config; POST /api/auth/login parses the body with request.json(), which a cross-site text/plain form can fill, and needs no cookie; src/hooks.server has no origin check"
+  },
+  {
     "key": "Finsys/dockhand::security/raw-html::src/lib/components/LogViewer.svelte:419::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read LogViewer.svelte:220-247 + lib/utils/log-lines.ts:26-36: logs go through AnsiUp.ansi_to_html (ansi_up 6.0.6, escape_html default on) and only <mark>/<div> wrappers are added around already-escaped text — escaped, reported per docs"

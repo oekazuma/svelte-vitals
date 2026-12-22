@@ -1690,6 +1690,11 @@
     "basis": "script-listed every reference to the binding: only whole-binding reassignments and template/read-only uses; no member writes, method calls, bind:, call args or each-item escapes (each-item uses are read-only: attribute/text reads, an option value, a read-only snippet/handler that only reads the item)"
   },
   {
+    "key": "itswadesh/svelte-commerce::security/csrf-disabled::svelte.config.js:61::'*' in csrf.trustedOrigins turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the only mutating endpoint is a proxy that passes the request with its cookies to the store API, so what a cross-site form can do is decided by that API"
+  },
+  {
     "key": "itswadesh/svelte-commerce::security/raw-html::src/lib/components/common/footer.svelte:112::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read: footer.svelte:111/145 renders {#await sanitize(footerSettings.html / footerDescription) then html} — sanitize() from @misiki/kitcommerce-core/utils (package not vendored, name-only check) — reported per docs, not a demonstrable XSS"

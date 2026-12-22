@@ -13,6 +13,7 @@ import {
   withPackageImports,
   withWorkspacePackages,
   resolveKitPathsBase,
+  resolveKitCsrfDisabled,
   resolveKitHashRouter,
   hasRel,
   servesRootFile,
@@ -197,6 +198,9 @@ function detectAppHtmlIds(html: string): { id: string; line: number }[] {
   return [...out].map(([id, line]) => ({ id, line }));
 }
 
+const SCRIPT_OR_TAG =
+  /<script\b((?:"[^"]*"|'[^']*'|[^"'>])*>[\s\S]*?)<\/script(?:[\s/][^>]*)?>|<\/?[a-z][\w-]*(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+
 /**
  * The shell `<head>`'s literal title, meta, canonical, JSON-LD and connection hints, read as a
  * `<svelte:head>` so they parse exactly as a layout's would. A `%…%` placeholder (SvelteKit's own, or
@@ -207,6 +211,11 @@ function detectAppHtmlIds(html: string): { id: string; line: number }[] {
 function detectAppHtmlHeadTags(html: string): ParsedTag[] {
   const markup = html
     .replace(/<!--[\s\S]*?-->/g, '')
+    // Svelte knows elements by their lowercase name, and ends a script only at a literal `</script>`.
+    // Whole tags and scripts are matched, so a `<Name>` in an attribute value or a script body stays as written.
+    .replace(SCRIPT_OR_TAG, (tag: string, script?: string) =>
+      script === undefined ? tag.replace(/^<\/?[\w-]+/, (name) => name.toLowerCase()) : `<script${script}</script>`
+    )
     .replace(/<script\b(?![^>]*\btype\s*=\s*["']?application\/ld\+json)[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<style[\s\S]*?<\/style\s*>/gi, '');
   const head = /<head\b[^>]*>([\s\S]*?)(?:<\/head\s*>|<body\b|$)/i.exec(markup)?.[1];
@@ -296,27 +305,27 @@ async function detectViteMinifyDisabled(rt: Runtime, cwd: string): Promise<Proje
 /**
  * The first config file that exists, with its source. Only the FIRST existing candidate is
  * considered — that is the one the tool would load — so an unreadable first candidate yields
- * undefined rather than silently falling through to a file that is never loaded.
+ * null rather than silently falling through to a file that is never loaded.
  */
 async function readFirstConfig(
   rt: Runtime,
   cwd: string,
   files: readonly string[]
-): Promise<{ file: string; source: string } | undefined> {
+): Promise<{ file: string; source: string } | null | undefined> {
   for (const file of files) {
     const path = rt.join(cwd, file);
     if (!(await rt.exists(path))) continue;
     try {
       return { file, source: await rt.readFile(path) };
     } catch {
-      return undefined; // unreadable config — don't guess
+      return null; // unreadable config — don't guess
     }
   }
   return undefined;
 }
 
 /**
- * Both facts that come out of the Kit config, from ONE pair of reads. Split into two
+ * The facts that come out of the Kit config, from ONE pair of reads. Split into two
  * detectors, each reading the configs itself, this would double the collection phase's config
  * reads and move `packages/cli/test/io-budget.test.ts`'s numbers — which is a design decision,
  * not a number edit (AGENTS.md).
@@ -324,13 +333,19 @@ async function readFirstConfig(
 async function detectKitConfigFacts(
   rt: Runtime,
   cwd: string
-): Promise<Pick<Project, 'kitPathsBase' | 'kitHashRouter' | 'kitAliases' | 'componentAliases' | 'headAliases'>> {
-  const [viteConfig, svelteConfig, packageJson] = await Promise.all([
+): Promise<
+  Pick<Project, 'kitPathsBase' | 'kitHashRouter' | 'csrfDisabled' | 'kitAliases' | 'componentAliases' | 'headAliases'>
+> {
+  const [vite, svelte, packageJson] = await Promise.all([
     readFirstConfig(rt, cwd, VITE_CONFIG_FILES),
     readFirstConfig(rt, cwd, SVELTE_CONFIG_FILES),
     readFirstConfig(rt, cwd, ['package.json'])
   ]);
+  const viteConfig = vite ?? undefined;
+  // The `sveltekit()` options of a Vite config this read missed would outrank svelte.config.
+  const svelteConfig = vite === null ? undefined : (svelte ?? undefined);
   const kitPathsBase = resolveKitPathsBase(viteConfig, svelteConfig);
+  const csrfDisabled = resolveKitCsrfDisabled(viteConfig, svelteConfig);
   const kitAliases = withPackageImports(resolveKitAliases(viteConfig, svelteConfig), packageJson?.source);
   const [workspacePackages, installedPackages] = await Promise.all([
     findWorkspacePackages(rt, cwd, packageJson?.source),
@@ -341,6 +356,7 @@ async function detectKitConfigFacts(
   return {
     ...(kitPathsBase ? { kitPathsBase } : {}),
     ...(resolveKitHashRouter(viteConfig, svelteConfig) ? { kitHashRouter: true as const } : {}),
+    ...(csrfDisabled ? { csrfDisabled } : {}),
     ...(kitAliases ? { kitAliases } : {}),
     ...(componentAliases !== kitAliases ? { componentAliases } : {}),
     ...(headAliases !== componentAliases ? { headAliases } : {})

@@ -1835,6 +1835,11 @@
     "basis": "script-listed every reference to \"boxDetected\" in src/routes/share/[token]/[[trackingId]]/+page.svelte: only whole-binding reassignments and read-only uses; no member writes, mutating method calls, bind:, call-arg/prop escapes or aliasing"
   },
   {
+    "key": "glen-spilbraet/portal::security/csrf-disabled::svelte.config.js:16::csrf.checkOrigin: false turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.",
+    "verdict": "design",
+    "basis": "read svelte.config.js, src/hooks.server and the mutating routes: the config comment gives the reason (an OAuth token endpoint that takes cross-origin form posts) and names the SameSite=Lax session cookie as the remaining defence"
+  },
+  {
     "key": "glen-spilbraet/portal::security/raw-html::src/lib/components/SheetCanvas.svelte:496::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read SheetCanvas.svelte:372-376,496: SVG_AGE/SVG_TIME/SVG_PLAYERS are in-file literal SVG strings — repo constants, reported per docs"

@@ -55,6 +55,7 @@ import { correctnessOrphanLifecycle } from './correctness/orphan-lifecycle.js';
 import { correctnessBasePathNavigation } from './correctness/base-path-navigation.js';
 import { correctnessServerBrowserGlobal } from './correctness/server-browser-global.js';
 import { correctnessInstanceBrowserGlobal } from './correctness/instance-browser-global.js';
+import { securityCsrfDisabled } from './security/csrf-disabled.js';
 import { securityRawHtml } from './security/raw-html.js';
 import { securityJavascriptUrl } from './security/javascript-url.js';
 import { securityHandlerStateWrite } from './security/handler-state-write.js';
@@ -167,6 +168,7 @@ export const allRules: Rule[] = [
   securityHandlerStateWrite,
   securityServerModuleState,
   securitySharedStateImport,
+  securityCsrfDisabled,
   architectureComponentSize,
   architecturePropCount,
   architecturePrivateScopeImport,
@@ -275,6 +277,7 @@ export {
   securityHandlerStateWrite,
   securityServerModuleState,
   securitySharedStateImport,
+  securityCsrfDisabled,
   architectureComponentSize,
   architecturePropCount,
   architecturePrivateScopeImport,

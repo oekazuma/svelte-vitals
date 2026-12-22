@@ -5,11 +5,36 @@
  * makes `svelte.config` irrelevant (SvelteKit logs "svelte.config.js is ignored when options
  * are passed via your Vite config"), otherwise `svelte.config.{js,ts}` is read. Never throws.
  */
-import type { Expression, ObjectExpression, Program, Property } from 'estree';
-import { collectNamedImportAliases, parseModuleProgram, unwrapTs, type TsExpression } from './module-ast.js';
+import type {
+  ArrowFunctionExpression,
+  Expression,
+  FunctionDeclaration,
+  FunctionExpression,
+  ObjectExpression,
+  Program,
+  Property
+} from 'estree';
+import {
+  collectNamedImportAliases,
+  collectSuppressions,
+  parseModuleProgram,
+  scopeIntroducedNames,
+  unwrapTs,
+  walkEstree,
+  walkEvalScope,
+  walkBound,
+  type TsExpression
+} from './module-ast.js';
 import { DEFAULT_KIT_ALIASES, collectTopLevelBindings } from './kit-module-parse.js';
-import { findExportedExpression, propOf, resolveConfigObject, unwrapToObjectExpression } from './config-object.js';
-import type { KitAlias } from './types.js';
+import {
+  findExportedExpression,
+  moduleExportsOf,
+  propOf,
+  resolveConfigObject,
+  unwrapToObjectExpression
+} from './config-object.js';
+import { lineOf } from './svelte-ast.js';
+import type { KitAlias, Project } from './types.js';
 
 /** What a Vite config says about SvelteKit's own configuration. */
 export type ViteKitConfigResult =
@@ -381,47 +406,158 @@ export function findKitPathsBaseInSvelteConfig(source: string): { value?: string
   return kitObj ? basePathOf(kitObj, bindings, constBindings(program, bindings)) : undefined;
 }
 
+/** The names an expression or a pattern is written with, without the names of properties. */
+function namesIn(node: TsExpression): Set<string> {
+  const names = new Set<string>();
+  const keys = new Set<unknown>();
+  walkEstree(node, (n) => {
+    if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
+    else if (n.type === 'Property' && !n.computed && !n.shorthand) keys.add(n.key);
+    else if (n.type === 'Identifier' && !keys.has(n)) names.add(n.name);
+  });
+  return names;
+}
+
 /**
- * `unwrapToObjectExpression`, but only where the literal is the value: a call passing more than one
- * argument (`mergeConfigs(a, b)`) or a spread could make it something else.
+ * The names of a config file whose object may be changed after its declaration: a member of it is written, a method
+ * of it other than `growing` is called, it is handed to a function other than `readers`, or one of these happens to a
+ * name that may hold it or a part of it.
  */
-function knownObject(
-  expr: TsExpression | undefined,
-  bindings: Map<string, TsExpression>
-): ObjectExpression | undefined {
-  let current = expr;
-  for (let i = 0; i < 4 && current; i++) {
-    const e = unwrapTs(current);
-    if (e.type === 'ObjectExpression') return e.properties.some((p) => p.type === 'SpreadElement') ? undefined : e;
-    if (e.type === 'Identifier') current = bindings.get(e.name);
-    else if (e.type === 'CallExpression' && e.arguments.length === 1) current = e.arguments[0] as Expression;
-    else return undefined;
+function changedNames(program: Program, readers: Set<string>, growing: Set<string> = new Set()): Set<string> {
+  const changed = new Set<string>();
+  const holders: { names: Set<string>; of: Set<string> }[] = [];
+  const exports = new Set(program.body.map(moduleExportsOf));
+  // A top-level name is kept as it is, so a caller can look it up; a local one is told apart by its binder.
+  const binderIds = new Map<unknown, number>();
+  const keysIn = (node: TsExpression, binders: ReadonlyMap<string, unknown>) =>
+    new Set(
+      [...namesIn(node)].map((name) => {
+        const binder = binders.get(name);
+        if (binder === undefined) return name;
+        if (!binderIds.has(binder)) binderIds.set(binder, binderIds.size);
+        return `${name}\0${binderIds.get(binder)}`;
+      })
+    );
+  walkBound(program, (n, binders) => {
+    const change = (node: TsExpression) => {
+      for (const key of keysIn(node, binders)) changed.add(key);
+    };
+    const changeOwner = (target: TsExpression) => {
+      if (unwrapTs(target).type === 'MemberExpression') change(target);
+    };
+    if (n.type === 'AssignmentExpression') {
+      // `[o.a] = …` and `({ x: o.a } = …)` write a member too.
+      if (!exports.has(n)) walkEstree(n.left, changeOwner);
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
+    } else if (n.type === 'UpdateExpression' || (n.type === 'UnaryExpression' && n.operator === 'delete')) {
+      changeOwner(n.argument);
+    } else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+      const callee = unwrapTs(n.callee);
+      const method =
+        callee.type === 'MemberExpression' && !callee.computed ? (callee.property as { name?: string }).name : '';
+      if (!growing.has(method ?? '')) changeOwner(n.callee);
+      const { name } = n.callee as { name?: string };
+      if (!name || !readers.has(name) || binders.has(name)) n.arguments.forEach(change);
+    } else if (n.type === 'VariableDeclarator' && n.init) {
+      holders.push({ names: keysIn(n.id, binders), of: keysIn(n.init, binders) });
+    } else if (n.type === 'AssignmentPattern') {
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
+    } else if (n.type === 'ForOfStatement' || n.type === 'ForInStatement') {
+      walkEstree(n.left, changeOwner);
+      holders.push({ names: keysIn(n.left, binders), of: keysIn(n.right, binders) });
+    }
+  });
+  for (let size = -1; size !== changed.size;) {
+    size = changed.size;
+    for (const { names, of } of holders)
+      if ([...names].some((name) => changed.has(name))) for (const name of of) changed.add(name);
   }
-  return undefined;
+  return changed;
+}
+
+/** The top-level names of a config file that `knownObject` reads through. */
+interface ConfigNames {
+  /** The constants whose object nothing changes after its declaration, or every binding without `identity`. */
+  consts: Map<string, TsExpression>;
+  /**
+   * The local names of `defineConfig` from Vite or Vitest, which returns its argument. Without it the value need not be
+   * certain: any call with one argument is read as that argument, and a computed key is passed over.
+   */
+  identity?: Set<string>;
+  /** The expression the file exports, unless what `module.exports` holds may be changed after. */
+  exported?: Expression;
+}
+
+/** The names for a value that must be certain. */
+function configNames(program: Program): ConfigNames {
+  const bindings = collectTopLevelBindings(program);
+  const identity = ['vite', 'vitest/config'].flatMap((from) => [
+    ...collectNamedImportAliases(program, from, new Set(['defineConfig']))
+  ]);
+  const changed = changedNames(program, new Set([...identity, ...sveltekitLocalNames(program)]));
+  const consts = [...constBindings(program, bindings)].filter(([name]) => !changed.has(name));
+  const esm = program.body.some((stmt) => stmt.type === 'ExportDefaultDeclaration');
+  const exported = esm || !changed.has('module') ? findExportedExpression(program) : undefined;
+  return { consts: new Map(consts), identity: new Set(identity), exported };
+}
+
+/** `ConfigNames`, or the names in scope where an expression is written. */
+type NamesAt = ConfigNames | ((at: TsExpression) => ConfigNames);
+
+/**
+ * The expression that gives `expr` its value, read through constants that are not changed and Vite's
+ * `defineConfig(config)`. It ends at anything that could make the value another one, such as a `let` or another call.
+ */
+function sourceOf(expr: TsExpression | undefined, namesAt: NamesAt): Expression | undefined {
+  let current = expr && unwrapTs(expr);
+  for (let i = 0; i < 3; i++) {
+    let next: TsExpression | undefined;
+    const names = current && (typeof namesAt === 'function' ? namesAt(current) : namesAt);
+    if (current?.type === 'Identifier') next = names!.consts.get(current.name);
+    else if (current?.type === 'CallExpression') {
+      const { name } = current.callee as { name?: string };
+      const same = names!.identity ? names!.identity.has(name ?? '') : current.arguments.length === 1;
+      next = same ? (current.arguments[0] as Expression) : undefined;
+    }
+    if (!next) break;
+    current = unwrapTs(next);
+  }
+  return current;
+}
+
+/** `unwrapToObjectExpression`, but only where the literal is the object itself, without a computed key that may stand for any other. */
+function sameObject(expr: TsExpression | undefined, namesAt: NamesAt): ObjectExpression | undefined {
+  const source = sourceOf(expr, namesAt);
+  if (source?.type !== 'ObjectExpression') return undefined;
+  const names = typeof namesAt === 'function' ? namesAt(source) : namesAt;
+  return names.identity && source.properties.some((p) => p.type === 'Property' && p.computed) ? undefined : source;
+}
+
+/** `sameObject`, when it has no spread. */
+function knownObject(expr: TsExpression | undefined, names: ConfigNames): ObjectExpression | undefined {
+  const obj = sameObject(expr, names);
+  return obj?.properties.some((p) => p.type === 'SpreadElement') ? undefined : obj;
 }
 
 /** A known object's `key`, when that is a known object too. */
 function knownObjectAt(
   obj: ObjectExpression | undefined,
   key: string,
-  bindings: Map<string, TsExpression>
+  names: ConfigNames
 ): ObjectExpression | undefined {
   const p = obj && propOf(obj, key);
-  return p ? knownObject(p.value as Expression, bindings) : undefined;
+  return p ? knownObject(p.value as Expression, names) : undefined;
 }
 
 /** Whether `router.type` is the literal `'hash'` in a SvelteKit config object whose value is known. */
-function isHashRouter(kitConfig: ObjectExpression | undefined, bindings: Map<string, TsExpression>): boolean {
-  const router = knownObjectAt(kitConfig, 'router', bindings);
+function isHashRouter(kitConfig: ObjectExpression | undefined, names: ConfigNames): boolean {
+  const router = knownObjectAt(kitConfig, 'router', names);
   return stringLiteralOf(router && (propOf(router, 'type')?.value as Expression)) === 'hash';
 }
 
 /** Whether `kit.router.type` is the literal `'hash'` in a config whose value is known. */
 export function findKitHashRouterInSvelteConfig(source: string): boolean {
-  const program = programOf(source, 'svelte.config.js');
-  if (!program) return false;
-  const bindings = collectTopLevelBindings(program);
-  return isHashRouter(knownObjectAt(knownObject(findExportedExpression(program), bindings), 'kit', bindings), bindings);
+  return resolveKitHashRouter(undefined, { source });
 }
 
 /**
@@ -473,6 +609,116 @@ function sveltekitPluginConfig(source: string): PluginConfig {
   return none;
 }
 
+/**
+ * What a function returns, with the names the function binds there: its expression body, or the argument of each
+ * `return` outside its nested functions.
+ */
+function returnedBy(
+  fn: ArrowFunctionExpression | FunctionExpression | FunctionDeclaration
+): { value: TsExpression | undefined; shadowed: Set<string> }[] {
+  const params = scopeIntroducedNames(fn);
+  if (fn.body.type !== 'BlockStatement') return [{ value: fn.body, shadowed: params }];
+  const returned: { value: TsExpression | undefined; shadowed: Set<string> }[] = [];
+  walkEvalScope(
+    fn.body,
+    (n, shadowed) => {
+      if (n.type === 'ReturnStatement') returned.push({ value: n.argument ?? undefined, shadowed });
+      return undefined;
+    },
+    params
+  );
+  return returned;
+}
+
+type Positioned = { start: number; end: number };
+
+function within(node: TsExpression, outer: Expression | FunctionDeclaration): boolean {
+  const n = node as TsExpression & Positioned;
+  const o = outer as (Expression | FunctionDeclaration) & Positioned;
+  return o.start <= n.start && n.end <= o.end;
+}
+
+/**
+ * Whether a Vite config without readable plugin options may still pass some. It passes none when every config the file
+ * exports, directly or from a function, is an object written there whose `plugins`, which nothing replaces, is a list
+ * written in the file with a `sveltekit()` of its own, and every `sveltekit()` call in the file has no argument. A spread
+ * in that list, or a later `push` or `unshift`, can only add a second SvelteKit plugin. Any other change of the list
+ * makes it unknown.
+ */
+function mayPassPluginOptions(source: string): boolean {
+  const program = programOf(source, 'vite.config.ts');
+  if (!program) return true;
+  const names = configNames(program);
+  const exported = sourceOf(names.exported, names) as Expression | FunctionDeclaration | undefined;
+  const isFunction =
+    exported?.type === 'ArrowFunctionExpression' ||
+    exported?.type === 'FunctionExpression' ||
+    exported?.type === 'FunctionDeclaration';
+  const locals = sveltekitLocalNames(program);
+  const grown = changedNames(program, new Set([...names.identity!, ...locals]), new Set(['push', 'unshift']));
+  const lists = new Map([...constBindings(program, collectTopLevelBindings(program))].filter(([n]) => !grown.has(n)));
+  const top = { ...names, lists, locals };
+  const returned = isFunction
+    ? returnedBy(exported)
+    : [{ value: exported as Expression | undefined, shadowed: new Set<string>() }];
+  const startsKit = ({ value, shadowed }: { value: TsExpression | undefined; shadowed: Set<string> }): boolean => {
+    const inner = {
+      consts: new Map([...names.consts].filter(([name]) => !shadowed.has(name))),
+      lists: new Map([...lists].filter(([name]) => !shadowed.has(name))),
+      identity: new Set([...names.identity!].filter((name) => !shadowed.has(name))),
+      locals: new Set([...locals].filter((name) => !shadowed.has(name)))
+    };
+    // What a top-level constant holds is read in the scope it is written in.
+    const at = (node: TsExpression) => (isFunction && within(node, exported) ? inner : top);
+    const config = sameObject(value, at);
+    const listed = config && propOf(config, 'plugins');
+    const list = listed && sourceOf(listed.value as Expression, (node) => ({ ...at(node), consts: at(node).lists }));
+    if (list?.type !== 'ArrayExpression') return false;
+    return list.elements.some((el) => {
+      const call = el && unwrapTs(el as Expression);
+      return (
+        call?.type === 'CallExpression' && call.callee.type === 'Identifier' && at(call).locals.has(call.callee.name)
+      );
+    });
+  };
+  if (returned.length === 0 || !returned.every(startsKit)) return true;
+  const passed: number[] = [];
+  walkEstree(program, (n) => {
+    if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && locals.has(n.callee.name))
+      passed.push(n.arguments.length);
+  });
+  return passed.some((count) => count > 0);
+}
+
+/**
+ * The SvelteKit config in effect, with the precedence of `resolveKitPathsBase`, when its value is known. `certain` also
+ * rules out what the files leave open, such as a later change or options of a shared Vite config.
+ */
+function knownKitOptions<C extends { source: string }>(
+  viteConfig: C | undefined,
+  svelteConfig: C | undefined,
+  certain: boolean
+): { config: C; kit: ObjectExpression; names: ConfigNames } | undefined {
+  const namesOf = (program: Program): ConfigNames =>
+    certain
+      ? configNames(program)
+      : { consts: collectTopLevelBindings(program), exported: findExportedExpression(program) };
+  const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
+  if (plugin?.kind === 'unresolvable') return undefined;
+  if (plugin?.kind === 'resolved') {
+    const names = namesOf(plugin.program);
+    if (certain && !sameObject(names.exported, names)) return undefined;
+    const kit = knownObject(plugin.arg, names);
+    return kit && { config: viteConfig!, kit, names };
+  }
+  if (certain && viteConfig && mayPassPluginOptions(viteConfig.source)) return undefined;
+  const program = svelteConfig && programOf(svelteConfig.source, 'svelte.config.js');
+  if (!program) return undefined;
+  const names = namesOf(program);
+  const kit = knownObjectAt(knownObject(names.exported, names), 'kit', names);
+  return kit && { config: svelteConfig, kit, names };
+}
+
 /** `paths.base` from the `sveltekit()` plugin config in a Vite config source. */
 export function findKitPathsBaseInViteConfig(source: string): ViteKitConfigResult {
   const plugin = sveltekitPluginConfig(source);
@@ -504,14 +750,62 @@ export function resolveKitPathsBase(
 
 /**
  * Whether the project uses the hash router, with the precedence of `resolveKitPathsBase`: plugin
- * options decide when they are there, and say nothing when they cannot be resolved.
+ * options decide when they are there, and say nothing when they cannot be resolved. What the files leave open counts as the
+ * hash router where it is written: taking its page shell for a rendered page reports what no visitor gets.
  */
 export function resolveKitHashRouter(
   viteConfig: { source: string } | undefined,
   svelteConfig: { source: string } | undefined
 ): boolean {
-  const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
-  if (plugin?.kind === 'unresolvable') return false;
-  if (plugin?.kind === 'resolved') return isHashRouter(knownObject(plugin.arg, plugin.bindings), plugin.bindings);
-  return svelteConfig !== undefined && findKitHashRouterInSvelteConfig(svelteConfig.source);
+  const known = knownKitOptions(viteConfig, svelteConfig, false);
+  return known !== undefined && isHashRouter(known.kit, known.names);
+}
+
+type CsrfOption = NonNullable<Project['csrfDisabled']>['option'];
+
+/**
+ * The option of a SvelteKit config object that turns its cross-site form check off, when its value is
+ * known. Nothing when `kit.files` moves the routes or the hooks, where nobody reads what they do.
+ */
+function csrfOffOption(
+  kitConfig: ObjectExpression | undefined,
+  names: ConfigNames
+): { option: CsrfOption; at: Property } | undefined {
+  const csrf = knownObjectAt(kitConfig, 'csrf', names);
+  if (!csrf) return undefined;
+  if (propOf(kitConfig!, 'files')) {
+    const files = knownObjectAt(kitConfig, 'files', names);
+    if (!files || ['src', 'routes', 'hooks'].some((key) => propOf(files, key))) return undefined;
+  }
+  const valueOf = (p: Property | undefined) => p && resolveBinding(p.value as Expression, names.consts);
+  const checkOrigin = propOf(csrf, 'checkOrigin');
+  const check = valueOf(checkOrigin);
+  if (check?.type === 'Literal' && check.value === false) return { option: 'checkOrigin', at: checkOrigin! };
+  const trustedOrigins = propOf(csrf, 'trustedOrigins');
+  const origins = valueOf(trustedOrigins);
+  const any =
+    origins?.type === 'ArrayExpression' && origins.elements.some((e) => e?.type === 'Literal' && e.value === '*');
+  return any ? { option: 'trustedOrigins', at: trustedOrigins! } : undefined;
+}
+
+/**
+ * Where the project turns off SvelteKit's cross-site form check, with the precedence of
+ * `resolveKitPathsBase`. A value that is not literal is taken as on.
+ */
+export function resolveKitCsrfDisabled(
+  viteConfig: { file: string; source: string } | undefined,
+  svelteConfig: { file: string; source: string } | undefined
+): Project['csrfDisabled'] {
+  const known = knownKitOptions(viteConfig, svelteConfig, true);
+  const hit = known && csrfOffOption(known.kit, known.names);
+  if (!hit) return undefined;
+  const { file, source } = known.config;
+  const { wrapped } = parseModuleProgram(source, file);
+  return {
+    file,
+    // acorn attaches start/end offsets that @types/estree's BaseNode doesn't declare.
+    line: Math.max(0, lineOf(wrapped, (hit.at as Property & { start: number }).start) - 1),
+    option: hit.option,
+    suppressions: collectSuppressions(source)
+  };
 }
