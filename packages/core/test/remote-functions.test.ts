@@ -64,6 +64,15 @@ describe('parseKitModuleFacts: remote functions', () => {
     ).not.toThrow();
   });
 
+  it('takes the own name of a handler for the handler, not for the browser global', () => {
+    const { browserGlobalRefs } = facts(
+      "import { query } from '$app/server';",
+      'export const a = query(async function location() { return location.name; });',
+      'export const b = query(async function history() { return location.name; });'
+    );
+    expect(browserGlobalRefs.map(({ name, line }) => ({ name, line }))).toEqual([{ name: 'location', line: 3 }]);
+  });
+
   it('scans the resolver a query.batch function returns as a request handler', () => {
     const { browserGlobalRefs } = facts(
       "import { query } from '$app/server';",

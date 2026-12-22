@@ -1906,8 +1906,7 @@ export function parseKitModuleFacts(
   }
   const scanFn = (fn: Node, inHandler: boolean) => {
     if (!fn?.body) return;
-    const params = new Set<string>();
-    for (const p of fn.params ?? []) addBoundNames(p, params);
+    const own = scopeIntroducedNames(fn);
     // The scanner reads its node's `body` as a list of statements, which a concise body that is a function is not.
     const { body } = fn;
     const scanned =
@@ -1915,8 +1914,8 @@ export function parseKitModuleFacts(
         ? body
         : { type: 'ExpressionStatement', expression: body, start: body.start, end: body.end };
     for (const r of collectBrowserGlobalRefs(scanned, wrapped, {
-      guards: new Set([...guards].filter((name) => !params.has(name))),
-      bound: new Set([...bound, ...params]),
+      guards: new Set([...guards].filter((name) => !own.has(name))),
+      bound: new Set([...bound, ...own]),
       entered: handlerFns
     })) {
       browserGlobalRefs.push({
