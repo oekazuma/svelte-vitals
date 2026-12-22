@@ -701,7 +701,7 @@ Measured on 660 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-245765 of 245790 corpus findings have a verdict.
+245780 of 245805 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -774,6 +774,7 @@ Measured on 660 apps, each pinned to a commit:
 | [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3430            | 407  | 2897 / 4 / 529 / 0                    | 100% (2897/2901)   | 15% (529/3430)    |
 | [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3240            | 293  | 1782 / 5 / 1450 / 3                   | 100% (1782/1787)   | 45% (1450/3240)   |
 | [`performance/state-raw`](../../docs/src/content/docs/rules/performance/state-raw.md)                                 | 1306            | 305  | 1306 / 0 / 0 / 0                      | 100% (1306/1306)   | 0% (0/1306)       |
+| [`security/csrf-disabled`](../../docs/src/content/docs/rules/security/csrf-disabled.md)                               | 15              | 15   | 9 / 0 / 5 / 1                         | 100% (9/9)         | 33% (5/15)        |
 | [`security/handler-state-write`](../../docs/src/content/docs/rules/security/handler-state-write.md)                   | 31              | 12   | 21 / 0 / 10 / 0                       | 100% (21/21)       | 32% (10/31)       |
 | [`security/javascript-url`](../../docs/src/content/docs/rules/security/javascript-url.md)                             | 48              | 4    | 48 / 0 / 0 / 0                        | 100% (48/48)       | 0% (0/48)         |
 | [`security/raw-html`](../../docs/src/content/docs/rules/security/raw-html.md)                                         | 4819            | 442  | 448 / 0 / 4371 / 0                    | 100% (448/448)     | 91% (4371/4819)   |

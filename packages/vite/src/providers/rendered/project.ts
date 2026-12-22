@@ -1,5 +1,5 @@
 import { access, readFile, readdir } from 'node:fs/promises';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { type Detection } from '@svelte-vitals/core';
 import {
   ROBOTS_SOURCE_PATHS,
@@ -10,6 +10,7 @@ import {
   withPackageImports,
   withWorkspacePackages,
   resolveKitPathsBase,
+  resolveKitCsrfDisabled,
   resolveKitHashRouter,
   servesRootFile,
   type Project
@@ -64,19 +65,42 @@ async function readFirstConfig(
   return undefined;
 }
 
-/** Project facts for plugin mode: robots/sitemap from source, htmlLang from rendered HTML. */
-export async function collectRenderedProject(cwd: string, htmlLang: Detection): Promise<Project> {
+/** The Vite config file Vite loaded, as a path relative to `cwd`. */
+async function readViteConfig(cwd: string, file: string): Promise<{ file: string; source: string } | undefined> {
+  try {
+    return { file: relative(cwd, file).split(sep).join('/'), source: await readFile(file, 'utf8') };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Project facts for plugin mode: robots/sitemap from source, htmlLang from rendered HTML. `viteConfigFile` is the
+ * config Vite loaded, which `--config` can make another than the first conventional one, or `null` when it loaded none.
+ */
+export async function collectRenderedProject(
+  cwd: string,
+  htmlLang: Detection,
+  viteConfigFile?: string | null
+): Promise<Project> {
   const [hasRobotsFile, hasSitemapFile, endpoints, viteConfig, svelteConfig, packageJson] = await Promise.all([
     existsAny(cwd, ROBOTS_SOURCE_PATHS),
     existsAny(cwd, SITEMAP_SOURCE_PATHS),
     routeEndpoints(cwd),
-    readFirstConfig(cwd, VITE_CONFIG_FILES),
+    viteConfigFile === undefined
+      ? readFirstConfig(cwd, VITE_CONFIG_FILES)
+      : viteConfigFile === null
+        ? undefined
+        : readViteConfig(cwd, viteConfigFile),
     readFirstConfig(cwd, SVELTE_CONFIG_FILES),
     readFirstConfig(cwd, ['package.json'])
   ]);
   const robotsReferencesSitemap = await robotsRefsSitemap(cwd);
-  const kitPathsBase = resolveKitPathsBase(viteConfig, svelteConfig);
-  const kitAliases = withPackageImports(resolveKitAliases(viteConfig, svelteConfig), packageJson?.source);
+  // The `sveltekit()` options of a loaded config this read missed would outrank svelte.config.
+  const kitConfig = viteConfigFile && !viteConfig ? undefined : svelteConfig;
+  const kitPathsBase = resolveKitPathsBase(viteConfig, kitConfig);
+  const csrfDisabled = resolveKitCsrfDisabled(viteConfig, kitConfig);
+  const kitAliases = withPackageImports(resolveKitAliases(viteConfig, kitConfig), packageJson?.source);
   const componentAliases = withWorkspacePackages(
     kitAliases,
     await findWorkspacePackages(createNodeRuntime(), cwd, packageJson?.source)
@@ -87,7 +111,8 @@ export async function collectRenderedProject(cwd: string, htmlLang: Detection): 
     htmlLang,
     ...(robotsReferencesSitemap !== undefined ? { robotsReferencesSitemap } : {}),
     ...(kitPathsBase ? { kitPathsBase } : {}),
-    ...(resolveKitHashRouter(viteConfig, svelteConfig) ? { kitHashRouter: true as const } : {}),
+    ...(resolveKitHashRouter(viteConfig, kitConfig) ? { kitHashRouter: true as const } : {}),
+    ...(csrfDisabled ? { csrfDisabled } : {}),
     ...(kitAliases ? { kitAliases } : {}),
     ...(componentAliases !== kitAliases ? { componentAliases } : {})
   };

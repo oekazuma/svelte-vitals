@@ -3,7 +3,7 @@
  * Vite-config and svelte.config parsers. Pure module (design §8): callers pass an
  * already-parsed ESTree program.
  */
-import type { Expression, ObjectExpression, Program, Property } from 'estree';
+import type { AssignmentExpression, Expression, ObjectExpression, Program, Property } from 'estree';
 import { unwrapTs, type TsExpression } from './module-ast.js';
 import { collectTopLevelBindings } from './kit-module-parse.js';
 
@@ -62,6 +62,21 @@ export function unwrapToObjectExpression(
   return final?.type === 'ObjectExpression' ? final : undefined;
 }
 
+/** The assignment of a `module.exports = …` statement. */
+export function moduleExportsOf(stmt: Program['body'][number]): AssignmentExpression | undefined {
+  const expr = stmt.type === 'ExpressionStatement' ? stmt.expression : undefined;
+  if (expr?.type !== 'AssignmentExpression' || expr.operator !== '=') return undefined;
+  const { left } = expr;
+  return left.type === 'MemberExpression' &&
+    !left.computed &&
+    left.object.type === 'Identifier' &&
+    left.object.name === 'module' &&
+    left.property.type === 'Identifier' &&
+    left.property.name === 'exports'
+    ? expr
+    : undefined;
+}
+
 /**
  * The exported config expression's raw (un-unwrapped) node: an ESM
  * `export default …` declaration, or — when no default export exists — the
@@ -77,22 +92,7 @@ export function findExportedExpression(program: Program): Expression | undefined
   if (exported) return exported;
 
   let cjsExported: Expression | undefined;
-  for (const stmt of program.body) {
-    if (stmt.type !== 'ExpressionStatement') continue;
-    const expr = stmt.expression;
-    if (expr.type !== 'AssignmentExpression' || expr.operator !== '=') continue;
-    const left = expr.left;
-    if (
-      left.type === 'MemberExpression' &&
-      !left.computed &&
-      left.object.type === 'Identifier' &&
-      left.object.name === 'module' &&
-      left.property.type === 'Identifier' &&
-      left.property.name === 'exports'
-    ) {
-      cjsExported = expr.right;
-    }
-  }
+  for (const stmt of program.body) cjsExported = moduleExportsOf(stmt)?.right ?? cjsExported;
   return cjsExported;
 }
 
