@@ -12,6 +12,7 @@ let buildStderr = '';
 interface JsonReport {
   rules: Record<string, { findings: number; passed: number }>;
   routes: Array<{ route: string; issues: unknown[] }>;
+  siteIssues: Array<{ id: string; location?: string; line?: number }>;
   skipped?: Record<
     string,
     Array<{ route: string; refs: number; causes: Array<{ kind: string; file: string; line: number; detail?: string }> }>
@@ -120,6 +121,18 @@ describe('kitchen-sink e2e (build mode)', () => {
       expect(canary, route).toBeDefined();
       expect(canary!.issues, route).toEqual([]);
     }
+  });
+
+  it('reads the SvelteKit options the build runs with, where the source leaves a value open', () => {
+    const issuesOf = (route: string) => report.routes.find((r) => r.route === route)?.issues as { id: string }[];
+    expect(issuesOf('src/lib/architecture/BuildOnlyAlias.svelte').map((i) => i.id)).toEqual([
+      'architecture/route-component-import'
+    ]);
+  });
+
+  it('points a disabled cross-site form check at its line in svelte.config.js', () => {
+    const csrf = report.siteIssues.filter((i) => i.id === 'security/csrf-disabled');
+    expect(csrf).toMatchObject([{ location: 'svelte.config.js', line: expect.any(Number) }]);
   });
 
   it('never reports skipped routes: the prerendered document is its own closed world', () => {

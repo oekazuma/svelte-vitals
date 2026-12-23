@@ -295,7 +295,8 @@ still read by the adapter. Accessibility rules and the rules listed at the top o
 look inside these packages. In a checkout that is not installed, nothing changes: declare such a
 component in `metaComponents` instead.
 
-The following cases are not resolved:
+The following cases are not resolved from source. The Vite plugin's build pass takes the
+aliases SvelteKit runs the build with (SvelteKit 2.62+), so it resolves them all:
 
 - an alias whose value is computed from anything but string literals (a template literal, a variable,
   `path.resolve(dir)`); svelte-vitals treats the specifier as one it cannot see, so nothing is reported

@@ -304,6 +304,16 @@ function compileKitAliases(raw: RawKitAliases): KitAlias[] {
   return out;
 }
 
+/** `compileKitAliases` for the options of the `sveltekit()` plugin, as written or as SvelteKit resolved them. */
+export function compilePluginAliases(raw: RawKitAliases): KitAlias[] {
+  const compiled = compileKitAliases(raw);
+  // SvelteKit 3 has no built-in `$lib` and no `files.lib`: an app that keeps `$lib` declares it
+  // in `alias`, and that entry must not sit behind a default one. SvelteKit 2 does prepend its
+  // own, but an app there has no reason to declare a `$lib` alias that never fires.
+  const ownLib = raw.filesLib === undefined && raw.entries?.some((e) => e.key === '$lib');
+  return ownLib ? compiled.slice(1) : compiled;
+}
+
 /**
  * The project's compiled alias list, following SvelteKit's config precedence: options passed to
  * the `sveltekit()` Vite plugin make `svelte.config` irrelevant (Kit logs "svelte.config.js is
@@ -318,13 +328,7 @@ export function resolveKitAliases(
   const plugin = viteConfig ? sveltekitPluginConfig(viteConfig.source) : undefined;
   if (plugin?.kind === 'unresolvable') return undefined;
   if (plugin?.kind === 'resolved') {
-    const raw = rawKitAliasesOf(plugin.config, plugin.bindings);
-    const compiled = compileKitAliases(raw);
-    // SvelteKit 3 has no built-in `$lib` and no `files.lib`: an app that keeps `$lib` declares it
-    // in `alias`, and that entry must not sit behind a default one. SvelteKit 2 does prepend its
-    // own, but an app there has no reason to declare a `$lib` alias that never fires.
-    const ownLib = raw.filesLib === undefined && raw.entries?.some((e) => e.key === '$lib');
-    return ownLib ? compiled.slice(1) : compiled;
+    return compilePluginAliases(rawKitAliasesOf(plugin.config, plugin.bindings));
   }
   if (!svelteConfig) return undefined;
   return compileKitAliases(findKitAliasesInSvelteConfig(svelteConfig.source));
@@ -717,6 +721,20 @@ function knownKitOptions<C extends { source: string }>(
   const names = namesOf(program);
   const kit = knownObjectAt(knownObject(names.exported, names), 'kit', names);
   return kit && { config: svelteConfig, kit, names };
+}
+
+/**
+ * The config file that holds the SvelteKit options in effect, or undefined when that is left open: a Vite config that
+ * may or may not pass options beside a `svelte.config`, or a `svelte.config` whose Vite config is not known.
+ */
+export function kitOptionsFile<C extends { source: string }>(
+  viteConfig: C | undefined,
+  svelteConfig: C | undefined
+): C | undefined {
+  if (!svelteConfig) return viteConfig;
+  if (!viteConfig) return undefined;
+  if (sveltekitPluginConfig(viteConfig.source).kind !== 'no-plugin-config') return viteConfig;
+  return mayPassPluginOptions(viteConfig.source) ? undefined : svelteConfig;
 }
 
 /** `paths.base` from the `sveltekit()` plugin config in a Vite config source. */

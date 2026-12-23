@@ -19,6 +19,7 @@ import {
   type SuppressionDirective
 } from '@svelte-vitals/core/internal';
 import { loadConfigFile, loadSuppressions, type SuppressionEntry } from 'svelte-vitals';
+import type { BuildKitOptions } from './kit-options.js';
 import type { SvelteVitalsOptions } from './plugin.js';
 import { collectRenderedHeads } from './providers/rendered/collect.js';
 import { collectRenderedProject } from './providers/rendered/project.js';
@@ -184,7 +185,8 @@ export async function analyze(
   options: SvelteVitalsOptions,
   extraProjectFacts?: Partial<Project>,
   resolved?: { config: Config; warnings: string[]; suppressions: SuppressionEntry[] | undefined },
-  viteConfigFile?: string | null
+  viteConfigFile?: string | null,
+  kitOptions?: BuildKitOptions
 ): Promise<AnalyzeResult> {
   const { config, warnings } = resolved ?? (await resolveConfig(cwd, options));
   const suppressions = resolved ? resolved.suppressions : loadSuppressions(cwd);
@@ -197,7 +199,7 @@ export async function analyze(
     collectSourceFiles(cwd)
   ]);
   const project = {
-    ...(await collectRenderedProject(cwd, rendered.htmlLang, viteConfigFile)),
+    ...(await collectRenderedProject(cwd, rendered.htmlLang, viteConfigFile, kitOptions)),
     ...extraProjectFacts
   };
   const [kitModules, components] = await Promise.all([

@@ -94,6 +94,13 @@ describe('sveltekit-3 e2e', () => {
     expect(buildStderr).toContain('svelte-vitals: build failed');
   });
 
+  it('build: reads an alias of the sveltekit() options that the source reader cannot', () => {
+    const issues = (report: JsonReport) =>
+      report.routes.find((r) => r.route === 'src/outside/HomeEmbed.svelte')?.issues.map((i) => i.id) ?? [];
+    expect(issues(staticReport)).toEqual([]);
+    expect(issues(buildReport)).toEqual(['architecture/route-component-import']);
+  });
+
   it('ships hook types that name no @sveltejs/kit type', () => {
     const dts = readFileSync(join(appDir, 'node_modules/@svelte-vitals/vite/dist/hooks/index.d.ts'), 'utf8');
     expect(dts).not.toContain('@sveltejs/kit');

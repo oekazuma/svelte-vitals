@@ -2,6 +2,8 @@ import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 
+const routesDir = 'src/routes';
+
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
   preprocess: vitePreprocess(),
@@ -11,7 +13,9 @@ const config = {
     }),
     // Computed rather than a string literal, as real apps write it: /clean/alias imports through it.
     alias: {
-      '$clean-real-world': fileURLToPath(new URL('./src/lib/clean/real-world', import.meta.url))
+      '$clean-real-world': fileURLToPath(new URL('./src/lib/clean/real-world', import.meta.url)),
+      // A variable, which the source reader cannot follow: only the build reads this one.
+      $routes: routesDir
     },
     // planted defect: security/csrf-disabled has no pass state, only fail
     csrf: { trustedOrigins: ['*'] },
