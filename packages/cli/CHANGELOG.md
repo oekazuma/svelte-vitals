@@ -1,5 +1,12 @@
 # svelte-vitals
 
+## 0.58.1
+
+### Patch Changes
+
+- Updated dependencies [a13c328]
+  - @svelte-vitals/core@0.58.1
+
 ## 0.58.0
 
 ### Minor Changes
