@@ -660,6 +660,11 @@
     "basis": "read: +page.svelte:74 iterates database records the route's server load returns (repositories / SQL over the society's members, messages, posts, events, courses, locations, transactions, listings, units, positions, jobs, backups...), which the app's forms add to and remove from; runtime records"
   },
   {
+    "key": "cirodam/resolute-society::correctness/effect-browser-guard::src/routes/+layout.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && data.theme` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "cirodam/resolute-society::performance/sequential-awaits::src/routes/association/[id]/+page.server.ts:20::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read :11-21: calculateBalance('association', params.id) (ledger.service.ts:39-45 -> ledger repo query) uses only params.id; the association/society lookups only feed the 404 gate at :16-18 (exceptional path) — independent Postgres queries serialized (ledger 404-gate tp convention)"

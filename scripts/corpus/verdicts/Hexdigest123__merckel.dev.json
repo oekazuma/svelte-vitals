@@ -110,6 +110,91 @@
     "basis": "read: regex-tester/+page.svelte:312 '{#each Object.entries(match.groups) as [name, content]}' has no key; named groups of one match, in the pattern's fixed order; positional list"
   },
   {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/3d/Scene.svelte:125::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/AnimateOnScroll.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !element` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/CommandPalette.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/ContactWidget.svelte:20::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/CustomCursor.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/MobileHeader.svelte:23::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || navItems.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/MobileHeader.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/MobileHeader.svelte:88::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !isDrawerOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/Navigation.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || items.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/lib/components/sections/TestimonialsSection.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || testimonials.length < 2 || isPaused` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/color-converter/+page.svelte:433::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || parseError || hexValue.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/cron-generator/+page.svelte:179::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/css-gradient/+page.svelte:169::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!cssValue || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/json-formatter/+page.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/qr-generator/+page.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/qr-generator/+page.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Hexdigest123/merckel.dev::correctness/effect-browser-guard::src/routes/tools/regex-tester/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !pattern || !testString` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Hexdigest123/merckel.dev::correctness/instance-browser-global::src/lib/components/3d/Scene.svelte:109::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "tp",
     "basis": "read: src/lib/components/3d/Scene.svelte:109 `$state(Math.min(window.devicePixelRatio, 1.6))` at instance top level, unguarded; the app (adapter-node, no ssr export anywhere) server-renders, and no file imports Scene.svelte, so any SSR render of it throws as claimed (ledger unused-component convention)"

@@ -930,6 +930,41 @@
     "basis": "read: routes/+layout.svelte:861 the effect only sets document.documentElement.dataset.ready = 'true' and reads nothing reactive, so it runs once after mount like onMount, as claimed"
   },
   {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/lib/components/Modal.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!open || typeof window === 'undefined' || !window.visualViewport` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/lib/components/RadialMenu.svelte:623::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/lib/components/Reminders.svelte:167::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !pushSupported() || Notification.permission !== 'granted'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/lib/components/Reminders.svelte:204::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/lib/components/Reminders.svelte:251::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/routes/reminders/+page.svelte:185::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ontoplano/ontoplano::correctness/effect-browser-guard::src/routes/tasks/plan/+page.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "ontoplano/ontoplano::correctness/prop-mutation::src/lib/components/BatchDialog.svelte:44::Prop \"selection\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/BatchDialog.svelte:44 selection is a Selection class instance whose error is a $state field (lib/selection.svelte.ts:12-18), so the write is reactive; the docs' class-instance limitation"

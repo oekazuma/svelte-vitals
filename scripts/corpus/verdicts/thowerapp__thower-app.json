@@ -2143,5 +2143,40 @@
     "key": "thowerapp/thower-app::seo/single-h1::/auth/recovery-code::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /auth/recovery-code: load (+page.server.ts) redirects only unauthenticated/unverified users, otherwise returns recoveryCode and the page renders CardTitle (a <div>); script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components; npm components fetched from jsDelivr at package-lock versions (bits-ui 2.15.5, svelte-sonner 1.0.7, mode-watcher 1.1.0, lucide-svelte 0.564.0, @lucide/svelte 0.575.0, superforms 2.29.1, formsnap 2.0.1, vaul-svelte 1.0.0-next.7) render no <h1>; shadcn Card.Title is a <div> (shadcn/ui/card/card-title.svelte); Table.svelte:261 {@html} renders only the images column; the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/lib/components/Chart.svelte:11::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/lib/components/ChartMonthly.svelte:8::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/routes/+layout.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/routes/+layout.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/routes/auth/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && isNotificationSupported()` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/routes/auth/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "thowerapp/thower-app::correctness/effect-browser-guard::src/routes/user/+layout.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

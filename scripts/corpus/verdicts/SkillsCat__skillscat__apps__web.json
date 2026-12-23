@@ -1443,5 +1443,55 @@
     "key": "SkillsCat/skillscat:apps/web::correctness/instance-browser-global::src/routes/skills/[owner]/[...name]/+page.svelte:180::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: +page.svelte:179-181 `typeof navigator !== 'undefined' && typeof navigator.share === 'function'`; Node's navigator has no share, so the server gets false, the value the fallback gives; not demonstrably a defect"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/lib/components/ui/ThemeToggle.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:88::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || ToastComponent || $toasts.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/org/[slug]/settings/skills/+page.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/org/[slug]/settings/skills/+page.svelte:75::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || isDesktop || !sentinelEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/search/+page.svelte:188::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/skills/[owner]/[...name]/+page.svelte:272::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!skillId || !data.trackPublicAccessClientSide || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/skills/[owner]/[...name]/+page.svelte:494::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/user/skills/+page.svelte:105::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || isDesktop || !sentinelEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/user/skills/+page.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

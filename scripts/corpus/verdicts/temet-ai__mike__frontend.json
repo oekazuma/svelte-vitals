@@ -2935,6 +2935,11 @@
     "basis": "read: src/lib/components/shell/SessionReconcilePanel.svelte:126 `$effect(() => backoff.cancel);` only returns a RetryBackoff's cancel as the cleanup; the backoff is a plain closure object from createRetryBackoff() (lib/retryBackoff.ts:21, whose doc says it is called on unmount), so the effect reads nothing reactive and runs once like onDestroy"
   },
   {
+    "key": "temet-ai/mike:frontend::correctness/effect-browser-guard::src/lib/components/session-flow/FlowBoardViewport.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "temet-ai/mike:frontend::correctness/prop-mutation::src/lib/components/graph/EmbeddingGraph.svelte:429::Prop \"store\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/graph/EmbeddingGraph.svelte:429 store.similarityThreshold = ... writes a $state field (lib/graph/embeddingGraphStore.svelte.ts:72) of the EmbeddingGraphStore class instance prop; the docs' class-instance limitation"

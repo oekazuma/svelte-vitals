@@ -665,6 +665,11 @@
     "basis": "read: p5-terrain/+page.svelte:20 the effect reads gridSize.value where gridSize = localStore(...) is a plain function return of a LocalStore class with $state (lib/localStore.svelte.ts:20/54), so it does re-run; the docs-listed function-return limitation"
   },
   {
+    "key": "statox/apps.statox.fr::correctness/effect-browser-guard::src/lib/components/NavItems/DebugNavItem.svelte:11::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "statox/apps.statox.fr::correctness/instance-browser-global::src/routes/(apps)/home-tracker/components/SensorsHistogram.svelte:26::document is accessed during component initialisation — during SSR this runs on the server, where document is not defined",
     "verdict": "design",
     "basis": "read: the component reads document at instance top level, but its only render site is routes/(apps)/home-tracker/+page.svelte, whose +page.ts exports ssr = false, so it never runs on the server"

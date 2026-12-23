@@ -6433,5 +6433,15 @@
     "key": "obot-platform/obot:ui/user::seo/ssr-disabled::src/routes/+layout.ts:21::SSR is disabled for the whole app — search engines index server-rendered content more reliably, and SPA mode adds a network round trip before first paint",
     "verdict": "design",
     "basis": "read: export const ssr = dev at src/routes/+layout.ts:21 (dev from $app/environment) -> false in every production build, so the claim holds; deliberate client-only SPA for the Obot MCP/agent platform console served by each deployment (routes need a session; loads redirect to login otherwise), same convention as the sibling obot ssr=false keys and the sunnylink root; docs say turn the rule off for a deliberate SPA"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/effect-browser-guard::src/routes/+layout.svelte:86::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/effect-browser-guard::src/routes/admin/platform/BrandingConfigurationSidebar.svelte:214::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

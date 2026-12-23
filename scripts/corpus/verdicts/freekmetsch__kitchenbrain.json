@@ -615,6 +615,11 @@
     "basis": "read: src/routes/shopping/+page.svelte:44 the effect only re-copies data.items into items; the deep writes (item.bought, :104/114) are each followed by a wholesale reassignment items = [...items] (:105/115) and markBought reassigns (:192), so a writable $derived works (svelte ^5.56.6)"
   },
   {
+    "key": "freekmetsch/kitchenbrain::correctness/effect-browser-guard::src/routes/+layout.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "freekmetsch/kitchenbrain::performance/state-raw::src/lib/components/ui/SegmentedControl.svelte:29::\"indicator\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to \"indicator\" in src/lib/components/ui/SegmentedControl.svelte (and each {#each} body over it): only whole-binding reassignments and read-only template/expression uses (member reads, .length, item fields); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing"

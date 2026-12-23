@@ -325,6 +325,11 @@
     "basis": "read: app/src/routes/(app)/workspaces/+page.svelte:32 the effect only assigns editName/editSlug from store.active and resets editError/editErrorField; later writes are top-level reassignments and bind:value on the whole strings (283, 294), the writable-$derived override pattern (svelte 5.56.8 catalog)"
   },
   {
+    "key": "21nCo/skillplane:app::correctness/effect-browser-guard::src/lib/markdown/MarkdownEditor.svelte:120::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !usesVisual` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "21nCo/skillplane:app::performance/image-dimensions::src/routes/(app)/[workspaceSlug]/skills/[skillSlug]/content/+page.svelte:312::Missing <img> width/height",
     "verdict": "tp",
     "basis": "read: <img> lacks width/height, no spread; .image-preview img is max-width:100%; max-height:40rem only (:501-504) in a min-height:30rem grid - the natural size decides the box, content below shifts for tall images"

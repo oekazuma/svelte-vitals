@@ -80,6 +80,36 @@
     "basis": "read: src/lib/components/pages/WebsiteBuildPricing.svelte:139 '{#each words(text.heading) as word, i}' has no key; {#each words(<heading text>) as word, i}, the words of one authored heading split by words() from $lib/text; positional list (words of one string)"
   },
   {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/lib/components/chrome/LanguageSuggestion.svelte:16::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/lib/components/chrome/LocalizedHead.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/lib/components/chrome/Nav.svelte:77::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/lib/components/chrome/Nav.svelte:87::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/routes/blog/+page.svelte:10::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::correctness/effect-browser-guard::src/routes/blog/chatgpt-ads-complete-guide-august-2026/+page.svelte:11::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Advanced-Digital-Marketing-LTDA/Advanced-Digital-Marketing-LTDA::performance/state-raw::src/lib/components/cyber/Terminal.svelte:16::\"typed\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to \"typed\" in src/lib/components/cyber/Terminal.svelte: :16 declared, :25/:29/:43 whole reassignments (= [], = lines, = [...typed, line]), :67 {#each} whose item is only read as text - no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing; $state.raw fits"

@@ -215,6 +215,11 @@
     "basis": "read: oauth links of a loaded user detail, runtime list; runtime records unkeyed"
   },
   {
+    "key": "pjonaszik/rustbase:ui::correctness/effect-browser-guard::src/routes/+layout.svelte:25::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "pjonaszik/rustbase:ui::performance/state-raw::src/lib/AuditView.svelte:23::\"expanded\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to the binding in src/lib/AuditView.svelte: only whole-binding reassignments and read-only template/expression uses (member reads, .length, {#each} items only read); no member writes, mutating calls, bind:, call-arg/prop escapes — $state.raw fits"

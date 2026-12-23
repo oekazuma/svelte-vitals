@@ -2523,5 +2523,15 @@
     "key": "rajnandan1/kener::seo/heading-level-skip::src/routes/(manage)/manage/app/templates/+page.svelte:153::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "(manage)/+layout.svelte:113 renders SiteHeader (manage/site-header.svelte:17 unconditional <h1>{title}) before {@render children()}; the page's first heading is the flagged empty-state <h3>; only shadcn Select/Table/Card parts between, none render a heading (no <h*> or role=heading under $lib/components/ui) -> h1 to h3"
+  },
+  {
+    "key": "rajnandan1/kener::correctness/effect-browser-guard::src/routes/(kener)/+page.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !tags.length` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "rajnandan1/kener::correctness/effect-browser-guard::src/routes/(kener)/[page_path]/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !tags.length` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

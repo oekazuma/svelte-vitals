@@ -1185,6 +1185,16 @@
     "basis": "read: runtime API records/options/form rows ($state loaded via api.get, or editable form.items rows) unkeyed; list changes at runtime"
   },
   {
+    "key": "redgreat/teweicun:frontend::correctness/effect-browser-guard::src/lib/components/DataGrid.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "redgreat/teweicun:frontend::correctness/effect-browser-guard::src/lib/components/DataGrid.svelte:136::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "redgreat/teweicun:frontend::correctness/unmutated-state::src/routes/(dashboard)/(purchase)/purchase/return/+page.svelte:33::$state \"suppliers\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: $state declared once and never written (suppliers only declared; orderId read-only from page.params.id)"

@@ -6038,5 +6038,195 @@
     "key": "communisaas/commons::seo/heading-level-skip::src/routes/org/[slug]/campaigns/[id]/report/+page.svelte:580::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "predecessor ReturnSpace.svelte <h1> is in OrgShell, which org/[slug]/+layout.svelte:336 keeps mounted inside <div class:org-shell-hidden={!onSpacePath}> (display:none) on deep routes like this one; the page has no heading before the log-response modal's <h3> (:580, {#if logResponseDeliveryId}) except DeliveryGateNotice's <h2> when the gate shows -> no skip in any rendering (CSS-hidden heading taken as predecessor; same as the ledger's campaigns/[id]:410 fp)"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/auth/PasskeyRegistration.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && window.PublicKeyCredential` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/auth/PasskeyUpgrade.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/auth/parts/SignInContent.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && window.PublicKeyCredential` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/layout/AmbientPresence.svelte:90::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isDropdownOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/layout/AmbientPresence.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/layout/HeaderSystem.svelte:94::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/layout/IdentityStrip.svelte:46::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !user?.id` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/org/os/OrgShell.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || space === lastScrollSpace` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/template-browser/LocationAutocomplete.svelte:179::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/template-browser/LocationScopeBar.svelte:236::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isSearching` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/template-browser/MessagePreview.svelte:585::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && preview` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/template-browser/TemplatePreview.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && carriesSenderText && personalConnectionValue` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/ui/LocationPicker.svelte:158::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/ui/UnifiedModal.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined' && document.activeElement instanceof HTMLElement` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/wallet/OnrampWidget.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/lib/components/wallet/WalletConnect.svelte:44::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/+layout.svelte:115::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !userId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/+layout.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/+layout.svelte:98::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/+page.svelte:506::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && templateStore.templates.length > 0 && !userInitiatedSelection` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/c/[slug]/+page.svelte:51::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/d/[campaignId]/+page.svelte:57::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/d/[campaignId]/+page.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/e/[id]/+page.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/embed/campaign/[slug]/+page.svelte:96::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && form?.success && window.parent !== window` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/+layout.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/campaigns/[id]/+page.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/campaigns/[id]/+page.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/campaigns/new/+page.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || hasAppliedStudioDraft || !draftId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:209::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:238::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || hasAppliedStudioDraft || !draftId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:265::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || hasRestoredDraft` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:306::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:334::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/emails/compose/+page.svelte:349::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !editorElement` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/org/[slug]/events/new/+page.svelte:46::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !form?.values?.timezone` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/profile/security/+page.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && window.PublicKeyCredential` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "communisaas/commons::correctness/effect-browser-guard::src/routes/s/[slug]/+page.svelte:596::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && ($page.state as Record<string, unknown>)?.fromPublish` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

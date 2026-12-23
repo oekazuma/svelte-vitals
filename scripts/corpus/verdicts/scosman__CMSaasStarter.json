@@ -90,6 +90,11 @@
     "basis": "script-verified: header '{#each results as result, i}' has no key and is not an inline literal/length-only/itemless shape; list source resolves to runtime data (state: results), not shown static; sheet-read"
   },
   {
+    "key": "scosman/CMSaasStarter::correctness/effect-browser-guard::src/routes/(marketing)/search/+page.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && window.location.hash.slice(1) !== searchQuery` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "scosman/CMSaasStarter::performance/image-dimensions::src/routes/(marketing)/+page.svelte:381::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: CSS does not fix both dimensions (natural size decides the box)"

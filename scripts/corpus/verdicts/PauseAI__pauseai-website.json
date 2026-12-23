@@ -1273,5 +1273,20 @@
     "key": "PauseAI/pauseai-website::seo/single-h1::src/routes/+layout.svelte:155::Missing <h#>",
     "verdict": "tp",
     "basis": "key covers 5 routes (/chat, /embed/onboarding-form, /embed/uk-email-mp, /posts, /sayno; local list equal): the only <h1> in the root layout chain is Hero.svelte:28, rendered in {#if hero} with hero = deLocalizeHref(page.url.pathname) === '/' (+layout.svelte:80,217-224), so never on these paths (analyzer decided the arm correctly); the pages render no <h1> (chat/posts: none; sayno: <h2>/<h3> at :248,:258 plus SelfieUX <h2>s; onboarding-form: OnboardingFlow <h2>/<h3>; uk-email-mp: UKMPLookup none), header/footer (<h2>s)/embed layout none (script-verified: grep of src/ for <h1 lists no file on these chains)"
+  },
+  {
+    "key": "PauseAI/pauseai-website::correctness/effect-browser-guard::src/lib/components/SearchModal.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && open && modalEl && ready` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "PauseAI/pauseai-website::correctness/effect-browser-guard::src/routes/+layout.svelte:120::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && eventFound` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "PauseAI/pauseai-website::correctness/effect-browser-guard::src/routes/contact-us/+page.svelte:99::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && formData` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

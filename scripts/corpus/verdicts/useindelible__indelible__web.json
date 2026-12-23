@@ -3143,5 +3143,70 @@
     "key": "useindelible/indelible:web::performance/load-waterfall::src/routes/+layout.ts:25::Sequential dependent awaits in a universal load create a client-side request waterfall — each hop is a network round trip from the browser. Move this chain to a server load (+page.server.ts / +layout.server.ts), where the hops run server-side.",
     "verdict": "design",
     "basis": "read: the chain is real (auth.initialize() fills auth.user, which applyProfileLocale reads), but web/ is an adapter-static ssr=false SPA (routes/+layout.ts) with no server load to move it to; reported per docs, as for the other ssr=false SPA chains"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/lib/components/reader/HighlightToolbar.svelte:206::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/lib/components/reader/TypographyPopover.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/lib/components/reader/book/BookReader.svelte:162::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/lib/components/reader/book/BookReader.svelte:176::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/lib/components/reader/book/BookReader.svelte:182::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/entities/[slug]/+page.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !entityId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:290::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && documentId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:300::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !documentId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:320::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !documentId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:379::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !isBookItem && availableTabs.includes(resolvedActiveTab)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:545::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/(app)/reader/[documentId]/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !documentId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "useindelible/indelible:web::correctness/effect-browser-guard::src/routes/extension/auth/+page.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

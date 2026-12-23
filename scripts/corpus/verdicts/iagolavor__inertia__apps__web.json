@@ -185,6 +185,16 @@
     "basis": "read: src/lib/components/VideoMedia.svelte:19 '$effect(() => {' the effect (:19-21) only does ready = mediaReady (a prop); its other writes are wholesale reassignments (ready = true, :45, :72), the writable-$derived override pattern (svelte 5.56.3 in package-lock.json)"
   },
   {
+    "key": "iagolavor/inertia:apps/web::correctness/effect-browser-guard::src/lib/components/AppHeader.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "iagolavor/inertia:apps/web::correctness/effect-browser-guard::src/lib/components/P2pStatus.svelte:51::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined' || !open` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "iagolavor/inertia:apps/web::correctness/stale-prop-derivation::src/lib/components/InertiaLogo.svelte:5::\"height\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/InertiaLogo.svelte:5 'const height = (size * 36) / 50;' height = (size * 36) / 50 at init and rendered (claim structurally true), but every use passes size as a literal (WelcomeLogin.svelte:220 size={44}, :229 size={36}) or omits it (AppHeader.svelte:110), so the prop never changes for a mounted logo"

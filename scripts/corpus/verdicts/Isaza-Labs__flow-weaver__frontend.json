@@ -935,6 +935,21 @@
     "basis": "read: src/routes/workflows/import/+page.svelte:627 '{#each m.candidates_for_mapping as c}' has no key and is not an exempt shape; mapping candidates of one missing dependency in an import report; static per view (parts of one record, replaced wholesale)"
   },
   {
+    "key": "Isaza-Labs/flow-weaver:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:156::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Isaza-Labs/flow-weaver:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Isaza-Labs/flow-weaver:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || !mobileNavOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Isaza-Labs/flow-weaver:frontend::performance/iframe-loading::src/routes/admin/artifacts/[id]/+page.svelte:281::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "unclear",
     "basis": "read: <iframe srcdoc={html} sandbox=\"allow-same-origin\"> has no loading attribute and no spread; 70vh artifact preview after the metadata and provenance cards (:150-281), so it can sit partly offscreen, but it fetches no document; whether loading=\"lazy\" defers a srcdoc iframe is browser behaviour not decidable from source (same shape as the ledger's srcdoc unclears)"

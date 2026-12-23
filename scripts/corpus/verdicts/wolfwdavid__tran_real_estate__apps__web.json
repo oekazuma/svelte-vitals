@@ -560,6 +560,11 @@
     "basis": "read: src/routes/(public)/agent/inquire/+page.svelte:110 view.disclosure lines of one composed agent disclosure (:62); positional list (text lines)"
   },
   {
+    "key": "wolfwdavid/tran_real_estate:apps/web::correctness/effect-browser-guard::src/routes/(app)/renter/listing/+page.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !gateway || !runtime.mode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "wolfwdavid/tran_real_estate:apps/web::correctness/prop-mutation::src/lib/features/investor/analyzer/AutofillButton.svelte:115::Prop \"s\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/features/investor/analyzer/AutofillButton.svelte:115 s is an AnalyzerPageState class instance (AnalyzerPage.svelte:65) whose form/sources/estimates/estimateErrors are $state fields (analyzer-page.svelte.ts:22-40); reactive write, the docs' class-instance limitation"

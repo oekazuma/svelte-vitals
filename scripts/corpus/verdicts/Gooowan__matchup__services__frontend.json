@@ -715,6 +715,16 @@
     "basis": "read: src/routes/admin/users/AdminUsersTable.svelte:183 '{#each users as user}' has no key and is not an exempt shape; runtime records (fetched/load data, search results or user-edited rows), items inserted/removed/reordered, so the claim holds"
   },
   {
+    "key": "Gooowan/matchup:services/frontend::correctness/effect-browser-guard::src/lib/components/matchup/FilterSheet.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Gooowan/matchup:services/frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && page.url` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Gooowan/matchup:services/frontend::correctness/unmutated-state::src/routes/(app)/feed/+page.svelte:47::$state \"hasNotification\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: feed/+page.svelte:47 hasNotification = $state(false) is only read ({#if hasNotification} :518), never assigned, bound or passed (grep -w)"

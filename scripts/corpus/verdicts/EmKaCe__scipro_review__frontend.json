@@ -480,6 +480,16 @@
     "basis": "read: submissions/execution-output.svelte:171 '{#each outCell.outputs ?? [] as rich, i (i)}' keyed by its index binding; the rich outputs of one executed notebook cell; positional list (outputs of one cell)"
   },
   {
+    "key": "EmKaCe/scipro_review:frontend::correctness/effect-browser-guard::src/routes/submissions/[id]/+page.svelte:202::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "EmKaCe/scipro_review:frontend::correctness/effect-browser-guard::src/routes/submissions/[id]/+page.svelte:677::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "EmKaCe/scipro_review:frontend::performance/iframe-loading::src/lib/components/submissions/execution-output.svelte:179::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "unclear",
     "basis": "read: <iframe sandbox=\"\" srcdoc=…> has no loading attribute and no spread; notebook cell text/html output in the richOutputs snippet of the {#each cells} cell list (execution-output.svelte:170-189), so it can sit offscreen; but it fetches no document, and whether loading=\"lazy\" defers a srcdoc iframe is browser behaviour not decidable from source (ledger convention for srcdoc frames)"

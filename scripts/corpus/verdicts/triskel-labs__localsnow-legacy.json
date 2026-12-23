@@ -4093,5 +4093,15 @@
     "key": "triskel-labs/localsnow-legacy::seo/single-h1::src/routes/dashboard/+layout.svelte:24::Missing <h#>",
     "verdict": "tp",
     "basis": "read: choose-role/school-admin/+page.svelte renders <p class=\"title3\">Enter School Details</p> and SchoolSignupForm (shadcn form parts, CountryCodeSelect, SearchResort, no heading); choose-role/+layout.svelte is a card <div>; dashboard/+layout.svelte:24 has only an <h2> (and renders bare children when the user has no role, which the page load requires); root layout hides Header/Footer on /dashboard; grep of src/lib + src/features: no <h1> -> no <h1>"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/effect-browser-guard::src/features/Dashboard/components/ProfileCompletionCard.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/effect-browser-guard::src/lib/components/shared/GoogleBtn.svelte:14::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

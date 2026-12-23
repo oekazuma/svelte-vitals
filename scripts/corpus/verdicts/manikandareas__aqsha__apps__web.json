@@ -505,6 +505,91 @@
     "basis": "read: src/lib/seo/SeoHead.svelte:75 keyed by its index binding; seo.jsonLd ?? [] JSON-LD objects of the page SEO prop rendered as script tags; static per-page list, positional"
   },
   {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/auth/UserSync.svelte:25::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !isLoaded || !userId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/discovery/components/PdfThumb.svelte:44::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/discovery/components/PdfThumb.svelte:73::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !inView || width <= 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:141::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !nextSvg || !host` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:153::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !scrollEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:169::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !scrollEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:206::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:267::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstPreview.svelte:279::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/document/components/TypstSourceEditor.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !host` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfArtifactViewer.svelte:102::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfArtifactViewer.svelte:117::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !hasPages` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfArtifactViewer.svelte:138::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfArtifactViewer.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !searchOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfArtifactViewer.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfPageCanvas.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || visible` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "manikandareas/aqsha:apps/web::correctness/effect-browser-guard::src/lib/features/workspaces/components/PdfPageCanvas.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !visible || width <= 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "manikandareas/aqsha:apps/web::performance/iframe-loading::src/lib/features/workspaces/components/ArtifactRenderPanels.svelte:209::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: sandboxed HTML preview frame with srcdoc={buildSandboxedHtmlDocument(...)} - fetches no document, per the ledger's srcdoc resolution"

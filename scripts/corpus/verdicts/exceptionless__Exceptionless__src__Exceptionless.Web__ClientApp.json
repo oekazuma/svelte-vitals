@@ -4073,5 +4073,40 @@
     "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::seo/single-h1::src/routes/(app)/organization/[organizationId]/features/+page.svelte:100::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /organization/[organizationId]/features: first page heading is <h2> at src/routes/(app)/organization/[organizationId]/features/+page.svelte:100; script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components (typography/h1.svelte is reached only via the typography barrel; <H1> is never used in src/); root +layout.ts ssr=false; npm components fetched from jsDelivr at package-lock versions (bits-ui 2.19.2, svelte-sonner 1.2.1, mode-watcher 1.1.0, @lucide/svelte 1.47.0, layerchart 2.5.0, svelte-query-devtools 6.2.1, svelte-intercom 0.0.35, svelte-time 2.3.1, driver.js 1.8.0 popover title is <header>) render no <h1>; the only npm <h1> in reach is streamdown-svelte@3.0.6 dist/Elements/Element.svelte:182, markdown of AI chat messages inside the import()-loaded AssistantPanel ((app)/+layout.svelte:186, sheet opened by the user; page mode only on /exie), chat content not a page heading; Notifications {@html displayHtml} is an admin banner; the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/lib/features/shared/components/data-table/data-table-footer.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `variant !== 'floating' || !element || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/lib/features/shared/components/detail-sheet.svelte:227::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !historyReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/lib/features/shared/components/ui/dropdown-menu/dropdown-menu.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || open === wasOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/lib/features/shared/components/ui/popover/popover.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || open === wasOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/routes/(app)/account/ai-tools/+page.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/routes/(auth)/oauth/authorize/+page.svelte:103::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !accessToken.current` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/routes/(auth)/oauth/authorize/+page.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || accessToken.current` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

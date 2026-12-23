@@ -1358,5 +1358,10 @@
     "key": "MartinoPolo/prejemesi::performance/sequential-awaits::src/routes/(app)/settings/+page.svelte:22::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read src/routes/(app)/settings/+page.svelte:22: getNotificationPreferences() uses nothing from getUserProfile(); both remote queries read the database for the signed-in user, so two round trips serialize"
+  },
+  {
+    "key": "MartinoPolo/prejemesi::correctness/effect-browser-guard::src/routes/+layout.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

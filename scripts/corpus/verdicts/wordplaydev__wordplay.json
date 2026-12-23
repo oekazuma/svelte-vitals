@@ -2368,5 +2368,110 @@
     "key": "wordplaydev/wordplay::seo/heading-level-skip::src/routes/[[locale]]/character/[id]/+page.svelte:2851::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "ordering: the flagged <h3> (character/[id]/+page.svelte:2851) is in snippet colorChooser, rendered at :3210 inside snippet palette (rendered at :4009), after palette's unconditional <h2>s (:3107, :3140); the analyzer placed it at :3210 outside palette, ahead of those <h2>s -> real predecessor h2, no skip (nested {@render} misplaced)"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/components/app/Page.svelte:116::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined' && $fullscreen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/components/app/StageCast.svelte:230::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/components/output/OutputView.svelte:763::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `mini || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/components/output/OutputView.svelte:776::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `mini || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/components/output/OutputView.svelte:817::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `mini || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:120::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:217::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:228::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:288::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && urlLocale` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:314::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !shouldPromptForLocale({ urlLocale: page.params.locale, routeId: page.route.id, localesPersisted: Settings.…` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:365::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/+layout.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/design/+page.svelte:116::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/guide/Guide.svelte:357::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $path && mounted` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/join/+page.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/join/+page.svelte:23::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isAuthenticated($user)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/learn/+page.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $locales && mode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/login/+page.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/login/+page.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isAuthenticated($user)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/profile/+page.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authAttempted && $user === null` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/project/[projectid]/+page.svelte:55::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `page && browser && projectID` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

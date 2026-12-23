@@ -605,6 +605,11 @@
     "basis": "read: ComponentSelector.svelte:104-126 $effect body is a single assignment filteredComponents = $availableComponents.filter(...); filteredComponents ($state, :32) is written nowhere else, so it is a $derived"
   },
   {
+    "key": "barbi1001/eco:eco::correctness/effect-browser-guard::src/lib/components/jewelry/DesignCanvas.svelte:278::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || !window.matchMedia` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "barbi1001/eco:eco::correctness/unmutated-state::src/lib/comonents/mobilefront.svelte:130::$state \"c\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: mobilefront.svelte:130 let c = $state(); c is never read or written anywhere else in the file (dead state)"

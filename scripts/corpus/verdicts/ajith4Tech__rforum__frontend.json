@@ -475,6 +475,11 @@
     "basis": "read: src/routes/session/[code]/+page.svelte:473 '{#each activeSlide.content_json?.options || [] as option}' has no key and is not an exempt shape; static per view (parts of one record, replaced wholesale): the vote options of the active slide"
   },
   {
+    "key": "ajith4Tech/rforum:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "ajith4Tech/rforum:frontend::correctness/stale-prop-derivation::src/lib/components/FeatureCard.svelte:19::\"iconClasses\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "tp",
     "basis": "read: FeatureCard.svelte:19 const iconClasses = colorMap[color] ?? colorMap.purple reads the color prop eagerly at init and is rendered (:24), while sibling props title/description render reactively; a reusable card with no importer in the repo (ledger reusable-component convention)"

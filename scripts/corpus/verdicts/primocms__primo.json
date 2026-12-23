@@ -845,6 +845,41 @@
     "basis": "read: src/lib/components/Site_Symbol.svelte:63; reads name_el, a plain `let name_el` (not $state), plus document/window; runs once after mount"
   },
   {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/components/ComponentPreview.svelte:363::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/components/Sidebar/Sidebar_Symbol.svelte:156::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/components/Sidebar/Sidebar_Symbol.svelte:165::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/views/modal/BlockEditor.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/views/modal/SectionEditor/SectionEditor.svelte:199::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/builder/views/modal/SiteEditor/SiteEditor.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "primocms/primo::correctness/effect-browser-guard::src/lib/components/MarketplaceTabs.svelte:9::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "primocms/primo::correctness/unmutated-state::src/lib/builder/field-types/ImageField.svelte:139::$state \"image_size\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/builder/field-types/ImageField.svelte:139; every mention of image_size in the file listed (cwork grep); no reassignment, mutation, live bind:, call argument, directive or component prop; only declared/read"

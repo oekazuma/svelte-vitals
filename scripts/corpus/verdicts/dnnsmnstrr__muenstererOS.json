@@ -720,6 +720,21 @@
     "basis": "read: hotkeys/+page.svelte:205; the effect only adds/removes a window keyup listener for the local handleKeyUp behind a typeof window guard; nothing reactive is read, so it runs once like onMount"
   },
   {
+    "key": "dnnsmnstrr/muenstererOS::correctness/effect-browser-guard::src/routes/+layout.svelte:210::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "dnnsmnstrr/muenstererOS::correctness/effect-browser-guard::src/routes/export/+page.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "dnnsmnstrr/muenstererOS::correctness/effect-browser-guard::src/routes/hotkeys/+page.svelte:206::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "dnnsmnstrr/muenstererOS::correctness/prop-mutation::src/routes/concerts/+page.svelte:57::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: concerts/+page.svelte:57 (data.concerts as Concert[]).sort(...) inside $derived sorts the page's load data array in place, a mutating call on the non-bindable data prop; toSorted is the non-mutating form (ledger data.*.sort convention)"

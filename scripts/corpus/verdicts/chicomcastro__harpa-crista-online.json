@@ -150,6 +150,31 @@
     "basis": "read: src/routes/+page.svelte:46 the effect only does showFavoritesOnly = $page.url.searchParams.get('favs') === '1'; showFavoritesOnly ($state :20) has no other writer in the file, so $derived(browser ? … : false) expresses it directly, as claimed"
   },
   {
+    "key": "chicomcastro/harpa-crista-online::correctness/effect-browser-guard::src/lib/components/Partituras.svelte:99::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!telaCheia || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chicomcastro/harpa-crista-online::correctness/effect-browser-guard::src/routes/+page.svelte:104::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chicomcastro/harpa-crista-online::correctness/effect-browser-guard::src/routes/+page.svelte:120::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chicomcastro/harpa-crista-online::correctness/effect-browser-guard::src/routes/playlists/[id]/present/+page.svelte:20::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chicomcastro/harpa-crista-online::correctness/effect-browser-guard::src/routes/song/[id]/+page.svelte:299::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "chicomcastro/harpa-crista-online::performance/iframe-loading::src/lib/components/Partituras.svelte:175::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the YouTube player created only {#if tocando} after the user taps play, autoplaying in place of the thumbnail (lib/components/Partituras.svelte:173-180) — visible when created"

@@ -285,6 +285,11 @@
     "basis": "read: effect only does `animated = loading`; the local overrides in ontransitionstart/end are exactly what a writable $derived(loading) supports (svelte ^5.55)"
   },
   {
+    "key": "imputnet/cobalt:web::correctness/effect-browser-guard::src/components/save/Omnibox.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "imputnet/cobalt:web::performance/load-waterfall::src/routes/+layout.ts:20::Sequential dependent awaits in a universal load create a client-side request waterfall — each hop is a network round trip from the browser. Move this chain to a server load (+page.server.ts / +layout.server.ts), where the hops run server-side.",
     "verdict": "design",
     "basis": "read: the upstream await is `await import('$lib/i18n/locale')` inside `if (browser)`; that module is statically imported by the root +layout.svelte (same node), so it is already loaded — no network hop precedes loadTranslations; reported per the rule's await-taint design"

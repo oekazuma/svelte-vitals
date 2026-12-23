@@ -620,6 +620,36 @@
     "basis": "read: src/routes/+layout.svelte:59; the effect only adds/removes document touch/pointer listeners bound to local functions and reads nothing reactive, so it runs once like onMount"
   },
   {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/lib/components/navigation/ScenarioBottomSheet.svelte:73::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && navigationState.scenarioModalOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/lib/components/navigation/ScenarioDropdown.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && navigationState.scenarioDropdownOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/lib/components/shared/ChartContainer.svelte:105::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `menuOpen && typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/routes/+layout.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/routes/+page.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "aidotse/behovskartan:explorer::correctness/effect-browser-guard::src/routes/charts/+page.svelte:250::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && activeFilterChart` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "aidotse/behovskartan:explorer::performance/image-dimensions::src/routes/+page.svelte:114::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width/height, no spread; read: fixed-height box (own class h-6 w-auto) for the partner logo; width auto only varies inside its row"

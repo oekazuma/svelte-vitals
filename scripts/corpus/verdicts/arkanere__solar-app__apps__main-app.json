@@ -490,6 +490,11 @@
     "basis": "read: src/routes/[country=country]/(layout-1)/solar/[state]/[district]/[slug]/+page.svelte:234 '{#each COMMON_SIZES.filter(s => s !== d.sizeKw) …}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; static list: COMMON_SIZES.filter(...) of the same-file const [1, 2, 3, 5, 10] (68); a call result is not the exempt shape per the docs; fixed at author time"
   },
   {
+    "key": "arkanere/solar-app:apps/main-app::correctness/effect-browser-guard::src/lib/components/chat/ChatBotBox.svelte:595::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "arkanere/solar-app:apps/main-app::correctness/prop-mutation::src/lib/components/chat/ChatBotBox.svelte:543::Prop \"messages\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/chat/ChatBotBox.svelte:543 messages.set([...]) on the messages prop, which is a svelte/store writable (default writable([]) at 24; ChatbotPopup passes its store); .set is the store's own reactive API, not a plain-object mutation; matched by method name as the docs' class-instance limitation describes (ledger store.set convention)"

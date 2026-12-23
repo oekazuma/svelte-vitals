@@ -175,6 +175,11 @@
     "basis": "read: src/routes/+page.svelte:685 '{#each data.posts.slice(0, 4) as post, index}' has no key; the latest content posts of a prerendered site (+layout.server.ts:1 prerender = true); static list fixed at build"
   },
   {
+    "key": "JonasLeonhard/jonasleonhard.de::correctness/effect-browser-guard::src/lib/components/ImageProject.svelte:312::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "JonasLeonhard/jonasleonhard.de::correctness/unmutated-state::src/lib/components/Circuit.svelte:95::$state \"hasTriggeredFadeout\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/Circuit.svelte:95 let hasTriggeredFadeout = $state(false); its only other mention is the read at :147; never written, bound or passed"

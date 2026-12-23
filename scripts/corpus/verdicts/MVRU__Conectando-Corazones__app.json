@@ -1580,6 +1580,41 @@
     "basis": "read: Select.svelte:147 the effect only adds/removes a document click listener bound to the local handleClickOutside (:92) and reads nothing reactive, so it runs once like onMount"
   },
   {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/lib/components/feature/registro/RegistroCuentaForm.svelte:315::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || typeof window.sessionStorage === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/(protected)/institucion/solicitar-cierre/+page.svelte:41::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `mounted && typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/(protected)/mensajes/[proyecto_id]/+page.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && usuarioId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/(protected)/mensajes/[proyecto_id]/+page.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !chat || !usuarioActual?.id_usuario || !proyectoId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/(public)/(auth)/registrarse/+page.svelte:149::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/(public)/(auth)/registrarse/+page.svelte:161::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/effect-browser-guard::src/routes/+layout.svelte:73::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "MVRU/Conectando-Corazones:app::correctness/unmutated-state::src/lib/components/ui/forms/DireccionForm.svelte:49::$state \"referencia\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/ui/forms/DireccionForm.svelte:49 referencia = $state('') (:49) is never reassigned, bound or passed; its only other mention is referencia?.trim() into the payload (:172)"

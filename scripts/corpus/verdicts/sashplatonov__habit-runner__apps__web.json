@@ -310,6 +310,11 @@
     "basis": "read: the effect only adds/removes a beforeunload listener (handleBeforeUnload, a local function passed by reference, line 200); it reads nothing reactive, so it runs once after mount: onMount is the direct form"
   },
   {
+    "key": "sashplatonov/habit-runner:apps/web::correctness/effect-browser-guard::src/routes/app/(protected)/dashboard/+page.svelte:503::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!touchDragId || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "sashplatonov/habit-runner:apps/web::performance/responsive-image::src/routes/blog/+page.svelte:60::Missing <img> srcset",
     "verdict": "design",
     "basis": "script-verified: <img> has no srcset, no spread, src not a literal .svg/data-svg/.svg import; read: post.coverImage comes from front matter, and all 27 src/content/blog/*.md set coverImage: /blog/*.svg - a vector, but dynamic SVG is outside the docs' static SVG detection list"

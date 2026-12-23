@@ -580,6 +580,11 @@
     "basis": "read: AppTopBar.svelte:412 '{#each $graphNavigation.concerns as concern}' has no key; the constant GRAPH_CONCERNS published by OntologyGraph (:1928): static list"
   },
   {
+    "key": "w3c-cg/sstim::correctness/effect-browser-guard::src/ui/graph/OntologyGraph.svelte:902::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!kind || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "w3c-cg/sstim::correctness/prop-mutation::src/ui/field/scene/SceneStereo.svelte:66::Prop \"view\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: SceneStereo.svelte:66 view.rotation.autoRotate = false writes into the non-bindable view prop (:19); callers pass view={state.view} of their own $state (abstract/AbstractField.svelte:13, :26), so the child mutates parent-owned state (ownership_invalid_mutation), as documented"

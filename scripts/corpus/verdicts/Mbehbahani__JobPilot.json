@@ -380,6 +380,51 @@
     "basis": "read: admin/dashboard/+page.svelte:29 reads metrics.data where metrics = useQuery(...) (:23, convex-svelte), a function return whose data getter is reactive, so the effect re-runs; the docs-listed function-return limitation"
   },
   {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/blocks/hero/hero-octopus-animation.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/blocks/hero/hero-octopus-animation.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !shouldAnimate` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/lib/components/authenticated/authenticated-layout.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/lib/components/customer-support/customer-support.svelte:96::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || auth.isLoading` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/lib/components/customer-support/support-ticket-migration-bootstrap.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/lib/components/todo-demo/gmail-connect-dialog.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!open || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/lib/components/todo-demo/kanban-board.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/routes/[[lang]]/app/my-job-search/+page.svelte:177::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !POWER_SEARCH_CODE` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Mbehbahani/JobPilot::correctness/effect-browser-guard::src/routes/[[lang]]/app/my-job-search/+page.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Mbehbahani/JobPilot::correctness/instance-browser-global::src/lib/components/customer-support/screenshot-editor/ScreenshotEditor.svelte:33::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "design",
     "basis": "read: ScreenshotEditor.svelte:33 window.innerWidth at instance top level (claim structurally true), but the component is only rendered via {#await import('./screenshot-editor/ScreenshotEditor.svelte')} under {#if isScreenshotMode} (customer-support.svelte:125-128, false initially), so it never runs on the server; the docs' client-only dynamic-import case"

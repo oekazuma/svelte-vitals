@@ -155,6 +155,16 @@
     "basis": "read: NilaiBintang.svelte:21-25 the $effect.pre only copies rata/jumlah/sebaran from the awal prop; their other writes are top-level reassignments in terapkan (30-32), the writable-$derived override pattern"
   },
   {
+    "key": "Santrionlinecom/web::correctness/effect-browser-guard::src/lib/components/etalase/SlideEtalase.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Santrionlinecom/web::correctness/effect-browser-guard::src/routes/+page.svelte:333::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!showUpgradeModal || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Santrionlinecom/web::performance/iframe-loading::src/routes/opener-perpustakaan/+page.svelte:12::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: the 16:9 motion-graphic player that is the whole content of this noindex page, centred in a min-height:100dvh grid (:8-16,23-30) — above the fold, where eager is right"

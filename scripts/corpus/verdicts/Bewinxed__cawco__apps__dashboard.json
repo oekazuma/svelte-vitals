@@ -895,6 +895,21 @@
     "basis": "read: SuggestionChips.svelte:153 `$effect(() => settle)` only returns the plain function settle as its teardown; it reads nothing reactive, so it runs once and acts as onDestroy"
   },
   {
+    "key": "Bewinxed/cawco:apps/dashboard::correctness/effect-browser-guard::src/lib/cawco/SessionPane.svelte:1032::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "read SessionPane.svelte:1032: `if (!(browser && writable))` directly inside an $effect, which runs only in the browser"
+  },
+  {
+    "key": "Bewinxed/cawco:apps/dashboard::correctness/effect-browser-guard::src/lib/cawco/SessionSurface.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "read SessionSurface.svelte:146: `if (!(browser && shown) || homePage)` directly inside an $effect, which runs only in the browser"
+  },
+  {
+    "key": "Bewinxed/cawco:apps/dashboard::correctness/effect-browser-guard::src/lib/cawco/SessionSurface.svelte:164::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "read SessionSurface.svelte:164: `if (browser && Number.isFinite(max))` directly inside an $effect, which runs only in the browser"
+  },
+  {
     "key": "Bewinxed/cawco:apps/dashboard::correctness/instance-browser-global::src/lib/cawco/transcript/Row.svelte:105::document is accessed during component initialisation — during SSR this runs on the server, where document is not defined",
     "verdict": "design",
     "basis": "read: Row.svelte:105 document.timeline is read at init only when ticket?.kind === 'arrive' && ticket.start !== null; ticket comes from the client-side arrivals ledger (arrivals.svelte.ts, tickets handed out where live data changes), which holds none during SSR, so the server never evaluates the read; claim structurally true"
