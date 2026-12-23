@@ -733,15 +733,5 @@
     "key": "asciimoo/hister:webui/app::seo/heading-level-skip::src/routes/api-docs/+page.svelte:268::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "SiteHeader.svelte:77 <h1> and the page's @hister/components PageHeader (page-header.svelte tag default 'h1', api-docs/+page.svelte:176) precede the flagged <h4> (:268); Card.Title is a <div> -> h1 to h4"
-  },
-  {
-    "key": "asciimoo/hister:webui/app::correctness/effect-browser-guard::src/routes/api-docs/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `endpoints.length === 0 || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "asciimoo/hister:webui/app::correctness/effect-browser-guard::src/routes/api-docs/+page.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `loading || endpoints.length === 0 || initialHashHandled || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

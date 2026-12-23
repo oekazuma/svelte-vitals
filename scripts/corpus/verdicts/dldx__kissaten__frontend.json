@@ -905,56 +905,6 @@
     "basis": "read: src/lib/components/flavours/CanvasResizer.svelte:7 the effect calls imageDimensionsContext.imageDimensions(), where imageDimensionsContext = getContext('imageDimensions') (a plain function return) and imageDimensions() returns a $state (ImageDimensionsContext.svelte:8, 17), so the effect does re-run; the docs-listed function-return limitation"
   },
   {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/bean/BeanActionButton.svelte:219::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `url && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/bean/BeanActionButton.svelte:228::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !qrContainer || !qrCode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/bean/BeanConquerorShareButton.svelte:175::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `url && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/bean/BeanConquerorShareButton.svelte:184::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !qrContainer || !qrCode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/flavours/Scene.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `divElement && typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/lib/components/tasting/TastingWizard.svelte:187::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/routes/(main)/brew-assistant/+page.svelte:192::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && 'wakeLock' in navigator` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/routes/(main)/brew-assistant/+page.svelte:302::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/routes/(main)/roasters/[roaster_name]/[bean_name]/+page.svelte:102::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "dldx/kissaten:frontend::correctness/effect-browser-guard::src/routes/(main)/search/+page.svelte:143::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "dldx/kissaten:frontend::correctness/instance-browser-global::src/lib/components/tasting/BeanSearchCombobox.svelte:72::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "design",
     "basis": "read: src/lib/components/tasting/BeanSearchCombobox.svelte:72 window.innerWidth is read inside a lazy $derived, only after open || !!pageState.state?.searchOpenId; open starts false (60) and page.state is always empty during SSR, so the server short-circuits before the window read; claim structurally true (ledger history?.state convention)"

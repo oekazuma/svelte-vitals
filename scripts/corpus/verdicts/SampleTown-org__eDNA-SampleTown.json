@@ -1665,11 +1665,6 @@
     "basis": "read: src/routes/+page.svelte:122 the effect reads only window.location.hash and searchInputEl (a plain let, not $state) to focus the search field; nothing reactive, so it runs once after mount like onMount"
   },
   {
-    "key": "SampleTown-org/eDNA-SampleTown::correctness/effect-browser-guard::src/routes/+page.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "SampleTown-org/eDNA-SampleTown::correctness/stale-prop-derivation::src/routes/+page.svelte:7::\"cards\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/routes/+page.svelte:7 cards computed from data.counts at init and rendered (claim structurally true), but the dashboard has no params, no form or invalidate, and the only lab switch reloads the page (Navbar.svelte:28 window.location.href = '/'), so data.counts does not change while mounted"

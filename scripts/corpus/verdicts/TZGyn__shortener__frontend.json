@@ -215,21 +215,6 @@
     "basis": "read: src/routes/(public)/(landing)/features/+page.svelte:60 '{#each features as item}' has no key and is not an exempt shape; features = a same-file let literal of feature cards never reassigned (features/+page.svelte:12); static marketing list"
   },
   {
-    "key": "TZGyn/shortener:frontend::correctness/effect-browser-guard::src/routes/(app)/dashboard/account/settings/qr/(components)/DemoQR.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && background && color && cornerSquareStyle && dotStyle && (qrImage === null || qrImage)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "TZGyn/shortener:frontend::correctness/effect-browser-guard::src/routes/(app)/dashboard/project/[project_id]/links/[linkid]/qr/(components)/qr.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `value && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "TZGyn/shortener:frontend::correctness/effect-browser-guard::src/routes/(app)/dashboard/project/[project_id]/settings/(components)/DemoQR.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && background && color && cornerSquareStyle && dotStyle && (qrImage === null || qrImage)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "TZGyn/shortener:frontend::correctness/stale-prop-derivation::src/lib/components/ShortenerCard.svelte:104::\"shortenerUrl\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: shortenerUrl is computed once from the project/shortener_url props (claim structurally true), but this copy has no importer in src (the links page uses the (components)/ShortenerCard copy), so no mounted instance ever sees the props change"

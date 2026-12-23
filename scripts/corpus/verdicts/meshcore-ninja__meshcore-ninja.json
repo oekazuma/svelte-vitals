@@ -625,61 +625,6 @@
     "basis": "read: src/routes/vendor/[id]/+page.svelte:51 header '{#each resolveRefs(v.refs) as ref}' has no key and is not an exempt inline-literal/length-only/itemless/local-const shape; list source is runtime data (import: resolveRefs), items can be inserted/removed/reordered, so the rule's claim holds"
   },
   {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/DeviceList.svelte:356::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/DeviceList.svelte:383::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !sentinel` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/FirmwareList.svelte:183::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/PrintList.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/ScreenshotGallery.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/SoftwareList.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !sentinel` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/lib/SoftwareList.svelte:86::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/routes/networks/+page.svelte:154::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/routes/releases/+page.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hydrated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/routes/releases/+page.svelte:96::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "meshcore-ninja/meshcore-ninja::correctness/effect-browser-guard::src/routes/schemas/+page.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "meshcore-ninja/meshcore-ninja::performance/image-dimensions::src/routes/bands/+page.svelte:119::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: box reserved by CSS (max-h-full max-w-full inside fixed h-12 w-12 link box), so no CLS from the missing attributes"

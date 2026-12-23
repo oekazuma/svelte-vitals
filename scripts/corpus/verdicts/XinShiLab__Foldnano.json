@@ -425,11 +425,6 @@
     "basis": "read: src/lib/components/docs/tutorial/ModeToolbarDemo.svelte:12 the effect reads editorViewContext.editorMode and tutorial.activeMode, from getEditorViewContext() and getTutorialState() (:9-10), createContext getters returning reactive state, so it re-runs; the docs-listed function-return limitation"
   },
   {
-    "key": "XinShiLab/Foldnano::correctness/effect-browser-guard::src/routes/oligos/diff/+page.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "XinShiLab/Foldnano::correctness/instance-browser-global::src/lib/components/Editor/StrandView/CrossoverSite/XoverSitesAround.svelte:28::document is accessed during component initialisation — during SSR this runs on the server, where document is not defined",
     "verdict": "design",
     "basis": "read: src/lib/components/Editor/StrandView/CrossoverSite/XoverSitesAround.svelte:28 getComputedStyle(document.documentElement) at instance top level (:28-29), claim structurally true (no ssr export anywhere), but XoverSitesAround renders only inside StrandViewer, which is reached only through Editor.svelte dynamically imported when browser is true (routes/editor/+page.svelte:11-14, editor/[docId]/+page.svelte:9-12) or through MiniStrandTutorial's onMount import (:14-16); it never runs on the server, the docs' client-only case"

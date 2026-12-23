@@ -525,26 +525,6 @@
     "basis": "read: SlideDeckEmbed.svelte:40; $effect(() => clearWatchdog) is teardown-only and reads nothing reactive, so it runs once like onDestroy"
   },
   {
-    "key": "fmadore/Website::correctness/effect-browser-guard::src/lib/components/common/PWAUpdatePrompt.svelte:40::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !('serviceWorker' in navigator)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "fmadore/Website::correctness/effect-browser-guard::src/lib/components/reference/ItemReference.svelte:147::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "fmadore/Website::correctness/effect-browser-guard::src/lib/components/reference/ReferencePreviewCard.svelte:55::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !referenceElement || !cardElement` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "fmadore/Website::correctness/effect-browser-guard::src/routes/+layout.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !('modelContext' in document)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "fmadore/Website::performance/lcp-image::src/routes/conference-activity/slides/+page.svelte:132::First image (likely LCP) is loading=\"lazy\"",
     "verdict": "tp",
     "basis": "script-verified: <img> has literal loading=\"lazy\"; read: first <img> of the route: 176x99 poster plate of the first deck entry directly under PageHeader and PageIntro (slides/+page.svelte:120-140) — in view on load, yet loading=\"lazy\""

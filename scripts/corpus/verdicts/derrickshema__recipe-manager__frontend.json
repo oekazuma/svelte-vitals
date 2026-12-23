@@ -100,16 +100,6 @@
     "basis": "read: (restaurant)/dashboard/orders/+page.svelte:254 '{#each order.items as item}' has no key; line items of one fetched order record, display-only rows; read-only parts of one record"
   },
   {
-    "key": "derrickshema/recipe-manager:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && data.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "derrickshema/recipe-manager:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !data.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "derrickshema/recipe-manager:frontend::performance/image-dimensions::src/routes/(customer)/cart/+page.svelte:147::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; class w-full h-full object-cover inside the w-24 h-24 thumbnail box (cart/+page.svelte:144-151) - box reserved by CSS"

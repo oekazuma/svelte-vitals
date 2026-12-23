@@ -240,11 +240,6 @@
     "basis": "read: sidebar-provider.svelte:27 the effect only does sidebarOpen = $sidebarStore; the other write is a wholesale reassignment in setOpen (:33-35), the writable-$derived override pattern (svelte ^5.53.1)"
   },
   {
-    "key": "Flexksx/ai-marketing-platform:apps/web::correctness/effect-browser-guard::src/lib/components/brand/floating-image.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Flexksx/ai-marketing-platform:apps/web::correctness/stale-prop-derivation::src/routes/+error.svelte:9::\"status\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: routes/+error.svelte:9 status = data.status || 500 at init (structurally true), but data is the root layout data, which carries only queryClient (routes/+layout.ts load), so data.status is always undefined and the frozen value never differs (ledger gov-vote +error convention)"

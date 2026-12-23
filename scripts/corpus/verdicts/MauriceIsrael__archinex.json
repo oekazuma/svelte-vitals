@@ -1680,21 +1680,6 @@
     "basis": "read: src/routes/kb/clauses/+page.svelte:28 the effect only copies data.clauses into rows/pending; later writes are reassignments (rows :127, pending += 1 :128/:330), the writable-$derived override pattern (svelte >= 5.25 in this app)"
   },
   {
-    "key": "MauriceIsrael/archinex::correctness/effect-browser-guard::src/lib/components/deliberation/SubjectThreadView.svelte:175::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "MauriceIsrael/archinex::correctness/effect-browser-guard::src/routes/+layout.svelte:104::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "MauriceIsrael/archinex::correctness/effect-browser-guard::src/routes/+layout.svelte:138::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "MauriceIsrael/archinex::correctness/unmutated-state::src/lib/components/deliberation/AddContributorDocDialog.svelte:18::$state \"pageCount\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (word grep of pageCount in the file) + read: src/lib/components/deliberation/AddContributorDocDialog.svelte:18 `let pageCount = $state<number>(30);` is never reassigned, mutated, bound or passed; only read as a primitive into a request object (:51)"

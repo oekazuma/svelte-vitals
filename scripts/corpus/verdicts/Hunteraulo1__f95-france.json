@@ -545,26 +545,6 @@
     "basis": "read: src/routes/games/+page.svelte:69 the effect only assigns searchQuery/sortValue/filterGroups from data (query, sort, structuredClone(filterGroups)); the child GamesFilterContent (bind:filterGroups, 448) only reassigns filterGroups wholesale (GamesFilterContent.svelte:147,169,197); later writes are top-level reassignments or binds on the whole value (no deep writes), the writable-$derived override pattern, available in the app's svelte (5.57.0)"
   },
   {
-    "key": "Hunteraulo1/f95-france::correctness/effect-browser-guard::src/routes/+layout.svelte:41::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Hunteraulo1/f95-france::correctness/effect-browser-guard::src/routes/+layout.svelte:48::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Hunteraulo1/f95-france::correctness/effect-browser-guard::src/routes/+layout.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Hunteraulo1/f95-france::correctness/effect-browser-guard::src/routes/+layout.svelte:77::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Hunteraulo1/f95-france::performance/iframe-loading::src/lib/components/dashboard/YoutubeAudioPlayer.svelte:187::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; YouTube player host for profile music, aria-hidden inside the visually-hidden .yt-audio-player-host with the iframe sized 1x1px (YoutubeAudioPlayer.svelte:185-195, :270-286) - a deliberately invisible frame, where the docs say lazy is the wrong fix"

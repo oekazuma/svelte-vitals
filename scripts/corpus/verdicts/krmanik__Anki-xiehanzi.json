@@ -1023,10 +1023,5 @@
     "key": "krmanik/Anki-xiehanzi::seo/heading-level-skip::src/routes/+layout.svelte:281::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "radicals/+page.svelte:97 <h1>; RadicalDetail's <h3>s render only {#if current} (selected defaults to null, :35/:46) and RadicalCard has no heading; root +layout.svelte:281 footer <h3>Resources comes after {@render children()} (:266) -> in the default rendering h1 to h3"
-  },
-  {
-    "key": "krmanik/Anki-xiehanzi::correctness/effect-browser-guard::src/lib/components/CardPreview.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

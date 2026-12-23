@@ -925,11 +925,6 @@
     "basis": "read: src/lib/components/ProjectSelector.svelte:25; the effect only assigns $state from reactive sources ($selectedProject store); later writes are top-level reassignments or binds, i.e. the writable-$derived override pattern, available in the app's svelte (^5.57.0)"
   },
   {
-    "key": "QAStudio-Dev/studio::correctness/effect-browser-guard::src/routes/+layout.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "QAStudio-Dev/studio::correctness/unmutated-state::src/routes/onboarding/+page.svelte:12::$state \"step\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/routes/onboarding/+page.svelte:12; every mention of step in the file listed (cwork grep); no reassignment, mutation, live bind:, call argument, directive or component prop; only declared/read"

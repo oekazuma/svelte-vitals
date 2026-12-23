@@ -3998,45 +3998,5 @@
     "key": "pauljoda/Prismedia:apps/web-svelte::a11y/top-level-landmark::src/routes/files/+page.svelte:554::main landmark is nested inside main",
     "verdict": "tp",
     "basis": "read: root +layout.svelte:296 <main> wraps {@render pageContent()} (children renamed, :46) in the {:else} arm taken by every path except /login and /setup (bareShell, :61-63); the page's own <main> at this line renders inside it, so a main landmark is nested inside main"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/lib/components/ComicReader.svelte:362::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/lib/components/UniversalLightbox.svelte:176::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/lib/components/entities/EntityFeed.svelte:279::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/routes/+layout.svelte:275::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/routes/movies/[id]/+page.svelte:378::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\" || !video || !playerProps` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/routes/movies/[id]/+page.svelte:402::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/routes/videos/[id]/+page.svelte:410::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\" || !video || !playerProps` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pauljoda/Prismedia:apps/web-svelte::correctness/effect-browser-guard::src/routes/videos/[id]/+page.svelte:434::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

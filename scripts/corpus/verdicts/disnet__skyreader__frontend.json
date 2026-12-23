@@ -1020,56 +1020,6 @@
     "basis": "read: src/lib/components/sources/SourceRow.svelte:120 $effect(() => cancelHide) only returns the local cancelHide function (87) as cleanup; reads nothing reactive, an onDestroy stand-in as claimed"
   },
   {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:107::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !$page.url.pathname.startsWith('/dev')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:302::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:361::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !auth.isAuthenticated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:368::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:376::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:393::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:415::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && (auth.isAuthenticated || auth.isGuest) && !AppShell` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || auth.isLoading` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "disnet/skyreader:frontend::correctness/effect-browser-guard::src/routes/+page.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "disnet/skyreader:frontend::performance/image-dimensions::src/routes/+layout.svelte:235::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: box reserved by CSS (.logo-icon 28x28, +layout.svelte:307-310) (key covers 37 routes, same element)"

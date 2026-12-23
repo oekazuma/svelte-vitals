@@ -985,21 +985,6 @@
     "basis": "read: settings/workspaces/+page.svelte:46 selectedPreferredId = data.preferredWorkspaceId; toggled by reassignment (52-55); the effect only copies reactive sources (props/load data) into $state; every later write is a top-level reassignment or bind:, the writable-$derived override pattern available in the app's svelte (svelte ^5.50.3)"
   },
   {
-    "key": "o-in25/Busser::correctness/effect-browser-guard::src/lib/components/Nav.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "o-in25/Busser::correctness/effect-browser-guard::src/lib/components/ui/dialog/dialog.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "o-in25/Busser::correctness/effect-browser-guard::src/lib/components/ui/sheet/sheet.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "o-in25/Busser::correctness/prop-mutation::src/routes/(workspace)/inventory/+page.svelte:176::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: inventory/+page.svelte:176/198 data.data[productIndex].productInStockQuantity = ... writes into the page's load data prop (not $bindable), a member write on page data as the rule claims (ledger page-data convention)"

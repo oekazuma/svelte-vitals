@@ -1273,55 +1273,5 @@
     "key": "sunnypilot/sunnylink-frontend::seo/single-h1::/auth/callback::Missing <h#>",
     "verdict": "tp",
     "basis": "/auth/callback (ssr=false app, client render): page renders a status <div> with <p>s only (auth/callback/+page.svelte); root layout chrome is in {#if !isChromeless} with isChromeless = pathname === '/' || pathname === '/auth/callback' (+layout.svelte:549; decided correctly) and has no <h1> anyway; the session-expired modal is an <h2>; <h1>s exist only in dashboard pages/PageHeader/DashboardHero/DashboardEmptyState and routes/+page.svelte (script-verified grep)"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/AccountMenu.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!open || typeof window === 'undefined' || !triggerEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/ComboBox.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!isOpen || typeof window === 'undefined' || !triggerEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/DeviceStatusPill.svelte:139::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!popoverOpen || typeof window === 'undefined' || !triggerEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/SelectDropdown.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/search/CommandPalette.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!searchState.isOpen || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/lib/components/vehicle/CarSelectionModal.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !open` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:232::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined' && window.innerWidth >= 1024` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:242::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:502::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "sunnypilot/sunnylink-frontend::correctness/effect-browser-guard::src/routes/+page.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

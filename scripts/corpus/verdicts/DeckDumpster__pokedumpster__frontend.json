@@ -290,36 +290,6 @@
     "basis": "read: src/routes/ingest/order/+page.svelte:164 '{#each lines as line, i (i)}' keyed by its index binding; order lines with inputs, appended (:49, :88) and removed mid-list (lines.filter((_, j) => j !== i), :52); user-edited list"
   },
   {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/collection/+page.svelte:352::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/collection/+page.svelte:378::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/collection/+page.svelte:447::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/collection/+page.svelte:908::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/sealed/+page.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "DeckDumpster/pokedumpster:frontend::correctness/effect-browser-guard::src/routes/sealed/+page.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "DeckDumpster/pokedumpster:frontend::performance/image-dimensions::src/routes/+page.svelte:254::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width and/or height, no spread; read: .thumbs img {width:100%; aspect-ratio:245/342} (+page.svelte style) - width plus aspect-ratio reserve the box"

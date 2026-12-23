@@ -405,51 +405,6 @@
     "basis": "read: recipes/[slug]/+page.svelte:26 the effect only does servingsInput = String(baseServings); later writes are user input, the writable-$derived override pattern (svelte ^5.57.0)"
   },
   {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/lib/components/RecipeForm.svelte:103::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && $formData` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/lib/components/RecipeIngredientsChecklist.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/game/[game_session_id]/+page.svelte:395::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:224::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:229::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:234::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
-    "verdict": "tp",
-    "basis": "read +page.svelte:234: `if (!browser)` inside an $effect, with code on the side only the server would take, which never runs"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:250::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || instructionStepKeys.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:272::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !instructionsContainer` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Ottohesten/fastapi-svelte:frontend::correctness/effect-browser-guard::src/routes/recipes/[slug]/+page.svelte:285::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !followAlongEnabled` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Ottohesten/fastapi-svelte:frontend::correctness/nonreactive-builtin-state::src/routes/game/[game_session_id]/+page.svelte:260::\"teamColorMap\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: game/[game_session_id]/+page.svelte:260 teamColorMap = $state(new Map()) is mutated with .set inside the colorScale $derived.by (:272), untracked as claimed, but it is only a colour cache: colorScale re-runs on teams and its returned function reads the map at call time, so no UI stops updating"

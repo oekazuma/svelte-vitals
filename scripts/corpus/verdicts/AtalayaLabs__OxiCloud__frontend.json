@@ -315,36 +315,6 @@
     "basis": "read: src/routes/admin/[[tab]]/+page.svelte:4462 '{#each logs as entry, i (i)}' is keyed by its index binding and is not an exempt shape; live log: logs = [entry, ...logs] prepends each live entry (line 804), so every index shifts"
   },
   {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/lib/components/CollabEditor.svelte:725::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined' && document.visibilityState === 'hidden'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/lib/components/CollabEditor.svelte:742::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/lib/components/CollabEditor.svelte:745::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/lib/components/CollabEditor.svelte:757::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/lib/components/CollabEditor.svelte:760::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "AtalayaLabs/OxiCloud:frontend::correctness/effect-browser-guard::src/routes/photos/+page.svelte:103::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined' || typeof window.matchMedia !== 'function'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "AtalayaLabs/OxiCloud:frontend::performance/iframe-loading::src/lib/components/FileViewer.svelte:423::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: PDF preview inside the FileViewer dialog ({#if open && file}, .fv position:fixed inset:0, :249-254,463-466), the content of the file the user opened — visible when created, where eager is right"

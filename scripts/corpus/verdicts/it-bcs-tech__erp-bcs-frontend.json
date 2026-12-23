@@ -6880,31 +6880,6 @@
     "basis": "read: settings/+page.svelte:106 the effect copies $systemSettings into a settings object that is then deep-mutated (settings.hideSalaryNominals = … :134, settings.maskSensitiveInfo = … :143); a $derived value is not deeply proxied, so converting would break those writes (ledger convention)"
   },
   {
-    "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/lib/components/Chatbot.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && messages.length > 1` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/lib/components/FaridaChat.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && messages.length > 1` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/lib/components/OrisChat.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && messages.length > 1` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/lib/components/PresenceTracker.svelte:100::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && currentPath && currentPath !== lastTrackedPath` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/routes/ocs/gerbang-tol/+page.svelte:271::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `activeTab === 'map' && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/stale-prop-derivation::src/routes/hris/lifecycle/+page.svelte:50::\"masterData\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: hris/lifecycle/+page.svelte:50 const masterData = data.masterData is a structural snapshot of a prop, but hris/lifecycle/+page.server.ts never returns masterData (only actions/metrics), so it is always undefined, and the page's only form reloads the window after submit (:409); no demonstrable stale value"

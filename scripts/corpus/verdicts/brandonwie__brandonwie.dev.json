@@ -265,16 +265,6 @@
     "basis": "script-classified + read: src/lib/components/study/TwoFourTreeVisualizer.svelte:151 header '{#each node.keys as key, index (index)}' keyed by its index binding; positional list (node.keys of one 2-3-4 tree node (key slots, position is the slot)): items have no identity beyond position"
   },
   {
-    "key": "brandonwie/brandonwie.dev::correctness/effect-browser-guard::src/lib/components/TableOfContents.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined' || headings.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "brandonwie/brandonwie.dev::correctness/effect-browser-guard::src/lib/components/deck/Deck.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !restored || printMode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "brandonwie/brandonwie.dev::correctness/prop-mutation::src/lib/components/study/HeapVisualizer.svelte:41::Prop \"copy\" is mutated, but it is not declared $bindable",
     "verdict": "fp",
     "basis": "read: src/lib/components/study/HeapVisualizer.svelte:41 `copy.messages.add(message.value)` calls a message formatter: HeapVisualizerCopy.messages.add is `(value: number) => string` (src/lib/data/study.ts:238, implemented at 1413 as a template string), so nothing is mutated; the analyzer treats any `.add(...)` as a mutating method regardless of receiver (same class as the ledger's `.set` on immutable dates fp); MUTATING_METHODS (packages/core/src/component-parse.ts:2230) includes 'add' and the call check at :2318 flags by method name only"

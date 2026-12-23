@@ -925,11 +925,6 @@
     "basis": "read: src/lib/ui/universes/ConsoleUniverse.svelte:47 the effect only sets document.documentElement.lang = 'en' and dir = 'ltr', constants; nothing reactive is read, runs once like onMount"
   },
   {
-    "key": "ebogdum/callfs:web::correctness/effect-browser-guard::src/lib/ui/organisms/table/DataTable.svelte:134::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `'undefined' === typeof window || 'function' !== typeof window.matchMedia` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "ebogdum/callfs:web::correctness/prop-mutation::src/lib/ui/planets/activity/ActivityRange.svelte:70::Prop \"store\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/ui/planets/activity/ActivityRange.svelte:70 store.value = presetValue(...) writes the value field of the store prop, a TimeRangeStore class instance whose value is a $state.raw field (lib/stores/time-range.svelte.ts:78-79); reactive by design: the docs' class-instance limitation"

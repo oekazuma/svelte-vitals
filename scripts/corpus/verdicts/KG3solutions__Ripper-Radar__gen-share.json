@@ -140,11 +140,6 @@
     "basis": "read: runtime records loaded from the API into $state (reports/reviews/listings) or the conversations store; list changes at runtime"
   },
   {
-    "key": "KG3solutions/Ripper-Radar:gen-share::correctness/effect-browser-guard::src/routes/debug/+page.svelte:10::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "KG3solutions/Ripper-Radar:gen-share::performance/state-raw::src/routes/admin/+page.svelte:11::\"stats\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to the binding in src/routes/admin/+page.svelte: only whole-binding reassignments and read-only template/expression uses (member reads, .length, {#each} items only read); no member writes, mutating calls, bind:, call-arg/prop escapes — $state.raw fits"

@@ -245,11 +245,6 @@
     "basis": "read: the effect only writes document.documentElement/body styles and returns a cleanup restoring them (:139-146); nothing reactive is read, so it runs once like onMount/onDestroy, as claimed"
   },
   {
-    "key": "Xevion/glint:frontend::correctness/effect-browser-guard::src/lib/components/hero/HeroSlider.svelte:433::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `transitionState === 'showcase' && hasMultiplePairs && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Xevion/glint:frontend::correctness/nonreactive-builtin-state::src/lib/components/folder-card/folder-card.svelte:29::\"tabRefs\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: tabRefs = $state(new Map()) (:29) is mutated untracked by the tabs' onMount registerTab/unregisterTab (:33-39), so the pill effect's `void tabRefs.size` (:46) does not track it; but the pill is also placed by the ResizeObserver effect (:63-75), whose initial callback runs after the tabs mount, and by the value-tracked effect on every tab change, so the UI is positioned correctly; not demonstrably stale"

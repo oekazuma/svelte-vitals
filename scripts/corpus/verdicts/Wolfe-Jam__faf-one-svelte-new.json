@@ -1750,11 +1750,6 @@
     "basis": "read: webmcp/+page.svelte:503 '{#each contextView.stack as row}' has no key; contextView = readContext(yamlText) re-parsed from the YAML the user types (:78): runtime results recomputed from user input"
   },
   {
-    "key": "Wolfe-Jam/faf-one-svelte-new::correctness/effect-browser-guard::src/routes/+layout.svelte:90::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Wolfe-Jam/faf-one-svelte-new::correctness/stale-prop-derivation::src/lib/components/Directory.svelte:11::\"catEmoji\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: Directory.svelte:11 catEmoji from the config prop at init (structurally true); callers pass a literal config object (map/+page.svelte:176), so the frozen value never differs"

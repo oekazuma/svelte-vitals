@@ -5038,25 +5038,5 @@
     "key": "Django-CRM/Django-CRM:frontend::seo/heading-level-skip::src/routes/(app)/tasks/calendar/+page.svelte:123::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "v2 PageHeader.svelte:33 <h1> then SectionTabs and the month grid (no headings), then the agenda empty-state <h3> (tasks/calendar/+page.svelte:123) -> h1 to h3"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/effect-browser-guard::src/lib/components/layout/AppShell.svelte:20::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/effect-browser-guard::src/lib/components/layout/AppSidebar.svelte:106::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/effect-browser-guard::src/lib/components/layout/AppSidebar.svelte:78::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/effect-browser-guard::src/lib/components/layout/AppSidebar.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

@@ -240,26 +240,6 @@
     "basis": "src/lib/components/ArtifactPreview.svelte:145 {#each preview.listSummary.titles as title, i (i)} — read: frontend/src/lib/components/ArtifactPreview.svelte:122/145 '{#each preview.linkedInPost.slides … (index)}' / '{#each preview.listSummary.titles … (i)}' keyed by index; the ordered slides/titles of one artifact's read-only preview, fixed per artifact version and shown without per-item state; static ordered list"
   },
   {
-    "key": "thbertoldi/harpia:frontend::correctness/effect-browser-guard::src/lib/components/thread/HintBanner.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "thbertoldi/harpia:frontend::correctness/effect-browser-guard::src/routes/chat/[threadId]/+page.svelte:165::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "thbertoldi/harpia:frontend::correctness/effect-browser-guard::src/routes/chat/[threadId]/+page.svelte:849::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || didScrollToAnchor` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "thbertoldi/harpia:frontend::correctness/effect-browser-guard::src/routes/chat/[threadId]/+page.svelte:896::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "thbertoldi/harpia:frontend::correctness/unmutated-state::src/lib/components/thread/ApprovalRefCard.svelte:75::$state \"loadedArtifactVersionId\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: frontend/src/lib/components/thread/ApprovalRefCard.svelte:75 loadedArtifactVersionId = $state('') is never written or bound; its only use is the read inside onOpenArtifact(…, subjectArtifactRef?.artifactVersionId || loadedArtifactVersionId || undefined) (:253-258), which hands the callee a copy of a primitive string, so nothing can mutate it; the claim holds (the analyzer counts f(x) as an escape but not x inside ||, which only matters for a state holding an object)"

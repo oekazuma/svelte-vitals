@@ -565,31 +565,6 @@
     "basis": "read: the effect only adds/removes a window beforeunload listener bound to prefsSync.flush (prefsSync = createPrefsSync('timeline') :244, a plain method reference); nothing reactive is read, so it runs once like onMount"
   },
   {
-    "key": "hawkinslabdev/motomate:motomate::correctness/effect-browser-guard::src/lib/components/ui/AppSheet.svelte:11::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `sheet.open && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hawkinslabdev/motomate:motomate::correctness/effect-browser-guard::src/routes/(app)/+layout.svelte:222::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `quickAddOpen && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hawkinslabdev/motomate:motomate::correctness/effect-browser-guard::src/routes/(app)/vehicles/[id]/+layout.svelte:55::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
-    "verdict": "tp",
-    "basis": "read +layout.svelte:55: `if (typeof window === 'undefined')` inside an $effect, with code on the side only the server would take, which never runs"
-  },
-  {
-    "key": "hawkinslabdev/motomate:motomate::correctness/effect-browser-guard::src/routes/(app)/vehicles/[id]/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hawkinslabdev/motomate:motomate::correctness/effect-browser-guard::src/routes/(app)/vehicles/[id]/maintenance/+page.svelte:285::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `id && typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "hawkinslabdev/motomate:motomate::performance/image-dimensions::src/routes/(app)/+layout.svelte:570::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: .topnav-avatar-img width:26px height:26px (:1183-1186) — box reserved by CSS"

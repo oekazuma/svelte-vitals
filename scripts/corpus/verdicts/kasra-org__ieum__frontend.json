@@ -565,36 +565,6 @@
     "basis": "read: admin/+page.svelte:95-97 the effect only does published = data.event.published (prop); the other write is published = !published (:138), the writable-$derived override pattern (svelte 5.57.0 in the lockfile)"
   },
   {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/lib/components/event_admin/Abstracts.svelte:23::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !DOMPurify` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/lib/components/ui/Tooltip.svelte:7::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!triggeredBy || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/routes/(event)/event/[slug]/(after_login)/abstract/+page.svelte:25::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !DOMPurify` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/routes/(event)/event/[slug]/(after_login)/reviewer/+page.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !DOMPurify` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/routes/(event)/event/[slug]/+page.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !DOMPurify` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kasra-org/ieum:frontend::correctness/effect-browser-guard::src/routes/(event)/event/[slug]/+page.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "kasra-org/ieum:frontend::correctness/stale-prop-derivation::src/routes/(event)/event/[slug]/(after_login)/abstract/+page.svelte:15::\"me\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: abstract/+page.svelte:15 let me = data.user at init, rendered (:202), structurally true; data.user is the signed-in user, which does not change across same-route navigation between events: not a demonstrable stale-UI defect (ledger logged-in-user convention)"

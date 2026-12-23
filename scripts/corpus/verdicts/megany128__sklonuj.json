@@ -390,11 +390,6 @@
     "basis": "read: src/lib/components/ui/GuidedTour.svelte:268; the effect reads document.activeElement into a plain `let previouslyFocused` (line 28) and restores focus in its cleanup; nothing reactive is read, so it runs once like onMount/onDestroy"
   },
   {
-    "key": "megany128/sklonuj::correctness/effect-browser-guard::src/routes/profile/+page.svelte:836::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "megany128/sklonuj::correctness/nonreactive-builtin-state::src/routes/+page.svelte:758::\"dismissedAssignmentToasts\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/routes/+page.svelte:758 dismissedAssignmentToasts = $state(new Set()) mutated with .add in handlers (794, 898, 5401, 5427) and never reassigned, so the mutations are untracked; the .has check at 779 does not re-run on dismissal, as claimed"

@@ -295,16 +295,6 @@
     "basis": "read: src/lib/components/TimezoneSelector.svelte:52 the effect only does searchInput?.focus(), where searchInput is a plain let element ref (:14), not state; reads nothing reactive, runs once like onMount"
   },
   {
-    "key": "dennisklappe/CloudMeet::correctness/effect-browser-guard::src/lib/components/booking/EventSidebar.svelte:37::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
-    "verdict": "tp",
-    "basis": "read EventSidebar.svelte:37: `if (browser)` inside an $effect, with code on the side only the server would take, which never runs"
-  },
-  {
-    "key": "dennisklappe/CloudMeet::correctness/effect-browser-guard::src/routes/[slug]/+page.svelte:17::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
-    "verdict": "tp",
-    "basis": "read +page.svelte:17: `if (browser)` inside an $effect, with code on the side only the server would take, which never runs"
-  },
-  {
     "key": "dennisklappe/CloudMeet::correctness/stale-prop-derivation::src/lib/components/booking/BookingSuccess.svelte:24::\"meetingLabel\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/booking/BookingSuccess.svelte:24 meetingLabel from the meetingType prop at init (structurally true); the success panel is mounted once a booking is confirmed on [slug]/+page.svelte:270 and the event's meeting type does not change after; not a demonstrable stale-UI defect"

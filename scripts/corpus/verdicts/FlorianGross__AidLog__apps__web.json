@@ -265,11 +265,6 @@
     "basis": "read: src/lib/ui/Icon.svelte:120 '{#each paths as d}' has no key; paths = $derived(ICONS[name] ?? ICONS.dashboard) (:104), the path strings of one icon from the static icon table; positional list (SVG elements of one icon), ledger icon convention"
   },
   {
-    "key": "FlorianGross/AidLog:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "FlorianGross/AidLog:apps/web::performance/state-raw::src/routes/admin/archivierung/+page.svelte:33::\"results\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference (d_refs.py): results in admin/archivierung/+page.svelte: one whole reassignment (:81 spread copy with a new key) and read-only uses (:203 {@const result = results[anchor.id]} read for result.ok/counts and passed to hasNewerRecords, which only reads r.ok/r.recomputedCount :103-105); no member writes, delete, mutating calls, bind: or escapes"

@@ -235,11 +235,6 @@
     "basis": "read: src/routes/brand/trajectory-logo-lab/+page.svelte:435 '{#each tiles as tile, i (i)}'; tiles = $derived(seeds.map(...)) (:55) over N fixed slots (seeds Array.from({length: N}) :40, updated per slot with seeds.with(i, …) :107); positional grid of fixed slots"
   },
   {
-    "key": "voidprojectssoftware/voidprojects-site::correctness/effect-browser-guard::src/routes/brand/trajectory-logo-lab/+page.svelte:272::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !loaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "voidprojectssoftware/voidprojects-site::correctness/unmutated-state::src/routes/brand/trajectory-lab/+page.svelte:26::$state \"yearEvery\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (word grep of yearEvery in the file) + read: src/routes/brand/trajectory-lab/+page.svelte:26 `let yearEvery = $state(1);` is never reassigned, mutated, bound or passed; its only other mention is a primitive copied into an object literal (:40)"

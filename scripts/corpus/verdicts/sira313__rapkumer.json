@@ -4378,10 +4378,5 @@
     "key": "sira313/rapkumer::seo/single-h1::src/routes/+layout.svelte:379::Missing <h#>",
     "verdict": "tp",
     "basis": "script-verified (50 routes, local list equal to first-look count): grep of src/ finds <h1> only in pengaturan/app-info-card (used by /pengaturan), pengaturan/profil, +error, /jadwal-pelajaran, /pengguna, /pengguna/form, /forbidden, /tamu, /lisensi, /tentang, /akademik and /login — none on these routes; root +layout.svelte headings are <h2>s (:327 Kode Kegiatan in {#if isJadwalPage}, pathname === '/akademik/jadwal-pelajaran', decided correctly; :379 Dashboard; :387,:391)"
-  },
-  {
-    "key": "sira313/rapkumer::correctness/effect-browser-guard::src/routes/login/+page.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

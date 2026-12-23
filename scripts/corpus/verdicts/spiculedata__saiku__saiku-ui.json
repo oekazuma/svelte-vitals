@@ -1765,51 +1765,6 @@
     "basis": "read: src/lib/views/dashboard/tiles/custom/PluginTile.svelte:237 the effect only adds/removes a window 'message' listener bound to the local onMessage function and reads nothing reactive, so it runs once like onMount"
   },
   {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/cube-designer/SchemaCanvasView.svelte:132::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/cube-designer/TableSidebar.svelte:231::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/cube-designer/WorkbenchView.svelte:653::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/cube-designer/WorkbenchView.svelte:671::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/cube-designer/WorkbenchView.svelte:717::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/views/Workspace.svelte:329::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/views/app/AppPageView.svelte:172::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/views/app/AppShell.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined' || !window.matchMedia` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "spiculedata/saiku:saiku-ui::correctness/effect-browser-guard::src/lib/views/dashboard/DashboardEditor.svelte:106::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "spiculedata/saiku:saiku-ui::correctness/prop-mutation::src/lib/cube-designer/ActiveSetPanel.svelte:66::Prop \"store\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/cube-designer/ActiveSetPanel.svelte:66 writes a field of the store prop, a SchemaCanvasStore class instance (props type at the component; export class SchemaCanvasStore with $state fields, src/lib/cube-designer/state.svelte.ts:319ff); the write goes through a class instance, the docs' class-instance limitation"

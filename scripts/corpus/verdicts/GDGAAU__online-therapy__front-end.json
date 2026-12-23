@@ -125,11 +125,6 @@
     "basis": "read: front-end/src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:415 '{#each therapists() as therapist}<option' has no key; therapists (:64-72) collects the unique therapists of the fetched appointments, which change as appointments reload; runtime records"
   },
   {
-    "key": "GDGAAU/online-therapy:front-end::correctness/effect-browser-guard::src/routes/+layout.svelte:44::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "GDGAAU/online-therapy:front-end::correctness/unmutated-state::src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:54::$state \"pageSize\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:54 pageSize = $state(25) (:54) is never reassigned, bound or passed; it is only read (pageSize.toString(), :91; :127)"

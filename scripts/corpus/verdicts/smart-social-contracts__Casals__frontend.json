@@ -325,16 +325,6 @@
     "basis": "read: src/lib/components/SubnetWhitelistPanel.svelte:118 the effect only does selected = selectionFromWhitelist(whitelist); the other writes replace the Set wholesale (:185, :190, :195), the writable-$derived override pattern (svelte 5.56.1 in package-lock)"
   },
   {
-    "key": "smart-social-contracts/Casals:frontend::correctness/effect-browser-guard::src/lib/components/CyclesAdvancedChart.svelte:898::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!isExpanded || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "smart-social-contracts/Casals:frontend::correctness/effect-browser-guard::src/lib/components/OrchestraControlGraph.svelte:135::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!isExpanded || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "smart-social-contracts/Casals:frontend::performance/image-loading-hint::src/routes/+layout.svelte:167::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "read: <img> has no loading attribute, no spread; key covers 13 routes (root layout): the 32px brand logo in the sticky top header (+layout.svelte:144-173) - above the fold on every route, where the docs keep the image eager"

@@ -1165,11 +1165,6 @@
     "basis": "read: the effect only assigns categorizationRules from settings; its only other write is a top-level reassignment (1716): the writable-$derived override pattern (svelte >= 5.25 in the lockfile/package.json)"
   },
   {
-    "key": "dledger-com/dledger::correctness/effect-browser-guard::src/routes/(app)/reports/tax-fr/Form2086Tab.svelte:23::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "dledger-com/dledger::performance/state-raw::src/routes/(app)/journal/new/+page.svelte:49::\"originalMetadata\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to originalMetadata: decl :49 and whole reassignment :222 only — reassign-only"

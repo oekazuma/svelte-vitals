@@ -5348,30 +5348,5 @@
     "key": "jesposito/Facet:frontend::seo/heading-level-skip::src/routes/admin/+layout.svelte:424::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "ordering: admin/+layout.svelte renders children twice (:376 login arm, :440 authorized arm); the page <h1> (alerts/+page.svelte:224) was placed ahead of all layout markup, but in the authorized arm the encryption-warning <h3> (:424) comes before {@render children()} (:440) and only AdminHeader/AdminSidebar (no headings) precede it -> it is the first heading, the claimed h1-to-h3 does not exist in the DOM"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/components/public/Comments.svelte:98::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `$hasDiscussions && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/components/shared/ConfirmDialog.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:88::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:98::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

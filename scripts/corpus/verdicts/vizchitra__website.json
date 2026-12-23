@@ -875,16 +875,6 @@
     "basis": "read: the effect only does localValues = { ...frontmatter } (prop) (:56); the other write is a top-level reassignment (:60), the writable-$derived override pattern the ledger labels tp"
   },
   {
-    "key": "vizchitra/website::correctness/effect-browser-guard::src/lib/components/interface/QRCode.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !value` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "vizchitra/website::correctness/effect-browser-guard::src/lib/components/proposals/UpvoteButton.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "vizchitra/website::correctness/instance-browser-global::src/lib/studio/editor/FloatingToolbar.svelte:71::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "design",
     "basis": "read: window.innerWidth is read inside a lazy $derived guarded by `coords ? ... : 0` (:70-72); coords (toolbar position) is null until the user selects text, and the toolbar's ProseMirrorEditor only renders for a studio user in edit mode, so the server never evaluates the read (ledger convention for lazy guarded $derived)"

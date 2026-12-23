@@ -50,11 +50,6 @@
     "basis": "read: EditorJs/BlocksRender.svelte:8 '{#each blocks as block, index (index)}' keyed by its index binding; the blocks of one authored Editor.js document (export let blocks); positional list (content of one document, ledger article.blocks convention)"
   },
   {
-    "key": "owodunni/curarehab:packages/web::correctness/effect-browser-guard::src/lib/components/Analytics.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "owodunni/curarehab:packages/web::security/raw-html::src/lib/components/ArticleCard.svelte:37::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read ArticleCard.svelte:37: sammanfattning (article summary) from site-owner Directus CMS content (README: statically built clinic site, Directus used only at build time, edited by the clinic staff) — first-party CMS content (ledger site-owner CMS convention), reported per docs"

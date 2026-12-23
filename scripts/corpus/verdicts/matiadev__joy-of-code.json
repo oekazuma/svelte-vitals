@@ -358,10 +358,5 @@
     "key": "matiadev/joy-of-code::seo/heading-level-skip::src/routes/drafts/+page.svelte:17::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "$lib/ui/heading.svelte (#lib alias) renders <h1>{children}</h1>; the page renders <Heading> (:13) then <h3> (:17) with nothing between -> h1 to h3"
-  },
-  {
-    "key": "matiadev/joy-of-code::correctness/effect-browser-guard::src/lib/ui/header/search/search.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

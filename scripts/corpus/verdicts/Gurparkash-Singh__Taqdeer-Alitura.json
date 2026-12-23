@@ -370,11 +370,6 @@
     "basis": "read: shop/[product_id]/+page.svelte '{#each components_array as component}' has no key; the cells of one size-chart row (<td> per component); positional list (table cells)"
   },
   {
-    "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/effect-browser-guard::src/lib/components/LocationModal.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/prop-mutation::src/lib/components/ImageCarousel.svelte:44::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: ImageCarousel.svelte:44 data.images.splice(index, 1) mutates the non-bindable data prop (claim structurally true), but it sits in removeFromImages, which nothing calls (grep: only its declaration :41); dead code"

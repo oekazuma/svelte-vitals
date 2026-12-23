@@ -1030,11 +1030,6 @@
     "basis": "read: src/routes/page/instruction/instruction-components/instruction-agent.svelte:27; the effect only assigns $state from reactive sources (agents prop (and resets selections)); later writes are top-level reassignments or binds, i.e. the writable-$derived override pattern, available in the app's svelte (^5.54.0)"
   },
   {
-    "key": "SciSharp/BotSharp-UI::correctness/effect-browser-guard::src/routes/VerticalLayout/Sidebar.svelte:70::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "SciSharp/BotSharp-UI::correctness/prop-mutation::src/routes/page/agent/[agentId]/agent-components/utilities/agent-utility.svelte:205::Prop \"agent\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/page/agent/[agentId]/agent-components/utilities/agent-utility.svelte:205; agent.merge_utility = checked writes into the agent prop; a non-$bindable prop mutated as documented (plain object: silent no-op for the parent; $state proxy: ownership violation)"

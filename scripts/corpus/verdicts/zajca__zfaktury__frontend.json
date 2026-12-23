@@ -470,16 +470,6 @@
     "basis": "read: src/routes/reports/+page.svelte:526 '{#each pastDeadlines as deadline}' has no key; runtime records from the backend API (recent invoices/expenses from load data, import errors, top customers, tax-calendar deadlines filtered by date), inserted, removed or reordered as data changes"
   },
   {
-    "key": "zajca/zfaktury:frontend::correctness/effect-browser-guard::src/lib/ui/ConfirmDialog.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `open && browser && dialogEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "zajca/zfaktury:frontend::correctness/effect-browser-guard::src/lib/ui/HelpDrawer.svelte:45::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `helpDrawer.open && browser && drawerEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "zajca/zfaktury:frontend::correctness/unmutated-state::src/routes/contacts/+page.svelte:14::$state \"perPage\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (word grep of the name in the file) + read: src/routes/contacts/+page.svelte:14 'let perPage = $state(25);' every other mention is a read (template, condition, or a primitive placed in an API call's argument object / arithmetic); no reassignment, mutation, bind:, getter or directive, so the $state is never written, as claimed"

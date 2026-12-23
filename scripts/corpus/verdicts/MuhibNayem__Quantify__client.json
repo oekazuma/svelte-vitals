@@ -775,11 +775,6 @@
     "basis": "read: src/routes/register/+page.svelte:108 $effect only assigns passwordStrength = calculatePasswordStrength($form.password), a pure derive read at :112"
   },
   {
-    "key": "MuhibNayem/Quantify:client::correctness/effect-browser-guard::src/lib/components/ui/select/select.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "MuhibNayem/Quantify:client::correctness/unmutated-state::src/routes/audit/+page.svelte:33::$state \"limit\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/audit/+page.svelte:33 limit is only read (:43, :81), never written or bound; a const does the same"

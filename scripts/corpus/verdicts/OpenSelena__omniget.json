@@ -9273,50 +9273,5 @@
     "key": "OpenSelena/omniget::seo/single-h1::/omnidisc/stream::Missing <h#>",
     "verdict": "tp",
     "basis": "/omnidisc/stream (ssr=false SPA): root +layout.svelte:355 {#if isStreamPopout} (pathname === '/omnidisc/stream') renders only children, so AppToolbar's <h1> is not rendered (decided correctly); omnidisc/+layout.svelte:32 same test renders only children; stream/+page.svelte is a video viewport with a badge, range input and svg buttons — no heading; the always-mounted Toast/CommandPalette and the import()-loaded onboarding/dialog components have no <h1> (script-verified grep)"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/components/celebrate/Confetti.svelte:14::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/lib/study-components/TelegramBrowser.svelte:2163::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/lib/study-music-components/ContextMenu.svelte:40::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!open || typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/lib/study-music-components/RightBar.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/lib/study-music-components/SelectionBar.svelte:51::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/routes/settings/+page.svelte:195::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `tabApplied || typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/routes/settings/+page.svelte:317::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/routes/study/music/+layout.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/routes/study/watch/+page.svelte:152::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

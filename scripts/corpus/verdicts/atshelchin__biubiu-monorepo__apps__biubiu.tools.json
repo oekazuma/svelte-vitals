@@ -995,66 +995,6 @@
     "basis": "read: src/lib/widgets/ContractSearch.svelte:72 the effect only assigns results = searchContracts(searchQuery) (synchronous) and resets selectedIndex; later writes are top-level reassignments, the writable-$derived override pattern (svelte ^5.48.2)"
   },
   {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/lib/ui/ConfirmModal.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/lib/ui/ResponsiveDrawer.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/lib/ui/ResponsiveModal.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/lib/widgets/SettingsPanel.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !settingsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/lib/widgets/ThemeToggle.svelte:27::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1186::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1360::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1372::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1378::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1385::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/apps/btc-updown/+page.svelte:1401::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/effect-browser-guard::src/routes/chains/[chainID]/+page.svelte:145::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || publicRpcs.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/instance-browser-global::src/lib/widgets/ChainSearch.svelte:33::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: ChainSearch.svelte:33 `typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)` at instance top level; it runs during SSR, where Node's platform is `Linux …` on a Linux server (false, the fallback's value) and `MacIntel` only on a macOS server; not demonstrably a defect in a production deployment"

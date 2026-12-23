@@ -425,46 +425,6 @@
     "basis": "read: games/slot/+page.svelte:124 copies balance/alarm/todayStats from data; later reassigned (180); the $effect.pre only assigns $state from load data; every later write is a reassignment or bind:, the writable-$derived override pattern (svelte ^5.56.3)"
   },
   {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/lib/components/ui/dropdown-menu.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!ctx.getOpen() || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/lib/components/ui/theme-sync.svelte:7::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/auth/profile/+page.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !data.session` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/auth/register/+page.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/board/[boardId=boardId]/[[pageNo=integer]]/[articleId]/+page.svelte:1149::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !articleId || !data.session?.user?.email` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/board/[boardId=boardId]/[[pageNo=integer]]/[articleId]/+page.svelte:1211::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !imageViewerOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/board/[boardId=boardId]/[[pageNo=integer]]/[articleId]/+page.svelte:1548::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !data.article?._id` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "hunchulchoi/dgst::correctness/effect-browser-guard::src/routes/games/minesweeper/+page.svelte:513::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || mode == null` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "hunchulchoi/dgst::correctness/nonreactive-builtin-state::src/routes/board/[boardId=boardId]/[[pageNo=integer]]/[articleId]/+page.svelte:72::\"commentLikeAnimations\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: board/.../[articleId]/+page.svelte:72 commentLikeAnimations = $state(new Set()) is mutated with .add/.delete (88/90) and never reassigned, so the mutations are untracked; but likeComment reassigns commentData = commentData.map(...) (191) right before triggerLikeAnimation (203), which re-renders that comment's class and shows the animation, and the button is disabled once liked; same shape as the ledger's votes/SigmaTree design entries"

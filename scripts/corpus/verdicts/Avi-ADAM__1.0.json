@@ -7050,36 +7050,6 @@
     "basis": "read: src/routes/quorum/Scene.svelte:46; orbs is rebuilt by the effect but then deep-mutated every frame in useTask (orb.pos[0] += ..., 78-80); a $derived value is not deeply proxied, so converting would break those writes; the $effect re-copy is the working pattern"
   },
   {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/lib/components/prPr/Kanbanboard.svelte:450::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/routes/(reg)/me/+page.svelte:136::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/routes/(reg)/me/+page.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && ['he', 'en', 'ar', 'ru', 'es'].includes(lng)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/routes/(reg)/moach/[projectId]/+layout.svelte:211::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/routes/(reg)/moach/[projectId]/+layout.svelte:219::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !projectId || !activeGroup` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/effect-browser-guard::src/routes/+layout.svelte:119::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `data && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Avi-ADAM/1.0::correctness/instance-browser-global::src/lib/components/prPr/webrtc/fromhtml.svelte:26::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "tp",
     "basis": "read + local CLI run: src/lib/components/prPr/webrtc/fromhtml.svelte:26 reads window.location four times at instance top level with no guard (the first-look routes:4 is these four same-line findings; no file imports the component); routes/+layout.js exports ssr = !import.meta.env.VITE_TAURI (not a literal false), so SSR is on for the web build and any SSR render of it throws ReferenceError (ledger convention for unimported components)"

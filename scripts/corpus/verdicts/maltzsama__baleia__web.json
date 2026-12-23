@@ -420,11 +420,6 @@
     "basis": "read: data/docs/+page.svelte:168 '{#each excerptParts(result.description) as part, index (index)}' keyed by its index binding; the match/non-match runs of one description excerpt (:60); positional list (text segments)"
   },
   {
-    "key": "maltzsama/baleia:web::correctness/effect-browser-guard::src/routes/(app)/+layout.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "maltzsama/baleia:web::performance/state-raw::src/lib/components/SavedQueriesList.svelte:18::\"collapsed\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to \"collapsed\" in src/lib/components/SavedQueriesList.svelte (d_refs.py) and read each {#each} body over it: reassigned :39 with a spread copy; read collapsed[id] :113,:117,:199; no member writes, mutating calls, bind:, prop escapes or item edits — reassign-only, $state.raw fits"

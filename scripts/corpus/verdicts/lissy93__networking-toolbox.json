@@ -3793,25 +3793,5 @@
     "key": "lissy93/networking-toolbox::seo/heading-level-skip::src/routes/cidr/set-operations/+layout.svelte:9::Heading level skipped (<h#> to <h#>)",
     "verdict": "fp",
     "basis": "cidr/set-operations/+page.svelte renders ToolContentContainer <h1> then the selected tool (CIDRDiff/CIDROverlap/CIDRContains, each opening with an unconditional <h3>, e.g. CIDRContains.svelte:168) before the layout's <slot/>; the flagged +layout.svelte:9 <h3> follows those tool <h3>/<h4>s -> no skip here, the h1-to-h3 step is at the tool component (right claim, wrong anchor: the self-skipping-component change dropped the tool's headings)"
-  },
-  {
-    "key": "lissy93/networking-toolbox::correctness/effect-browser-guard::src/lib/components/furniture/QuickTips.svelte:104::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && mounted` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "lissy93/networking-toolbox::correctness/effect-browser-guard::src/routes/+layout.svelte:185::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "lissy93/networking-toolbox::correctness/effect-browser-guard::src/routes/+layout.svelte:208::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "lissy93/networking-toolbox::correctness/effect-browser-guard::src/routes/+layout.svelte:229::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

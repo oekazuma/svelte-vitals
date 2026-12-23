@@ -805,11 +805,6 @@
     "basis": "read: src/routes/train-formations/+page.svelte:7 the effect calls state.load() and state.loadCategories(); state is a TrainFormationState (TrainFormationState.setContext()), whose load() only writes #isLoading before its first await and loadCategories() awaits first (TrainFormationState.svelte.ts:76-84, :193-197), so nothing reactive is read and it runs once like onMount, as claimed"
   },
   {
-    "key": "CarloMicieli/rusty-shed::correctness/effect-browser-guard::src/lib/components/model-details/ImageCropDialog.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !imageEl || !imageSrc` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "CarloMicieli/rusty-shed::correctness/prop-mutation::src/lib/features/catalogue/components/RollingStockCategoryFields.svelte:63::Prop \"rs\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/features/catalogue/components/RollingStockCategoryFields.svelte:63 writes rs[fieldName] on the non-bindable rs prop (claim structurally true), but its only importer is catalogue/components/RollingStockSection.svelte, which nothing imports (the drawer uses its own sections/RollingStockSection.svelte); dead code, not a demonstrable defect"

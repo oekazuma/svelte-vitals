@@ -490,31 +490,6 @@
     "basis": "read: src/routes/docs/[...slug]/+page.svelte:139 header '{#each toc as heading}' has no key and is not an exempt inline-literal/length-only/itemless/local-const shape; list source is runtime data (state: toc), items can be inserted/removed/reordered, so the rule's claim holds"
   },
   {
-    "key": "JuiceBoxxGames/utsuwa::correctness/effect-browser-guard::src/lib/components/docs/DocsSearch.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/effect-browser-guard::src/routes/+layout.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/effect-browser-guard::src/routes/blog/[slug]/+page.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !articleEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/effect-browser-guard::src/routes/docs/+layout.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/effect-browser-guard::src/routes/docs/[...slug]/+page.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !articleEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "JuiceBoxxGames/utsuwa::correctness/prop-mutation::src/lib/components/vrm/ArPlacement.svelte:124::Prop \"root\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/vrm/ArPlacement.svelte:124; root is a three.js Group (Props root: Group); root.position.set(0,0,0) is an imperative scene-graph call on a class instance, not UI state; docs' class-instance limitation"

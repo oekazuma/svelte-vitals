@@ -200,36 +200,6 @@
     "basis": "read: src/routes/services/+page.svelte:92 '{#each titleParts as part, partIndex (partIndex)}'; titleParts = detail.title.split('・') ({@const} :82): positional list (segments of one string)"
   },
   {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/lib/components/layout/Footer.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/routes/articles/+page.svelte:48::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/routes/articles/[slug]/+page.svelte:49::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/routes/contact/+page.svelte:142::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hasTurnstile || !turnstileContainer` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/routes/contact/+page.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "techguide-jp/corporate:techguide::correctness/effect-browser-guard::src/routes/contact/+page.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !form?.ok` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "techguide-jp/corporate:techguide::performance/image-dimensions::src/routes/articles/[slug]/+page.svelte:101::Missing <img> width/height",
     "verdict": "tp",
     "basis": "read: standalone cover <img> lacks width/height, no spread; .article-detail__cover is width:100%; height:auto (style :17-20) - no box reserved, the meta and body below shift when it loads"

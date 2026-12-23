@@ -720,11 +720,6 @@
     "basis": "read: src/lib/components/feedback/ChatScreen.svelte:40 the effect calls conv.start(), where conv = untrack(() => new Conversation(form, identity)) (:37), a function return the analysis cannot trace; start() synchronously reads this.status, a $state class field (conversation.svelte.ts:101, :167), so the effect does track state; the docs-listed function-return limitation"
   },
   {
-    "key": "Manta-Epitech-Academy/jump:frontend::correctness/effect-browser-guard::src/routes/(staff)/staff/admin/broadcasts/new/+page.svelte:232::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Manta-Epitech-Academy/jump:frontend::correctness/prop-mutation::src/lib/components/staff/datatable/SortableTable.svelte:158::Prop \"selected\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/staff/datatable/SortableTable.svelte:158 selected.add(key) on the selected prop, a SvelteSet the parent owns (:118, :139 comment; events/+page.svelte:542); reactive by design, the docs' class-instance limitation"

@@ -725,11 +725,6 @@
     "basis": "read: src/routes/onboarding/+page.svelte:868 validAssignments = $derived filter of the user's draft assignments (:127); user-edited runtime list"
   },
   {
-    "key": "Xavelite/RestoStaff::correctness/effect-browser-guard::src/lib/workspace-ui/WorkspaceStat.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || start === to` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Xavelite/RestoStaff::correctness/prop-mutation::src/lib/reservations/ReservationFloorPlansWorkspace.svelte:605::Prop \"restaurantContext\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/reservations/ReservationFloorPlansWorkspace.svelte:605 restaurantContext.draft.areas = [area, ...areas] (:605); the prop is the workspace context object whose draft is restaurantConfig.draft, a $state field of the module-level WorkspaceRestaurantDraft store (workspace-ui/workspace-restaurant.svelte.ts:30,115, handed out by WorkspaceRestaurantPage.svelte:73-82); the write is the shared draft's intended reactive edit channel, the docs' class-instance limitation"

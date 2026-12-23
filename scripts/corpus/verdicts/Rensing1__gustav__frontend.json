@@ -785,31 +785,6 @@
     "basis": "read: teaching/units/+page.svelte:49 queryDraft = data.catalog.query; the effect only copies reactive sources (props/load data) into $state; every later write is a top-level reassignment or bind:, the writable-$derived override pattern available in the app's svelte (svelte 5.56.6)"
   },
   {
-    "key": "Rensing1/gustav:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:216::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Rensing1/gustav:frontend::correctness/effect-browser-guard::src/routes/learning/courses/[courseId]/units/[unitId]/+page.svelte:1745::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !workspaceReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Rensing1/gustav:frontend::correctness/effect-browser-guard::src/routes/learning/practice/+page.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !practiceSessionNeedsPolling(itemStatus, attemptStatus)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Rensing1/gustav:frontend::correctness/effect-browser-guard::src/routes/learning/practice/sessions/[sessionId]/summary/+page.svelte:12::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || summary.pending_items === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Rensing1/gustav:frontend::correctness/effect-browser-guard::src/routes/live/+page.svelte:495::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !data.selectedCourseId || !data.selectedUnitId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Rensing1/gustav:frontend::correctness/unmutated-state::src/routes/teaching/units/[unitId]/nodes/[nodeId]/+page.svelte:144::$state \"createMaterialCard\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/teaching/units/[unitId]/nodes/[nodeId]/+page.svelte:144 createMaterialCard = $state<HTMLElement | null>(null) (:144) is never assigned, bound or passed; it is only called through, createMaterialCard?.scrollIntoView() (:789, :799)"

@@ -1233,40 +1233,5 @@
     "key": "glowingkitty/OpenMates:frontend/apps/web_app::a11y/duplicate-landmark::src/routes/projects/+page.svelte:26::Duplicate main landmark (# of #)",
     "verdict": "tp",
     "basis": "read: routes/+layout.svelte:395-397 renders children inside an unconditional <main>; projects/+page.svelte has a <main> in its loading (:26), feature-disabled and signed-out arms and, signed in, renders <ProjectsPage /> whose {#if selectedProject} arm has <main class=\"project-main\"> (ProjectsPage.svelte:879), so every arm renders a second main landmark"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/lib/components/docs/DocsMessageInput.svelte:48::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/lib/components/docs/DocsSidebar.svelte:102::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/routes/+layout.svelte:327::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/routes/+layout.svelte:345::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && updated.current && !updateNotificationShown` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/routes/+page.svelte:484::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/routes/docs/+layout.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && currentPath && currentPath !== previousPath` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "glowingkitty/OpenMates:frontend/apps/web_app::correctness/effect-browser-guard::src/routes/docs/api/+page.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && $authStore.isAuthenticated` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

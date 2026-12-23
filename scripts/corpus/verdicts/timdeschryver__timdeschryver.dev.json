@@ -55,16 +55,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 16 named props (> 6): title, description, canonical, image, imageWidth, imageHeight, imageType, type, markdown, author, published, modified, tags, section, items, standardDocument"
   },
   {
-    "key": "timdeschryver/timdeschryver.dev::correctness/effect-browser-guard::src/routes/+layout.svelte:183::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/effect-browser-guard::src/routes/blog/[slug]/+page.svelte:152::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "timdeschryver/timdeschryver.dev::performance/image-loading-hint::src/routes/bits/[slug]/+page.svelte:52::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "script-verified: <img> has no loading attribute, no spread; read: banner with fetchpriority=\"high\" at top of the bit — the intended LCP, must stay eager"

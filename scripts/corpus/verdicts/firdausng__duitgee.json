@@ -1080,16 +1080,6 @@
     "basis": "read: src/routes/(auth)/vaults/[vaultId]/transfer/+page.svelte:133 '{#each activeFunds.filter((f: any) => f.id !== $form.fromFundId) as fund}' has no key and is not an exempt shape; runtime data (load/API records, props, $state/$derived of fetched or user-edited data): items can be inserted, removed or reordered"
   },
   {
-    "key": "firdausng/duitgee::correctness/effect-browser-guard::src/lib/components/home/CategoryBreakdownCard.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/effect-browser-guard::src/lib/components/ui/filter-pill/add-filter-popover.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "firdausng/duitgee::correctness/unmutated-state::src/routes/(auth)/vaults/+page.svelte:14::$state \"viewMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w viewMode): vaults/+page.svelte:14 is its only mention; never written"

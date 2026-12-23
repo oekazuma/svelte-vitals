@@ -825,21 +825,6 @@
     "basis": "read: DateRangePicker.svelte:36; the effect only assigns startDateInput/endDateInput from the startDate/endDate props; later writes are bind:value on SveltyPicker (46/57), the writable-$derived override pattern (svelte lock 5.55.10)"
   },
   {
-    "key": "logdash-io/logdash.io:apps/frontend::correctness/effect-browser-guard::src/lib/domains/app/projects/ui/ProjectView/ProjectSync.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "logdash-io/logdash.io:apps/frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "logdash-io/logdash.io:apps/frontend::correctness/effect-browser-guard::src/routes/app/clusters/+layout.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !isDev()` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "logdash-io/logdash.io:apps/frontend::performance/sequential-awaits::src/routes/app/clusters/+layout.server.ts:33::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read app/clusters/+layout.server.ts:20-33: ClustersListDataPreloader uses nothing from the preceding UserDataPreloader; the only branch between them is the onboarding-tier cookie redirect (exceptional path) — independent API calls serialized"

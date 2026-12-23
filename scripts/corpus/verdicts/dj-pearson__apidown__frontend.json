@@ -370,11 +370,6 @@
     "basis": "read: src/routes/incidents/+page.svelte:22; the effect copies data.incidents/totalCount/page into $state (incidents/+page.svelte:22-26); later writes are wholesale reassignments from realtime (:40,45), the writable-$derived override pattern (svelte 5 in the app)"
   },
   {
-    "key": "dj-pearson/apidown:frontend::correctness/effect-browser-guard::src/routes/docs/+page.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "dj-pearson/apidown:frontend::correctness/stale-prop-derivation::src/routes/+page.svelte:11::\"recentDetected\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/routes/+page.svelte:11; recentDetected = data.recentDetected at init and rendered (+page.svelte:11,331), claim structurally true, but the home page never invalidates or navigates to itself with other data (its realtime channel only updates apis); not a demonstrable stale-UI defect"

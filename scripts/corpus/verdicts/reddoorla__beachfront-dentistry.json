@@ -255,16 +255,6 @@
     "basis": "read: TransitionOverlay.svelte:92; $effect(() => { return clearTimers; }) is teardown-only and reads nothing reactive, so it runs once like onDestroy"
   },
   {
-    "key": "reddoorla/beachfront-dentistry::correctness/effect-browser-guard::src/lib/components/Modal.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!open || typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "reddoorla/beachfront-dentistry::correctness/effect-browser-guard::src/lib/components/VimeoBanner.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "reddoorla/beachfront-dentistry::correctness/unmutated-state::src/lib/blux/Grid.svelte:21::$state \"ownPanelState\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "fp",
     "basis": "read: blux/Grid.svelte:21 ownPanelState = $state({ active: 0 }) is aliased by `const panels = $derived(panelState ?? ownPanelState)` (:22), passed to nested <Grid panelState={panels}> (:90-177) and mutated through the alias (onselect={(i) => (panels.active = i)}, :251); the state is mutated, the claim is false (a write or hand-off through a $derived alias is not traced)"

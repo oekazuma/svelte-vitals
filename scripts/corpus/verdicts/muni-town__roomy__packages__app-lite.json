@@ -270,11 +270,6 @@
     "basis": "read: src/lib/components/sidebar/EditRoomModal.svelte:63; the effect only assigns name from the room query / id prop; later writes are bind:name (294), the writable-$derived override pattern (svelte ^5.40)"
   },
   {
-    "key": "muni-town/roomy:packages/app-lite::correctness/effect-browser-guard::src/lib/components/sidebar/SidebarUserCard.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "muni-town/roomy:packages/app-lite::correctness/nonreactive-builtin-state::src/lib/components/chat/MessageReactions.svelte:52::\"fetchedEmojis\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/lib/components/chat/MessageReactions.svelte:52 fetchedEmojis = $state(new Set()) mutated with .add (60) in a function, never reassigned, so the mutation is untracked as claimed; it is read only as a dedupe guard (59), so no visible staleness (same convention as the ledger's loadedImages Set)"

@@ -345,26 +345,6 @@
     "basis": "read: $effect(() => () => writer.cancel()) only returns a cleanup, reads nothing reactive; acts as onDestroy (ledger cleanup-only convention)"
   },
   {
-    "key": "samcorky/menagerist:frontend::correctness/effect-browser-guard::src/routes/collections/[id]/+page.svelte:306::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "samcorky/menagerist:frontend::correctness/effect-browser-guard::src/routes/collections/[id]/+page.svelte:313::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "samcorky/menagerist:frontend::correctness/effect-browser-guard::src/routes/items/+page.svelte:235::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "samcorky/menagerist:frontend::correctness/effect-browser-guard::src/routes/items/+page.svelte:242::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "samcorky/menagerist:frontend::performance/image-dimensions::src/routes/items/new/+page.svelte:153::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: items/new:153 img is a local preview of the photo the user just picked (photoPreview), ssr=false form; shift is the response to the user's action"

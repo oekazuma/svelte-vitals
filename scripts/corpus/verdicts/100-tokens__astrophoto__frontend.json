@@ -565,11 +565,6 @@
     "basis": "read: src/lib/components/discovery/SearchBar.svelte:138 the effect at :138 only declares onGlobalKeydown and adds/removes a window keydown listener; inputEl is read only inside the handler, so the effect tracks nothing and runs once; a <svelte:window> or onMount job"
   },
   {
-    "key": "100-tokens/astrophoto:frontend::correctness/effect-browser-guard::src/lib/components/discovery/AladinSkyMap.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined' || !interactive` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "100-tokens/astrophoto:frontend::correctness/unmutated-state::src/lib/components/SetupForm.svelte:52::$state \"setupDescription\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/SetupForm.svelte:52 setupDescription = $state(untrack(() => initial?.description ?? null)) (:52) is never reassigned, bound or passed; its only other mention reads it into the submit payload (:225), a primitive copy"

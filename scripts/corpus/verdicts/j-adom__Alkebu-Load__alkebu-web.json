@@ -435,26 +435,6 @@
     "basis": "read: src/routes/shop/health-and-beauty/[...slug]/+page.svelte:38 the effect only does selectedVariation = resolveDefaultVariation(variations) (:39); the other write is a top-level reassignment from VariantPicker's onchange (:127); the writable-$derived override pattern (svelte ^5.33.0)"
   },
   {
-    "key": "j-adom/Alkebu-Load:alkebu-web::correctness/effect-browser-guard::src/lib/components/Nav.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "j-adom/Alkebu-Load:alkebu-web::correctness/effect-browser-guard::src/lib/components/cart/CartDrawer.svelte:30::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "j-adom/Alkebu-Load:alkebu-web::correctness/effect-browser-guard::src/lib/components/cart/CartDrawer.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "j-adom/Alkebu-Load:alkebu-web::correctness/effect-browser-guard::src/routes/checkout/+page.svelte:114::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "j-adom/Alkebu-Load:alkebu-web::correctness/unmutated-state::src/routes/checkout/+page.svelte:41::$state \"country\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/checkout/+page.svelte:41 country = $state(\"US\") (:41) is never reassigned, bound or passed; it is only trimmed and uppercased (:54) and read into an effect's dependency array (:109), a primitive copy"

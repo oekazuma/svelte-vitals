@@ -210,11 +210,6 @@
     "basis": "read: src/routes/user/[userid]/+page.svelte:106; results = data?.configs is then deeply written by load-more (results.items = results.items... at 131); a $derived value is not deeply proxied (ledger convention)"
   },
   {
-    "key": "Alia5/steaminputdb.com:frontend::correctness/effect-browser-guard::src/lib/components/search/searchform.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Alia5/steaminputdb.com:frontend::security/raw-html::src/lib/components/markdown/markdown.svelte:24::{@html} renders unescaped HTML — ensure it is sanitized",
     "verdict": "design",
     "basis": "read markdown.svelte:24 + mdprocess.ts:14-37: processMarkdown runs rehype-raw then rehype-sanitize (defaultSchema + a few class attrs) before stringify — sanitized, reported per docs"

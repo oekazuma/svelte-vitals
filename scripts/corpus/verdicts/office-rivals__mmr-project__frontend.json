@@ -230,16 +230,6 @@
     "basis": "read: src/routes/admin/[orgSlug]/members/+page.svelte:88 '{#each data.inviteLinks as link}' has no key and is not an exempt shape; runtime data (load/API records, props, $state/$derived of fetched or user-edited data): items can be inserted, removed or reordered"
   },
   {
-    "key": "office-rivals/mmr-project:frontend::correctness/effect-browser-guard::src/routes/(authed)/[orgSlug]/[leagueSlug]/submit/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "office-rivals/mmr-project:frontend::correctness/effect-browser-guard::src/routes/(authed)/random/+page.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "office-rivals/mmr-project:frontend::performance/sequential-awaits::src/routes/admin/+layout.server.ts:19::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/admin/+layout.server.ts:12-19: getBadges() runs after getMe() deliberately - per the code comment getMe provisions the user and claims pending invites, the memberships the badge counts derive from - setup the later request relies on (ledger setup-gate convention)"

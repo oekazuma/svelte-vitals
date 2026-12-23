@@ -1230,41 +1230,6 @@
     "basis": "read: src/routes/(v3)/+layout.svelte:24 effect only sets documentElement.dataset.theme = 'command'; reads nothing reactive, runs once like onMount"
   },
   {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/analysis/graph/LinkGraph.svelte:140::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/v3/assistant/AssistantPage.svelte:287::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/v3/decide/DecidePage.svelte:359::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/v3/map/MapPage.svelte:511::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/v3/object/ObjectPage.svelte:361::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/lib/v3/plan/PlanPage.svelte:350::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shubro18202758/veer:VVIP/services/command-deck::correctness/effect-browser-guard::src/routes/(v3)/home/+page.svelte:345::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "shubro18202758/veer:VVIP/services/command-deck::performance/image-dimensions::src/routes/(v3)/v3-gallery/+page.svelte:78::Missing <img> width/height",
     "verdict": "tp",
     "basis": "<img> lacks width and/or height, no spread; read: .brand img height:64px only, in .row display:flex; flex-wrap:wrap (:282-287,:304-306) - the width comes from the loaded image, so the row can reflow (holdout 45 call)"

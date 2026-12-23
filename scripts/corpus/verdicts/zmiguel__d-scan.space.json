@@ -70,16 +70,6 @@
     "basis": "read: '{#each rows as row, i (i)}' keyed by its index binding; rows are top-N ranked records (systems/regions/etc.) from the stats load data passed to the topList snippet; a ranked list of records that reorders as stats change (ledger ranked-list convention)"
   },
   {
-    "key": "zmiguel/d-scan.space::correctness/effect-browser-guard::src/routes/+layout.svelte:34::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "zmiguel/d-scan.space::correctness/effect-browser-guard::src/routes/scan/[group]/[scan]/+page.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "zmiguel/d-scan.space::performance/image-dimensions::src/routes/+layout.svelte:214::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: EVE SSO button image (w-full) inside the login <Dropdown> (:204-236); flowbite-svelte@1.33.1 Popper renders it only {#if isOpen} as a top-layer popover=\"manual\" element — out of flow, and nothing follows the image inside its button, so its load shifts no content (10 routes)"

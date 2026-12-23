@@ -220,16 +220,6 @@
     "basis": "read: src/routes/knowledge/+page.svelte:1257 '{#each highlight(r.snippet, hitTerms) as seg}' has no key and is not an exempt shape; highlight(r.snippet, hitTerms), the highlighted/plain runs of one search snippet; positional list (segments of one string)"
   },
   {
-    "key": "SecureCloudGroup/SmartBrain_3000:web::correctness/effect-browser-guard::src/routes/help/+page.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\" || !article` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SecureCloudGroup/SmartBrain_3000:web::correctness/effect-browser-guard::src/routes/help/+page.svelte:49::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === \"undefined\" || !article || !id || !/^[\\w-]+$/.test(id)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "SecureCloudGroup/SmartBrain_3000:web::performance/image-dimensions::src/routes/+layout.svelte:294::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: one root cause on all 26 routes: brand() snippet logo <img class=\"logo\" src=\"/icons/mark-64.png\"> (+layout.svelte:294) sized by app.css:579-583 .brand .logo { width: 30px; height: 30px } - box reserved by CSS"

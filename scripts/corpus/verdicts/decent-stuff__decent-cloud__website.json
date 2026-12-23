@@ -1025,11 +1025,6 @@
     "basis": "read: src/lib/components/RentalRequestDialog.svelte:137 the effect only sets selectedOperatingSystem = availableOperatingSystems[0] ($derived, :126); the other write is the OS select (primitive), the writable-$derived override pattern (svelte ^5.41.0)"
   },
   {
-    "key": "decent-stuff/decent-cloud:website::correctness/effect-browser-guard::src/routes/dashboard/marketplace/+page.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "decent-stuff/decent-cloud:website::correctness/instance-browser-global::src/routes/dashboard/rentals/+page.svelte:55::sessionStorage is accessed during component initialisation — during SSR this runs on the server, where sessionStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: rentals/+page.svelte:54-56 `typeof sessionStorage !== 'undefined' && sessionStorage.getItem('pending_guidance_dismissed') === '1'` at instance top level; on Node 25+ the read runs during SSR against the process-wide sessionStorage, but the key is only written in a click handler (:595), so the server gets null and false, the fallback's value; not demonstrably a defect"

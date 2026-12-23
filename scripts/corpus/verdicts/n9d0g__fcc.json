@@ -200,16 +200,6 @@
     "basis": "read: SermonCard.svelte:32-34 the effect only does thumbImg = maxResUrl (a $derived of the youtube prop); other writes are wholesale reassignments to the fallback in the img error/load handlers (:52, :56), the writable-$derived override pattern (svelte ^5.56.4)"
   },
   {
-    "key": "n9d0g/fcc::correctness/effect-browser-guard::src/lib/components/LightDarkToggle.svelte:9::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "n9d0g/fcc::correctness/effect-browser-guard::src/routes/sermons/+page.svelte:41::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "n9d0g/fcc::performance/iframe-loading::src/routes/events/+page.svelte:16::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; Google Calendar embed (height 900px) is the page's main content directly under the FccLayout title and one intro line (events/+page.svelte:13-24) - above the fold, where eager is right"

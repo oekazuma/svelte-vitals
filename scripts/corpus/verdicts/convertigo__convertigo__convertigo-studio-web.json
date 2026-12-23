@@ -510,16 +510,6 @@
     "basis": "read: src/routes/(app)/dashboard/[[project]]/frontend/[model]/+page.svelte:333 the effect only copies the projectUrl into iframeUrl/addressBar strings; later writes are reassignments from the address bar, the writable-$derived override pattern (svelte ^5.57.1)"
   },
   {
-    "key": "convertigo/convertigo:convertigo-studio-web::correctness/effect-browser-guard::src/lib/common/components/ModalDynamic.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "convertigo/convertigo:convertigo-studio-web::correctness/effect-browser-guard::src/routes/(embedded)/+layout.svelte:8::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "convertigo/convertigo:convertigo-studio-web::correctness/prop-mutation::src/lib/studio/StudioTreeNode.svelte:272::Prop \"expandedNodeIds\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/studio/StudioTreeNode.svelte:272 expandedNodeIds.add/delete on a prop that StudioTreePanel.svelte:60 creates as a SvelteSet; mutation through its methods is reactive, the docs' class-instance limitation"

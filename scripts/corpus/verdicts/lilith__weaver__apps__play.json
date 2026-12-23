@@ -100,16 +100,6 @@
     "basis": "read: src/routes/play/[world_slug]/[loc_slug]/+page.svelte:115 '{#each form.says as line}' has no key; form.says, the narration lines returned by the action (+page.server.ts:282-310), replaced wholesale on each submission; positional list (text lines of one result)"
   },
   {
-    "key": "lilith/weaver:apps/play::correctness/effect-browser-guard::src/lib/art/SceneArt.svelte:316::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "lilith/weaver:apps/play::correctness/effect-browser-guard::src/lib/art/SceneArt.svelte:333::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "lilith/weaver:apps/play::performance/image-dimensions::src/routes/admin/art/[world_slug]/+page.svelte:123::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; scoped CSS .board-thumb {width:100%; aspect-ratio:1} (admin/art/[world_slug]/+page.svelte:123, style admin/art/[world_slug]/+page.svelte:190-196) - box reserved by CSS"

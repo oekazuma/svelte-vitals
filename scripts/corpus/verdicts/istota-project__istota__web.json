@@ -3033,10 +3033,5 @@
     "key": "istota-project/istota:web::seo/heading-level-skip::src/routes/briefings/settings/+page.svelte:1214::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "third SettingsCard (briefings/settings/+page.svelte:1072) renders <h2>{title}</h2> (SettingsCard.svelte:25) before children; the expanded block editor's <h4>Sources (:1214) follows with only SettingsField/Select/IconButton/KebabMenu between (no headings) -> h2 to h4"
-  },
-  {
-    "key": "istota-project/istota:web::correctness/effect-browser-guard::src/lib/components/FeedReader.svelte:163::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

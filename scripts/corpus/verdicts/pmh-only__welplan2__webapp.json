@@ -340,26 +340,6 @@
     "basis": "read: src/routes/webhooks/+page.svelte:462 '{#each platformGuides[draft.platform].steps …}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; static list (steps of the same-file constant platformGuides, 40): fixed at author time, never reorders/inserts"
   },
   {
-    "key": "pmh-only/welplan2:webapp::correctness/effect-browser-guard::src/lib/components/MenuPage.svelte:194::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || kind !== 'takeout'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pmh-only/welplan2:webapp::correctness/effect-browser-guard::src/lib/components/MenuPage.svelte:211::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || kind !== 'takeout' || !selectedTakeoutRestaurantId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pmh-only/welplan2:webapp::correctness/effect-browser-guard::src/routes/+layout.svelte:1218::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !restaurantMeta` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "pmh-only/welplan2:webapp::correctness/effect-browser-guard::src/routes/+layout.svelte:925::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "pmh-only/welplan2:webapp::performance/image-dimensions::src/routes/+layout.svelte:1445::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: box reserved by CSS (.brand-icon 22x22, +layout.svelte:2129)"

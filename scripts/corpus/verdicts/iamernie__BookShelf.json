@@ -2815,16 +2815,6 @@
     "basis": "read: books/+page.svelte:64; the effect only does searchInput = data.search; the later write is bind:value={searchInput} (:387), the writable-$derived override pattern (svelte ^5.56)"
   },
   {
-    "key": "iamernie/BookShelf::correctness/effect-browser-guard::src/lib/components/layout/UpdateBanner.svelte:122::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/effect-browser-guard::src/routes/books/[id]/+page.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !returnUrlInitialized` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "iamernie/BookShelf::correctness/nonreactive-builtin-state::src/routes/admin/bookdrop/+page.svelte:25::\"selectedIds\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: admin/bookdrop/+page.svelte:25 selectedIds = $state(new Set()) mutated with .add/.delete/.clear in handlers (:177-259) followed only by the bare self-assignment `selectedIds = selectedIds` (:252, :261), a no-op in Svelte 5 per the docs; the template's .has/.size (:525-569) does not update, as claimed"

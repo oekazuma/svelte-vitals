@@ -170,11 +170,6 @@
     "basis": "read: volunteer/+page.svelte:285 '{#each role.roles as specificRole}' roles of the same-file authored const roleCategories literal (:31); static list"
   },
   {
-    "key": "The-Robotics-Catalyst-Foundation/ct-ftc-website::correctness/effect-browser-guard::src/lib/components/header.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "The-Robotics-Catalyst-Foundation/ct-ftc-website::performance/iframe-loading::src/lib/components/embed-builder.svelte:127::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the photo-gallery live-preview frame (h-64) of EmbedBuilder, rendered only inside the \"Embed this event\" <Modal open={embedOpen}> opened by a click (events/[id]/+page.svelte:444-445, event-card.svelte:155-156), under its option checkboxes (embed-builder.svelte:121-129) - visible content when created, eager is right per docs"

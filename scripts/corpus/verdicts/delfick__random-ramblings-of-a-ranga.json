@@ -50,11 +50,6 @@
     "basis": "read: src/routes/experiments/posts/2022/june/11-sleep-data/+page.svelte:145 '{#each times as time, i (i)}' keyed by its index binding; bottom hour-axis labels of the SVG chart; positional list (chart ticks)"
   },
   {
-    "key": "delfick/random-ramblings-of-a-ranga::correctness/effect-browser-guard::src/app/blog/theme_toggle.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "delfick/random-ramblings-of-a-ranga::performance/image-dimensions::src/routes/+page.svelte:30::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: avatar <img src={avatar}> (avatar.svg import) lacks width/height but has style:height=256px (+page.svelte:30-35), alone at the top of a centred single column of centred links (m-auto grid) - fixed height, its width moves nothing"

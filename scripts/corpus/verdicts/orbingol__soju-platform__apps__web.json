@@ -115,11 +115,6 @@
     "basis": "read: src/routes/education/words/+page.svelte:15 '{#each data.types …}'; topics/types/grammar page content/vocabulary columns from committed data files loaded by $lib/data/loader in prerendered loads (education/*/+page.server.ts, prerender = true); static content fixed at author time"
   },
   {
-    "key": "orbingol/soju-platform:apps/web::correctness/effect-browser-guard::src/lib/components/ExampleTip.svelte:48::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !visible || !anchor || !tipEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "orbingol/soju-platform:apps/web::performance/state-raw::src/routes/education/practice/+page.svelte:30::\"answers\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to \"answers\" in src/routes/education/practice/+page.svelte (d_refs.sh): only whole-binding reassignments (:86 reset to {}, :102 spread-copy reassignment) and read-only uses (:464/:502/:539 value={answers[index]} keyed reads (not bind:)); no member writes, mutating calls, bind:, call-arg/prop escapes or aliasing; {#each} items only read"

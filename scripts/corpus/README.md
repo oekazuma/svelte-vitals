@@ -699,7 +699,7 @@ Measured on 658 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-245493 of 245518 corpus findings have a verdict.
+244105 of 245518 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -749,7 +749,7 @@ Measured on 658 apps, each pinned to a commit:
 | [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20651           | 423  | 13940 / 1 / 6709 / 1                  | 100% (13940/13941) | 32% (6709/20651)  |
 | [`correctness/effect-as-derived`](../../docs/src/content/docs/rules/correctness/effect-as-derived.md)                 | 1028            | 287  | 845 / 0 / 183 / 0                     | 100% (845/845)     | 18% (183/1028)    |
 | [`correctness/effect-as-onmount`](../../docs/src/content/docs/rules/correctness/effect-as-onmount.md)                 | 308             | 128  | 224 / 2 / 82 / 0                      | 99% (224/226)      | 27% (82/308)      |
-| [`correctness/effect-browser-guard`](../../docs/src/content/docs/rules/correctness/effect-browser-guard.md)           | 1388            | 253  | 1388 / 0 / 0 / 0                      | 100% (1388/1388)   | 0% (0/1388)       |
+| [`correctness/effect-browser-guard`](../../docs/src/content/docs/rules/correctness/effect-browser-guard.md)           | 1388            | 253  | not yet reviewed                      | —                  | —                 |
 | [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 92              | 51   | 7 / 0 / 85 / 0                        | 100% (7/7)         | 92% (85/92)       |
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 44              | 30   | 33 / 0 / 11 / 0                       | 100% (33/33)       | 25% (11/44)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |

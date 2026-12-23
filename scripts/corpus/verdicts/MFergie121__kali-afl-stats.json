@@ -205,26 +205,6 @@
     "basis": "read: src/routes/home/kali-afl/teams/+page.svelte:507 '{#each cat.players as p, i}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; top performers per category computed from the selected team's games: runtime records"
   },
   {
-    "key": "MFergie121/kali-afl-stats::correctness/effect-browser-guard::src/routes/home/kali-afl/players/+page.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "MFergie121/kali-afl-stats::correctness/effect-browser-guard::src/routes/home/kali-afl/players/+page.svelte:147::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "MFergie121/kali-afl-stats::correctness/effect-browser-guard::src/routes/home/kali-afl/players/+page.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "MFergie121/kali-afl-stats::correctness/effect-browser-guard::src/routes/home/kali-afl/players/+page.svelte:149::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "MFergie121/kali-afl-stats::performance/image-dimensions::src/routes/home/preferences/+page.svelte:36::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; avatar with own class size-16 rounded-full object-cover (home/preferences/+page.svelte:34-39) — fixed 4rem box, no CLS"

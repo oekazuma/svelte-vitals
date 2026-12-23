@@ -375,21 +375,6 @@
     "basis": "read: bench/[...id]/+page.svelte:348 h.segments, polyline segments of one history curve; positional list (chart geometry)"
   },
   {
-    "key": "JairusSW/wasm.fyi::correctness/effect-browser-guard::src/routes/+layout.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !synced || !architectureReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JairusSW/wasm.fyi::correctness/effect-browser-guard::src/routes/+layout.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser||!synced||!architectureReady||(page.route.id==='/dashboard'||page.route.id==='/runs/[id]')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "JairusSW/wasm.fyi::correctness/effect-browser-guard::src/routes/+layout.svelte:83::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser||!apiView.ready||(page.route.id==='/dashboard'||page.route.id==='/runs/[id]')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "JairusSW/wasm.fyi::performance/image-loading-hint::src/routes/dashboard/+page.svelte:138::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "read: <img> has no loading attribute, no spread; 56x56 GitHub avatar at the top of the 'No access' gate section ({:else if session.state === 'denied'}, dashboard/+page.svelte:136-141) - above the fold, where the docs keep the image eager"

@@ -570,21 +570,6 @@
     "basis": "read: src/routes/profile/[uid]/+page.svelte:37 the effect copies data.item into item, which is then deep-edited (item.default_expense_payment_type = '' :47, bind:value={item.given_name}/{item.surname} :89/:94); a $derived value is not deeply proxied, so the $effect re-copy is the working pattern"
   },
   {
-    "key": "stamler/tybalt_turbo:ui::correctness/effect-browser-guard::src/lib/components/BranchResourceFlowDialog.svelte:102::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!show || typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "stamler/tybalt_turbo:ui::correctness/effect-browser-guard::src/routes/+layout.svelte:167::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !$authStore?.isValid && $page.url.pathname !== \"/login\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "stamler/tybalt_turbo:ui::correctness/effect-browser-guard::src/routes/+layout.svelte:171::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && $authStore?.isValid && $page.url.pathname === \"/login\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "stamler/tybalt_turbo:ui::correctness/prop-mutation::src/routes/profile/[uid]/+page.svelte:64::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/profile/[uid]/+page.svelte:64 data.id = record.id writes into the page's load data prop (not $bindable): a member write on a non-$bindable prop, as documented"

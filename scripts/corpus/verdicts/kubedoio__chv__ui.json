@@ -1155,16 +1155,6 @@
     "basis": "read: src/routes/settings/users/+page.svelte:27 the effect only copies data.model users/state into users/error; the later write is a reassignment (users = res.items, :63), the writable-$derived override pattern (ledger convention)"
   },
   {
-    "key": "kubedoio/chv:ui::correctness/effect-browser-guard::src/lib/components/architectures/canvas/Canvas.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "kubedoio/chv:ui::correctness/effect-browser-guard::src/routes/+page.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !panelPrefsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "kubedoio/chv:ui::correctness/nonreactive-builtin-state::src/lib/components/shell/MobileNav.svelte:33::\"expandedNodes\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/lib/components/shell/MobileNav.svelte:33 expandedNodes = $state(new Set([...])) is mutated with add/delete (:67-69) followed only by the no-op self-assignment expandedNodes = expandedNodes (:71), which the docs say is not an exemption; the mutations are untracked as claimed (the Set is never read in the template)"

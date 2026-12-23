@@ -2568,45 +2568,5 @@
     "key": "classroomio/classroomio:apps/dashboard::seo/heading-level-skip::src/routes/(app)/org/[slug]/dash/+page.svelte:90::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "@cio/ui (workspace) page-title.svelte:13 <h1> via Page.Title (dash/+page.svelte:42), then three ActivityCards (activity-card.svelte renders only <p>) and <h3> (:90) -> h1 to h3"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/analytics/components/trend-chart.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!element || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/course/pages/lesson.svelte:380::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/lms/pages/explore.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/onboarding/components/verify-email-modal.svelte:138::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/onboarding/components/verify-email-modal.svelte:140::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && !isEmailVerified && $profile.id` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/lib/features/onboarding/components/verify-email-modal.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !$profile.id || $profile.isEmailVerified || !sessionUser?.emailVerified` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/routes/(app)/org/[slug]/courses/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !hasInitializedFilters` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "classroomio/classroomio:apps/dashboard::correctness/effect-browser-guard::src/routes/(org-site)/courses/+page.svelte:111::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

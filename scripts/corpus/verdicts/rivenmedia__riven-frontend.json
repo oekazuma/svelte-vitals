@@ -275,16 +275,6 @@
     "basis": "read: effect body only assigns $state from reactive sources (props/data/store/state); local writes/binds (if any) are the writable-$derived override pattern, available in the app's svelte (>=5.46; bind to a $derived compiles under 5.57.1, hc/bindder.mjs)"
   },
   {
-    "key": "rivenmedia/riven-frontend::correctness/effect-browser-guard::src/lib/components/media/landscape-card.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !tmdbId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "rivenmedia/riven-frontend::correctness/effect-browser-guard::src/routes/(protected)/details/media/[id]/[mediaType]/+page.svelte:93::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !ratingsId || !mediaType` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "rivenmedia/riven-frontend::correctness/prop-mutation::src/lib/components/ui/extras/phone-input/country-selector.svelte:78::Prop \"countries\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: countries.sort(order) in the template sorts the parent's array in place (phone-input passes svelte-tel-input normalizedCountries, a shared module array); toSorted is the non-mutating form"

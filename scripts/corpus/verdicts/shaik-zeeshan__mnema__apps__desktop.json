@@ -1105,16 +1105,6 @@
     "basis": "read: src/routes/onboarding/screens/VoiceScreen.svelte:130 '$effect(() => stopTicker)' only returns stopTicker (:126) as cleanup; nothing is read, an onDestroy equivalent, as claimed"
   },
   {
-    "key": "shaik-zeeshan/mnema:apps/desktop::correctness/effect-browser-guard::src/routes/+layout.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "shaik-zeeshan/mnema:apps/desktop::correctness/effect-browser-guard::src/routes/+page.svelte:5963::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "shaik-zeeshan/mnema:apps/desktop::correctness/prop-mutation::src/lib/components/AppPrivacyExclusion.svelte:107::Prop \"controller\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/AppPrivacyExclusion.svelte:83/107 'controller.comboboxOpen = …' writes through the controller prop, the object createAppPrivacyExclusionController returns, whose comboboxOpen is a get/set accessor over a $state object (app-privacy-exclusion.svelte.ts:57-66, 306-311); a reactive accessor write, the docs' class-instance limitation"

@@ -1595,11 +1595,6 @@
     "basis": "read: src/routes/admin/users/+page.svelte:54 the effect only assigns search from data.filters and resets selectedIds; later writes are top-level reassignments (selectedIds = next, admin/users/+page.svelte:50), the writable-$derived override pattern (svelte ^5.53.7)"
   },
   {
-    "key": "rricajos/superyayas::correctness/effect-browser-guard::src/lib/components/bookings/ReviewPrompt.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "rricajos/superyayas::correctness/prop-mutation::src/routes/admin/marketing/settings/+page.svelte:153::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/admin/marketing/settings/+page.svelte:153 data.settings.platformsEnabled = current.join(',') writes into the page's load data prop (runes $props, not $bindable); the hidden input at admin/marketing/settings/+page.svelte:138 reads the same field, so the plain-object write does not re-render it and the submitted value can stay stale"

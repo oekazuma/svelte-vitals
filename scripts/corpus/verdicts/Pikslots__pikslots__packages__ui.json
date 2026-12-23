@@ -550,11 +550,6 @@
     "basis": "read: src/modules/customers/customer.svelte:62; the effect logs customersQuery.data where customersQuery = createQuery(...) (customer.svelte:52), a function return whose data getter is reactive, so it re-runs; the docs-listed function-return limitation"
   },
   {
-    "key": "Pikslots/pikslots:packages/ui::correctness/effect-browser-guard::src/routes/+page.svelte:14::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && appHost` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Pikslots/pikslots:packages/ui::correctness/prop-mutation::src/modules/public-booking/booking-flow/booking-flow.svelte:120::Prop \"flow\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/modules/public-booking/booking-flow/booking-flow.svelte:120; flow is createBookingFlowState() (booking-flow-state.svelte.ts), an object whose selected*/bookingReference setters assign module $state (:104-134); a reactive accessor write, the docs' class-instance limitation"

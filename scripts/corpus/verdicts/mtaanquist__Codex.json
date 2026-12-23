@@ -550,16 +550,6 @@
     "basis": "read: src/routes/+layout.svelte:41 the effect only does document.documentElement.dataset.hydrated = 'true'; nothing reactive is read, so it runs once like onMount, as claimed"
   },
   {
-    "key": "mtaanquist/Codex::correctness/effect-browser-guard::src/routes/+layout.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !data.appearance` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "mtaanquist/Codex::correctness/effect-browser-guard::src/routes/account/[[section]]/AccountDisplay.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "mtaanquist/Codex::correctness/prop-mutation::src/lib/components/StoryRowMenu.svelte:244::Prop \"mergeSelection\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/StoryRowMenu.svelte:78-79,244 mergeSelection.add/delete/clear on the mergeSelection prop typed SvelteSet<string> (:33), shared with the outline on purpose; a reactive class instance whose methods are its API, the docs' class-instance limitation"

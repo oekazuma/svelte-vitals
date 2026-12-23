@@ -380,16 +380,6 @@
     "basis": "read: src/lib/components/stats/RecentAnalysisInput.svelte:44 the effect only assigns inputValue from the $derived `selected` (and resets errorMessage); later writes are bind:value and top-level reassignments, the writable-$derived override pattern (svelte ^5.53.12); ledger labels reset-alongside effects tp"
   },
   {
-    "key": "imjlk/645-live:pages/www::correctness/effect-browser-guard::src/routes/+layout.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "imjlk/645-live:pages/www::correctness/effect-browser-guard::src/routes/+layout.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "imjlk/645-live:pages/www::performance/image-loading-hint::src/routes/news/+page.svelte:125::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "script-verified: <img> has no loading attribute, no spread; read: featured story image right under the page header, with fetchpriority=\"high\" — above the fold, where the docs keep the image eager"

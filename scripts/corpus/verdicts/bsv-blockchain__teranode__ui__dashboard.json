@@ -565,11 +565,6 @@
     "basis": "read: login/+page.svelte:23-25 the effect only does errorMessage = $authError (store); other writes are wholesale reassignments (:91, :109), the writable-$derived override pattern (svelte ^5.55.9)"
   },
   {
-    "key": "bsv-blockchain/teranode:ui/dashboard::correctness/effect-browser-guard::src/lib/styles/GlobalStyle.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof document !== 'undefined' && (theme === 'light' || theme === 'dark')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "bsv-blockchain/teranode:ui/dashboard::correctness/unmutated-state::src/internal/components/block-assembly-modal/index.svelte:17::$state \"subtreesPerPage\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w subtreesPerPage in the file): block-assembly-modal/index.svelte:17 let subtreesPerPage = $state(10); every other mention is a read (:20-28); never written, bound or passed"

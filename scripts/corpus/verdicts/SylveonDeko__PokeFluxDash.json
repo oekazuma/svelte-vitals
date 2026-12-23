@@ -520,41 +520,6 @@
     "basis": "read: src/routes/dashboard/admin/users/+page.svelte:20 $effect only assigns search = data.search (primitive, bind:value); writable $derived does the same"
   },
   {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/lib/components/layout/DashboardPageLayout.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/lib/components/layout/DashboardSidebar.svelte:117::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !mobileOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/lib/components/ui/ConfirmationModal.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!isOpen || typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/routes/+error.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && page.error` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/routes/+layout.svelte:118::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && document.documentElement` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/routes/+layout.svelte:78::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "SylveonDeko/PokeFluxDash::correctness/effect-browser-guard::src/routes/dashboard/+layout.svelte:34::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser || !el || window.innerWidth < 1024` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "SylveonDeko/PokeFluxDash::correctness/prop-mutation::src/lib/components/pokeflux/MoveFilters.svelte:31::Prop \"filter\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/pokeflux/MoveFilters.svelte:31 writes a field of the filter prop, a MoveFilter class instance whose type/category/sort are $state fields (moveFilter.svelte.ts:7-11); reactive, the docs-listed class-instance limitation"

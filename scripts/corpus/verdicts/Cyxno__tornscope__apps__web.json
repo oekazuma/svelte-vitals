@@ -235,11 +235,6 @@
     "basis": "read: src/routes/today/+page.svelte:370 cooldowns = [drug, booster, medical] (:176), three fixed slots of one payload; positional list"
   },
   {
-    "key": "Cyxno/tornscope:apps/web::correctness/effect-browser-guard::src/lib/components/NavRail.svelte:106::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "Cyxno/tornscope:apps/web::correctness/unmutated-state::src/routes/settings/+page.svelte:34::$state \"matrixOpen\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/settings/+page.svelte:34 matrixOpen = $state(false): grep finds this declaration as the only mention in the file; never written, read or passed"

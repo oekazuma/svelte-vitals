@@ -1280,31 +1280,6 @@
     "basis": "read: web/src/routes/[companyId]/library/+page.svelte:554 $effect(() => releaseObjectUrl) only returns a cleanup function and reads nothing; it acts as onDestroy, as claimed"
   },
   {
-    "key": "BlueprintLabIO/restless-core:web::correctness/effect-browser-guard::src/lib/components/DocumentEditor.svelte:1007::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "BlueprintLabIO/restless-core:web::correctness/effect-browser-guard::src/lib/components/DocumentEditor.svelte:1463::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `browser && (params.get('new') === '1' || params.get('rename') === '1')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "BlueprintLabIO/restless-core:web::correctness/effect-browser-guard::src/lib/components/DocumentEditor.svelte:394::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "BlueprintLabIO/restless-core:web::correctness/effect-browser-guard::src/lib/components/RoomConversation.svelte:457::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `!key || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "BlueprintLabIO/restless-core:web::correctness/effect-browser-guard::src/routes/[companyId]/+layout.svelte:779::Browser check inside an $effect, which runs only in the browser — remove the check",
-    "verdict": "tp",
-    "basis": "condition `typeof window !== 'undefined' && window.matchMedia('(max-width: 980px)').matches && !focusedAttention` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
     "key": "BlueprintLabIO/restless-core:web::correctness/unmutated-state::src/lib/components/AccountConnections.svelte:140::$state \"busy\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w): web/src/lib/components/AccountConnections.svelte:140 busy = $state(false) is never mentioned again (busy={busyCompany} at :735 is a prop name); dead state"
