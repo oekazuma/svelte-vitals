@@ -55,6 +55,16 @@ describe('readKitOptions', () => {
     ).toContainEqual({ find: '$a', replacement: 'a', match: 'prefix' });
   });
 
+  it('reads a wildcard over the root itself as the root', () => {
+    for (const read of [kit2, kit3])
+      for (const value of ['./*', resolve(root, '*')])
+        expect(read({ alias: { '$root/*': value } })!.aliases).toContainEqual({
+          find: '$root',
+          replacement: '',
+          match: 'contents'
+        });
+  });
+
   it('reads a moved $lib of SvelteKit 2 and a declared one of SvelteKit 3', () => {
     expect(kit2({ files: { ...defaults.files, lib: resolve(root, 'src/shared') } })!.aliases).toEqual([
       { ...LIB, replacement: 'src/shared' }

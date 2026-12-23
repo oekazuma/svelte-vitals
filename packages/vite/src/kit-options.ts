@@ -54,7 +54,8 @@ export function readKitOptions(
     ...(entries?.every((e): e is [string, string] => typeof e[1] === 'string')
       ? {
           aliases: compilePluginAliases({
-            entries: entries.map(([key, value]) => ({ key, value: fromCwd(value) })),
+            // The wildcard goes first: over the root itself, `relative` would leave a bare `*` behind.
+            entries: entries.map(([key, value]) => ({ key, value: fromCwd(value.replace(/[\\/]\*$/, '')) })),
             ...(typeof lib === 'string' ? { filesLib: fromCwd(lib) } : {})
           })
         }
