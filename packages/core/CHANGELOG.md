@@ -1,5 +1,9 @@
 # @svelte-vitals/core
 
+## 0.59.0
+
+No changes in this release.
+
 ## 0.58.1
 
 ### Patch Changes
