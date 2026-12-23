@@ -33,6 +33,14 @@ export interface EffectFact {
   mountOnly: boolean;
 }
 
+/** An `if` inside an `$effect` that checks for the browser, the only place an effect runs (correctness/effect-browser-guard). */
+export interface EffectBrowserGuardFact {
+  /** 1-based source line of the `if`, or 0 if unknown. */
+  line: number;
+  /** The branch taken only outside the browser does more than leave the effect. */
+  deadCode: boolean;
+}
+
 /** A `$effect` guaranteed to run outside component initialisation — it throws `effect_orphan` at runtime (correctness/orphan-effect). */
 export interface OrphanEffectFact {
   /** 1-based source line, or 0 if unknown. For 'constructor-instantiated', the module-scope `new` site. */
@@ -213,6 +221,7 @@ export interface ComponentFacts {
   file: string;
   eachBlocks: EachBlockFact[];
   effects: EffectFact[];
+  effectBrowserGuards: EffectBrowserGuardFact[];
   /** `{@html …}` occurrences — raw-HTML render surfaces (security/raw-html). */
   htmlTags: SourceSpan[];
   /** Element attributes with a literal `javascript:` URL (security/javascript-url). */
@@ -354,6 +363,7 @@ export function emptyComponentFacts(file: string): ComponentFacts {
     file,
     eachBlocks: [],
     effects: [],
+    effectBrowserGuards: [],
     htmlTags: [],
     javascriptUrls: [],
     loc: 0,

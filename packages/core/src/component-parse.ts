@@ -11,6 +11,7 @@ import type {
   CheckableBindValueFact,
   ComponentFacts,
   EachBlockFact,
+  EffectBrowserGuardFact,
   EffectFact,
   InteractiveNestingFact,
   AriaHiddenFocusFact,
@@ -48,6 +49,7 @@ import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
   addReassigned,
+  collectBrowserChecks,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
   collectDerivedGuardBindings,
@@ -3313,6 +3315,7 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
   return {
     eachBlocks: [],
     effects: [],
+    effectBrowserGuards: [],
     htmlTags: [],
     javascriptUrls: [],
     loc: 0,
@@ -3659,6 +3662,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     ast.module?.content.body
   ).independentLines;
   const effects: EffectFact[] = [];
+  const effectBrowserGuards: EffectBrowserGuardFact[] = [];
   const stateFacts: StateFacts = {
     constableStates: [],
     stalePropDerivations: [],
@@ -3708,6 +3712,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
       if (isStateDeclaration(init) || isDerivedDeclaration(init) || isPropsCall(init))
         addBoundNames(n.id, reactiveNames);
     });
+    const effectRanges: Array<[number, number]> = [];
     walkEstree(program, (n) => {
       if (n.type !== 'CallExpression' || !isEffectCall(n)) return;
       const fn = n.arguments?.[0];
@@ -3717,7 +3722,12 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
         assignsOnlyState: isFn ? bodyOnlyAssignsState(fn, stateNames) : false,
         mountOnly: isFn ? !bodyIsEmpty(fn) && !bodyReadsReactive(fn, reactiveNames) : false
       });
+      if (isFn) effectRanges.push([fn.start, fn.end]);
     });
+    const outerNames = new Set([...topSnippets, ...(moduleProgram ? collectProgramBindings(moduleProgram) : [])]);
+    const outerGuards = moduleProgram ? collectBrowserGuardImports(moduleProgram) : new Set<string>();
+    for (const g of collectBrowserChecks(program, effectRanges, outerGuards, outerNames))
+      effectBrowserGuards.push({ line: lineOf(source, g.start), deadCode: g.deadCode });
     // Instance top level runs on the server during SSR (correctness/instance-browser-global). The module
     // script's guard bindings (raw browser imports + module-level derived guards)
     // and top-level bindings are visible here — pass them in.
@@ -3742,6 +3752,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   return {
     eachBlocks,
     effects,
+    effectBrowserGuards,
     htmlTags,
     javascriptUrls,
     loc,

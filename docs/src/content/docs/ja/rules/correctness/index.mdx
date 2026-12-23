@@ -23,6 +23,7 @@ description: svelte-vitals の Correctness ルール一覧。
 | [`correctness/nonreactive-builtin-state`](/ja/rules/correctness/nonreactive-builtin-state) | 🟡 warning  | $state に入れた素の Map・Set・Date・URL・URLSearchParams はプロキシされないため、中身を変えても検知されず、気づかないうちに UI が更新されなくなります。                                      |
 | [`correctness/prop-mutation`](/ja/rules/correctness/prop-mutation)                         | 🟡 warning  | $bindable を宣言していない $props() の値は書き換えないでください。                                                                                                                           |
 | [`correctness/stale-prop-derivation`](/ja/rules/correctness/stale-prop-derivation)         | 🟡 warning  | $derived を使わずに prop から計算した値は一度しか評価されず、気づかないうちに親の変更へ追従しなくなります。                                                                                  |
+| [`correctness/effect-browser-guard`](/ja/rules/correctness/effect-browser-guard)           | 🔵 info     | $effect はサーバーでは動かないので、その中のブラウザ判定には効果がありません。                                                                                                               |
 | [`correctness/unmutated-state`](/ja/rules/correctness/unmutated-state)                     | 🔵 info     | 一度も変更しない $state は、const（または $state.raw）で十分です。                                                                                                                           |
 
 {/* rules-index:end */}

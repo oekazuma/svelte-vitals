@@ -743,6 +743,9 @@ function guardImplies(test: Node, guards: Map<string, Implies>, shadowed: Set<st
     const equal = test.operator === '===' || test.operator === '==';
     if (type === 'undefined')
       return equal ? { truthy: 'server', falsy: 'browser' } : { truthy: 'browser', falsy: 'server' };
+    // In a browser both are objects, so failing this comparison proves a server.
+    if (type === 'object')
+      return equal ? { truthy: 'browser', falsy: 'server' } : { truthy: 'server', falsy: 'browser' };
     return equal ? { truthy: 'browser' } : { falsy: 'browser' };
   }
   return {};
@@ -787,6 +790,55 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
         );
         if (at >= 0 && at < body.length - 1) out.push([body[at + 1].start, body[body.length - 1].end]);
       }
+    },
+    bound
+  );
+  return out;
+}
+
+const WORK = new Set([
+  'CallExpression',
+  'NewExpression',
+  'ImportExpression',
+  'AssignmentExpression',
+  'UpdateExpression'
+]);
+
+/** Whether a branch is missing, empty or a lone `return` of a plain value: nothing is lost when it never runs. */
+function doesNothing(branch: Node): boolean {
+  if (!branch || branch.type === 'EmptyStatement') return true;
+  if (branch.type === 'BlockStatement') return branch.body.length < 2 && doesNothing(branch.body[0]);
+  if (branch.type !== 'ReturnStatement') return false;
+  let works = false;
+  walkEvalScope(branch, (n) => {
+    if (WORK.has(n.type)) works = true;
+  });
+  return !works;
+}
+
+/**
+ * The `if`s inside `ranges` whose test checks for the browser, for ranges that run only there. `outerGuards` and
+ * `outerNames` are the `browser` imports and the other names that `program` sees from outside it.
+ */
+export function collectBrowserChecks(
+  program: Node,
+  ranges: Array<[number, number]>,
+  outerGuards: Set<string>,
+  outerNames: Set<string>
+): Array<{ start: number; deadCode: boolean }> {
+  const own = collectProgramBindings(program);
+  const names = [...collectBrowserGuardImports(program), ...[...outerGuards].filter((name) => !own.has(name))];
+  const guards = new Map<string, Implies>(names.map((name) => [name, { truthy: 'browser', falsy: 'server' }]));
+  const bound = new Set([...own, ...outerNames].filter((name) => !guards.has(name)));
+  const out: Array<{ start: number; deadCode: boolean }> = [];
+  walkScoped(
+    program,
+    (n, shadowed) => {
+      if (n.type !== 'IfStatement' || !ranges.some(([start, end]) => start <= n.start && n.end <= end)) return;
+      const { truthy, falsy } = guardImplies(n.test, guards, shadowed);
+      if (!truthy && !falsy) return;
+      const dead = truthy === 'server' ? n.consequent : falsy === 'server' ? n.alternate : undefined;
+      out.push({ start: n.start, deadCode: !doesNothing(dead) });
     },
     bound
   );
