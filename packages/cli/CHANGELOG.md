@@ -1,5 +1,88 @@
 # svelte-vitals
 
+## 0.58.0
+
+### Minor Changes
+
+- 44888fb: New rule `security/csrf-disabled` (warning): reports a SvelteKit config that turns off the cross-site form check, with `csrf.checkOrigin: false` or `'*'` in `csrf.trustedOrigins`. It is silent for an app that takes no form submissions, and for one whose `src/hooks.server` checks the request's origin itself.
+
+### Patch Changes
+
+- 8eed869: A layout that renames its children (`let { children: content } = $props()`) is now read the same way as one that renders `{@render children()}`. Two readings missed the new name: the `page.url.pathname` test around `{@render content()}`, and which of the layout's images come before it. Findings can change in both directions:
+  
+  - `{#if page.url.pathname === '/login'}{@render content()}{:else}<main>{@render content()}</main>{/if}` no longer makes `a11y/top-level-landmark` report a `<main>` in the `/login` page as nested inside the layout's `<main>`. `a11y/duplicate-landmark`, `seo/single-h1` and `seo/heading-level-skip` can change with it.
+  - `performance/lcp-image` no longer takes an image after `{@render content()}` as the first image of a page that has one of its own. A page whose own first image is `loading="lazy"` is now reported where the layout's image hid it.
+- 44888fb: When the first `vite.config.*` exists but cannot be read, the CLI no longer reads SvelteKit's options from `svelte.config` either, since the `sveltekit()` options in the Vite config would take precedence. `paths.base`, the hash router, the aliases and the cross-site form check are then left unread.
+- 3167948: `performance/sequential-awaits` now also reads the top level of a component's `<script>`: an `await` there that uses nothing from the awaits before it is reported, `await import(…)` included. `$derived(await …)`, `await untrack(() => query)`, `await tick()` and `await settled()` are left out.
+  
+  In a `load` too, an await is no longer reported when it may depend on an earlier one through a function, a callback or a `$derived` next to it. An example is `await loadUser(); await loadPosts()`, where `loadPosts` reads the user that `loadUser` assigned. The same goes for an await that reads an object after a method of it was awaited for its effect alone (`await session.load()`), or uses one that was given an earlier result (`api.setToken(token)`). `await untrack(() => query)`, `await tick()` and `await settled()` are no longer reported there either.
+  
+  Its advice now also says to keep the order when a later request relies on something an earlier one sets up, which the rule cannot see.
+- 3d11c6c: A server file with a handler whose concise body is a function, such as `export const GET = () => () => …`, is now read. It used to be skipped as a file that could not be parsed.
+- 719ff2e: `{const …}` and `{let …}` tags (Svelte 5.56) are now read like the script's own declarations in two places where they were missed:
+  
+  - `{const C = Heading}<C />` renders `Heading`, as `{@const C = Heading}` already did. A page whose `<h1>` or `<title>` came from such a component was reported as having none. A `{let C = …}` is followed only when it holds `$derived`, as in the script.
+  - `correctness/unmutated-state`, `correctness/nonreactive-builtin-state` and `performance/state-raw` report a `$state` declared by a tag, and `correctness/stale-prop-derivation` reports a tag that copies a prop without `$derived`. A tag is told apart from a script variable, or a tag of another block, with the same name.
+  
+  A suppression already recorded for one of these rules in a file also covers the new findings in that file.
+  
+  Two readings of the bindings around them are corrected, for the script's declarations too. The list and the `{:else}` of an `{#each}`, the pending branch of an `{#await}` and the attributes next to a `let:` directive no longer see the names the block or directive binds, and `{:then}` and `{:catch}` each see only their own. A component in a `let` that holds `$derived` is no longer followed when the template assigns it, by destructuring or `bind:` included.
+  
+  Two more writes and loads are read correctly, in the script too. An assignment through a type assertion (`(n as number) = 1`) counts as a write, so `correctness/unmutated-state` no longer calls such a state constant. Two functions that each load a component into a local of the same name (`const m = await import('./A.svelte')`) are told apart, and an assignment to a function's own variable no longer counts as one to the script's `let` of that name.
+  
+  A component that renders only in the browser, one loaded with `import()` included, and may take its heading level from a prop (`<C tag="h1" />`), or is listed in `metaComponents`, no longer counts as a heading or as head tags the server renders, when the component cannot be read. A `let` that a function fills with `import()` is also followed to the component it starts with, which is what the server renders.
+  
+  A component tag whose name an `{#each}`, a snippet parameter or another block binds is no longer taken for the import of that name.
+- 3d11c6c: `correctness/server-browser-global` and `correctness/instance-browser-global` read a browser guard in the scope that declares it. A `const live = typeof window !== 'undefined'` inside a nested block now guards the code of that block unless it is assigned again there (`(live as boolean) = …` counts too), and a parameter or local that only shares its name with a guard around it no longer hides a `window` read. A name declared in a `switch` case, such as `const document = …`, is no longer taken for the browser global in the other statements of the cases. `typeof window` no longer guards anything where `window` is a name the code binds itself. A handler's own name, as in `async function location() {…}`, is no longer taken for the browser global either.
+- 73971fc: A heading inside content passed to a component is now read against the file's `{#if}` blocks the same way as one inside a plain element. The place a component renders that content could share a number with an `{#if}` block of the same file, which mixed the two up. Findings can change in both directions:
+  
+  - After an `<h1>`, `{#if !rule}<h2>…{:else}<h2>…<h3>…{/if}<Box>{#if rule}<h4>…{/if}</Box>` no longer reports `seo/heading-level-skip` from `<h2>` to `<h4>`: the `<h4>` renders only after the `<h3>`.
+  - `{#if a}<h1>…{/if}<Box>{#if !a}<h1>…{/if}</Box>` no longer reports `seo/single-h1` for two `<h1>`: the two blocks exclude one another.
+  - `seo/heading-level-skip` can now report a skip it missed, such as `<h1>…{#if a}<h2>…{/if}<Box>{#if !a}<h3>…{/if}</Box>` from `<h1>` to `<h3>`.
+- 3958ec8: The vendored HTML spec data moves to `@markuplint/html-spec` 5.11.0, which adds proposed elements such as `<menubar>`, `<menulist>`, `<toolbar>`, `<model>` and `<geolocation>`.
+  
+  - `a11y/permitted-contents` knows these elements, so it now judges them like any other: `<ul><model>` and `<p><toolbar>` are reported. A heading in an `<optgroup>`'s `<legend>` is reported too.
+  - `a11y/deprecated-element` no longer reports `<menuitem>`, which the menu proposal brings back.
+  - `a11y/accessible-name` now reports a link that holds nothing but one of the new elements without text, such as `<a href="/"><model></model></a>`.
+  
+  Findings of `a11y/permitted-contents` and `a11y/accessible-name` can be new in your project. Suppression entries are keyed by rule, route and file, so a file that already has recorded entries for that rule has them suppressed too.
+- 70a997f: Small fixes to `install`, `docs` and the reading of `src/app.html`:
+  
+  - Tag names in `src/app.html` are read in any case. A JSON-LD block written as `<SCRIPT>…</SCRIPT>`, or closed with `</script >`, no longer makes the CLI ignore everything else in the shell's `<head>`, such as its title and description.
+  - `install` now goes by where a name is imported from. When `svelteVitals`, `svelteVitalsHandle` or a `sequence` it has to add is already imported from another module, it prints lines to add by hand that use other names, instead of generating a call to that import or saying "already configured". An import of ours under another name (`svelteVitals as vitals`) is recognised, so the plugin is not added a second time, and a type-only import of ours is left as it is, with a value import added beside it.
+  - `install` asks you to restart your agent only when it wrote the Cursor rules, and calls them rules.
+  - On Windows, installing `@svelte-vitals/vite` through `install` no longer prints Node's `DEP0190` deprecation warning.
+  - `svelte-vitals docs docs bogus` prints the list of subcommands instead of `Command not found: bogus`, and `docs docs list` is no longer accepted as `docs list`.
+  - The warning for `--route` with several `--rules` that read no route now speaks of those rules in the plural.
+- 663fa44: `{@html name}` is no longer read as a JSON-LD block when `name`'s initializer only spells the name of a JSON-LD binding without reading that binding: as a class member, object key or label name, a part of `import.meta`, a type, or a parameter or local binding of a function inside the initializer that shadows it (`const html = class { open() {} }` next to `const open = '<script type="application/ld+json">'`). Such a page no longer counts as having JSON-LD, so `seo/json-ld` reports it when it has none.
+- 4d29943: A prop given a message whose name has letters outside ASCII (`title={m.título()}`) is now read as text, the same way as `title={m.title()}`. A component's `{#if title}<h2>…</h2>{/if}` then counts as rendered, so an `<h1>`, that component and an `<h3>` no longer report `seo/heading-level-skip` from `<h1>` to `<h3>`. A translation call on an object whose name has such letters (`übersetzung.t('title')`) is read the same way.
+- ea67592: The accessibility rules no longer place a page in a named slot of its layout. With `<aside><slot name="side" /></aside><slot />`, a `<main>` in the page was reported by `a11y/top-level-landmark` as nested inside the layout's `<aside>`. A `<main>` beside a named slot, in a branch that does not render the page, is no longer counted by `a11y/duplicate-landmark` either. When an imported constant rules out the only unnamed slot, the page is now read as never rendered, as it already was in a layout without a named slot.
+- a15940a: Two checks now match a parameter that is only part of a directory name (`a[...b]`, `a[[b]]`) as SvelteKit does.
+  
+  - The Vite plugin recognises `/a` and `/a/b/c`, as well as `/ab`, as pages of `src/routes/a[...b]`, and `/a` and `/ab` as pages of `src/routes/a[[b]]`. Such a route with `ssr = false` is now treated as the app shell it is, instead of being reported as a page without a title or an `<h1>`. One with `ssr = true` below a layout with `ssr = false` is now analyzed.
+  - The CLI no longer takes a comparison of `page.url.pathname` with a one-segment template literal (`/${id}`) as certainly true on a route whose segment holds more than the parameter, such as `src/routes/a[b]` or `src/routes/a[...b]`. A layout's `<h1>` shown when the two differ was then reported as missing.
+- 759f07f: Props taken in these forms are now followed like `let { children } = $props()`:
+  
+  - `let { children } = $props() as Props`
+  - `const { children } = props` or `$derived(props)`, after `let props = $props()`
+  - `{@render props.children()}` and `const children = $derived(props.children)`, after `let props = $props()`
+  
+  Findings can appear or disappear in projects that use them, for the first image, headings, landmarks, and the head tags a component writes from its props. For example, an image in the footer of such a layout was reported by `performance/lcp-image` as the first image of the page.
+  
+  An `{#if}` on a `$derived` alias of a prop (`const shown = $derived(title)`) is no longer decided from what the parent passes when the component assigns that prop itself, as was already the case for an `{#if}` on the prop.
+- 3d11c6c: Read `*.remote.ts` files as server code: `security/server-module-state`, `security/handler-state-write` and `security/shared-state-import` now cover remote functions, and so do `correctness/server-browser-global`, `correctness/orphan-lifecycle` and, for `redirect()`, `correctness/base-path-navigation`. SvelteKit 3's `QUERY` endpoint is read as a handler too.
+  
+  A suppressions entry already recorded for one of these rules in a `+server.ts` file also matches what is now reported in its `QUERY` handler.
+- b179f4e: Landmarks and ids in the content of a component are no longer counted when a prop of the use rules out every place the component renders that content. `<Shell open={false}><main>…</main></Shell>` over a `Shell` that renders its children only when `open` is true could report `a11y/duplicate-landmark`, `a11y/id-duplication` or `a11y/top-level-landmark` for content that is not on the page.
+  
+  `a11y/no-missing-id-ref` and `a11y/unverified-id-ref` list a reference once per line, id and attribute. A reference in a page that its layout renders in more than one `{#if}` arm was listed once for each arm.
+- 24abbe1: A `{@render name()}` is now matched with the `{#snippet name()}` in its scope, as Svelte does, instead of the first one of that name in the file.
+  
+  - With `<Card>{#snippet children()}…{/snippet}</Card>{@render children()}` in a layout, the card's images and headings were placed where the layout renders its page. Findings of `performance/lcp-image`, `seo/heading-level-skip`, `seo/single-h1` and the landmark rules can appear or disappear there.
+  - A file's own snippet named `children`, or a snippet parameter, `{#each}` item or `{@const}` of that name, is no longer taken for the page, rendered or handed to a component (`content={children}`).
+  - A snippet called only from a recursive snippet that is handed to a component is now read where that snippet calls it, not a second time on its own.
+- @svelte-vitals/core@0.58.0
+
 ## 0.57.2
 
 ### Patch Changes
