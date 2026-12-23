@@ -31,6 +31,7 @@ import {
   ruleOptionsSpec
 } from 'svelte-vitals';
 import { analyze, mergeConfig, resolveConfig } from './analyze.js';
+import { readKitOptions } from './kit-options.js';
 import { resolveMinifyDisabled } from './minify-flag.js';
 import { installUiMiddleware } from './ui/middleware.js';
 import { createStore } from './ui/store.js';
@@ -223,6 +224,8 @@ export function svelteVitals(options: SvelteVitalsOptions = {}): Plugin | Plugin
   let root = options.cwd ?? process.cwd();
   let minify: unknown;
   let configFile: string | undefined;
+  let viteRoot: string | undefined;
+  let plugins: readonly Plugin[] = [];
   let ssrBuild = false;
   let appBuild = false;
   let prerenderDir = DEFAULT_PRERENDER_DIR;
@@ -253,7 +256,8 @@ export function svelteVitals(options: SvelteVitalsOptions = {}): Plugin | Plugin
         options,
         viteMinifyDisabled ? { viteMinifyDisabled } : undefined,
         resolvedConfig,
-        configFile ?? null
+        configFile ?? null,
+        readKitOptions(plugins, viteRoot ?? root, root)
       );
     } catch (err) {
       // The analysis itself failed (unreadable/malformed output, glob error,
@@ -306,6 +310,8 @@ export function svelteVitals(options: SvelteVitalsOptions = {}): Plugin | Plugin
     configResolved(config) {
       if (!options.cwd) root = config.root;
       configFile = config.configFile;
+      viteRoot = config.root;
+      plugins = config.plugins ?? [];
       ssrBuild = Boolean(config.build?.ssr);
       // The switch Vite itself uses to leave its legacy single-environment build.
       appBuild = Boolean(config.builder);

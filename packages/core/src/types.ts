@@ -76,23 +76,25 @@ export interface Project {
    */
   viteMinifyDisabled?: { file?: string; line?: number; suppressions?: SuppressionDirective[] };
   /**
-   * Set when the project turns off SvelteKit's cross-site form check (security/csrf-disabled) with a
-   * literal `csrf.checkOrigin: false` or a `'*'` in `csrf.trustedOrigins`, read as `kitPathsBase` is.
+   * Set when the project turns off SvelteKit's cross-site form check (security/csrf-disabled) with
+   * `csrf.checkOrigin: false` or a `'*'` in `csrf.trustedOrigins`, read as `kitPathsBase` is. `line` is
+   * unset when only the build's options say so, and `file` too when they could come from two files.
    */
   csrfDisabled?: {
-    file: string;
-    line: number;
+    file?: string;
+    line?: number;
     option: 'checkOrigin' | 'trustedOrigins';
     suppressions?: SuppressionDirective[];
   };
   /**
-   * Set when the project configures a non-empty `kit.paths.base` — read from the `sveltekit()`
-   * Vite plugin config, else `svelte.config.{js,ts}` (correctness/base-path-navigation).
-   * `value` is the literal base when statically resolvable, unset when the config computes it
-   * (e.g. `dev ? '' : '/repo'`). `file` is the config path relative to the analyzed root (posix).
+   * Set when the project configures a non-empty `kit.paths.base` — read from the options a build runs
+   * with, or from the source of the `sveltekit()` Vite plugin config, else `svelte.config.{js,ts}`
+   * (correctness/base-path-navigation). `value` is the base when known, unset when the config computes
+   * it (e.g. `dev ? '' : '/repo'`). `file` is the config path relative to the analyzed root (posix),
+   * unset when only the build's options say so.
    * Absent means the app is served at the root — the rule stays silent.
    */
-  kitPathsBase?: { value?: string; file: string };
+  kitPathsBase?: { value?: string; file?: string };
   /** The hash router, from `svelte.config.{js,ts}` or the `sveltekit()` plugin options: SvelteKit then never server-renders or prerenders a page. */
   kitHashRouter?: true;
   /**

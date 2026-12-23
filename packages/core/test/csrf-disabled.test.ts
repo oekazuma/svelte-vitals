@@ -379,6 +379,16 @@ describe('security/csrf-disabled', () => {
     expect((await check({ ...off, option: 'trustedOrigins' }, [page()]))[0]!.message).toContain("'*'");
   });
 
+  it('says so when only the build has the option, with the file when it is known', async () => {
+    const [inFile] = await check({ file: 'vite.config.ts', option: 'trustedOrigins' }, [page()]);
+    expect(inFile).toMatchObject({ location: 'vite.config.ts' });
+    expect(inFile).not.toHaveProperty('line');
+    expect(inFile!.message).toContain('resolved from the actual build');
+    const [nowhere] = await check({ option: 'checkOrigin' }, [page()]);
+    expect(nowhere).not.toHaveProperty('location');
+    expect((await check(off, [page()]))[0]!.message).not.toContain('actual build');
+  });
+
   it('is silent when the check is on, nothing takes submissions, or the hooks check the origin', async () => {
     expect(await check(undefined, [page()])).toEqual([]);
     expect(await check(off, [page({ acceptsForms: undefined })])).toEqual([]);

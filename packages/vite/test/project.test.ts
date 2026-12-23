@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { BuildKitOptions } from '../src/kit-options.js';
 import { collectRenderedProject } from '../src/providers/rendered/project.js';
 
 describe('collectRenderedProject', () => {
@@ -229,5 +230,104 @@ describe('collectRenderedProject: workspace packages', () => {
   it('has no component aliases of its own when no workspace package is declared', async () => {
     await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'app' }));
     expect((await collectRenderedProject(root, htmlLang)).componentAliases).toBeUndefined();
+  });
+});
+
+describe('collectRenderedProject: the options of the build', () => {
+  let cwd: string;
+  const htmlLang = { presence: 'none', value: 'absent' } as const;
+  const file = (name: string, source: string) => writeFile(join(cwd, name), source);
+  const read = (built?: BuildKitOptions, viteConfig: string | null = join(cwd, 'vite.config.ts')) =>
+    collectRenderedProject(cwd, htmlLang, viteConfig, built);
+  const plain = `import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };`;
+  beforeEach(async () => {
+    cwd = await mkdtemp(join(tmpdir(), 'sv-proj-built-'));
+    await file('vite.config.ts', plain);
+  });
+  afterEach(async () => rm(cwd, { recursive: true, force: true }));
+
+  it('wins over the source', async () => {
+    await file(
+      'svelte.config.js',
+      `export default { kit: { router: { type: 'hash' }, csrf: { checkOrigin: false }, paths: { base: '/a' }, alias: { $a: 'src/a' } } };`
+    );
+    const aliases = [{ find: '$b', replacement: 'src/b', match: 'prefix' as const }];
+    const p = await read({ base: '/b', hashRouter: false, csrfOff: null, aliases });
+    expect(p.kitPathsBase).toEqual({ value: '/b', file: 'svelte.config.js' });
+    expect(p.kitHashRouter).toBeUndefined();
+    expect(p.csrfDisabled).toBeUndefined();
+    expect(p.kitAliases).toEqual(aliases);
+    expect((await read({ base: '' })).kitPathsBase).toBeUndefined();
+  });
+
+  it('leaves what it does not hold to the source', async () => {
+    await file(
+      'svelte.config.js',
+      `export default { kit: { router: { type: 'hash' }, csrf: { checkOrigin: false }, paths: { base: '/a' }, alias: { $a: 'src/a' } } };`
+    );
+    expect(await read({})).toEqual(await read(undefined));
+    expect(await read({})).toMatchObject({ kitHashRouter: true, kitPathsBase: { value: '/a' } });
+  });
+
+  it('keeps a base the source computes when this build has none', async () => {
+    await file('svelte.config.js', `export default { kit: { paths: { base: process.env.BASE_PATH ?? '' } } };`);
+    expect((await read({ base: '' })).kitPathsBase).toEqual({ file: 'svelte.config.js' });
+    expect((await read({ base: '/repo' })).kitPathsBase).toEqual({ value: '/repo', file: 'svelte.config.js' });
+  });
+
+  it('names no file for a base the source does not have', async () => {
+    expect((await read({ base: '/repo' })).kitPathsBase).toEqual({ value: '/repo' });
+  });
+
+  it('adds the package.json imports after the aliases, for components too', async () => {
+    await file('package.json', JSON.stringify({ imports: { '#lib/*': './src/lib/*' } }));
+    const aliases = [{ find: '$b', replacement: 'src/b', match: 'prefix' as const }];
+    const p = await read({ aliases });
+    expect(p.kitAliases).toEqual([...aliases, { find: '#lib', replacement: 'src/lib', match: 'contents' }]);
+    expect(p.componentAliases).toBeUndefined();
+  });
+
+  it('points a disabled form check at the line that has it in the source', async () => {
+    await file('svelte.config.js', `export default {\n  kit: { csrf: { trustedOrigins: ['*'] } }\n};`);
+    expect((await read({ csrfOff: 'trustedOrigins' })).csrfDisabled).toMatchObject({
+      file: 'svelte.config.js',
+      line: 2,
+      option: 'trustedOrigins'
+    });
+  });
+
+  it('points a computed one at the only file that can hold it, with the directives of that file', async () => {
+    const off = { csrfOff: 'checkOrigin' } as const;
+    expect((await read(off)).csrfDisabled).toEqual({ option: 'checkOrigin', file: 'vite.config.ts', suppressions: [] });
+
+    const computed = `// svelte-vitals-disable-next-line performance/minify-disabled\nexport default { kit: { csrf: { checkOrigin: process.env.ON === '1' } } };`;
+    await file('svelte.config.js', computed);
+    const inSvelteConfig = (await read(off)).csrfDisabled;
+    expect(inSvelteConfig).toMatchObject({ file: 'svelte.config.js', suppressions: [{ line: 2 }] });
+    expect(inSvelteConfig).not.toHaveProperty('line');
+
+    await file('vite.config.ts', plain.replace('sveltekit()', 'sveltekit(options)'));
+    expect((await read(off)).csrfDisabled?.file).toBe('vite.config.ts');
+  });
+
+  it('does not point a computed option at the line of another one', async () => {
+    await file(
+      'svelte.config.js',
+      `export default {\n  kit: { csrf: { checkOrigin: process.env.ON === '1', trustedOrigins: ['*'] } }\n};`
+    );
+    expect((await read()).csrfDisabled).toMatchObject({ option: 'trustedOrigins', line: 2 });
+    expect((await read({ csrfOff: 'checkOrigin' })).csrfDisabled).toEqual({
+      option: 'checkOrigin',
+      file: 'svelte.config.js',
+      suppressions: []
+    });
+  });
+
+  it('gives a computed one no file when two could hold it', async () => {
+    const off = { csrfOff: 'checkOrigin' } as const;
+    await file('svelte.config.js', `export default { kit: {} };`);
+    await file('vite.config.ts', `export { default } from './shared.config.js';`);
+    expect((await read(off)).csrfDisabled).toEqual({ option: 'checkOrigin' });
+    expect((await read(off, null)).csrfDisabled).toEqual({ option: 'checkOrigin' });
   });
 });

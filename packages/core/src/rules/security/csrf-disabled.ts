@@ -35,15 +35,19 @@ export const securityCsrfDisabled: Rule = {
     if (!off || !kitModules.some((m) => m.acceptsForms)) return [];
     const hooks = kitModules.filter((m) => /^src\/hooks\.server\.(ts|js)$/.test(m.file));
     if (hooks.some((m) => m.checksRequestOrigin || m.parseFailed)) return [];
+    const provenance =
+      off.line === undefined
+        ? ' The value was resolved from the actual build, not read from a literal in the config.'
+        : '';
     return [
       {
         id: 'security/csrf-disabled',
         category: 'security',
         severity: 'warning',
         detection: { presence: 'none', value: 'absent' },
-        location: off.file,
-        line: off.line,
-        message: `${CAUSE[off.option]} turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.`,
+        ...(off.file !== undefined ? { location: off.file } : {}),
+        ...(off.line !== undefined ? { line: off.line } : {}),
+        message: `${CAUSE[off.option]} turns off SvelteKit's cross-site check, so a form on any other site can submit to this app's actions and endpoints.${provenance}`,
         recommendation: RECOMMENDATION,
         docsUrl: docsUrlFor('security/csrf-disabled'),
         fix: { ...FIX }

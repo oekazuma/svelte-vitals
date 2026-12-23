@@ -62,6 +62,8 @@ export { findMinifyDisabled } from './vite-config-parse.js';
 export {
   resolveKitPathsBase,
   resolveKitAliases,
+  compilePluginAliases,
+  kitOptionsFile,
   withPackageImports,
   resolveKitHashRouter,
   resolveKitCsrfDisabled,

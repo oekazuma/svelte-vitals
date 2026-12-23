@@ -26,8 +26,8 @@ Not flagged:
 
 - An app that takes no form submissions: no page with form `actions`, and no `+server` file with a `POST`, `PUT`, `PATCH`, `DELETE` or `fallback` export. Remote `form` functions are not counted.
 - An app that checks requests itself: `src/hooks.server.*` reads the `Origin`, `Referer` or `Sec-Fetch-Site` header, or imports or names something after CSRF or the origin. The rule does not judge that check, so a hook that reads `Origin` only to set CORS headers silences it too.
-- A value that is not written as a literal, such as `checkOrigin: process.env.NODE_ENV === 'production'`.
-- A config that may end up different from what is written: an object changed after its declaration (`csrf.checkOrigin = true`), or one passed through a function other than Vite's `defineConfig`.
+- Where the config is read [from source](#mode-differences), a value that is not written as a literal, such as `checkOrigin: process.env.NODE_ENV === 'production'`.
+- Where the config is read from source, a config that may end up different from what is written: an object changed after its declaration (`csrf.checkOrigin = true`), or one passed through a function other than Vite's `defineConfig`.
 - An app that moves its routes or hooks with `kit.files`.
 
 ## Why it matters
@@ -74,7 +74,9 @@ This check is stricter than SvelteKit's: it covers every content type, so leave 
 
 ## Mode differences
 
-The CLI, the Vite plugin's build pass, and the live dashboard's static baseline all read the config files from source. When Vite is run with `--config <file>`, the build pass reads that file, while the CLI and the live dashboard read the first `vite.config.*` of the project.
+The CLI and the live dashboard's static baseline read the config files from source, the first `vite.config.*` of the project included.
+
+The Vite plugin's build pass judges the options SvelteKit runs the build with (SvelteKit 2.62+), so a value that is computed or passed through a function counts there as what it turned out to be, and a check that is off in the source but on in this build is not reported. The finding points at the line in the source when the option is a literal there. Otherwise it names the config file alone, or no file when two could hold the option. With an older SvelteKit, the build pass reads the source too, from the file given with `--config <file>` if there is one.
 
 ## Disabling
 

@@ -71,13 +71,17 @@ Not covered:
 
 - `<form action="/…">`, `fetch('/api/…')`, and static assets (`<img src="/logo.png">`, `<link href>`). Assets break the same way but are fixed with `asset()` rather than `resolve()`, so they are left to a future rule.
 - Dynamic paths of any kind, `<svelte:element this="a">`, and namespace-imported `goto`/`redirect` (`import * as nav from '$app/navigation'`).
-- A `sveltekit()` argument that cannot be read statically, such as an imported config object. The rule stays silent rather than guessing.
+- Where the config is read [from source](#mode-differences), a `sveltekit()` argument that cannot be read statically, such as an imported config object. The rule stays silent rather than guessing.
 - `goto()` in a plain `.ts`/`.js` module: only `.svelte`, `.svelte.ts` and `.svelte.js` are read for component facts.
 - `redirect()` in `src/hooks.client.ts` or `src/hooks.ts`, which fall outside the Kit-module collector's file set.
 
 ## Mode differences
 
-None. This rule reads source, the same `.svelte` and `.ts` files, everywhere it runs. The CLI, the Vite plugin's build pass, and the live dashboard's static baseline all report it identically, and the rendered-HTML pass never re-evaluates it. Scoping a run with `--route` skips it: component-scoped rules have no route to attribute a finding to.
+The links are read from source, the same `.svelte` and `.ts` files, everywhere the rule runs, and the rendered-HTML pass never re-evaluates them. The base differs: the CLI and the live dashboard's static baseline read it from the config files, while the Vite plugin's build pass takes the one SvelteKit runs the build with (SvelteKit 2.62+).
+
+So the build knows the value of a computed base and does not report a literal that already starts with it, and it sees a base in options the CLI cannot read. When the config computes a base that is empty in this build, as `process.env.BASE_PATH ?? ''` is on a machine without the variable, the build still reports the links, as the CLI does.
+
+Scoping a run with `--route` skips it: component-scoped rules have no route to attribute a finding to.
 
 ## Disabling
 
