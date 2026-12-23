@@ -1190,6 +1190,16 @@
     "basis": "read: MediaLightbox.svelte:108 historyOverlay = bindHistoryOverlay(() => open, ...) is a plain function return whose syncOpen() calls getOpen(), reading the open prop (bindHistoryOverlay.svelte.ts:10-16), so the effect re-runs when open changes; the docs-listed function-return limitation"
   },
   {
+    "key": "emse-students/canari:frontend::correctness/effect-browser-guard::src/lib/components/layout/ChatBackgroundService.svelte:1323::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "emse-students/canari:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:172::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "emse-students/canari:frontend::correctness/prop-mutation::src/lib/components/pricing/CriterionEditor.svelte:120::Prop \"dimension\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: CriterionEditor.svelte:120 dimension is a non-$bindable prop; the handler writes dimension.questionId and each bucket's values, mutating a prop as the rule claims"

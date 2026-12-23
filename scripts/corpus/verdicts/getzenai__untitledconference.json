@@ -580,6 +580,16 @@
     "basis": "read: the effect only assigns users/stats/invitations from load data; later writes are top-level reassignments (users = users.map/filter, stats = {...stats}), never deep mutation: the writable-$derived override pattern (svelte >= 5.25 in the lockfile/package.json)"
   },
   {
+    "key": "getzenai/untitledconference::correctness/effect-browser-guard::src/lib/components/feather-confetti.svelte:41::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getzenai/untitledconference::correctness/effect-browser-guard::src/lib/components/ui/password-strength.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || evaluate || loading || password.length === 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "getzenai/untitledconference::correctness/prop-mutation::src/lib/components/app/assistant-panel.svelte:115::Prop \"ledger\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: ledger.stopFromIndex = ... writes a plain field of the non-bindable ledger prop, which the launcher passes as ledger={hold.ledger} from its $state hold (assistant-launcher.svelte:45, 115): the documented proxy-prop mutation case"

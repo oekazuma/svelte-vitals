@@ -235,6 +235,11 @@
     "basis": "read: commands/+page.svelte:49 the effect only assigns issuedByLocal from $page.url.searchParams; later writes are reassignments from the input handler, the writable-$derived override pattern"
   },
   {
+    "key": "monxas/remote-pulse:web::correctness/effect-browser-guard::src/routes/webhooks/[id]/deliveries/+page.svelte:55::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "monxas/remote-pulse:web::performance/image-dimensions::src/routes/enroll/+page.svelte:324::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: class h-[140px] w-[140px] sm:h-[180px] sm:w-[180px] - box reserved by CSS"

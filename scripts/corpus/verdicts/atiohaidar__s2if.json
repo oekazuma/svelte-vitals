@@ -4383,5 +4383,45 @@
     "key": "atiohaidar/s2if::seo/single-h1::src/routes/video-popout/+page.svelte:152::Missing <h#>",
     "verdict": "tp",
     "basis": "/video-popout: root +layout.svelte:256 {#if page.url.pathname.includes('-popout')} renders only {@render children()} (Sidebar <h1> is in the {:else}; decided correctly); video-popout/+page.svelte's only heading is <h3 class=\"popout-title\"> (:152) -> no <h1>"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/InlineAnnotator.svelte:327::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/NotesPanel.svelte:206::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/NotesPanel.svelte:252::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !prefsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/NotesPanel.svelte:260::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !prefsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/NotesPanel.svelte:274::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/NotesPanel.svelte:285::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/Sidebar.svelte:228::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/Sidebar.svelte:248::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

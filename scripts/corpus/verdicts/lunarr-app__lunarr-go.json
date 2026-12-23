@@ -375,6 +375,76 @@
     "basis": "read: SettingsTranscodingPanel.svelte:39 the effect only copies transcodePolicy/initial* props into scalar $state; later writes are bind:checked/bind:value at top level, the writable-$derived override pattern (svelte 5.57.0)"
   },
   {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/components/AppShell.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !playbackRequested || PlaybackModal || playbackModalLoading` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1004::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1015::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !video` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1033::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !video` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1067::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1072::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:1083::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:977::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/MediaPlayer.svelte:983::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/PlaybackModal.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !modalOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/lib/player/PlaybackModal.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/routes/(app)/profile/_components/ProfileAppearancePanel.svelte:9::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/routes/share/_components/GuestPlaybackShell.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lunarr-app/lunarr-go::correctness/effect-browser-guard::src/routes/share/_components/GuestPlaybackShell.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !playbackRequestHref` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "lunarr-app/lunarr-go::performance/image-dimensions::src/routes/(app)/people/[provider]/[id]/+page.svelte:42::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: .profile is aspect-ratio 2/3 with .profile img 100%x100% in a fixed grid column (people/[provider]/[id]/+page.svelte:135-156) - box reserved by CSS, so no CLS"

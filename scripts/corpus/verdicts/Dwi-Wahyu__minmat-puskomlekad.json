@@ -485,6 +485,11 @@
     "basis": "read: src/routes/(app)/[org_slug]/kategori/+page.svelte:68 the effect only does searchVal = page.url.searchParams.get('q') || ''; searchVal is otherwise written by its search input, the writable-$derived override pattern (ledger convention)"
   },
   {
+    "key": "Dwi-Wahyu/minmat-puskomlekad::correctness/effect-browser-guard::src/lib/components/Sidebar.svelte:86::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.innerWidth < 768` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Dwi-Wahyu/minmat-puskomlekad::performance/iframe-loading::src/routes/(app)/[org_slug]/guide-book/+page.svelte:24::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute, no spread; read: the PDF guide frame filling the page's main Card (flex-1 of an h-[calc(100vh-4rem)] column) — the page's main content, above the fold"

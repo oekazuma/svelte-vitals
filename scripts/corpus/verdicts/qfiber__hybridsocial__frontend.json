@@ -1195,6 +1195,36 @@
     "basis": "read: src/routes/admin/webhooks/+page.svelte:234 '{#each knownEvents as event}' has no key and is not an exempt shape; runtime data (load/API records, props, $state/$derived of fetched or user-edited data): items can be inserted, removed or reordered"
   },
   {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/lib/components/post/PostActions.svelte:800::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!radialOpen || typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/lib/components/ui/Analytics.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && consented && config && !injected && config.site_id` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/routes/(app)/+layout.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !authState.initialized` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/routes/+page.svelte:12::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || decided` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/effect-browser-guard::src/routes/admin/+layout.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || checking` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "qfiber/hybridsocial:frontend::correctness/instance-browser-global::src/lib/components/dm/MessageInput.svelte:145::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: MessageInput.svelte:143-146 `typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && …`; Node's navigator has no mediaDevices, so the server gets false, the fallback's value; not demonstrably a defect"

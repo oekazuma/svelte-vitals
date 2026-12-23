@@ -855,6 +855,21 @@
     "basis": "read: src/lib/design-system/CommandList.svelte:26 the effect reads only command = getCommandContext() (a plain const) and writes command.listed = true / false in its cleanup; nothing reactive is read, so it runs once after mount like onMount, as claimed"
   },
   {
+    "key": "owlgraph-dev/owlgraph::correctness/effect-browser-guard::src/lib/features/graph/components/GraphView.svelte:239::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "owlgraph-dev/owlgraph::correctness/effect-browser-guard::src/lib/features/graph/components/GraphView.svelte:244::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "owlgraph-dev/owlgraph::correctness/effect-browser-guard::src/lib/features/graph/components/GraphView.svelte:254::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "owlgraph-dev/owlgraph::correctness/prop-mutation::src/lib/features/editor/blockSettings/BlockSettings.svelte:114::Prop \"overlays\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "src/lib/features/editor/blockSettings/BlockSettings.svelte:114 overlays.blockSettings = overlayCount > 0; — read: member write overlays.<flag> = … on the overlays prop typed EditorOverlays (props annotation in each component), a class whose fields are $state class fields (src/lib/features/editor/desktop/overlays.svelte.ts:12-25); the write is reactive through the class instance, the docs' class-instance limitation"

@@ -105,6 +105,11 @@
     "basis": "read: src/routes/historic/[date]/[video]/+page.svelte:20 the effect only sets selectedMonth/selectedDay from data.date; other writes are the selects and a clamp effect on the primitives, the writable-$derived override pattern (svelte ^5.55.4)"
   },
   {
+    "key": "Giant-Bomb-Preservation-Project/duders-zone::correctness/effect-browser-guard::src/lib/components/ThemeToggle.svelte:11::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Giant-Bomb-Preservation-Project/duders-zone::performance/iframe-loading::src/lib/components/FrameEmbed.svelte:11::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the video player of VideoEmbed (:121-126), the first block of / and of the video pages (right under an sr-only <h1>) - main content above the fold, where eager is right"

@@ -2808,5 +2808,20 @@
     "key": "jbndrf/ueberblick::correctness/server-browser-global::src/lib/participant-state/network.svelte.ts:15::navigator is accessed at module scope — importing this file during SSR runs it on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: network.svelte.ts:15 module-scope `online: typeof navigator !== 'undefined' ? navigator.onLine : true`; the module is imported during SSR ((participant)/+layout.svelte:12), so online is undefined on the server, but its only reader is SettingsSheet.svelte:128 (reachable), rendered at :319 inside the sheet bound to settingsSheetOpen (map/+page.svelte:2043-2044), which is closed during SSR"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/effect-browser-guard::src/lib/components/mobile/bottom-sheet.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/effect-browser-guard::src/routes/(participant)/+layout.svelte:292::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/effect-browser-guard::src/routes/(participant)/+layout.svelte:334::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!data.participant && !gateway && !offlineSession && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

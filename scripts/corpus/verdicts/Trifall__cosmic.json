@@ -180,6 +180,16 @@
     "basis": "read: src/lib/components/ui/json-viewer/JsonViewer.svelte:104 '{#each data as item, index (index)}' keyed by its index binding; positional list (elements of a JSON array rendered as '{index}: value' in a JSON viewer): the index is the element's only identity"
   },
   {
+    "key": "Trifall/cosmic::correctness/effect-browser-guard::src/lib/components/CodeHighlighter.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Trifall/cosmic::correctness/effect-browser-guard::src/routes/(main)/[slug]/edit/+page.svelte:105::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Trifall/cosmic::correctness/stale-prop-derivation::src/lib/components/top-bar/app-top-bar.svelte:42::\"dashboardNavItems\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/top-bar/app-top-bar.svelte:42 computes from the user prop at init (claim structurally true), but the only render site, (main)/+layout.svelte:13, passes user from its own init-time const (const user = data.user, line 9), so the prop cannot change while the top bar is mounted; sign-in/up live in src/routes/(auth)/signin|signup, outside the (main) layout, so login/logout remount it"

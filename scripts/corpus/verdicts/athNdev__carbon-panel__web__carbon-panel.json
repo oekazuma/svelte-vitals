@@ -625,6 +625,16 @@
     "basis": "read: Module dialog editable list ('{#each envVars/volumes/dependencies/eventHooks/metadata/ports/defaultHooks as …, i (i)}') keyed by its index; $state appended and filtered by index (e.g. ModuleDialog.svelte:229/232); runtime data: items can be inserted, removed or reordered"
   },
   {
+    "key": "athNdev/carbon-panel:web/carbon-panel::correctness/effect-browser-guard::src/lib/components/carbon/CarbonModal.svelte:115::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "athNdev/carbon-panel:web/carbon-panel::correctness/effect-browser-guard::src/routes/settings/+page.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && (window.location.hash === '#cfApiKey' || window.location.hash === '#api-keys')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "athNdev/carbon-panel:web/carbon-panel::correctness/stale-prop-derivation::src/lib/components/carbon/CarbonSelect.svelte:27::\"describedById\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: describedById = `${id}-desc` at init (claim structurally true), but id defaults to $props.id() and callers pass it only as a literal (id=\"urlPin\") or omit it, so the prop never changes for a mounted input"

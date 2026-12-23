@@ -1465,6 +1465,26 @@
     "basis": "read: the effect only does currentPage = Math.max(1, Math.min(urlPage, totalPages)) from $derived values; other writes are reassignments in handlePageChange, the effect only copies reactive sources (props/load data) into $state; every later write is a top-level reassignment or bind:, the writable-$derived override pattern available in the app's svelte (svelte ^5.56.3)"
   },
   {
+    "key": "koder-cog/kepce:webapp::correctness/effect-browser-guard::src/components/features/timeline/TimelineView.svelte:157::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "koder-cog/kepce:webapp::correctness/effect-browser-guard::src/components/ui/SegmentedControl.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!isReady && typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "koder-cog/kepce:webapp::correctness/effect-browser-guard::src/routes/+layout.svelte:182::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "koder-cog/kepce:webapp::correctness/effect-browser-guard::src/routes/menu/[id]/[[threadId]]/+page.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `focalNode && typeof document !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "koder-cog/kepce:webapp::correctness/prop-mutation::src/components/features/CommentCard.svelte:224::Prop \"comment\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: CommentCard.svelte:23 comment is a plain (non-$bindable) prop passed down from CommentList's comments prop; the handler writes comment.reaction_summary / comment.comment / comment.is_edited (224-301) on it, an owner-less prop mutation as the rule claims"

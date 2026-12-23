@@ -740,6 +740,51 @@
     "basis": "read: src/lib/components/ui/ModeToggle.svelte:61 the effect only adds/removes a document click listener (ModeToggle.svelte:61-64); nothing reactive is read, so it runs once after mount like onMount"
   },
   {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/bible/ChapterNavBar.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/cec/ShareModal.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/panels/StudyPanel.svelte:424::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/ui/NavDrawer.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/ui/SidebarMobileToggle.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/ui/SidebarToggle.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/lib/components/ui/TopBar.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/routes/+layout.svelte:202::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `cancelled || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "janvier-s/catechismecatholique::correctness/effect-browser-guard::src/routes/prieres-formules/+page.svelte:57::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "janvier-s/catechismecatholique::correctness/prop-mutation::src/routes/glossaire/+page.svelte:34::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/glossaire/+page.svelte:34 '{#each data.clusters.sort((a, b) => a.order - b.order) as c (c.id)}' sorts the page's load data array in place, a mutating call on the non-bindable data prop (ledger data.*.sort convention; toSorted is the non-mutating form)"

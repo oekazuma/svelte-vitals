@@ -765,6 +765,51 @@
     "basis": "read: RoleList.svelte:154 the effect only calls actionBar.set(actionBarContent) and returns actionBar.clear; set only writes state, nothing is read, so it runs once like onMount/onDestroy"
   },
   {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/apps/chat/index.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/Desktop.svelte:44::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !isInitialized` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/Desktop.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/ShellRuntime.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !isInitialized` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/Taskbar.svelte:112::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/Taskbar.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !startMenuOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/core/Taskbar.svelte:87::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/lib/components/ui/ColorSchemePicker.svelte:8::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "szigetidev/racona-core:apps/web::correctness/effect-browser-guard::src/routes/admin/(protected)/+layout.svelte:161::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "szigetidev/racona-core:apps/web::correctness/instance-browser-global::src/lib/components/shared/PluginLayoutWrapper.svelte:44::window is accessed during component initialisation — during SSR this runs on the server, where window is not defined",
     "verdict": "design",
     "basis": "read: PluginLayoutWrapper.svelte:44 reads window at instance top level (structurally true, no ssr export in the app), but its only render path is a plugin window whose component the window store sets to the dynamically imported PluginLayoutWrapper after browser-only plugin loading (lib/stores/windowStore.svelte.ts:419-420, :732-733), so it never runs on the server"

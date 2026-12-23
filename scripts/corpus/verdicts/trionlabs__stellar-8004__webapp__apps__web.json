@@ -155,6 +155,16 @@
     "basis": "read: src/lib/components/register/AgentPreview.svelte:54 '{#each tags as tag, i (i)}' keyed by its index binding; tags = $derived([...formData.services.map(...), ...TRUST_OPTIONS.filter(...)]) (:19-27), chips inserted/removed mid-list as the user edits; runtime list"
   },
   {
+    "key": "trionlabs/stellar-8004:webapp/apps/web::correctness/effect-browser-guard::src/routes/agents/[id]/edit/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "trionlabs/stellar-8004:webapp/apps/web::correctness/effect-browser-guard::src/routes/register/+page.svelte:75::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && status !== 'success'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "trionlabs/stellar-8004:webapp/apps/web::correctness/nonreactive-builtin-state::src/lib/components/agent-edit/MetadataEditor.svelte:21::\"openSections\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/lib/components/agent-edit/MetadataEditor.svelte:21 openSections = $state(new Set(['basic'])) mutated with .add/.delete in toggleSection (:23-26), never reassigned; the {#if openSections.has(...)} sections (:76, :115, :151, :188) never open or close, as claimed"

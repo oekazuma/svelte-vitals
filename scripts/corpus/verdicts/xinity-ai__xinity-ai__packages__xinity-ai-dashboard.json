@@ -560,6 +560,26 @@
     "basis": "read: userSettings = structuredClone(data.fullUser) (:24) is then deeply written by bind:value={userSettings.name} (:57); a $derived value is not deeply proxied (ledger convention)"
   },
   {
+    "key": "xinity-ai/xinity-ai:packages/xinity-ai-dashboard::correctness/effect-browser-guard::src/lib/components/Chart.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && canvas && chart` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "xinity-ai/xinity-ai:packages/xinity-ai-dashboard::correctness/effect-browser-guard::src/routes/(authenticated)/modelhub/+page.svelte:124::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !deploymentsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "xinity-ai/xinity-ai:packages/xinity-ai-dashboard::correctness/effect-browser-guard::src/routes/(authenticated)/modelhub/+page.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !deploymentsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "xinity-ai/xinity-ai:packages/xinity-ai-dashboard::correctness/effect-browser-guard::src/routes/(authenticated)/modelhub/+page.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !deploymentsLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "xinity-ai/xinity-ai:packages/xinity-ai-dashboard::correctness/nonreactive-builtin-state::src/routes/(authenticated)/instance-settings/organizations/+page.svelte:34::\"loadingMembers\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: loadingMembers = $state(new Set()) (:34) is only mutated with .add/.delete around an await in loadMembers (:70, :75) and never reassigned; the template's {#if loadingMembers.has(org.id)} (:198) never re-evaluates, so 'Loading members...' never shows, as claimed"

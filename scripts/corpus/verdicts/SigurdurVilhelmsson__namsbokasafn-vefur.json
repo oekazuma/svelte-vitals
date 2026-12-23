@@ -395,6 +395,36 @@
     "basis": "read: src/routes/print/[bookSlug]/ordabok/+page.svelte:44 '{#each data.terms as ..., i (i)}' keyed by its index binding on the print glossary page; static glossary terms, and the index is deliberately the anchor id (gloss-{i}, comment 41-42): static list"
   },
   {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/lib/components/DownloadBookButton.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `ended && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/lib/components/DownloadBookButton.svelte:97::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `lastRecord !== undefined && record !== lastRecord && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/lib/components/KeyboardShortcutsModal.svelte:138::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/routes/+error.svelte:41::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `bookSlug && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/routes/+layout.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SigurdurVilhelmsson/namsbokasafn-vefur::correctness/effect-browser-guard::src/routes/print/+layout.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "SigurdurVilhelmsson/namsbokasafn-vefur::performance/load-waterfall::src/routes/[bookSlug]/kafli/[chapterSlug]/[sectionSlug]/+page.ts:106::Sequential dependent awaits in a universal load create a client-side request waterfall — each hop is a network round trip from the browser. Move this chain to a server load (+page.server.ts / +layout.server.ts), where the hops run server-side.",
     "verdict": "tp",
     "basis": "read src/routes/[bookSlug]/kafli/[chapterSlug]/[sectionSlug]/+page.ts:106: the content fetch uses the folder/file taken from toc.json, which loadTableOfContents fetched first (utils/contentLoader.ts:39-59, uncached by design: 'No in-memory cache'); the universal load reruns on client navigation (adapter-static, csr on), so it is two dependent browser round trips"

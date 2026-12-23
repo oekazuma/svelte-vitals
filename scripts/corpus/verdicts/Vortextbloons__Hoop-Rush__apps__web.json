@@ -1220,6 +1220,61 @@
     "basis": "read: src/routes/sandbox/+page.svelte:63 the effect only sets the plain let mounted = true and returns a cleanup setting it false; nothing reactive is read, so it runs once like onMount/onDestroy"
   },
   {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ChallengeOverlay.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ChallengeRunView.svelte:125::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !active || runner !== null` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ChallengeRunView.svelte:187::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !currentRun || !m` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ChallengeRunView.svelte:45::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/HistoryPage.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ResultPage.svelte:121::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !finished` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ResultPage.svelte:136::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !currentRun || !m` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/lib/components/ResultPage.svelte:54::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:27::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || isMultiplayerLobby` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/routes/+page.svelte:73::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/effect-browser-guard::src/routes/season/+page.svelte:87::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Vortextbloons/Hoop-Rush:apps/web::correctness/unmutated-state::src/lib/components/classic/ClassicRollReel.svelte:55::$state \"selfDetectedReduced\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/classic/ClassicRollReel.svelte:55 every mention of selfDetectedReduced listed (grep -w): the $state(detectReducedMotion()) declaration and two reads (:160, :220); never written, bound or passed"

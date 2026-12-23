@@ -1625,6 +1625,11 @@
     "basis": "read: src/routes/(app)/Timeline.svelte:424; body only returns a teardown that aborts controller (a plain let); nothing tracked, onDestroy equivalent"
   },
   {
+    "key": "spuithori/tokimekibluesky::correctness/effect-browser-guard::src/lib/components/virtual/VirtualList.svelte:917::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "spuithori/tokimekibluesky::correctness/instance-browser-global::src/lib/components/chat/ChatTiptap.svelte:49::localStorage is accessed during component initialisation — during SSR this runs on the server, where localStorage is missing or behaves differently",
     "verdict": "design",
     "basis": "read: src/lib/components/chat/ChatTiptap.svelte:49 reads a browser global at component top level; it is a non-route component and every render site is under src/routes/(app), whose +layout.ts exports ssr = false (the other routes, login/oauth/test, are ssr = false too, and recovery/+page.svelte does not render it), so it never runs on the server; the docs skip shared components only when SSR is off app-wide and describe this case as one the component file alone cannot prove"

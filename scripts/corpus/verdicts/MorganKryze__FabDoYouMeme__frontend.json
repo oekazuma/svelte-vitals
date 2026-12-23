@@ -540,6 +540,41 @@
     "basis": "read: WaitingStage.svelte:165 the $effect only assigns the settings* drafts from the room config props, which the inputs bind (bind:value at WaitingStage.svelte:633) and handlers reassign whole; the writable-$derived override pattern (svelte ^5.55 in the app)"
   },
   {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/lib/components/TimeBackground.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/lib/components/room/BackgroundMusic.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/lib/components/room/EndStage.svelte:46::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/lib/components/room/WaitingStage.svelte:263::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/routes/(app)/home/+page.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/routes/(app)/profile/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MorganKryze/FabDoYouMeme:frontend::correctness/effect-browser-guard::src/routes/(app)/rooms/[code]/+page.svelte:77::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "MorganKryze/FabDoYouMeme:frontend::performance/image-dimensions::src/routes/(admin)/admin/packs/[id]/+page.svelte:270::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; item thumbnail with class h-10 w-10 rounded object-cover (:270) - box reserved by CSS"

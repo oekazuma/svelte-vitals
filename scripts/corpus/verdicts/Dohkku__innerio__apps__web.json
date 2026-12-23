@@ -185,6 +185,21 @@
     "basis": "read: src/routes/settings/+page.svelte:33 '$effect(() => { if (!ia.comprobado) void ia.comprobar(); })' where ia = asistente() (:32), a function return whose comprobado is a $state class field (lib/asistente.svelte.ts:69), so the effect is reactive; the docs-listed function-return limitation"
   },
   {
+    "key": "Dohkku/innerio:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:111::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined' && document.visibilityState !== 'visible'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Dohkku/innerio:apps/web::correctness/effect-browser-guard::src/routes/+layout.svelte:125::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Dohkku/innerio:apps/web::correctness/effect-browser-guard::src/routes/process/+page.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Dohkku/innerio:apps/web::correctness/server-browser-global::src/lib/stores/session.svelte.ts:29::window is accessed at module scope — it does not exist on the server, so importing this file crashes SSR with \"window is not defined\"",
     "verdict": "design",
     "basis": "read: src/lib/stores/session.svelte.ts:29 module-scope window.location.origin in a runes module, unguarded (structurally true); but SSR is off app-wide: src/routes/+layout.ts:4 ssr = false is the root export (login/+page.ts also ssr = false, nothing sets it true), adapter-static SPA fallback, and the app has no server modules (no +page.server/+server/hooks.server); the comment at :27 states it relies on this (ledger SSR-off convention)"

@@ -1380,6 +1380,11 @@
     "basis": "read: dev/color/+page.svelte:91; the effect only does bgHex = rgbToHex(bgRgb); the later write (:107) is a reassignment, the writable-$derived override pattern"
   },
   {
+    "key": "vrennat/nah-tools::correctness/effect-browser-guard::src/lib/components/CommandPalette.svelte:94::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "vrennat/nah-tools::correctness/unmutated-state::src/routes/pdf/edit/_components/PropertiesPanel.svelte:24::$state \"pnMargin\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: PropertiesPanel.svelte:24 pnMargin = $state(36) is only read as a primitive object property (margin: pnMargin, :49); never written, bound or passed by reference"

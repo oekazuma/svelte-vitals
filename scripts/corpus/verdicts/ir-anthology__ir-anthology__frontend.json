@@ -60,6 +60,16 @@
     "basis": "read: DataTable.svelte:40 effect sets rows = [...bindings] (a prop) while rows is also appended elsewhere (load more): the writable-$derived pattern"
   },
   {
+    "key": "ir-anthology/ir-anthology:frontend::correctness/effect-browser-guard::src/lib/components/ColumnSettings.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ir-anthology/ir-anthology:frontend::correctness/effect-browser-guard::src/lib/components/RowDensity.svelte:27::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "ir-anthology/ir-anthology:frontend::performance/image-dimensions::src/routes/+layout.svelte:106::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: +layout.svelte:106 header avatar class w-8 h-8: box reserved"

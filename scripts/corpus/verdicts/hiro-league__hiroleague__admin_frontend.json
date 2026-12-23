@@ -915,6 +915,21 @@
     "basis": "read: PreferencesPage.svelte:120-122 reads ctrl.dirty and search.query, where ctrl = createPreferencesController(...) (43) exposes a $derived.by dirty getter (preferences-controller.svelte.ts:56, 241) and search = createPreferencesSearch(...) (52) a $state query (preferences-search.svelte.ts:19); the effect re-runs; the docs-listed function-return limitation"
   },
   {
+    "key": "hiro-league/hiroleague:admin_frontend::correctness/effect-browser-guard::src/lib/features/chat-channels/messages/AgentTokenCounter.svelte:50::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
+    "verdict": "tp",
+    "basis": "read AgentTokenCounter.svelte:50: `if (typeof window === 'undefined')` inside an $effect, with code on the side only the server would take, which never runs"
+  },
+  {
+    "key": "hiro-league/hiroleague:admin_frontend::correctness/effect-browser-guard::src/lib/features/logs/LogsPanel.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "hiro-league/hiroleague:admin_frontend::correctness/effect-browser-guard::src/lib/features/preferences/PreferencesPage.svelte:162::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "hiro-league/hiroleague:admin_frontend::correctness/prop-mutation::src/lib/features/catalog/browse/ModelsFilterBar.svelte:71::Prop \"ctrl\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: ModelsFilterBar.svelte:71 ctrl.modelFilters.set(...) calls the set method of useTableFilters (components/page/table/use-table-filters.svelte.ts:76-83), which reassigns that hook's own $state filters; a reactive API of the controller object, not a write to a plain prop value, the docs' class-instance limitation"

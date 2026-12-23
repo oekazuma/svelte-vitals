@@ -2030,6 +2030,16 @@
     "basis": "read: onboarding/+page.svelte:766 goals = $state([...]) fixed literal (:47), only toggled in place (goals.map, :135); static list"
   },
   {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/effect-browser-guard::src/lib/components/layout/InstallPrompt.svelte:14::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/effect-browser-guard::src/routes/(app)/transactions/+page.svelte:185::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/unmutated-state::src/routes/(app)/accounts/+page.svelte:19::$state \"sandboxMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: accounts/+page.svelte:19 sandboxMode = $state(false) is declared and never mentioned again in the file (no write, bind, pass or read), so it is never written, as claimed"

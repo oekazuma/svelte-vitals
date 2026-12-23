@@ -3948,5 +3948,10 @@
     "key": "zveltio-devs/zveltio:packages/studio::seo/single-h1::/portal-client::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /portal-client: page renders only a spinner/empty-state div then client-redirects (onMount goto) to the configured page; script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components; npm components (@lucide/svelte 0.577.0, layerchart 1.0.13, from bun.lock via jsDelivr) render no <h1>; workspace @zveltio/sdk ships no .svelte; the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "zveltio-devs/zveltio:packages/studio::correctness/effect-browser-guard::src/lib/ext/geospatial/postgis/client/MapPicker.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || !mapEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

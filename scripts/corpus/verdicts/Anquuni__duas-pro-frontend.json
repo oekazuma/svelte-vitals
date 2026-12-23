@@ -130,6 +130,11 @@
     "basis": "read: BrowsePage.svelte:31; the effect only does searchTerm = urlSearchWord ($derived); the later write is bind:value={searchTerm} (:81), the writable-$derived override pattern (svelte ^5.55)"
   },
   {
+    "key": "Anquuni/duas-pro-frontend::correctness/effect-browser-guard::src/lib/dua-detail/DuaDetailPage.svelte:141::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Anquuni/duas-pro-frontend::correctness/stale-prop-derivation::src/lib/SEOHead.svelte:18::\"schemaType\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: SEOHead.svelte:18 schemaType from the type prop at init (structurally true); every caller passes a literal type ('organization'/'webpage'/'article', e.g. BrowsePage.svelte:61, DuaDetailPage.svelte:169), so the frozen value never differs within an instance"

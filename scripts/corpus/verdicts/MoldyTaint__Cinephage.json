@@ -5313,5 +5313,40 @@
     "key": "MoldyTaint/Cinephage::seo/heading-level-skip::src/routes/settings/system/backup/+page.svelte:864::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "SettingsSection (settings/system/backup/+page.svelte:739) renders <h2>{title}</h2> (SettingsSection.svelte:38) before children; the flagged <h4> (:864) follows with only buttons/icons between -> h2 to h4"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/lib/components/activity/ActivityTable.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/lib/components/settings/SettingsTabNav.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/lib/components/settings/SettingsTabNav.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/routes/+layout.svelte:357::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/routes/+layout.svelte:385::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/routes/+layout.svelte:411::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MoldyTaint/Cinephage::correctness/effect-browser-guard::src/routes/settings/monitoring/logs/+page.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

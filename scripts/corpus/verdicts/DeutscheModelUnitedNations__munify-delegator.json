@@ -1490,6 +1490,41 @@
     "basis": "read: src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/[paperId]/+page.svelte:71 the effect only calls mySnippetsStore.fetch() on a Houdini store (comment at 70: 'Fetch snippets on mount'); nothing runes-tracked is read, so it runs once after mount as claimed; checked houdini-svelte@3.0.0-next.13 (package-lock) build/runtime-esm/stores/query.js from jsDelivr: fetch() is async and reads only svelte/store get(), no runes state"
   },
   {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/lib/components/Calendar/CalendarEntryDrawer.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/lib/components/FlagCollection/FlagCollectionSection.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $page.url.hash === '#flag-collection'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/[paperId]/PaperReviewSection.svelte:317::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !draftStore` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/newPaper/+page.svelte:164::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !draftStore` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/routes/(authenticated)/dashboard/[conferenceId]/paperhub/newResolution/+page.svelte:184::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !draftStore` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/routes/(authenticated)/management/[conferenceId]/downloads/CsvSettingsPanel.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/effect-browser-guard::src/routes/(authenticated)/management/[conferenceId]/participants/+page.svelte:109::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "DeutscheModelUnitedNations/munify-delegator::correctness/prop-mutation::src/lib/components/NSAPool.svelte:29::Prop \"nonStateActorPool\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/NSAPool.svelte:29 nonStateActorPool.sort(...) inside the {#each} expression: in-place .sort(...) of the prop array; the sorted return value is what is used, so the UI is correct and the parent array's order change is not the stale-UI failure claimed (ledger: sort inside the each expression is design)"

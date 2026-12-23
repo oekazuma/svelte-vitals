@@ -765,6 +765,16 @@
     "basis": "read: src/lib/components/state-history-chart.svelte:439 the effect reads history.error, where history = createStateHistory(...) (:126) is a plain function return whose error getter reads a SvelteMap (src/lib/stores/state-history.svelte.ts:102, 244-245), so it re-runs when a result errors; the docs-listed function-return limitation"
   },
   {
+    "key": "saffronjam/saffron-hive:web::correctness/effect-browser-guard::src/lib/components/number-input.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== \"undefined\" && inputRef !== null && document.activeElement === inputRef` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "saffronjam/saffron-hive:web::correctness/effect-browser-guard::src/lib/components/sensor-history-popover.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "saffronjam/saffron-hive:web::correctness/prop-mutation::src/lib/components/hive-searchbar.svelte:98::Prop \"controller\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/hive-searchbar.svelte:98 controller.set(state) on the controller prop, a UrlSearchState object whose set writes its internal $state value and navigates (src/lib/search-state.svelte.ts:78-90); a reactive accessor API, not a write into a plain prop value, the docs' class-instance limitation (ledger setter-object convention)"

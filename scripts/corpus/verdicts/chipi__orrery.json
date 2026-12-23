@@ -1090,6 +1090,106 @@
     "basis": "read: src/routes/explore/+page.svelte:851; reads iconic.state.hoveredId/selectedId where iconic = createIconicSelectionService() (./iconic-selection.svelte.ts, runes state behind a plain function return), so the effect IS reactive; the docs-listed function-return limitation"
   },
   {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:194::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !audio.tourActive` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:317::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !audio.currentEpisode` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:779::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:816::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/AudioOverlay.svelte:99::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/MobileDrawerGroup.svelte:109::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/PanoramaFullscreenToggle.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/components/ScienceLayersPanel.svelte:127::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/lib/lab/Notebook.svelte:139::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/+layout.svelte:133::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/+layout.svelte:152::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/+layout.svelte:354::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/fly/+page.svelte:1312::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/iss/+page.svelte:127::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!id || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/lab/+page.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/lab/+page.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && page.url.searchParams.has('nb')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/lab/callback/+page.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/science/[tab]/[section]/+page.svelte:52::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "chipi/orrery::correctness/effect-browser-guard::src/routes/tiangong/+page.svelte:125::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!id || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "chipi/orrery::correctness/prop-mutation::src/lib/components/AscentCameraDebug.svelte:301::Prop \"tuning\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/AscentCameraDebug.svelte:301; tuning[live.name].distMul = 1 on the tuning prop, which LaunchScene.svelte:99 passes as $state(defaultTuning()); non-bindable prop mutation (works through the parent's proxy but violates ownership); a non-$bindable prop mutated as documented (plain object: silent no-op for the parent; $state proxy: ownership violation)"

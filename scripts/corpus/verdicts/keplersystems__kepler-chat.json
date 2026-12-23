@@ -170,6 +170,21 @@
     "basis": "read: the effect only does shareToken = data.conversation.share_token; share/unshare reassign it (:78, :90), the writable-$derived override pattern (svelte ^5.38)"
   },
   {
+    "key": "keplersystems/kepler-chat::correctness/effect-browser-guard::src/lib/components/markdown/InlineVisual.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "keplersystems/kepler-chat::correctness/effect-browser-guard::src/routes/(authenticated)/chat/[id]/+page.svelte:125::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "keplersystems/kepler-chat::correctness/effect-browser-guard::src/routes/(authenticated)/chat/[id]/+page.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "keplersystems/kepler-chat::performance/iframe-loading::src/lib/components/chat/ArtifactViewer.svelte:106::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; PDF preview {:else if kind === \"pdf\"} of ArtifactViewer, used only in FilePanel.svelte:146 inside the file-preview <Dialog.Content> opened by the user - the visible content when created, where eager is right per docs"

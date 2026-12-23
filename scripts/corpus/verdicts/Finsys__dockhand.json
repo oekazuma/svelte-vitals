@@ -2625,6 +2625,86 @@
     "basis": "read: GitStackModal.svelte:98 $effect(() => { formIcon = icon; }) only copies the icon prop; formIcon is otherwise reassigned whole in onIconSelect (GitStackModal.svelte:106), the writable-$derived override pattern (svelte 5.56.10)"
   },
   {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/+page.svelte:180::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && labelFilterLoaded` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:151::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:203::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:280::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:284::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:288::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:292::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:302::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/containers/+page.svelte:306::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:149::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:153::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:157::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:161::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:173::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:177::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/effect-browser-guard::src/routes/stacks/+page.svelte:251::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Finsys/dockhand::correctness/prop-mutation::src/routes/settings/auth/users/UserModal.svelte:97::Prop \"user\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: UserModal.svelte:97 user.mfaEnabled = false writes a member of the non-bindable user prop (UserModal $props), the documented prop mutation"

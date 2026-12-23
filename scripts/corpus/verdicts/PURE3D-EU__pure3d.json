@@ -830,6 +830,11 @@
     "basis": "read: src/lib/components/uploads/FileUploadField.svelte:81 the effect body only returns a cleanup that aborts currentXhr, a plain let (:61); nothing is read, so it runs once like onMount/onDestroy, as claimed"
   },
   {
+    "key": "PURE3D-EU/pure3d::correctness/effect-browser-guard::src/lib/components/ui/Header.svelte:304::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined' || !(open || mobile)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "PURE3D-EU/pure3d::performance/iframe-loading::src/lib/components/editions/EditionView.svelte:1705::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "tp",
     "basis": "read: <iframe> has no loading attribute, no spread; YouTube help video inside the viewer-help <dialog class=\"modal\" class:modal-open={helpModalOpen}> (EditionView.svelte:1698-1712), which stays mounted while closed, so the player document loads eagerly on every edition view the user never opens it on"

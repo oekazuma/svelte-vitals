@@ -480,6 +480,21 @@
     "basis": "read: src/routes/(tools)/[domain=validdomain]/whois/+page.svelte:90 rdapData.status (:20): results looked up for the domain the user enters, replaced per lookup; runtime records"
   },
   {
+    "key": "jmorf/ldns:ldns2::correctness/effect-browser-guard::src/lib/components/SEO.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/effect-browser-guard::src/routes/(tools)/[domain=validdomain]/+page.svelte:107::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `domain.toolState.dns.hasData && browser && window.location.hash` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/effect-browser-guard::src/routes/(tools)/[domain=validdomain]/email/+page.svelte:127::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `domain.toolState.email.hasData && browser && window.location.hash` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "jmorf/ldns:ldns2::performance/image-dimensions::src/routes/(content)/+page.svelte:197::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; class w-24 h-24 sets both dimensions - box reserved by CSS"

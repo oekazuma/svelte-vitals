@@ -880,6 +880,11 @@
     "basis": "read: src/lib/components/LessonHeader.svelte:75 the effect only adds/removes window mousedown/keydown listeners bound to local functions; reads nothing reactive, runs once like onMount"
   },
   {
+    "key": "chickendude/Kalenj.in::correctness/effect-browser-guard::src/lib/components/LessonHeader.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "chickendude/Kalenj.in::correctness/instance-browser-global::src/lib/components/SentenceTokenAnnotations.svelte:190::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: SentenceTokenAnnotations.svelte:188-190 `typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform ?? navigator.userAgent ?? '')` at instance top level; it runs during SSR, where Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"

@@ -1445,6 +1445,46 @@
     "basis": "read: src/lib/core/components/plugins/klaviyo-plugin.svelte:17; isActive/companyId are plain consts destructured once from resolveKlaviyoConfig(storeData?.plugins) (line 9); the effect only reads them and document, so it runs once after mount"
   },
   {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/components/auth/auth-modal.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/components/common/modal.svelte:78::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || !manageHistory` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/components/nav/bottom-nav.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/components/nav/cart-sidebar.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/components/nav/nav.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/core/components/plugins/enquiry-modal.svelte:38::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/lib/core/components/plugins/klaviyo-plugin.svelte:18::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!isActive || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "itswadesh/svelte-commerce::correctness/effect-browser-guard::src/routes/+layout.svelte:142::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && updated.current` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "itswadesh/svelte-commerce::correctness/nonreactive-builtin-state::src/lib/components/home/homepage-banners.svelte:6::\"loadedImages\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/lib/components/home/homepage-banners.svelte:6; loadedImages = $state(new Set()) is mutated with .add in onImageLoad (line 9) and never reassigned, so the mutation is untracked as claimed; nothing reads it, so there is no visible staleness, the state is dead code"

@@ -340,6 +340,21 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 25 named props (> 6): sitekey, size, theme, hl, autoRender, challengeContainer, rqdata, recaptchacompat, jsapi, endpoint, reportapi, assethost, imghost, sentry, id, class, style, onVerified, onExpired, onChallengeExpired, onOpened, onClosed, onError, token, eKey"
   },
   {
+    "key": "Bastian/bstats-web::correctness/effect-browser-guard::src/routes/+layout.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Bastian/bstats-web::correctness/effect-browser-guard::src/routes/global/[software]/+page.svelte:30::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.location.hash` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Bastian/bstats-web::correctness/effect-browser-guard::src/routes/plugin/[software]/[pluginName]/[[pluginId]]/+page.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.location.hash` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Bastian/bstats-web::correctness/stale-prop-derivation::src/lib/components/charts/chart-card.svelte:25::\"colClass\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/charts/chart-card.svelte:25 colClass from colSpan; every render site computes colSpan from chart.type inside {#each ... as chart (chart.id)}/{#await}, so a mounted card's chart type never changes"

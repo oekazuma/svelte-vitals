@@ -550,6 +550,16 @@
     "basis": "read: src/routes/books/[slug]/[order]/+page.svelte:1424 the effect only adds/removes a document visibilitychange listener bound to a local function and reads nothing reactive, so it runs once like onMount"
   },
   {
+    "key": "jdegreef/ochorus:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:80::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jdegreef/ochorus:frontend::correctness/effect-browser-guard::src/routes/books/[slug]/[order]/+page.svelte:1136::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "jdegreef/ochorus:frontend::correctness/prop-mutation::src/lib/components/ArticleShelf.svelte:137::Prop \"filters\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/ArticleShelf.svelte:137 writes filters.values.kind of the filters prop; filters comes from urlFilters() (urlFilters.svelte.ts:53 const values = $state(...), documented at 90 as 'The live filter values. Bind straight to them.'), a module-created $state object that syncs to the URL, so the write is reactive and intended; the docs' class-instance limitation"

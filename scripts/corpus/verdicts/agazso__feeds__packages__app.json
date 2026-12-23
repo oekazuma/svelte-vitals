@@ -45,6 +45,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/BlurhashImage.svelte has a single destructured $props() with 7 named props (> 6): src, fallbackSrc, blurhash, aspectRatio, alt, class, onload"
   },
   {
+    "key": "agazso/feeds:packages/app::correctness/effect-browser-guard::src/lib/components/PostList.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !colcadeInstance` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "agazso/feeds:packages/app::correctness/prop-mutation::src/routes/feeds/[...url]/+page.svelte:79::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/feeds/[...url]/+page.svelte:79 data.feed.tags = editedTags writes into the page's non-bindable data prop (:15), plain load data; the tags list rendered from data.feed.tags (:123-124) is the one written, so the write is the documented untracked prop mutation (ledger page-data convention)"

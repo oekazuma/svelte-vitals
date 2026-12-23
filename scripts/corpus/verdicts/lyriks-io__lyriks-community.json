@@ -860,6 +860,16 @@
     "basis": "read: foundation/+page.svelte:67-69 reads store.draft.sourceMode where store = untrack(() => new IdentityStore(...)) (29) and IdentityStore.draft is a class $state field (identity-store.svelte.ts:28), so the effect re-runs; the docs-listed function-return limitation"
   },
   {
+    "key": "lyriks-io/lyriks-community::correctness/effect-browser-guard::src/lib/ui/data/board/Mermaid.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !canvas` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lyriks-io/lyriks-community::correctness/effect-browser-guard::src/lib/ui/shell/ControlCenter.svelte:388::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!open || !browser || !projectId || seenMarkedFor === projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "lyriks-io/lyriks-community::correctness/prop-mutation::src/lib/ui/design-system/FilterBar.svelte:66::Prop \"filter\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: FilterBar.svelte:66 filter.set(facet.key, ...) on the filter prop typed Filter<T> from ./filter.svelte (a runes class); mutation through its method is the intended reactive API, the docs' class-instance limitation"

@@ -1235,6 +1235,291 @@
     "basis": "read: src/routes/profile/+page.svelte:29; the effect only does avatarUrl = data.profile.avatarUrl ?? null; the other write is bind:avatarUrl (53), the writable-$derived override pattern (svelte ^5.57.1)"
   },
   {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/atoms/AnimatedNumber.svelte:21::Browser check inside an $effect, which runs only in the browser, so its code for the server is dead — move that code out of the effect or delete it",
+    "verdict": "tp",
+    "basis": "read AnimatedNumber.svelte:21: `if (typeof window === 'undefined')` inside an $effect, with code on the side only the server would take, which never runs"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/atoms/MarqueeText.svelte:14::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/molecules/BarcodeScanner.svelte:239::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !active` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/molecules/DigitalReceiptGuide.svelte:17::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || prominent` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/molecules/DigitalReceiptGuide.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || prominent || open` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/molecules/GamificationToast.svelte:47::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !celebrateKind || !householdId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/molecules/SkaffuDataTable.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !rootEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationCelebration.svelte:96::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:177::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:428::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:438::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:456::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:468::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !userId || page.url.searchParams.get('welcome') !== '1'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ActivationOnboardingFlow.svelte:479::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !open || !userId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/HouseholdInvitePrompt.svelte:112::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/InkopHouseholdInviteBanner.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/NotificationSettingsPanel.svelte:152::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/NotificationSettingsPanel.svelte:166::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/NotificationSettingsPanel.svelte:181::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !pushSupported || pushNotificationsSubmitting || initialPushEnabled` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PageHintModal.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryLocationDataGrid.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !openMenuItemId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryLocationDataGrid.svelte:155::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryLocationDataGrid.svelte:166::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || allLocations || trimmed.length < 2 || !loc` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryLocationDataGrid.svelte:249::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryLocationDataGrid.svelte:531::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !rowSwipe?.open` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryV2Page.svelte:115::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryV2Page.svelte:130::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || loadFailed || unfilteredShelf.isEmpty` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryV2Page.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || loadFailed` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryWrappedFlow.svelte:137::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || viewedTracked` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PantryWrappedFlow.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PmfSurveyBanner.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PmfSurveyBanner.svelte:97::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PostOnboardingSurvey.svelte:118::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/PostOnboardingSurvey.svelte:129::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ProActivationCelebration.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !show` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ReceiptBulkAddFlow.svelte:593::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ReceiptImportSuccessMoment.svelte:156::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ReceiptImportSuccessMoment.svelte:158::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/RegistrationWelcome.svelte:13::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !shownKey` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingChecklistDataGrid.svelte:163::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || checkedLoaded || checkedCount === 0 || (gridState.filter !== 'checked' && gridState.filter !== 'all')` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingV2Page.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !householdId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingV2Page.svelte:139::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || shopDeeplinkHandled || page.url.searchParams.get('mode') !== 'shop'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingV2Page.svelte:153::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || quickParamHandled || page.url.searchParams.get('quick') !== '1'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingV2Page.svelte:167::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || joinedParamHandled || page.url.searchParams.get('joined') !== '1'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/organisms/ShoppingV2Page.svelte:181::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !householdId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/templates/AppLayout.svelte:109::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/templates/AppLayout.svelte:115::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/templates/AppLayout.svelte:130::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/templates/AppLayout.svelte:71::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/lib/components/templates/AppLayout.svelte:87::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/(marketing)/+layout.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/+layout.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !data.user || !data.themePreference` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/+layout.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !data.kivraImportToast` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/inkop/+page.svelte:30::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/inkop/+page.svelte:40::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !fromReceipt` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/scan/+page.svelte:20::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !data.user?.id || !data.isActivationOnboarding` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "arpi09/grocery-manager::correctness/effect-browser-guard::src/routes/scan/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || isHub` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "arpi09/grocery-manager::correctness/stale-prop-derivation::src/lib/components/atoms/Card.svelte:13::\"tag\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/atoms/Card.svelte:13 const tag = href ? 'a' : 'div' snapshots the href prop's presence at init (structurally true), but every caller either always passes a defined href (literals, or BrainHomeCard's cardHref whose href prop defaults to '/settings/memory', BrainHomeCard.svelte:14-20) or never passes one, so the a/div choice never changes for a mounted card; whether a link is passed is fixed per call site (ledger formCoupled convention)"
