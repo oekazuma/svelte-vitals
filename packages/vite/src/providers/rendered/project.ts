@@ -89,7 +89,7 @@ function basePath(built: string | undefined, fromSource: Project['kitPathsBase']
   return fromSource?.value === undefined ? fromSource : undefined;
 }
 
-/** The disabled form check, at the line the source has it on, or else in the file that holds the options. */
+/** The disabled form check, at the line the source turns it off with the same option, or else in the file that holds the options. */
 function csrfDisabled(
   built: BuildKitOptions['csrfOff'],
   viteConfig: ConfigFile | undefined,
@@ -97,7 +97,7 @@ function csrfDisabled(
 ): Project['csrfDisabled'] {
   if (built === null) return undefined;
   const fromSource = resolveKitCsrfDisabled(viteConfig, svelteConfig);
-  if (fromSource || built === undefined) return fromSource;
+  if (built === undefined || fromSource?.option === built) return fromSource;
   const config = kitOptionsFile(viteConfig, svelteConfig);
   return {
     option: built,

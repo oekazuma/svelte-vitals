@@ -310,6 +310,19 @@ describe('collectRenderedProject: the options of the build', () => {
     expect((await read(off)).csrfDisabled?.file).toBe('vite.config.ts');
   });
 
+  it('does not point a computed option at the line of another one', async () => {
+    await file(
+      'svelte.config.js',
+      `export default {\n  kit: { csrf: { checkOrigin: process.env.ON === '1', trustedOrigins: ['*'] } }\n};`
+    );
+    expect((await read()).csrfDisabled).toMatchObject({ option: 'trustedOrigins', line: 2 });
+    expect((await read({ csrfOff: 'checkOrigin' })).csrfDisabled).toEqual({
+      option: 'checkOrigin',
+      file: 'svelte.config.js',
+      suppressions: []
+    });
+  });
+
   it('gives a computed one no file when two could hold it', async () => {
     const off = { csrfOff: 'checkOrigin' } as const;
     await file('svelte.config.js', `export default { kit: {} };`);
