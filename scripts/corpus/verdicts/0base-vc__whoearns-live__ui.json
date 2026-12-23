@@ -260,6 +260,16 @@
     "basis": "read: the effect only does windowMode = data.window; its other write is a top-level reassignment (176): the writable-$derived override pattern (svelte >= 5.25 in the lockfile/package.json)"
   },
   {
+    "key": "0base-vc/whoearns-live:ui::correctness/effect-browser-guard::src/lib/components/StickyHubHeader.svelte:96::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "0base-vc/whoearns-live:ui::correctness/effect-browser-guard::src/routes/+layout.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "0base-vc/whoearns-live:ui::performance/image-dimensions::src/routes/income/[idOrVote]/+page.svelte:596::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: h-full w-full inside the fixed h-12 w-12 icon box - box reserved by CSS"

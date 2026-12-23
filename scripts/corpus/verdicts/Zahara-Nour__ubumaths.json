@@ -19218,5 +19218,135 @@
     "key": "Zahara-Nour/ubumaths::correctness/instance-browser-global::src/lib/components/notebook/KeyboardShortcutsHelp.svelte:19::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: KeyboardShortcutsHelp.svelte:19 `typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)` at instance top level; it runs during SSR, where Node's platform gives false on a Linux server (the fallback's value) and true only on a macOS server; not demonstrably a defect in a production deployment"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/VipCardHolo.svelte:453::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/blockly/BlocklyPlayground.svelte:217::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/blockly/BlocklyPlayground.svelte:236::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !workspace` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/calculator/CalculatorContainer.svelte:267::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || shareUrlProcessed` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/calculator/CalculatorContainer.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/notebook/CellOutputs.svelte:57::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `hasPlotly && !plotlyLoaded && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/notebook/CellOutputs.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!plotlyLoaded || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/python/PythonMigrationPrompt.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isLoggedIn` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/python/PythonOutput.svelte:55::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `plotlyData && !plotlyLoaded && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/python/PythonOutput.svelte:83::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `plotlyData && plotlyLoaded && plotlyContainerRef && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/python/PythonPlayground.svelte:244::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/python/PythonPlayground.svelte:294::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/questions/CorrectionCard.svelte:141::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/rich-text/RichTextEditor.svelte:1080::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/rich-text/RichTextEditor.svelte:1091::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/srs/CustomFlashCard.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/components/student/worksheets/ExerciseModal.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/lib/whiteboard/components/Whiteboard.svelte:523::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !document.body` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(protected)/dashboard/admin/questions/+page.svelte:189::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/exercice/[slug]/+page.svelte:252::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/exercice/[slug]/+page.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/games/2048/Game2048.svelte:398::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/games/2048/Game2048.svelte:410::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !gameState.gameOver` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/games/2048/Game2048.svelte:428::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/(public)/python-exercises/[id]/+page.svelte:122::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/+layout.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

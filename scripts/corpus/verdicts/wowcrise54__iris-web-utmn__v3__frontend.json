@@ -2025,6 +2025,26 @@
     "basis": "read: src/routes/(app)/cases/+page.svelte:530 `void cases.loadSavedFilters()` where cases = getContext(CASES_CTX) (:60), a function return; loadSavedFilters reads savedFilters.params ($state, lib/contexts/cases.context.svelte.ts:74-90) synchronously, so the effect is tracked through the call; the docs-listed function-return limitation"
   },
   {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/effect-browser-guard::src/lib/components/common/csp-meta.svelte:9::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/effect-browser-guard::src/routes/(app)/+page.svelte:424::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/effect-browser-guard::src/routes/(app)/+page.svelte:526::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/effect-browser-guard::src/routes/(app)/case/[case_id]/timeline/+page.svelte:359::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/prop-mutation::src/lib/components/common/CustomAttributes/CustomAttributeRenderer.svelte:87::Prop \"values\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/common/CustomAttributes/CustomAttributeRenderer.svelte:87 values[tab] = {} writes into the non-bindable values prop (:50, :54), which the component edits in place on purpose (comment :26-28, :82-84); the caller (CustomAttributesSection.svelte:92, :101) passes its own values object without bind, so the child mutates a prop it does not own, as documented"

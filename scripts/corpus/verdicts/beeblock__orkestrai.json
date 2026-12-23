@@ -2683,5 +2683,10 @@
     "key": "beeblock/orkestrai::correctness/instance-browser-global::src/lib/components/agent-room/canvas/TerminalCanvasNode.svelte:96::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: TerminalCanvasNode.svelte:96 `typeof navigator !== 'undefined' && navigator.platform.startsWith('Win')` at instance top level; it runs during SSR, where Node's platform (`Linux …`, `MacIntel`, `Win32`) is a string, so nothing throws and the result is false except on a Windows server; not demonstrably a defect"
+  },
+  {
+    "key": "beeblock/orkestrai::correctness/effect-browser-guard::src/lib/components/agent-room/canvas/CommandPalette.svelte:83::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!item || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

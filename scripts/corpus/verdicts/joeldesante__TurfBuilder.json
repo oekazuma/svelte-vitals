@@ -3273,5 +3273,15 @@
     "key": "joeldesante/TurfBuilder::seo/single-h1::/auth/signup::Missing <h#>",
     "verdict": "tp",
     "basis": "read: /auth/signup/+page.svelte renders Signup.svelte ($pages/auth/...), which wraps its form in <AuthLayout> with no props; AuthLayout.svelte renders its only <h1> under {#if !showLogo && title} with showLogo defaulting to true, so no <h1> renders; the root layout and Signup.svelte have none"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/effect-browser-guard::src/stories/pages/o/map/location/SurveyScreen.svelte:65::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!content || !browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/effect-browser-guard::src/stories/pages/o/s/universe/buckets/lists/turfs/TurfDetailPage.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !mapContainer` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

@@ -380,6 +380,11 @@
     "basis": "read: src/routes/translations/(workspace)/+layout.svelte:25 the effect only adds/removes a window beforeunload listener bound to a local function (saveCoordinator.hasBlocking is read inside the listener, not when the effect runs); nothing reactive is read, so it runs once like onMount, as claimed"
   },
   {
+    "key": "sandsower/hundavaent::correctness/effect-browser-guard::src/lib/moderation/ModerationReviewSection.svelte:45::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && window.location.hash === `#${id}`` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "sandsower/hundavaent::performance/image-loading-hint::src/routes/[lang=lang]/about/+page.svelte:57::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "script-verified: no loading attr; read: the about page's hero photo (figure.hero-photo, min-h 42rem) with fetchpriority=\"high\" and width/height set — the LCP image, where the docs keep the image eager"

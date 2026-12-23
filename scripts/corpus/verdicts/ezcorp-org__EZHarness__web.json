@@ -1905,6 +1905,26 @@
     "basis": "read: extensions/[id]/SettingsPanel.svelte:40 the effect only does draft = { ...values } (prop); the other write is a wholesale reassignment (:75), the writable-$derived override pattern (svelte ^5.57.1)"
   },
   {
+    "key": "ezcorp-org/EZHarness:web::correctness/effect-browser-guard::src/lib/components/MemoryList.svelte:105::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ezcorp-org/EZHarness:web::correctness/effect-browser-guard::src/lib/components/ObservabilityPanel.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && open && conversationId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ezcorp-org/EZHarness:web::correctness/effect-browser-guard::src/lib/components/TeamChatPanel.svelte:192::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!panelOpen || typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "ezcorp-org/EZHarness:web::correctness/effect-browser-guard::src/routes/(app)/+layout.svelte:200::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "ezcorp-org/EZHarness:web::correctness/prop-mutation::src/lib/components/WorkflowStepForm.svelte:42::Prop \"step\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: WorkflowStepForm.svelte:42 step.name = … writes into the non-bindable step prop, which WorkflowBuilder.svelte owns as `steps = $state<StepDraft[]>(…)` (:55) and passes per item (`{#each steps as step}` :161-162 `<WorkflowStepForm {step} …>`): non-owner proxy mutation, as documented"

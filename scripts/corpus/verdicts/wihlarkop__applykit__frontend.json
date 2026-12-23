@@ -530,6 +530,11 @@
     "basis": "read: src/routes/usage/+page.svelte:136 '{#each stats.by_operation …}' has no key; stats.by_operation, aggregate usage rows (operation/count) of one stats response; positional list (rows of one aggregate result)"
   },
   {
+    "key": "wihlarkop/applykit:frontend::correctness/effect-browser-guard::src/lib/components/SettingsModal.svelte:179::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!open || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "wihlarkop/applykit:frontend::correctness/unmutated-state::src/routes/history/+page.svelte:43::$state \"cvPreviewEl\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file): src/routes/history/+page.svelte:43 let cvPreviewEl: HTMLDivElement | undefined = $state(undefined);; it is never mentioned again; no reassignment, mutation, bind:, call argument or directive, so it is never written"

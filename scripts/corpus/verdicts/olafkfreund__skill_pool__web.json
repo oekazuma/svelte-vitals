@@ -120,6 +120,11 @@
     "basis": "read: src/routes/(authed)/admin/theme/+page.svelte:499 '{#each liveFailures as f}' has no key; liveFailures = $derived(checkThemeContrast(theme)) (:84) recomputed as the admin edits colours, so items are inserted/removed mid-list; runtime validation results"
   },
   {
+    "key": "olafkfreund/skill_pool:web::correctness/effect-browser-guard::src/routes/(authed)/+layout.svelte:88::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "olafkfreund/skill_pool:web::performance/image-dimensions::src/routes/(authed)/admin/theme/+page.svelte:198::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; brand logo preview (class h-12 w-12) - both dimensions fixed by classes, box reserved"

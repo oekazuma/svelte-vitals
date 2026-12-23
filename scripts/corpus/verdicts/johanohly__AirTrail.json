@@ -790,6 +790,11 @@
     "basis": "read: layerId.value = id where id is a plain let from getId() and layerId from a context helper; no tracked read, duplicates line 193"
   },
   {
+    "key": "johanohly/AirTrail::correctness/effect-browser-guard::src/lib/components/ui/modal/Modal.svelte:277::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !handleBackButton` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "johanohly/AirTrail::performance/sequential-awaits::src/routes/(auth)/login/+page.server.ts:19::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read load body: superValidate(zod(schema)) with no input builds form defaults in-process — no request to parallelize"

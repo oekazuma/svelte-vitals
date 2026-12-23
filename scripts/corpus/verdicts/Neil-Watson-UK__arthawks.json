@@ -255,6 +255,31 @@
     "basis": "read: venue/settings/+page.svelte:27 the effect only copies identity fields into scalar $state; later writes are bind:value (130-169) and top-level reassignments (86), the writable-$derived override pattern (svelte 5.56.5 in package-lock)"
   },
   {
+    "key": "Neil-Watson-UK/arthawks::correctness/effect-browser-guard::src/lib/components/brand/SiteHeader.svelte:146::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !menuOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Neil-Watson-UK/arthawks::correctness/effect-browser-guard::src/lib/components/qr/ArtworkQr.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Neil-Watson-UK/arthawks::correctness/effect-browser-guard::src/lib/components/qr/UrlQr.svelte:23::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !href` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Neil-Watson-UK/arthawks::correctness/effect-browser-guard::src/routes/art/[id]/+page.svelte:54::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Neil-Watson-UK/arthawks::correctness/effect-browser-guard::src/routes/art/[id]/+page.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Neil-Watson-UK/arthawks::performance/image-dimensions::src/routes/art/[id]/+page.svelte:155::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: .art-door__frame aspect-ratio 4/5 with .art-door__image width/height 100% (art/[id]/+page.svelte:330-343) - box reserved by CSS, so no CLS"

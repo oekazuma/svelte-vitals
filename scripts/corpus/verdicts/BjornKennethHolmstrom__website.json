@@ -4693,5 +4693,20 @@
     "key": "BjornKennethHolmstrom/website::seo/single-h1::src/routes/india-dpi-2/sections/v0.3.md:1::Multiple <h#> (#); a single <h#> is the conventional signal",
     "verdict": "design",
     "basis": "the spec markdown's '# DPI 2.0: The Subsidiarity Layer' (v0.3.md:1) renders only in the {:else} of {#if !showTechnicalDocs} (+page.svelte:96), after the user expands the technical docs (false by default); closed-by-default extra <h1>, as the ledger's dialog convention"
+  },
+  {
+    "key": "BjornKennethHolmstrom/website::correctness/effect-browser-guard::src/routes/+layout.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "BjornKennethHolmstrom/website::correctness/effect-browser-guard::src/routes/blog/[slug]/+page.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "BjornKennethHolmstrom/website::correctness/effect-browser-guard::src/routes/blog/[slug]/+page.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && currentSlug` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

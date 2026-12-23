@@ -793,6 +793,41 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
   return out;
 }
 
+/** Whether a branch is missing, empty or a lone `return`: nothing is lost when it never runs. */
+function doesNothing(branch: Node): boolean {
+  if (!branch || branch.type === 'ReturnStatement' || branch.type === 'EmptyStatement') return true;
+  return branch.type === 'BlockStatement' && branch.body.length < 2 && doesNothing(branch.body[0]);
+}
+
+/**
+ * The `if`s inside `ranges` whose test checks for the browser, for ranges that run only there. `outerGuards` and
+ * `outerNames` are the `browser` imports and the other names that `program` sees from outside it.
+ */
+export function collectBrowserChecks(
+  program: Node,
+  ranges: Array<[number, number]>,
+  outerGuards: Set<string>,
+  outerNames: Set<string>
+): Array<{ start: number; deadCode: boolean }> {
+  const own = collectProgramBindings(program);
+  const names = [...collectBrowserGuardImports(program), ...[...outerGuards].filter((name) => !own.has(name))];
+  const guards = new Map<string, Implies>(names.map((name) => [name, { truthy: 'browser', falsy: 'server' }]));
+  const bound = new Set([...own, ...outerNames].filter((name) => !guards.has(name)));
+  const out: Array<{ start: number; deadCode: boolean }> = [];
+  walkScoped(
+    program,
+    (n, shadowed) => {
+      if (n.type !== 'IfStatement' || !ranges.some(([start, end]) => start <= n.start && n.end <= end)) return;
+      const { truthy, falsy } = guardImplies(n.test, guards, shadowed);
+      if (!truthy && !falsy) return;
+      const dead = truthy === 'server' ? n.consequent : falsy === 'server' ? n.alternate : undefined;
+      out.push({ start: n.start, deadCode: !doesNothing(dead) });
+    },
+    bound
+  );
+  return out;
+}
+
 /**
  * Browser-global reads in code that executes when `program` (or a passed function body)
  * is evaluated (correctness/server-browser-global, correctness/instance-browser-global). Position-aware — only read positions match: never a

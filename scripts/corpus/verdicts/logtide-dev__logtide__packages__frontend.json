@@ -1615,6 +1615,231 @@
     "basis": "read: src/lib/components/receivers/CreateReceiverDialog.svelte:56; apiUrlValue = getApiUrl() || window.location.origin: the docs-listed browser-global-capture shape, labelled design by ledger convention; note the app is ssr = false at the root +layout.ts, so $derived would actually be safe"
   },
   {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/AppLayout.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !token || token === lastLoadedToken || loadingNotifications` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/AppLayout.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/AppLayout.svelte:98::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/DetectionPacksGalleryDialog.svelte:70::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `open && browser && organizationId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/FeatureBadge.svelte:27::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/RequireOrganization.svelte:19::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/custom-dashboards/panels/GeoMapPanel.svelte:241::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isMounted && container && points && points.length > 0 && key` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/lib/components/siem/enrichment/GeoIpMap.svelte:180::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && isMounted && container && entries.length > 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/+page.svelte:202::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/+layout@.svelte:131::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/+layout@.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/+page.svelte:83::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/auth-providers/+page.svelte:35::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/organizations/+page.svelte:50::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/organizations/[id]/+page.svelte:215::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/settings/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/system-health/+page.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/usage/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/users/+page.svelte:120::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/admin/users/[id]/+page.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && $authStore.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/alerts/+page.svelte:209::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/alerts/+page.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || prefillProcessed` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/errors/+page.svelte:70::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/errors/[id]/+page.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/+page.svelte:113::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/+layout.svelte:113::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/alerts/+page.svelte:117::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/overview/+page.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/performance/+page.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/sessions/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/sessions/[sessionId]/+page.svelte:189::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !projectId || !sessionId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/settings/+page.svelte:107::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/settings/+page.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/projects/[id]/settings/+page.svelte:95::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !projectId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/search/+page.svelte:421::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !page.url.searchParams || urlParamsProcessed` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/search/+page.svelte:481::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !page.url.searchParams` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/security/+page.svelte:114::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/security/incidents/+page.svelte:221::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/security/incidents/+page.svelte:75::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/security/incidents/[id]/+page.svelte:231::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization || !incidentId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/security/rules/+page.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !$currentOrganization` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/settings/audit-log/+page.svelte:112::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && currentOrg && currentOrg.id !== lastLoadedOrgId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/settings/usage/+page.svelte:64::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && currentOrg && (currentOrg.id !== lastLoadedOrgId || selectedDays !== lastLoadedDays)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/effect-browser-guard::src/routes/dashboard/settings/webhooks/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && currentOrg && currentOrg.id !== lastLoadedOrgId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "logtide-dev/logtide:packages/frontend::correctness/nonreactive-builtin-state::src/lib/components/SigmaTreeMultiSelect.svelte:26::\"loadedRules\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: src/lib/components/SigmaTreeMultiSelect.svelte:26; loadedRules.set() (line 64) is untracked, but toggleNode then reassigns expandedNodes = new Set(...) (line 72), which first mounts the {#if expandedNodes.has} block that reads loadedRules.has() (line 247), so the rules do render; claim true, no visible stale UI"

@@ -700,6 +700,11 @@
     "basis": "read: +page.svelte:159 the effect only adds/removes a window listener bound to a local function; nothing reactive is read, so it runs once like onMount, as claimed"
   },
   {
+    "key": "rromenskyi/platform-dash::correctness/effect-browser-guard::src/routes/+layout.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "rromenskyi/platform-dash::performance/sequential-awaits::src/routes/db/+page.server.ts:24::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/db/+page.server.ts:24: the only preceding await is event.locals.auth(), an Auth.js JWT-strategy session (src/auth.ts:32-80: no adapter, the encrypted cookie is decoded in-process) — it starts no request, so nothing is serialized (ledger no-I/O / session-gate conventions)"

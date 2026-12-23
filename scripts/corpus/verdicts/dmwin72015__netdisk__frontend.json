@@ -515,6 +515,11 @@
     "basis": "read: src/routes/(protected)/files/all/+layout.svelte:47 the effect only adds/removes a window \"nd:open-file-upload\" listener bound to a local handler and reads nothing reactive, so it runs once like onMount"
   },
   {
+    "key": "dmwin72015/netdisk:frontend::correctness/effect-browser-guard::src/lib/components/files/LazyThumbnail.svelte:32::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !('IntersectionObserver' in window)` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "dmwin72015/netdisk:frontend::performance/iframe-loading::src/lib/components/DrivePreview.svelte:314::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; PDF preview whose src is blobUrl = URL.createObjectURL(blob) of a file already fetched (DrivePreview.svelte:116,314), shown h-[80vh] in the preview the user opens - no network document to defer, visible when rendered"

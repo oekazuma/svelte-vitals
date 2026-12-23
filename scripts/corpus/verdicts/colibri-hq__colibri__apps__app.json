@@ -310,6 +310,16 @@
     "basis": "read: src/routes/(library)/works/[work=id]/ReviewWidget.svelte:45 reviews prop, runtime records"
   },
   {
+    "key": "colibri-hq/colibri:apps/app::correctness/effect-browser-guard::src/lib/components/Modal.svelte:26::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "colibri-hq/colibri:apps/app::correctness/effect-browser-guard::src/lib/components/Notifications/NotificationCenter.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "colibri-hq/colibri:apps/app::correctness/unmutated-state::src/routes/(library)/instance/moderation/+page.svelte:95::$state \"keyboardNavEnabled\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/(library)/instance/moderation/+page.svelte:95 keyboardNavEnabled = $state(true): the only other mention reads it (:624); never written, bound or passed"

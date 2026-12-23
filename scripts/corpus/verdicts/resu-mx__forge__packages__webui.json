@@ -960,6 +960,26 @@
     "basis": "read: src/lib/components/graph/GraphToolbar.svelte:174 the effect at :174 only adds/removes a document keydown listener (handleKeydown passed by reference); it reads no reactive value and runs once after mount, an onMount or <svelte:document> job"
   },
   {
+    "key": "resu-mx/forge:packages/webui::correctness/effect-browser-guard::src/lib/components/ChainViewModal.svelte:321::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !container || !graph || sigmaInstance` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "resu-mx/forge:packages/webui::correctness/effect-browser-guard::src/lib/components/ProfileMenu.svelte:45::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "resu-mx/forge:packages/webui::correctness/effect-browser-guard::src/lib/components/graph/GraphView.svelte:106::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "resu-mx/forge:packages/webui::correctness/effect-browser-guard::src/lib/components/graph/GraphView.svelte:163::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !container || !graph` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "resu-mx/forge:packages/webui::correctness/unmutated-state::src/lib/components/DerivePerspectivesDialog.svelte:16::$state \"deriving\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/DerivePerspectivesDialog.svelte:16 deriving = $state(false) (:16) is never reassigned, bound or passed; only read (:30, :129)"

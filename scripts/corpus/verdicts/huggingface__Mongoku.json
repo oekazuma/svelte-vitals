@@ -175,6 +175,16 @@
     "basis": "script-classified + read: src/routes/servers/[server]/users/+page.svelte:629 header '{#each newRoles as role, i (i)}' keyed by its index binding; list source is runtime data (newRoles $state edited with add/remove), items can be inserted/removed/reordered, so the rule's claim holds"
   },
   {
+    "key": "huggingface/Mongoku::correctness/effect-browser-guard::src/lib/components/OriginWarning.svelte:16::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && serverOrigin !== page.url.origin` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "huggingface/Mongoku::correctness/effect-browser-guard::src/lib/components/ThemeSwitcher.svelte:9::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "huggingface/Mongoku::correctness/nonreactive-builtin-state::src/routes/servers/[server]/databases/[database]/collections/[collection]/indexes/+page.svelte:32::\"loadingIndexes\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/routes/servers/[server]/databases/[database]/collections/[collection]/indexes/+page.svelte:32 loadingIndexes = $state(new Set()) mutated with .add/.delete (108-236) followed only by the bare self-assignment `loadingIndexes = loadingIndexes`, a no-op in Svelte 5 per the docs; the template's loadingIndexes.has (491) never updates, as claimed"

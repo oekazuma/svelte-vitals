@@ -575,6 +575,11 @@
     "basis": "read: web/src/routes/circles/[id]/compose/+page.svelte:931 '{#each picked as item, i (i)}' keyed by index; picked = $state of media the user picks (:86), removed mid-list by index (:452-462) and remapped (:416, 446); user-edited list, identity follows position"
   },
   {
+    "key": "mixeme/wynd:web::correctness/effect-browser-guard::src/routes/+layout.svelte:37::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "mixeme/wynd:web::performance/image-dimensions::src/routes/admin/pay/requests/[id]/+page.svelte:155::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; class .shot is width:100% + aspect-ratio 4/3 (lib/styles/ui.css:3764-3772) - box reserved by CSS"

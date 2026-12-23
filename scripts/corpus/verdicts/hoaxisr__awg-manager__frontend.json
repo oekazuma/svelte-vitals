@@ -3295,6 +3295,26 @@
     "basis": "script-verified (effw.mjs) + read: src/routes/settings/+page.svelte:460; the effect only does sessionTtlLocal = savedSessionTtl; other writes are a top-level reassignment (467) and bind:value (982), the writable-$derived override pattern (svelte ^5.49.2)"
   },
   {
+    "key": "hoaxisr/awg-manager:frontend::correctness/effect-browser-guard::src/lib/components/settings/SystemInfoGrid.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "hoaxisr/awg-manager:frontend::correctness/effect-browser-guard::src/lib/components/settings/SystemInfoGrid.svelte:90::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "hoaxisr/awg-manager:frontend::correctness/effect-browser-guard::src/lib/components/singbox/SingboxInstallBanner.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "hoaxisr/awg-manager:frontend::correctness/effect-browser-guard::src/routes/routing/+page.svelte:142::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "hoaxisr/awg-manager:frontend::correctness/prop-mutation::src/lib/components/tunnels/AwgTunnelsTabSection.svelte:110::Prop \"ctx\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/tunnels/AwgTunnelsTabSection.svelte:110 assigns ctx.adoptingInterface; ctx is the parent's live-context object literal (awgTabCtx, 1614 in routes/+page.svelte) whose adoptingInterface is a get/set accessor pair writing the page's $state, so the write is a reactive setter call, not a plain-object mutation; the docs' class-instance limitation (static analysis cannot tell an accessor-backed object from a plain one)"

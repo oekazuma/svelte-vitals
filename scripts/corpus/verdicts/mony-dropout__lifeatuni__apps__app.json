@@ -265,6 +265,26 @@
     "basis": "read: src/routes/[slug]/community/+layout.svelte:60; the effect only adds/removes a window listener bound to a local function (openNewChannel, line 55); it reads nothing reactive, so it runs once per mount like onMount/onDestroy"
   },
   {
+    "key": "mony-dropout/lifeatuni:apps/app::correctness/effect-browser-guard::src/lib/Observability.svelte:63::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "mony-dropout/lifeatuni:apps/app::correctness/effect-browser-guard::src/routes/+layout.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !data.user` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "mony-dropout/lifeatuni:apps/app::correctness/effect-browser-guard::src/routes/[slug]/+page.svelte:116::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !key` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "mony-dropout/lifeatuni:apps/app::correctness/effect-browser-guard::src/routes/[slug]/post/[postId]/+page.svelte:46::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "mony-dropout/lifeatuni:apps/app::performance/image-dimensions::src/routes/[slug]/+page.svelte:476::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: own class max-h-64 w-full object-cover only — natural size decides the height, content below shifts"

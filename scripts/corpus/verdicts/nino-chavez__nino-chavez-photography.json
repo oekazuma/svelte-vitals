@@ -790,6 +790,16 @@
     "basis": "read: src/lib/components/ui/GlobalSearch.svelte:38 the effect only adds/removes a document keydown listener (GlobalSearch.svelte:38-41); nothing reactive is read, so it runs once after mount like onMount"
   },
   {
+    "key": "nino-chavez/nino-chavez-photography::correctness/effect-browser-guard::src/lib/components/gallery/Lightbox.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "nino-chavez/nino-chavez-photography::correctness/effect-browser-guard::src/lib/components/gallery/PhotoDetailModal.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "nino-chavez/nino-chavez-photography::correctness/instance-browser-global::src/lib/components/social/ShareMenu.svelte:51::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: ShareMenu.svelte:51 `$derived(typeof navigator !== 'undefined' && !!navigator.share)`; Node's navigator has no share, so the server gets false, the fallback's value; not demonstrably a defect"

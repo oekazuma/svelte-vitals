@@ -40,6 +40,11 @@
     "basis": "script-verified: src/routes/viagem/+page.svelte has 239 physical lines (split on \\n, trailing newline not counted; > 200), matches reported count"
   },
   {
+    "key": "aleapc/guia-guangzhou::correctness/effect-browser-guard::src/routes/bolso/+page.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "aleapc/guia-guangzhou::correctness/stale-prop-derivation::src/lib/components/AlertCard.svelte:13::\"href\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/AlertCard.svelte:13 href computed from the alert prop at init (structurally true); the only render site keys the cards {#each alerts as alert (alert.title)} (routes/+page.svelte:152), so a card is never reused for a different alert and the frozen value never differs"

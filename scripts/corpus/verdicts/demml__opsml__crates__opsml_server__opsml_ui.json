@@ -1315,6 +1315,21 @@
     "basis": "read: metrics/+page.svelte:37 the effect only assigns selectedExperiments = recentExperiments.filter(...selectedExperimentVersions...); selectedExperiments is never written elsewhere, a plain $derived"
   },
   {
+    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/effect-browser-guard::src/lib/components/scouter/ScouterRequiredView.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/effect-browser-guard::src/lib/components/trace/NoTraceView.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/effect-browser-guard::src/lib/components/trace/TraceErrorView.svelte:56::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/stale-prop-derivation::src/lib/components/scouter/ScouterRequiredView.svelte:44::\"defaultDescription\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: ScouterRequiredView.svelte:44 defaultDescription interpolates the featureName prop at init and is rendered, but every caller passes a fixed literal featureName per mount site (a gated feature page), so the value never changes for an instance; not a demonstrable stale-UI defect"

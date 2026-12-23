@@ -225,6 +225,16 @@
     "basis": "read: offers/new/+page.svelte:627 '{#each zeroRows as r, i (i)}' keyed by its index binding; zeroRows = positions found with a zero price on submit (:278): runtime validation results recomputed from user input"
   },
   {
+    "key": "nickhildebrandt/twincars-manager::correctness/effect-browser-guard::src/lib/components/layout/AppShell.svelte:49::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "nickhildebrandt/twincars-manager::correctness/effect-browser-guard::src/routes/+layout.svelte:24::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "nickhildebrandt/twincars-manager::correctness/unmutated-state::src/routes/invoices/new/+page.svelte:49::$state \"header\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/invoices/new/+page.svelte:49 header = $state('') (:49) is never reassigned, bound or passed; its only other mention is header.trim() into the payload (:320)"

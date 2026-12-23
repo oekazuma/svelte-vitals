@@ -1015,6 +1015,16 @@
     "basis": "read: the effect assigns mgr = ... hqStreams.ensure(channelId, userId, slot), and ensure() constructs a ManagedHqStream whose constructor starts the WHEP connection (hqStreamManager.svelte.ts:676-683, 138-149): the assignment is a side effect that belongs in an effect, not a pure derivation"
   },
   {
+    "key": "oblivion8282-1337/pulse:web::correctness/effect-browser-guard::src/lib/components/settings/GuildSettingsDialog.svelte:167::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "oblivion8282-1337/pulse:web::correctness/effect-browser-guard::src/routes/app/+layout.svelte:368::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "oblivion8282-1337/pulse:web::correctness/nonreactive-builtin-state::src/lib/components/admin/AdminAuditLog.svelte:30::\"expanded\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: expanded = $state(new Set()) is only mutated by expanded.delete/add in toggle() (50-51), never reassigned, so the {@const isOpen = expanded.has(...)} at 98 does not update on toggle"

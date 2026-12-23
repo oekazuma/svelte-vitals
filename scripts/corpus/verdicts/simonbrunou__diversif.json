@@ -265,6 +265,16 @@
     "basis": "read: src/routes/child/[id]/foods/[entryId]/print/+page.svelte:52 '{#each data.symptoms as s, i (i)}' keyed by its index binding; static list (data.symptoms of one food entry on a print-only page): never changes after load"
   },
   {
+    "key": "simonbrunou/diversif::correctness/effect-browser-guard::src/lib/components/ui/Modal.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "simonbrunou/diversif::correctness/effect-browser-guard::src/routes/+layout.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "simonbrunou/diversif::performance/sequential-awaits::src/routes/account/+page.server.ts:15::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/account/+page.server.ts:15: flagged await is a Drizzle query (or a loader over one) independent of the earlier awaits, but diversif's db is drizzle-orm/bun-sqlite over a single synchronous bun:sqlite connection (lib/server/db/index.ts: `new Database(DATABASE_PATH)`, 'bun:sqlite is synchronous') — Promise.all cannot overlap anything (ledger local-file-DB design convention)"

@@ -255,6 +255,11 @@
     "basis": "read: src/routes/play/[game_id]/session/[session_id]/+page.svelte:1164 '{#each priorDeepenings as seg}' has no key and is not an exempt shape; priorDeepenings = deepeningSegments[step], story segment records filtered from the session (session/[session_id]/+page.svelte:134-141), appended as the player progresses; runtime records"
   },
   {
+    "key": "Volkoy/locatra-ex::correctness/effect-browser-guard::src/routes/dashboard/games/[id]/edit/+layout.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Volkoy/locatra-ex::correctness/prop-mutation::src/lib/components/play/ai-chat.svelte:145::Prop \"proactivePoisSeen\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: proactivePoisSeen.add(key) on the prop, but the only caller passes a SvelteSet it owns as a shared tracker (session/[session_id]/+page.svelte:343, :683); the mutation goes through a reactive class instance, ledger SvelteSet convention"

@@ -3588,5 +3588,50 @@
     "key": "getgrav/grav-admin-next::seo/single-h1::/oauth-callback::Missing <h#>",
     "verdict": "tp",
     "basis": "read: oauth-callback/+page.svelte renders only a Loader2 spinner and a <span> (:97-102) while onMount exchanges the SSO code; it is an isAuthPage in the root layout (:49-55), so only {@render children()} plus closed dialogs render; no <h1> anywhere in the chain -> spinner stub without <h1> (ledger convention for spinner/redirect stubs)"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:121::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:137::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:204::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:359::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:375::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:388::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:396::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:412::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined' || import.meta.env.DEV` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:455::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

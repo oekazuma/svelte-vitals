@@ -825,6 +825,11 @@
     "basis": "read: src/lib/components/Collapsible.svelte:21 the effect only does isExpanded = expanded; the other write is a toggle reassignment (:26), the writable-$derived override pattern (svelte >= 5.25 in this app)"
   },
   {
+    "key": "EliasMarine/NetTap:web::correctness/effect-browser-guard::src/routes/go-live/+page.svelte:72::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "EliasMarine/NetTap:web::correctness/prop-mutation::src/lib/components/AlertDetailPanel.svelte:107::Prop \"alert\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/AlertDetailPanel.svelte:107 `alert.acknowledged = true;` writes a field of the non-bindable alert prop (Alert | null, :20-25), a plain API record object; AlertDetailPanel currently has no importer (alerts/+page.svelte:33-35 keeps its import commented out), but the mutation is as the docs describe"

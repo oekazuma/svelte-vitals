@@ -1165,6 +1165,151 @@
     "basis": "read: same usePageState() function-return limitation as line 572; state.* reads are reactive getters"
   },
   {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/BaseModal.svelte:124::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/CategoryNavigation.svelte:272::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `currentCategory && browser && tabsElement && !initialScrollDone` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/CategoryNavigation.svelte:295::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `temporaryCategory && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/ChaosIndex.svelte:211::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/ChaosIndex.svelte:232::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `open && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/ClusteringExplainerModal.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/Header.svelte:104::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && lastUpdatedTimestamp` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/Header.svelte:305::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && dataLoaded && !headerAnimation.hasRun && !isInTimeTravel` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/HistoryManager.svelte:162::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !routerReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/HistoryManager.svelte:225::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !routerReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/IntroScreen.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/OnboardingModal.svelte:99::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/Settings.svelte:107::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && typeof localStorage !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/Settings.svelte:239::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/SourceOverlay.svelte:127::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/StoryList.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !page.data.onDemandTranslations` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/TemporaryCategoryTooltip.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `localShowTooltip && referenceElement && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/common/FaviconImage.svelte:43::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/common/GlobePreview.svelte:21::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/onthisday/OnThisDayPeopleCarousel.svelte:134::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && people.length > 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/search/SearchModal.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/search/SearchResults.svelte:57::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && features.historicalSearch && features.searchFilters` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/settings/ContributeCategoryModal.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/story/StoryCard.svelte:201::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `isExpanded && needsTranslation && browser && page.data.onDemandTranslations` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/story/StoryCard.svelte:249::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `isExpanded && browser && storyElement && shouldAutoScroll` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/lib/components/story/TranslationExplainerModal.svelte:62::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/routes/+layout.svelte:127::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && language.current !== currentLang` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/routes/+layout.svelte:67::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "kagisearch/kite-public::correctness/effect-browser-guard::src/routes/contribute/+page.svelte:121::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !feedsData` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "kagisearch/kite-public::correctness/unmutated-state::src/lib/components/CategoryNavigation.svelte:53::$state \"temporaryCategoryElement\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: every reference of the name in the file listed (hc grep); no reassignment/mutation/bind:/call-arg/directive/component prop; declared, never used"

@@ -2725,6 +2725,31 @@
     "basis": "read: the effect only assigns setupCurrency/setupLegalEntityId from setupProject and resets setupTaxProfileId/setupContactId; their other writes are top-level reassignments and bind:value (3123, 3139, 3181): the writable-$derived override pattern (svelte >= 5.25 in the lockfile/package.json)"
   },
   {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::correctness/effect-browser-guard::src/lib/PortalChrome.svelte:349::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::correctness/effect-browser-guard::src/lib/PortalShell.svelte:2743::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::correctness/effect-browser-guard::src/lib/PortalShell.svelte:2747::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::correctness/effect-browser-guard::src/lib/portal/ui/ResponsiveSheet.svelte:132::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!open || typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::correctness/effect-browser-guard::src/routes/app/finance/preview/+page.svelte:33::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Kripta-Studios/ja-automation-platform:apps/portal::performance/image-dimensions::src/routes/app/billing/invoices/[id]/+page.svelte:886::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: .invoice-paper header img {width:10rem} only (legacy.css:1168) - height comes from the natural aspect, invoice text below shifts on load"

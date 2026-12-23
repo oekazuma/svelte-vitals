@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { browser } from '$app/environment';
   import PropMutator from './PropMutator.svelte';
   import StaleDerivedCard from './StaleDerivedCard.svelte';
 
@@ -14,6 +15,11 @@
   // correctness/effect-as-onmount: reads no reactive value, belongs in onMount.
   $effect(() => {
     document.title = 'Correctness gallery';
+  });
+
+  // correctness/effect-browser-guard: an effect never runs on the server, so the check does nothing.
+  $effect(() => {
+    if (browser) document.body.dataset.total = `${total}`;
   });
 
   // correctness/unmutated-state: never reassigned, mutated, bound, or passed on.

@@ -5073,5 +5073,100 @@
     "key": "AlexBocken/homepage::seo/heading-level-skip::src/routes/fitness/[history=fitnessHistory]/[id]/+page.svelte:864::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "read: with editing false the page renders <h1> (:666, {:else} of {#if editing}) and then each exercise <h3> (:864, {:else} of {#if editing} :809); the only <h2> before it (:724) sits in the {#if editing} arm of :706, which cannot render with :864 — an h1 to h3 skip"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/HikeImage.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/HikeMap.svelte:69::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/HikeMap.svelte:74::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/HikesOverviewMap.svelte:56::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/HikesOverviewMap.svelte:61::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/UserLocation.svelte:16::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/hikes/UserLocation.svelte:22::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/recipes/BaseRecipeSelector.svelte:76::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/lib/components/recipes/Search.svelte:275::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && recipes.length > 0` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/[faithLang=faithLang]/[calendar=calendarLang]/[rite=calendarRite]/detail/[yyyy=calendarYear]/[mm=calendarMonth]/[dd=calendarDay]/+page.svelte:31::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/[faithLang=faithLang]/[prayers=prayersLang]/+page.svelte:295::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/fitness/[workout=fitnessWorkout]/[active=fitnessActive]/+page.svelte:110::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/fitness/[workout=fitnessWorkout]/[active=fitnessActive]/+page.svelte:123::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/fitness/[workout=fitnessWorkout]/[active=fitnessActive]/+page.svelte:142::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/+page.svelte:108::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined' || !initialTagsApplied` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/+page.svelte:42::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/+page.svelte:97::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/[slug]/+page.svelte:179::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/[slug]/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

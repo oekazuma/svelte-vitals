@@ -23,6 +23,7 @@ Svelte 5 runes and lifecycle misuse: code that compiles but behaves wrong.
 | [`correctness/nonreactive-builtin-state`](/rules/correctness/nonreactive-builtin-state) | 🟡 warning  | A plain Map, Set, Date, URL, or URLSearchParams in $state is not proxied, so its mutations are invisible to reactivity and the UI silently stops updating.            |
 | [`correctness/prop-mutation`](/rules/correctness/prop-mutation)                         | 🟡 warning  | Don't mutate a prop from $props() unless it is declared $bindable.                                                                                                    |
 | [`correctness/stale-prop-derivation`](/rules/correctness/stale-prop-derivation)         | 🟡 warning  | A value computed from a prop without $derived is evaluated once, so the UI silently stops tracking the parent.                                                        |
+| [`correctness/effect-browser-guard`](/rules/correctness/effect-browser-guard)           | 🔵 info     | An $effect never runs on the server, so a browser check inside one does nothing.                                                                                      |
 | [`correctness/unmutated-state`](/rules/correctness/unmutated-state)                     | 🔵 info     | Use const (or $state.raw) for a $state that is never mutated.                                                                                                         |
 
 {/* rules-index:end */}

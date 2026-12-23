@@ -250,6 +250,11 @@
     "basis": "read: Nav.Menu.svelte:25 $effect(() => { mainEl = document.querySelector('main'); }) reads nothing reactive, so it runs once after mount like onMount"
   },
   {
+    "key": "Vermont-Complex-Systems/vcsi-website::correctness/effect-browser-guard::src/lib/components/Nav.svelte:46::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Vermont-Complex-Systems/vcsi-website::correctness/stale-prop-derivation::src/lib/components/ExpandableText.svelte:6::\"isLong\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: ExpandableText.svelte:6 isLong = text.length > limit is read once and rendered (claim structurally true), but its only caller renders it per event of the build-time events.csv list sorted once at init (events/+page.svelte:6-30) on a prerendered page, so the text prop never changes"

@@ -475,6 +475,36 @@
     "basis": "read: ChatShell.svelte:76-78 the effect only does draft = getChatDraft(groupId); other writes are draft = '' (446) and bind:value, the writable-$derived override pattern, available in the app's svelte ^5.56.6 (the eslint comment at 73 says the setter form is unavailable, but writable $derived exists since 5.25)"
   },
   {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/lib/components/AccountLoginDialog.svelte:314::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined' && 'nostr' in window` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/lib/components/chat/ChatMessageList.svelte:290::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !container` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/lib/components/chat/ChatMessageList.svelte:325::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !container` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/lib/components/chat/ChatMessageMedia.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/lib/components/chat/ChatSidebar.svelte:274::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Cordn-msg/cordn-web::correctness/effect-browser-guard::src/routes/chat/config/+page.svelte:36::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "Cordn-msg/cordn-web::performance/image-dimensions::src/routes/+page.svelte:95::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width/height, no spread; read: header logo class h-8 w-auto (light/dark variant) - fixed-height box, width only varies inside its row"

@@ -1010,6 +1010,11 @@
     "basis": "read: ParticipantSearch.svelte:94 `$effect(() => { inputEl?.focus(); })` where inputEl is a plain `let` (:22, bind:this); nothing reactive is read, so it runs once after mount, exactly the docs' focus-on-mount example"
   },
   {
+    "key": "rbignon/speedfog-racing:web::correctness/effect-browser-guard::src/lib/dag/MetroDagAnimated.svelte:85::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "rbignon/speedfog-racing:web::performance/iframe-loading::src/lib/components/cast/CastSetup.svelte:324::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the scene preview at the top of the Cast Setup panel (directly under its <h2>, CastSetup.svelte:310-330), shown only after the organizer opens the panel ({#if showCastSetup}, race/[id]/+page.svelte:1267) - visible content when rendered"

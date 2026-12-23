@@ -9418,5 +9418,10 @@
     "key": "letsrevel/revel-frontend::correctness/instance-browser-global::src/lib/components/tokens/TokenShareDialog.svelte:52::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: TokenShareDialog.svelte:52 `$derived(typeof navigator !== 'undefined' && !!navigator.share)`; the typeof test no longer counts as a guard and the read runs wherever the derived is read during SSR, but Node's navigator has no share, so the server gets false, the value the fallback gives; not demonstrably a defect"
+  },
+  {
+    "key": "letsrevel/revel-frontend::correctness/effect-browser-guard::src/routes/(auth)/org/[slug]/admin/event-series/[series_id]/+page.svelte:192::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   }
 ]

@@ -410,6 +410,11 @@
     "basis": "read: src/routes/(app)/dashboard/admin/schedule/+page.svelte:252 '{#each holidays as h}' has no key and is not an exempt shape; list source is runtime data (holidays $state fetched and added/removed by the admin), items can be inserted/removed/reordered, so the rule's claim holds"
   },
   {
+    "key": "MaxKeenti/anotame-microservices:anotame-web::correctness/effect-browser-guard::src/routes/(app)/dashboard/help/+page.svelte:143::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "MaxKeenti/anotame-microservices:anotame-web::correctness/instance-browser-global::src/lib/components/layout/menu-bar.svelte:75::navigator is accessed during component initialisation — during SSR this runs on the server, where navigator is missing or behaves differently",
     "verdict": "design",
     "basis": "read: menu-bar.svelte:75 `typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)` at instance top level; on the server Node's userAgent (`Node.js/24`) matches none, so isMac is false, the fallback's value; not demonstrably a defect"

@@ -175,6 +175,16 @@
     "basis": "read: src/routes/sessions/[id]/+page.svelte:370 the effect only does isRunning = data.session.status === 'running' (:371); its other writes are top-level reassignments from stream events (:195-265); the writable-$derived override pattern (svelte ^5.55.2)"
   },
   {
+    "key": "RasmaPlasma/mill:ui::correctness/effect-browser-guard::src/lib/components/code-editor.svelte:15::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `browser && !CodeMirror` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "RasmaPlasma/mill:ui::correctness/effect-browser-guard::src/lib/components/transcript/markdown-card.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "RasmaPlasma/mill:ui::performance/iframe-loading::src/routes/traces/+page.svelte:18::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the Phoenix trace UI frame (h-[calc(100vh-180px)]) is the page's main content right under the short Traces header (traces/+page.svelte:7-23) - above the fold, where eager is right"

@@ -1035,6 +1035,46 @@
     "basis": "read: src/lib/components/sqs/attributes-tab.svelte:23 the effect only copies attrs.* into four $state values; their other writes are bind:value inputs (:90-120), the writable-$derived override pattern, available in the app's svelte (^5.55.2)"
   },
   {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/cognito/[poolId]/+page.svelte:68::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/cognito/identity/[poolId]/+page.svelte:56::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/dynamodb/+page.svelte:83::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !routerReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/iam/groups/[name]/+page.svelte:57::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/iam/policies/[arn]/+page.svelte:39::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/iam/roles/[name]/+page.svelte:53::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/iam/users/[name]/+page.svelte:60::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "QaidVoid/awsim:ui::correctness/effect-browser-guard::src/routes/s3/+page.svelte:79::Browser check inside an $effect, which runs only in the browser — remove the check",
+    "verdict": "tp",
+    "basis": "condition `!browser || !routerReady` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
     "key": "QaidVoid/awsim:ui::performance/iframe-loading::src/lib/components/ses/outbox-tab.svelte:184::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe sandbox srcdoc> has no loading attribute and no spread; the HTML body of an email, rendered only {#if expanded === e.messageId} and {:else if view === 'html'} after the user opens it (outbox-tab.svelte:124,181-189) — a srcdoc frame (no fetch), visible when created"
