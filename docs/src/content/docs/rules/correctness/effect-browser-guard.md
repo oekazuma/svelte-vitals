@@ -57,7 +57,7 @@ Once the check is gone, [correctness/effect-as-onmount](/rules/correctness/effec
 - `.svelte.ts` / `.svelte.js` modules, whose effects a unit test can run in Node, where the check matters.
 - `onMount`, which does not run on the server either, and `onDestroy`, which does.
 - `typeof localStorage`, `typeof sessionStorage` and `typeof navigator`: they ask whether that one feature exists. The same goes for a member, such as `typeof window.IntersectionObserver`.
-- A check outside an `if` (`browser && save()`, `browser ? a : b`), or one kept in a variable first (`const canSave = browser && …`).
+- A check outside an `if` (`browser && save()`, `browser ? a : b`), one compared with a boolean (`browser === true`), or one kept in a variable first (`const canSave = browser && …`).
 - A function declared outside the effect, even when only an effect calls it.
 
 ## Mode differences

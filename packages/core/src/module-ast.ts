@@ -743,6 +743,9 @@ function guardImplies(test: Node, guards: Map<string, Implies>, shadowed: Set<st
     const equal = test.operator === '===' || test.operator === '==';
     if (type === 'undefined')
       return equal ? { truthy: 'server', falsy: 'browser' } : { truthy: 'browser', falsy: 'server' };
+    // In a browser both are objects, so failing this comparison proves a server.
+    if (type === 'object')
+      return equal ? { truthy: 'browser', falsy: 'server' } : { truthy: 'server', falsy: 'browser' };
     return equal ? { truthy: 'browser' } : { falsy: 'browser' };
   }
   return {};
@@ -793,10 +796,24 @@ export function browserOnlyRanges(program: Node, envGuards: Set<string>): Array<
   return out;
 }
 
-/** Whether a branch is missing, empty or a lone `return`: nothing is lost when it never runs. */
+const WORK = new Set([
+  'CallExpression',
+  'NewExpression',
+  'ImportExpression',
+  'AssignmentExpression',
+  'UpdateExpression'
+]);
+
+/** Whether a branch is missing, empty or a lone `return` of a plain value: nothing is lost when it never runs. */
 function doesNothing(branch: Node): boolean {
-  if (!branch || branch.type === 'ReturnStatement' || branch.type === 'EmptyStatement') return true;
-  return branch.type === 'BlockStatement' && branch.body.length < 2 && doesNothing(branch.body[0]);
+  if (!branch || branch.type === 'EmptyStatement') return true;
+  if (branch.type === 'BlockStatement') return branch.body.length < 2 && doesNothing(branch.body[0]);
+  if (branch.type !== 'ReturnStatement') return false;
+  let works = false;
+  walkEvalScope(branch, (n) => {
+    if (WORK.has(n.type)) works = true;
+  });
+  return !works;
 }
 
 /**

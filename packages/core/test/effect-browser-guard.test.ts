@@ -66,8 +66,15 @@ describe('correctness/effect-browser-guard', () => {
     expect(await message('if (!browser) { fallback(); return; } save();')).toContain('is dead');
     expect(await message('if (!browser && open) fallback();')).toContain('is dead');
     expect(await message('if (browser || open) save(); else fallback();')).toContain('is dead');
+    expect(await message("if (typeof document === 'object') save(); else fallback();")).toContain('is dead');
+    expect(await message("if (typeof window !== 'object') fallback();")).toContain('is dead');
+    expect(await message('if (!browser) return fallback(); save();')).toContain('is dead');
+    expect(await message('if (!browser) return void (ready = false); save();')).toContain('is dead');
     expect(await message('if (!browser) return; save();')).not.toContain('is dead');
     expect(await message('if (!browser) { return () => {}; } save();')).not.toContain('is dead');
+    expect(await message('if (!browser) return () => stop(); save();')).not.toContain('is dead');
+    expect(await message('if (!browser) return undefined; save();')).not.toContain('is dead');
+    expect(await message('if (!browser) return void 0; save();')).not.toContain('is dead');
     expect(await message('if (browser) save(); else {}')).not.toContain('is dead');
     // The `else` runs whenever `open` is false.
     expect(await message('if (browser && open) save(); else fallback();')).not.toContain('is dead');

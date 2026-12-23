@@ -38,7 +38,8 @@ Removing the 765 checks that stand alone makes `effect-as-derived` report 34 mor
   there as it is alone. The recommendation is to remove the check, not the `if`.
 - **One finding per `if`, on its line**, so each can be suppressed and a nested effect is not counted
   twice.
-- **Dead code** is a branch that only the server would take and that holds more than a lone `return`.
+- **Dead code** is a branch that only the server would take and that holds more than a lone `return` of
+  a plain value or a function. `return fallback()` is work.
   In `if (browser && open) … else …` the `else` runs when `open` is false, so it is not dead.
 
 ## Non-goals
@@ -47,7 +48,8 @@ Removing the 765 checks that stand alone makes `effect-as-derived` report 34 mor
   where the check matters.
 - `onMount` (409 checks): needless for the same reason, but the official guidance names effects only.
 - `typeof localStorage`, `sessionStorage`, `navigator`, and members of `window`: they ask for a feature.
-- `browser && x` and `browser ? a : b` (37), and a check kept in a variable first.
+- `browser && x` and `browser ? a : b` (37), and a check kept in a variable first. `browser === true` is
+  left out too: no effect in the corpus has it.
 - Making `effect-as-onmount` read past the check. Once the check is removed, that rule sees the effect.
 
 ## Verification

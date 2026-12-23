@@ -57,7 +57,7 @@ Svelte の公式ガイドは、[effect の中身を `if (browser) {…}` で囲�
 - `.svelte.ts` / `.svelte.js` のモジュール。単体テストが effect を Node で動かすことがあり、そこでは判定に意味があります。
 - `onMount` と `onDestroy`。`onMount` もサーバーでは動きませんが、このルールは effect だけを見ます。`onDestroy` はサーバーでも動きます。
 - `typeof localStorage`、`typeof sessionStorage`、`typeof navigator`。その機能があるかどうかを調べる式だからです。`typeof window.IntersectionObserver` のようなメンバーも同じです。
-- `if` 以外の判定（`browser && save()`、`browser ? a : b`）と、いったん変数に入れた判定（`const canSave = browser && …`）。
+- `if` 以外の判定（`browser && save()`、`browser ? a : b`）、真偽値と比べる判定（`browser === true`）、いったん変数に入れた判定（`const canSave = browser && …`）。
 - effect の外で宣言した関数。effect からしか呼ばれない場合も含みます。
 
 ## モードによる違い
