@@ -23,6 +23,8 @@ description: 状態を代入するだけの $effect は $derived に置き換え
 </script>
 ```
 
+値の中身をコンポーネント側で書き換える場合（`draft.name = '…'`、`bind:value={draft.name}`）は、Svelte 5.63 以降の `$derived.deep` を使います。`$derived` は、新しく作ったオブジェクトをリアクティブにしません。
+
 ## 既知の制限: mount フラグ / hydration ガードとしての effect
 
 このチェックは「effect の本体が `$state` への代入だけか」という構造的な判定であり、意味的な判定ではありません。そのため、本来の「導出すべき値を effect に書いてしまう」アンチパターンと、SSR/プリレンダー時と hydration 後の不一致を防ぐための「mount signal」イディオムを区別できません。

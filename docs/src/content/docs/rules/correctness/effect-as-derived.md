@@ -23,6 +23,8 @@ Synchronising state with an `$effect` (the "useEffect → $effect" habit from Re
 </script>
 ```
 
+If the component also edits the value in place (`draft.name = '…'`, `bind:value={draft.name}`), use `$derived.deep`, available since Svelte 5.63: `$derived` does not make a new object reactive.
+
 ## Known limitation: mount-flag / hydration-guard effects
 
 This check is structural, asking only "does the effect body only assign to `$state`?", and not
