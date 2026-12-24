@@ -9,8 +9,8 @@ import {
 } from '../src/internal.js';
 import { defaultProject, defineConfig } from '../src/types.js';
 
-/** The lines `rule` reports in a component with this source. */
-async function lines(rule: typeof correctnessUnmutatedState, source: string) {
+/** What `rule` reports in a component with this source. */
+async function findings(rule: typeof correctnessUnmutatedState, source: string) {
   const file = 'src/lib/C.svelte';
   const results = await rule.check({
     components: [{ file, ...parseComponentFacts(source, file) }],
@@ -18,8 +18,9 @@ async function lines(rule: typeof correctnessUnmutatedState, source: string) {
     project: defaultProject,
     config: defineConfig({})
   });
-  return results.filter((r) => r.detection.presence === 'none').map((r) => r.line);
+  return results.filter((r) => r.detection.presence === 'none');
 }
+const lines = async (...args: Parameters<typeof findings>) => (await findings(...args)).map((r) => r.line);
 
 describe('$state.deep', () => {
   it('is state that correctness/unmutated-state reports when nothing writes it', async () => {
@@ -32,7 +33,10 @@ describe('$state.deep', () => {
   it('is state that correctness/effect-as-derived reports an effect for only assigning', async () => {
     const source =
       '<script>\nlet { items } = $props();\nlet total = $state.deep({ n: 0 });\n$effect(() => { total = { n: items.length }; });\n</script>\n<p>{total.n}</p>';
-    expect(await lines(correctnessEffectAsDerived, source)).toEqual([4]);
+    const [finding, ...rest] = await findings(correctnessEffectAsDerived, source);
+    expect(finding?.line).toBe(4);
+    expect(finding?.recommendation).toContain('$derived.deep(expr)');
+    expect(rest).toEqual([]);
   });
 
   it('does not proxy a built-in, so correctness/nonreactive-builtin-state reports its mutation', async () => {
