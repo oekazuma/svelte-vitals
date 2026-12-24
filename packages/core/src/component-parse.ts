@@ -503,7 +503,7 @@ function isPrimitiveLiteral(node: Node): boolean {
 }
 
 /**
- * Whether a CallExpression is a `$state` *declaration* form: `$state(...)`,
+ * Whether a CallExpression is a `$state` *declaration* form: `$state(...)`, `$state.deep(...)`,
  * `$state.raw(...)`, or `$state.frozen(...)` — but NOT readers like
  * `$state.snapshot(...)`, which would otherwise pollute the state-name set (correctness/effect-as-derived).
  */
@@ -511,7 +511,7 @@ function isStateDeclaration(node: Node): boolean {
   const c = node?.callee;
   if (c?.type === 'Identifier') return c.name === '$state';
   if (c?.type === 'MemberExpression' && c.object?.type === 'Identifier' && c.object.name === '$state') {
-    return c.property?.type === 'Identifier' && (c.property.name === 'raw' || c.property.name === 'frozen');
+    return c.property?.type === 'Identifier' && ['deep', 'raw', 'frozen'].includes(c.property.name);
   }
   return false;
 }
@@ -546,12 +546,12 @@ function bodyOnlyAssignsState(fn: Node, stateNames: Set<string>): boolean {
   return body.body.every((s: Node) => s?.type === 'ExpressionStatement' && isStateAssign(s.expression));
 }
 
-/** `$derived(...)` or `$derived.by(...)` declaration form. */
+/** `$derived(...)`, `$derived.by(...)` or `$derived.deep(...)` declaration form. */
 function isDerivedDeclaration(node: Node): boolean {
   const c = node?.callee;
   if (c?.type === 'Identifier') return c.name === '$derived';
   if (c?.type === 'MemberExpression' && c.object?.type === 'Identifier' && c.object.name === '$derived') {
-    return c.property?.type === 'Identifier' && c.property.name === 'by';
+    return c.property?.type === 'Identifier' && ['by', 'deep'].includes(c.property.name);
   }
   return false;
 }
@@ -883,7 +883,7 @@ function isDeferredBody(n: Node): boolean {
   return n?.type === 'FunctionDeclaration' || n?.type === 'FunctionExpression' || n?.type === 'ArrowFunctionExpression';
 }
 
-/** A plain `$state(...)` call — bare-Identifier callee, never `$state.raw`/`$state.frozen` (performance/state-raw candidates only; `isStateDeclaration` stays raw-inclusive for `stateNames`). */
+/** A plain `$state(...)` call — bare-Identifier callee, never `$state.raw`/`$state.frozen`, nor `$state.deep`, which asks for the proxy (performance/state-raw candidates; `isStateDeclaration` stays inclusive for `stateNames`). */
 function isPlainStateCall(node: Node): boolean {
   return node?.type === 'CallExpression' && node.callee?.type === 'Identifier' && node.callee.name === '$state';
 }
@@ -3223,7 +3223,7 @@ type ParsedFacts = Omit<ComponentFacts, 'file' | 'suppressions'> & { suppression
 
 /**
  * Module-scope reactive-state declarations in a runes module (security/shared-state-import): a top-level
- * `let|const x = $state(...)` / `$state.raw(...)` declaration, and a module-scope
+ * `let|const x = $state(...)` / `$state.deep(...)` / `$state.raw(...)` declaration, and a module-scope
  * `new` (in a top-level variable declaration) of a same-file top-level class with a
  * `$state` field initializer — recorded under the instance binding's name at the
  * declaration line. Direct top-level statements only (export-unwrapped), mirroring
@@ -3469,7 +3469,7 @@ function collectStateFacts(
     for (const d of stmt.declarations ?? []) {
       if (d?.id?.type !== 'Identifier' || !d.init) continue;
       const init: Node = unwrapTs(d.init);
-      if (!isPlainStateCall(init)) continue;
+      if (!isPlainStateCall(init) && !(isStateDeclaration(init) && init.callee.property?.name === 'deep')) continue;
       const arg = unwrapTs(init.arguments?.[0]);
       if (
         arg?.type === 'NewExpression' &&

@@ -26,6 +26,8 @@ Detection is deliberately conservative. A candidate survives only if nothing cou
 - no aliasing references (`const inner = obj.items`, a helper `return obj`, an inline handler storing it elsewhere);
 - no item-level edits inside `{#each}` blocks over it or a member path of it (`{#each obj.items as item}` with `bind:value={item.text}` or `<Row {item} />`); an editable list must stay deeply reactive.
 
+State declared with `$state.deep` is not flagged: that form asks for the deep proxy.
+
 ## Why it matters
 
 `$state` objects and arrays are wrapped in deep proxies so property-level mutation can be tracked, and that machinery taxes every property access. A binding that is only ever reassigned, API responses being the canonical case, never uses it.
