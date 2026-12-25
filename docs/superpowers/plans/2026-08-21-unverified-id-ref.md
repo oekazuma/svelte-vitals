@@ -463,7 +463,9 @@ git commit -m "feat(core): a11y/unverified-id-ref opt-in open-world rule"
 `packages/cli/test/fixtures/unverified-ref-project/src/routes/+page.svelte`:
 
 ```svelte
-<svelte:head><title>t</title></svelte:head>
+<svelte:head>
+  <title>t</title>
+</svelte:head>
 <h1>t</h1>
 <label for="ghost-input">Ghost</label>
 <div {...attrs}>spread poisons the closed world</div>

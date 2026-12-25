@@ -17,8 +17,7 @@ HTML 標準の obsolete features 節に挙げられた要素（`<center>`、`<fo
 - 適合する代替要素: `<strike>` に対する `<s>`、`<big>` に対する `<span>` + CSS の `font-size`（`<b>`/`<strong>` は意味が変わります）、`<tt>` に対する `<code>`/`<kbd>`/`<samp>`。
 
 ```svelte
-<strike>old price</strike>
-<font color="red">styled with markup</font>
+<strike>old price</strike> <font color="red">styled with markup</font>
 ```
 
 `<marquee>` と `<blink>` はこのルール**と** Svelte コンパイラ（`a11y_distracting_elements`）の両方が報告します。この重複は意図的です。コンパイラはビルドログに流すだけでスコアも gate も抑制もしないため、`<font>` は数えて `<marquee>` は数えないスコアは 廃止要素 2 つを見落とすことになります。両者の判定が食い違うことはありません。どちらも「その要素を除去せよ」です。
@@ -36,8 +35,7 @@ HTML 標準の obsolete features 節に挙げられた要素（`<center>`、`<fo
 適合する代替要素に置き換え、見た目は CSS に移します。
 
 ```svelte
-<s>old price</s>
-<span class="alert">styled with CSS</span>
+<s>old price</s> <span class="alert">styled with CSS</span>
 ```
 
 ## モードによる違い

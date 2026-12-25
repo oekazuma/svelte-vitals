@@ -524,8 +524,7 @@ For a single checkbox, bind the checked state directly:
 For a checkbox list or radio group, bind the group instead — each input keeps its own static `value` to identify the option:
 
 ```svelte
-<input type="radio" bind:group={selected} value="a" />
-<input type="radio" bind:group={selected} value="b" />
+<input type="radio" bind:group={selected} value="a" /> <input type="radio" bind:group={selected} value="b" />
 ```
 
 ## Limitations
@@ -583,8 +582,7 @@ Svelte のコンパイラ自身は、checkbox や radio に `bind:value` を使�
 チェックボックスのリストや radio グループなら、代わりにグループを束縛します — 各 input には選択肢を識別するための静的な `value` をそのまま残します:
 
 ```svelte
-<input type="radio" bind:group={selected} value="a" />
-<input type="radio" bind:group={selected} value="b" />
+<input type="radio" bind:group={selected} value="a" /> <input type="radio" bind:group={selected} value="b" />
 ```
 
 ## 制限事項

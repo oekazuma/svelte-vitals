@@ -36,8 +36,7 @@ The id and its reference routinely live in different files: a `<label for="email
 Add the missing id to the referenced element, or fix a typo'd reference:
 
 ```svelte
-<label for="email">Email</label>
-<input id="email" type="email" />
+<label for="email">Email</label> <input id="email" type="email" />
 ```
 
 ## Mode differences

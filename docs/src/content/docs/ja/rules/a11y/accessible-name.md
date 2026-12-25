@@ -28,8 +28,7 @@ description: ボタン・リンク・画像ボタン・iframe には、アクセ
 名前空間はここでは追跡していません。`<svg>` 内の `<a href>` は HTML の `<a>` として判定されるため、計算可能なアクセシブルネーム（テキスト子孫・`aria-label`・`aria-labelledby`・`<title>` のいずれか）を持たない SVG のリンクは報告されます。SVG のアクセシビリティ指針が求めることと同じなので、理由は違えど結論は変わりません。
 
 ```svelte
-<button></button>
-<a href="/x"><img src="i.png" /></a>
+<button></button> <a href="/x"><img src="i.png" /></a>
 ```
 
 ### iframe に対するチェック
