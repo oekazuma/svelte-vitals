@@ -26,14 +26,14 @@ npx svelte-vitals@latest
 
 ## What it catches, and what it doesn't
 
-svelte-vitals reads your SvelteKit app's source; it never runs the app. It reports things the code states outright:
+svelte-vitals reads your SvelteKit app's source; it never runs the app. It reports patterns it can read from the code:
 
 - Svelte 5 patterns with a simpler or safer form: `$effect` used as `$derived`, state that never changes, mutated props
-- data loading that waits for no reason: awaits in a `load` that could run together
+- data loading that may be slower than it needs to be: an await in a `load` that doesn't use the results of the ones before it
 - markup that assistive technology cannot use: unnamed controls, broken landmarks, invalid ARIA
 - a route with no title, description, canonical or Open Graph tags, resolved through the layout chain
 
-It does not tell you whether a feature works. A header count that a navigation doesn't refresh, a form that clears itself on save, or a new page that forgets one of your app's own rules can all pass. An empty report means none of its rules matched, not that the app is correct. Keep your tests and your review.
+It does not tell you whether a feature works. A header count that a navigation doesn't refresh, a form that clears itself on save, or a new page that forgets one of your app's own rules can all pass. An empty report means no findings are left after your filters and suppressions, not that the app is correct. Keep your tests and your review.
 
 ## Categories
 

@@ -19,7 +19,7 @@ svelte-vitals never runs your app. Problems like these can pass without a findin
 - a form that clears itself after saving
 - a new page that forgets one of your app's own rules, such as who may see an item
 
-An empty report means none of the rules matched. It does not mean the change is correct, and an AI agent should not take it as a reason to stop reviewing.
+An empty report means no findings are left after your filters and suppressions. It does not mean the change is correct, and an AI agent should not take it as a reason to stop reviewing.
 
 ## Prerequisites
 
