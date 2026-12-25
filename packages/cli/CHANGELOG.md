@@ -1,5 +1,19 @@
 # svelte-vitals
 
+## 0.60.0
+
+### Minor Changes
+
+- b0377f7: The console report lists the rules of each severity by category: Correctness, Accessibility, Performance, Security, Architecture, then SEO. It used to rank them by count alone, so a tag missing from every route filled the five shown rules and hid the findings about the code. The category scores follow the same order, and the closing line says how many rules were left out per category. Severities still come first, so a missing `<title>` is still listed above every warning. Scores, exit codes and the other reporters are unchanged.
+
+### Patch Changes
+
+- c2cbbb6: `svelte-vitals install` keeps tab indentation when it edits `vite.config` and `hooks.server`. It used to rewrite each leading tab as four. The imports it adds have no semicolons when the file has none.
+- 5939005: The commands the `svelte-vitals` skill and the Cursor rules hand to an agent no longer name `.` as the path. An explicit path turns off app detection, so at the root of a repository whose SvelteKit app lives in a subfolder they exited `2` instead of finding it. To update an installed copy, run `npx skills add oekazuma/svelte-vitals` for the skill and `svelte-vitals install --refresh` for the Cursor rules.
+- f3f1ac9: The package description and README now lead with what the rules look for in Svelte code, and say plainly that the scan never runs your app. The README's pre-1.0 warning is shorter: rule IDs, scoring and output formats can still change in a minor release.
+- Updated dependencies [b0377f7]
+  - @svelte-vitals/core@0.60.0
+
 ## 0.59.1
 
 ### Patch Changes
