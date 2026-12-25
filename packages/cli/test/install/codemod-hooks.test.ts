@@ -69,8 +69,16 @@ export const handle = sequence(authHandle, svelteVitalsHandle());
   });
 
   it('adds both imports and a single-quoted handle when the file has no handle export', () => {
-    expect(codemodHooksServer('export function handleError() {}').content).toBe(
-      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\nexport function handleError() {}\nexport const handle = sequence(svelteVitalsHandle());`
+    const src = 'export function handleError({ error }) {\n\tconsole.error(error);\n}';
+    expect(codemodHooksServer(src).content).toBe(
+      `${SEQ_IMPORT}\n${HANDLE_IMPORT}\n${src}\nexport const handle = sequence(svelteVitalsHandle());`
+    );
+  });
+
+  it('writes the imports without semicolons when the file has none', () => {
+    const src = 'export const handle = async ({ event, resolve }) => {\n\treturn resolve(event)\n}\n';
+    expect(codemodHooksServer(src).content).toBe(
+      `${SEQ_IMPORT.slice(0, -1)}\n${HANDLE_IMPORT.slice(0, -1)}\nexport const handle = sequence(async ({ event, resolve }) => {\n\treturn resolve(event)\n}, svelteVitalsHandle())`
     );
   });
 
