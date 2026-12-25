@@ -210,7 +210,7 @@ Print a per-route score breakdown in the console output.
 
 ### `--verbose`
 
-Show every finding uncapped and ungrouped. By default, console output groups failures by rule (showing the top 5 rules per severity, each with one example location and an "…and N more" count), collapses the Passed section to a bare count, and caps `--by-route` to the 10 worst-scoring routes.
+Show every finding uncapped and ungrouped. By default, console output groups failures by rule (showing the top 5 rules per severity, each with one example location and an "…and N more" count), collapses the Passed section to a bare count, and caps `--by-route` to the 10 worst-scoring routes. Within a severity, rules are listed by category (Correctness, Accessibility, Performance, Security, Architecture, SEO), then by how many findings they have; the closing line counts the rules left out per category.
 
 ### `--no-animation`
 

@@ -28,8 +28,8 @@ npx svelte-vitals@latest ./apps/web   # or a specific path
 Svelte Vitals  ·  static mode
 
 Health: 76/100
-SEO Score: 51/100   (route avg 61 · site −10)
 Architecture Score: 100/100   (route avg 100)
+SEO Score: 51/100   (route avg 61 · site −10)
 
 Critical (1)
 ────────────────────────
@@ -43,7 +43,7 @@ Warnings (10)
             /
             src/routes/+page.svelte
             …and 1 more
-…and 1 more rule affected — run with --verbose to see all
+…and 1 more rule affected (SEO 1) — run with --verbose to see all
 
 Passed (11)
 ────────────────────────
@@ -51,7 +51,7 @@ Passed (11)
 ↯ = set dynamically (verified at runtime).
 ```
 
-By default, console output groups failures by rule (top 5 per severity, each with one example location and an "…and N more" count) and collapses the Passed section to a bare count, so large projects don't flood the terminal. Pass `--verbose` to see every finding uncapped and ungrouped, with each passed item listed individually. On an interactive, color-capable terminal the Health score plays a short reveal animation; pass `--no-animation` to disable it.
+By default, console output groups failures by rule (top 5 per severity, each with one example location and an "…and N more" count; code findings come first and SEO last) and collapses the Passed section to a bare count, so large projects don't flood the terminal. Pass `--verbose` to see every finding uncapped and ungrouped, with each passed item listed individually. On an interactive, color-capable terminal the Health score plays a short reveal animation; pass `--no-animation` to disable it.
 
 On an interactive terminal wide enough for the mascot (20+ columns), a small line-art face appears alongside both the analysis spinner and the Health-score reveal, reacting to the score (a perfect 100 gets a confetti flourish). On a wider terminal still (55+ columns) it also greets you with a short line in a speech bubble at startup, and again with a matching reaction line at the score reveal. `--no-animation` disables all of it, falling back to the plain spinner and plain score animation.
 
