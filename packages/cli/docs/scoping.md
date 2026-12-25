@@ -14,8 +14,8 @@ disabling rules.
 - `--staged`: only findings in staged files. The pre-commit gate.
 
 ```bash
-svelte-vitals . --diff --reporter agent   # after editing: what did I just break?
-svelte-vitals . --staged                  # before committing
+svelte-vitals --diff --reporter agent   # after editing: what did I just break?
+svelte-vitals --staged                  # before committing
 ```
 
 Both work when the project is not at the git repo root.

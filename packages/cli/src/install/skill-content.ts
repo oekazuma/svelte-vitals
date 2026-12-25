@@ -85,8 +85,8 @@ Use this whenever you are writing or reviewing SvelteKit route files (\`+page.sv
 
 ## Playbook
 
-1. After writing or editing code, run \`npx svelte-vitals . --diff --reporter agent\` and fix any findings it reports.
-2. Before committing, run \`npx svelte-vitals . --staged\` as a pre-commit gate.
+1. After writing or editing code, run \`npx svelte-vitals --diff --reporter agent\` and fix any findings it reports.
+2. Before committing, run \`npx svelte-vitals --staged\` as a pre-commit gate.
 3. For a rule's full rationale, configurable options and fix examples, run \`npx svelte-vitals explain <rule-id>\` (add \`--json\` for a structured object) or open its docs link below. The fix text for a specific finding comes from the run itself, not from \`explain\` — see the note above the rule digest.
 4. When a finding is correct by design — a reviewed \`{@html}\` that is already sanitized, a deliberate \`$effect\` — clear it with an inline directive instead of changing the code: \`<!-- svelte-vitals-disable-next-line <rule-id> -->\` on the line above in markup, or \`// svelte-vitals-disable-next-line <rule-id>\` inside \`<script>\`. Review it first; never suppress a finding you have not read.
 5. Exit codes: \`0\` nothing failing, \`1\` a critical finding (or your \`--fail-on\`/\`--min-health\` threshold), \`2\` the run itself failed — a \`2\` says nothing about the code, so never read it as a clean or dirty result.
