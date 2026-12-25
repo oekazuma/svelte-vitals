@@ -1,12 +1,16 @@
 ---
 title: svelte-vitals
-description: SvelteKit アプリのコードヘルスを、リリース前に。静的解析だけ、ブラウザ不要。SEO、Performance、Correctness、Security、Architecture、Accessibility の6カテゴリを診断します。
+description: 直したほうがいい Svelte を見つける。runes、effect、データの読み込み、アクセシビリティ、SEO の静的検査です。ブラウザは要りません。
 ---
 
-SvelteKit アプリのコードヘルスを、リリース前に。静的解析だけ、ブラウザ不要。
+**直したほうがいい Svelte を見つける。**
+
+runes、effect、データの読み込み、アクセシビリティ、SEO の静的検査です。ブラウザは要りません。
 
 <Card title="はじめに" href="/ja/guides/getting-started" icon="rocket">
   svelte-vitals をSvelteKitプロジェクトにインストールして、すぐに実行できます。
 </Card>
 
-svelte-vitals はソースコードを読みます。レイアウトチェーンをたどって各ルートの実効的な `<head>` を解決し、コンポーネント本体からは runes、`{@html}`、画像、ARIA を解析します。そのうえで SEO、Performance、Correctness、Security、Architecture、Accessibility の6カテゴリを、ルート単位でもサイト全体でもスコアリングし、基準を下回ればCIで止められます。[Vite プラグイン](/ja/guides/plugin-mode)を入れれば、同じルールが、動的な値まで解決済みの「実際にビルドされた HTML」に対して走ります。
+svelte-vitals はソースコードを読みます。レイアウトチェーンをたどって各ルートの実効的な `<head>` を解決し、コンポーネント本体からは runes、`{@html}`、画像、ARIA を解析します。そのうえで Correctness、Accessibility、Performance、Security、Architecture、SEO の6カテゴリを、ルート単位でもサイト全体でもスコアリングし、基準を下回ればCIで止められます。[Vite プラグイン](/ja/guides/plugin-mode)を入れれば、同じルールが、動的な値まで解決済みの「実際にビルドされた HTML」に対して走ります。
+
+アプリを動かすことはないので、機能が正しく動くかどうかは分かりません。[見つけられないこと](/ja/guides/getting-started#見つけられないこと)も読んでください。

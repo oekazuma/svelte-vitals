@@ -3,8 +3,10 @@
 [![npm](https://img.shields.io/npm/v/svelte-vitals)](https://www.npmjs.com/package/svelte-vitals)
 [![MIT](https://img.shields.io/npm/l/svelte-vitals)](https://opensource.org/licenses/MIT)
 
-> **Your SvelteKit app's code health, checked before it ships. Statically, no browser.**
-> Scores SEO, Performance, Correctness, Security, Architecture, and Accessibility by reading your source code.
+> **Finds the Svelte worth fixing.**
+> Static checks for runes, effects, data loading, accessibility and SEO. No browser needed.
+>
+> It reads your SvelteKit app's source and never runs the app, so it cannot tell you whether a feature works.
 >
 > **ESM-only** (Node 24.16+). Ships ES modules only; `require()` is unsupported by design.
 
@@ -12,8 +14,8 @@
 npx svelte-vitals@latest
 ```
 
-> [!WARNING]
-> **Pre-1.0.** APIs, rule IDs, scoring, and output formats can change at any time, including breaking changes between minor releases.
+> [!NOTE]
+> **Still `0.x`.** Rule IDs, scoring and output formats can change in a minor release, so pin the version in CI.
 
 ## Usage
 

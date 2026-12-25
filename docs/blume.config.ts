@@ -1,7 +1,7 @@
 import { defineConfig } from 'blume';
 
 const description =
-  "Your SvelteKit app's code health, checked before it ships. Statically, no browser — SEO, performance, correctness, security, architecture, accessibility.";
+  'Finds the Svelte worth fixing. Static checks for runes, effects, data loading, accessibility and SEO. No browser needed.';
 
 export default defineConfig({
   title: 'svelte-vitals',

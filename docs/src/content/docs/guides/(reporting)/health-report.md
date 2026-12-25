@@ -7,6 +7,8 @@ sidebar:
 
 The **Health score** is a single 0–100 number that summarizes your project's overall quality across the categories present in the analysis results. The `--min-health` flag uses it to gate CI pipelines.
 
+It measures how much of the rule set your code satisfies. It does not measure whether the app works.
+
 ## How the score is calculated
 
 Health is computed in two stages:
@@ -36,7 +38,7 @@ Health averages the **unrounded** category scores using per-category weights. By
 Health = (SEO_score × w_seo + Performance_score × w_perf) / (w_seo + w_perf)
 ```
 
-The formula shows two categories for brevity. The same weighted average runs over **all** categories present in the results, up to six: SEO, Performance, Correctness, Security, Architecture, Accessibility.
+The formula shows two categories for brevity. The same weighted average runs over **all** categories present in the results, up to six: Correctness, Accessibility, Performance, Security, Architecture, SEO.
 
 Set weights with the `--weights` flag or the config file's `weights` field; see [Config file](/guides/configuration) for both. For example, to make SEO count double:
 

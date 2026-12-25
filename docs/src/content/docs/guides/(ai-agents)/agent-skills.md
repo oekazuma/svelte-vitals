@@ -19,6 +19,8 @@ npx skills add oekazuma/svelte-vitals -a claude-code -a cursor -a codex -y
 
 The skills are generated from the repository's rule registry, so what you install always matches the latest rule set on `main`.
 
+The skills cover the same ground as the rules. They do not make an agent know your app's own conventions; write those in your `AGENTS.md` or `CLAUDE.md`.
+
 ## `/setup-svelte-vitals`
 
 This is the first-run skill. It derives a `svelte-vitals.config` for a project instead of scaffolding a blank one.

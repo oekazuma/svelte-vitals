@@ -19,6 +19,8 @@ npx skills add oekazuma/svelte-vitals -a claude-code -a cursor -a codex -y
 
 スキルはリポジトリのルールレジストリから生成されるため、インストールされる内容は常に `main` の最新ルールセットと一致します。
 
+スキルが扱う範囲は、ルールと同じです。アプリ独自の決まりまでは伝わらないので、`AGENTS.md` や `CLAUDE.md` に書いてください。
+
 ## `/setup-svelte-vitals`
 
 svelte-vitals を導入するときに最初に使うスキルです。空の雛形を置くのではなく、そのプロジェクト向けの `svelte-vitals.config` を導出します。

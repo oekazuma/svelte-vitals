@@ -12,8 +12,8 @@
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/npm/l/svelte-vitals" alt="MIT"></a>
 </p>
 
-<p align="center">Your SvelteKit app's code health, checked before it ships. Statically, no browser.</p>
-<p align="center"><sub>SEO · Performance · Correctness · Security · Architecture · Accessibility</sub></p>
+<p align="center"><b>Finds the Svelte worth fixing.</b><br>Static checks for runes, effects, data loading, accessibility and SEO. No browser needed.</p>
+<p align="center"><sub>Correctness · Accessibility · Performance · Security · Architecture · SEO</sub></p>
 
 ```bash
 npx svelte-vitals@latest
@@ -21,12 +21,23 @@ npx svelte-vitals@latest
 
 📖 **[Documentation](https://oekazuma.github.io/svelte-vitals/)**
 
-> [!WARNING]
-> **Pre-1.0. Not recommended for production use yet.** Development is moving fast and aggressively, driven at the maintainer's discretion until `1.0`: APIs, rule IDs, scoring, and output formats can change at any time, including breaking changes between minor releases. Relying on it in critical pipelines is discouraged until `1.0`.
+> [!NOTE]
+> **Still `0.x`.** Rule IDs, scoring and output formats can change in a minor release, so pin the version in CI.
+
+## What it catches, and what it doesn't
+
+svelte-vitals reads your SvelteKit app's source; it never runs the app. It reports things the code states outright:
+
+- Svelte 5 patterns with a simpler or safer form: `$effect` used as `$derived`, state that never changes, mutated props
+- data loading that waits for no reason: awaits in a `load` that could run together
+- markup that assistive technology cannot use: unnamed controls, broken landmarks, invalid ARIA
+- a route with no title, description, canonical or Open Graph tags, resolved through the layout chain
+
+It does not tell you whether a feature works. A header count that a navigation doesn't refresh, a form that clears itself on save, or a new page that forgets one of your app's own rules can all pass. An empty report means none of its rules matched, not that the app is correct. Keep your tests and your review.
 
 ## Categories
 
-Six categories, each scored independently and rolled into a single weighted **Health** score: **SEO**, **Performance**, **Correctness**, **Security**, **Architecture**, **Accessibility**. → [Health score](https://oekazuma.github.io/svelte-vitals/guides/health-report/)
+Six categories, each scored independently and rolled into a single weighted **Health** score: **Correctness**, **Accessibility**, **Performance**, **Security**, **Architecture**, **SEO**. → [Health score](https://oekazuma.github.io/svelte-vitals/guides/health-report/)
 
 ## Features
 
