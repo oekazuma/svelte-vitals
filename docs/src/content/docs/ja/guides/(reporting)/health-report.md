@@ -70,12 +70,12 @@ svelte-vitals --min-health 80
 
 ```text
 Health: 87/100
-SEO Score: 79/100   (route avg 91 · site −6 · capped at 79: critical present)
-Performance Score: 92/100   (route avg 97 · site −5)
 Correctness Score: 79/100   (route avg 92 · capped at 79: critical present)
+Accessibility Score: 97/100   (route avg 98 · site −1)
+Performance Score: 92/100   (route avg 97 · site −5)
 Security Score: 75/100   (route avg 75)
 Architecture Score: 99/100   (route avg 99)
-Accessibility Score: 97/100   (route avg 98 · site −1)
+SEO Score: 79/100   (route avg 91 · site −6 · capped at 79: critical present)
 ```
 
 各カテゴリの行には、ルート平均に続けて、該当する場合はサイト減点とクリティカルキャップが表示されます。

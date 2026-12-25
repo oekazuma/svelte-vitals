@@ -207,7 +207,7 @@ svelte-vitals: 3 finding(s) suppressed by svelte-vitals-suppressions.json (1 sta
 
 ### `--verbose`
 
-すべての検出結果を、集約もグループ化もせずに表示します。デフォルトのコンソール出力は、失敗した検出結果をルールごとにグループ化し（severityごとに上位5ルールのみを、それぞれ代表1件の場所と「他N件」の件数付きで表示）、Passedセクションを件数のみに集約し、`--by-route`をスコアが低い順に上位10ルートまでに制限します。
+すべての検出結果を、集約もグループ化もせずに表示します。デフォルトのコンソール出力は、失敗した検出結果をルールごとにグループ化し（severityごとに上位5ルールのみを、それぞれ代表1件の場所と「他N件」の件数付きで表示）、Passedセクションを件数のみに集約し、`--by-route`をスコアが低い順に上位10ルートまでに制限します。同じ severity の中では、カテゴリ順（Correctness、Accessibility、Performance、Security、Architecture、SEO）、次に検出件数の多い順に並びます。最後の行には、表示しきれなかったルールの数をカテゴリごとに添えます。
 
 ### `--no-animation`
 

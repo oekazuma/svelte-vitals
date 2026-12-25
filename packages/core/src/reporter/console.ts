@@ -13,27 +13,30 @@ const SEVERITY_TITLE = {
 
 // Record<Category, string> keeps this exhaustive by type: a new category fails compilation
 // here instead of silently vanishing from the console report. Declaration order is the
-// display order.
+// display order: a missing SEO tag fires on every route, so ranking by count alone fills the
+// capped list with SEO. Security sits low because most `{@html}` findings are reviewed code.
 export const CATEGORY_LABEL = {
-  seo: 'SEO',
-  performance: 'Performance',
   correctness: 'Correctness',
+  a11y: 'Accessibility',
+  performance: 'Performance',
   security: 'Security',
   architecture: 'Architecture',
-  a11y: 'Accessibility'
+  seo: 'SEO'
 } satisfies Record<Category, string>;
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABEL) as readonly Category[];
 
 const categoryLabel = (c: Category) => CATEGORY_LABEL[c];
+const categoryOf = (r: Result): Category => r.category ?? 'seo';
 
 const MAX_RULE_GROUPS_PER_BUCKET = 5;
 
 interface RuleGroup {
   id: string;
+  category: Category;
   results: Result[];
 }
 
-/** Groups results by rule id, ranked by descending group size (most-affected rule first); ties broken by id for determinism. */
+/** Groups results by rule id, in category display order, then by descending group size; ties broken by id for determinism. */
 function groupByRule(results: Result[]): RuleGroup[] {
   const groups = new Map<string, Result[]>();
   for (const r of results) {
@@ -42,8 +45,21 @@ function groupByRule(results: Result[]): RuleGroup[] {
     else groups.set(r.id, [r]);
   }
   return [...groups.entries()]
-    .map(([id, rs]) => ({ id, results: rs }))
-    .sort((a, b) => b.results.length - a.results.length || a.id.localeCompare(b.id));
+    .map(([id, rs]) => ({ id, category: categoryOf(rs[0]!), results: rs }))
+    .sort(
+      (a, b) =>
+        CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) ||
+        b.results.length - a.results.length ||
+        a.id.localeCompare(b.id)
+    );
+}
+
+/** `Performance 2, SEO 7`: how many of the rules past the cap belong to each category. */
+function hiddenByCategory(groups: RuleGroup[]): string {
+  return CATEGORY_ORDER.map((c) => [c, groups.filter((g) => g.category === c).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([c, n]) => `${categoryLabel(c)} ${n}`)
+    .join(', ');
 }
 
 export interface ConsoleReportOptions {
@@ -160,9 +176,11 @@ export function formatConsoleReport(results: Result[], config: Config, options: 
         }
       }
       if (groups.length > MAX_RULE_GROUPS_PER_BUCKET) {
-        const remaining = groups.length - MAX_RULE_GROUPS_PER_BUCKET;
+        const hidden = groups.slice(MAX_RULE_GROUPS_PER_BUCKET);
         lines.push(
-          p.dim(`…and ${remaining} more rule${remaining > 1 ? 's' : ''} affected — run with --verbose to see all`)
+          p.dim(
+            `…and ${hidden.length} more rule${hidden.length > 1 ? 's' : ''} affected (${hiddenByCategory(hidden)}) — run with --verbose to see all`
+          )
         );
       }
     }

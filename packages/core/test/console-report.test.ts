@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defineConfig, type Result } from '../src/index.js';
+import { defineConfig, type Category, type Result, type Severity } from '../src/index.js';
 import { formatConsoleReport } from '../src/internal.js';
 
 const config = defineConfig({});
@@ -210,7 +210,63 @@ describe('formatConsoleReport', () => {
     expect(out).toContain('SEO04'); // 5th shown group (0-indexed: SEO00..SEO04)
     expect(out).not.toContain('SEO05');
     expect(out).not.toContain('SEO06');
-    expect(out).toContain('…and 2 more rules affected — run with --verbose to see all');
+    expect(out).toContain('…and 2 more rules affected (SEO 2) — run with --verbose to see all');
+  });
+
+  it('leads each severity with code findings and ends it with SEO, however many routes SEO fires on', () => {
+    const warn = (category: Category, rule: string, count: number): Result[] =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${category}/${rule}`,
+        category,
+        severity: 'warning' as const,
+        detection: { presence: 'none', value: 'absent' } as const,
+        route: `/r${i}`,
+        message: `${rule} failed`
+      }));
+    const out = formatConsoleReport(
+      [
+        ...warn('seo', 'og-url', 9),
+        ...warn('architecture', 'casing', 8),
+        ...warn('security', 'raw-html', 7),
+        ...warn('performance', 'state-raw', 6),
+        ...warn('a11y', 'accessible-name', 5),
+        ...warn('correctness', 'effect-as-derived', 1),
+        ...warn('correctness', 'each-key', 2)
+      ],
+      config
+    );
+    expect([...out.matchAll(/^✗ (\S+)/gm)].map((m) => m[1])).toEqual([
+      'correctness/each-key',
+      'correctness/effect-as-derived',
+      'a11y/accessible-name',
+      'performance/state-raw',
+      'security/raw-html'
+    ]);
+    expect(out).toContain('…and 2 more rules affected (Architecture 1, SEO 1) — run with --verbose to see all');
+    expect([...out.matchAll(/^(\w+) Score:/gm)].map((m) => m[1])).toEqual([
+      'Correctness',
+      'Accessibility',
+      'Performance',
+      'Security',
+      'Architecture',
+      'SEO'
+    ]);
+  });
+
+  it('keeps a critical SEO finding above a correctness warning', () => {
+    const at = (id: string, category: Category, severity: Severity): Result => ({
+      id,
+      category,
+      severity,
+      detection: { presence: 'none', value: 'absent' },
+      route: '/',
+      message: 'failed'
+    });
+    const out = formatConsoleReport(
+      [at('correctness/each-key', 'correctness', 'warning'), at('seo/title-presence', 'seo', 'critical')],
+      config
+    );
+    expect(out.indexOf('seo/title-presence')).toBeLessThan(out.indexOf('correctness/each-key'));
   });
 
   it("verbose:true restores today's full per-result listing, uncapped and ungrouped", () => {
