@@ -68,7 +68,7 @@ The workflow scopes findings to the PR's own changes, so pre-existing issues don
 
 `/setup-svelte-vitals` is the adoption pass. It derives a `svelte-vitals.config` from what the project already declares, measuring each rule before adopting it. `/improve-svelte` is a read-only audit that turns "review my app" into impact-ranked implementation plans. `/svelte-vitals` embeds the rule catalog plus a run-after-every-edit playbook.
 
-They pair with the CLI rather than replace it: knowledge up front, analysis on demand. The playbook itself tells the agent to run `npx svelte-vitals . --diff --reporter agent` after an edit, and `npx svelte-vitals explain <rule-id>` for a rule's rationale and options.
+They pair with the CLI rather than replace it: knowledge up front, analysis on demand. The playbook itself tells the agent to run `npx svelte-vitals --diff --reporter agent` after an edit, and `npx svelte-vitals explain <rule-id>` for a rule's rationale and options.
 
 ## Recommended setups
 

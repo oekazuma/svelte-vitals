@@ -50,6 +50,12 @@ describe('buildSkillMarkdown', () => {
     expect(md).toContain('npx svelte-vitals docs show <name>');
   });
 
+  it('names no path in the commands it hands out, so an app in a subfolder is still found', () => {
+    // An explicit path, `.` included, turns off app detection and exits 2 at a monorepo root.
+    const commands = md.match(/npx svelte-vitals [^`]*--(?:diff|staged)[^`]*/g);
+    expect(commands).toEqual(['npx svelte-vitals --diff --reporter agent', 'npx svelte-vitals --staged']);
+  });
+
   it('sends the agent to `svelte-vitals explain` for a rule’s detail', () => {
     expect(md).toContain('npx svelte-vitals explain <rule-id>');
   });

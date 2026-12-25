@@ -68,7 +68,7 @@ devで実際にルートを訪問すると、ダッシュボードはさらに�
 
 `/setup-svelte-vitals` は導入時のスキルで、プロジェクトが既に宣言している内容から `svelte-vitals.config` を導出し、各ルールを採用する前に必ず計測します。`/improve-svelte` は「アプリをレビューして」を影響度順の実装プランに変える読み取り専用の監査スキルです。`/svelte-vitals` はルールカタログと「編集のたびに実行する」プレイブックを埋め込みます。
 
-CLI を置き換えるのではなく補完します。知識は前もって、解析は必要なときに。プレイブック自身が、編集後には `npx svelte-vitals . --diff --reporter agent` を、ルールの根拠やオプションには `npx svelte-vitals explain <rule-id>` を実行するよう指示します。
+CLI を置き換えるのではなく補完します。知識は前もって、解析は必要なときに。プレイブック自身が、編集後には `npx svelte-vitals --diff --reporter agent` を、ルールの根拠やオプションには `npx svelte-vitals explain <rule-id>` を実行するよう指示します。
 
 ## おすすめの組み合わせ
 
