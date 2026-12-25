@@ -25,8 +25,7 @@ Not flagged, even with no name source found:
 - Namespace is not tracked here: an `<a href>` inside `<svg>` is judged as the HTML `<a>`, so an SVG link without a computable accessible name (no text descendant, `aria-label`, `aria-labelledby`, or `<title>`) is reported. That is the same thing the SVG accessibility guidance asks for, so the verdict stands even though the reason differs.
 
 ```svelte
-<button></button>
-<a href="/x"><img src="i.png" /></a>
+<button></button> <a href="/x"><img src="i.png" /></a>
 ```
 
 ### The iframe arm

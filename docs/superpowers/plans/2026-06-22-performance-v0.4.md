@@ -986,7 +986,9 @@ Run: `pnpm --filter svelte-vitals test -- run`
 Expected: PASS (after Tasks 2 & 4 the pipeline emits PERF001 for `/img`). If the existing `run.test` "returns exit 1 and reports the missing title" asserts exact counts that now include the new `/img` route, adjust those counts. Re-read the assertions and update any route-count-sensitive expectation; the missing-title/critical assertions should be unaffected because `/img` has no title either — **verify**: if `/img` lacks a title, it adds an SEO001 critical. To avoid perturbing existing SEO count assertions, give the fixture page a dynamic title:
 
 ```svelte
-<svelte:head><title>{data.title}</title></svelte:head>
+<svelte:head>
+  <title>{data.title}</title>
+</svelte:head>
 <img src="/hero.png" alt="hero" />
 ```
 

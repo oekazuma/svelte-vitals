@@ -34,8 +34,7 @@ For a single checkbox, bind the checked state directly:
 For a checkbox list or radio group, bind the group instead. Each input keeps its own static `value` to identify the option:
 
 ```svelte
-<input type="radio" bind:group={selected} value="a" />
-<input type="radio" bind:group={selected} value="b" />
+<input type="radio" bind:group={selected} value="a" /> <input type="radio" bind:group={selected} value="b" />
 ```
 
 ## Limitations

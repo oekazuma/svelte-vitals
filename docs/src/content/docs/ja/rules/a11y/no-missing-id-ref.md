@@ -28,8 +28,7 @@ id とその参照先は別々のファイルにあることが珍しくあり�
 参照先の要素に id を追加するか、typo している参照を直します。
 
 ```svelte
-<label for="email">Email</label>
-<input id="email" type="email" />
+<label for="email">Email</label> <input id="email" type="email" />
 ```
 
 ## モードによる違い

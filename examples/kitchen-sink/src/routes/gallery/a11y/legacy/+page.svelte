@@ -45,7 +45,9 @@
      fire on one and not the other. -->
 <table>
   <tbody>
-    <tr><td width="120">sized with an attribute</td></tr>
+    <tr>
+      <td width="120">sized with an attribute</td>
+    </tr>
   </tbody>
 </table>
 <img
