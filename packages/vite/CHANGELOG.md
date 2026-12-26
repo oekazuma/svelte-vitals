@@ -1,5 +1,20 @@
 # @svelte-vitals/vite
 
+## 0.60.0
+
+### Minor Changes
+
+- b0377f7: The console report lists the rules of each severity by category: Correctness, Accessibility, Performance, Security, Architecture, then SEO. It used to rank them by count alone, so a tag missing from every route filled the five shown rules and hid the findings about the code. The category scores follow the same order, and the closing line says how many rules were left out per category. Severities still come first, so a missing `<title>` is still listed above every warning. Scores, exit codes and the other reporters are unchanged.
+
+### Patch Changes
+
+- Updated dependencies [b0377f7]
+- Updated dependencies [c2cbbb6]
+- Updated dependencies [5939005]
+- Updated dependencies [f3f1ac9]
+  - svelte-vitals@0.60.0
+  - @svelte-vitals/core@0.60.0
+
 ## 0.59.1
 
 ### Patch Changes
