@@ -7090,6 +7090,11 @@
     "basis": "read + local CLI run: src/lib/components/prPr/webrtc/fromhtml.svelte:26 reads window.location four times at instance top level with no guard (the first-look routes:4 is these four same-line findings; no file imports the component); routes/+layout.js exports ssr = !import.meta.env.VITE_TAURI (not a literal false), so SSR is on for the web build and any SSR render of it throws ReferenceError (ledger convention for unimported components)"
   },
   {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/Scene.svelte:34::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "Avi-ADAM/1.0::correctness/nonreactive-builtin-state::src/routes/deals/sales-center/+page.svelte:31::\"activeSales\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/routes/deals/sales-center/+page.svelte:31 activeSales = $state(new Map()) mutated with .set/.delete in the sale handlers (72/84/121) and never reassigned; the template's isSaleInProgress(product.id) (400) reads activeSales.has, which never updates, as claimed"

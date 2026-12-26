@@ -890,6 +890,11 @@
     "basis": "read: window.innerWidth is read inside a lazy $derived guarded by `coords ? ... : 0` (:70-72); coords (toolbar position) is null until the user selects text, and the toolbar's ProseMirrorEditor only renders for a studio user in edit mode, so the server never evaluates the read (ledger convention for lazy guarded $derived)"
   },
   {
+    "key": "vizchitra/website::correctness/missing-cleanup::src/lib/studio/editor/ProseMirrorEditor.svelte:123::Nothing removes this \"scroll\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('scroll', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "vizchitra/website::correctness/prop-mutation::src/lib/components/interface/ColumnChart.svelte:93::Prop \"data\" is mutated directly — Svelte's legacy-mode reactivity is assignment-based, so this alone will not update the UI. Reassign it after mutating (e.g. \"data = data\").",
     "verdict": "fp",
     "basis": "read: legacy component (export let data :6); `$: data = data.sort((a, b) => b[ykey] - a[ykey]);` (:93) reassigns the prop in the same statement as the in-place sort, which is Svelte's documented mutate-then-reassign pattern; the docs exempt a mutating call when the same function also reassigns the prop, and the message's claim that 'this alone will not update the UI' is false here; the analyzer does not apply the reassignment exemption to a `$:` statement (same as the ledger's 'legacy mutate-then-reassign idiom' fp)"

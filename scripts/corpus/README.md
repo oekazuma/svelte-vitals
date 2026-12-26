@@ -698,7 +698,7 @@ Measured on 657 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-245151 of 245176 corpus findings have a verdict.
+245210 of 245235 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -751,6 +751,7 @@ Measured on 657 apps, each pinned to a commit:
 | [`correctness/effect-as-onmount`](../../docs/src/content/docs/rules/correctness/effect-as-onmount.md)                 | 308             | 128  | 224 / 2 / 82 / 0                      | 99% (224/226)      | 27% (82/308)      |
 | [`correctness/effect-browser-guard`](../../docs/src/content/docs/rules/correctness/effect-browser-guard.md)           | 1386            | 252  | 1386 / 0 / 0 / 0                      | 100% (1386/1386)   | 0% (0/1386)       |
 | [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 92              | 51   | 7 / 0 / 85 / 0                        | 100% (7/7)         | 92% (85/92)       |
+| [`correctness/missing-cleanup`](../../docs/src/content/docs/rules/correctness/missing-cleanup.md)                     | 59              | 31   | 59 / 0 / 0 / 0                        | 100% (59/59)       | 0% (0/59)         |
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 43              | 29   | 32 / 0 / 11 / 0                       | 100% (32/32)       | 26% (11/43)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/orphan-lifecycle`](../../docs/src/content/docs/rules/correctness/orphan-lifecycle.md)                   | 0               | 0    | —                                     | —                  | —                 |

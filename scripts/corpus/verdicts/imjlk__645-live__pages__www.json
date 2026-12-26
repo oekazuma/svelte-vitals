@@ -390,6 +390,16 @@
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "imjlk/645-live:pages/www::correctness/missing-cleanup::src/lib/components/ui/InstallPrompt.svelte:69::Nothing removes this \"visibilitychange\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener(\"visibilitychange\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "imjlk/645-live:pages/www::correctness/missing-cleanup::src/lib/ui/ErrorBoundary.svelte:17::Nothing removes this \"unhandledrejection\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener(\"unhandledrejection\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "imjlk/645-live:pages/www::performance/image-loading-hint::src/routes/news/+page.svelte:125::Missing <img> loading attribute",
     "verdict": "design",
     "basis": "script-verified: <img> has no loading attribute, no spread; read: featured story image right under the page header, with fetchpriority=\"high\" — above the fold, where the docs keep the image eager"

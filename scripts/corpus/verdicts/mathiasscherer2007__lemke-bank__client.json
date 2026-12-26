@@ -215,6 +215,26 @@
     "basis": "read: src/routes/wallet/overview/+page.svelte:76 '{#each data.recentTransactions as { type, relatedUser, date, amount }' keyed by its index binding; data.recentTransactions from the wallet page load, new transactions prepend; runtime records"
   },
   {
+    "key": "mathiasscherer2007/lemke-bank:client::correctness/missing-cleanup::src/lib/components/elements/MultiPartForm/MultiPartForm.svelte:51::Nothing removes this \"keydown\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener(\"keydown\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "mathiasscherer2007/lemke-bank:client::correctness/missing-cleanup::src/routes/admin/actions/createpayment/viewlink/+page.svelte:17::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
+    "key": "mathiasscherer2007/lemke-bank:client::correctness/missing-cleanup::src/routes/admin/actions/transfer/+page.svelte:60::Nothing removes this \"keydown\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener(\"keydown\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "mathiasscherer2007/lemke-bank:client::correctness/missing-cleanup::src/routes/wallet/actions/createpayment/viewlink/+page.svelte:17::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "mathiasscherer2007/lemke-bank:client::performance/image-dimensions::src/routes/account/login/+page.svelte:60::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width/height, no spread; read: own class aspect-square w-10 - box reserved by CSS"

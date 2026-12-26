@@ -47,8 +47,8 @@ The rule takes the first.
 
 ## Measured
 
-A scan of the 657 pinned corpus apps found candidates in 57, and the CLI reports 59 findings in 31 of these.
-All 59 were read against the code around them, and in each one nothing stops the timer or the listener. Four
-are in components that no page uses yet. Seven are timers at the top level of the script, which a server
-render starts too unless a parent keeps the component off the server. Two of the listeners run on the server
-as well, where `correctness/instance-browser-global` reports the same line for its own reason.
+On the 657 pinned corpus apps the CLI reports 59 findings in 31 apps. All 59 were read against the code around
+them, and in each one nothing stops the timer or the listener. Four are in components that no page uses yet.
+Seven are timers at the top level of the script, which a server render starts too unless a parent keeps the
+component off the server. Two of the listeners run on the server as well, where
+`correctness/instance-browser-global` reports the same line for its own reason.

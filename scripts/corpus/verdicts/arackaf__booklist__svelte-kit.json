@@ -260,6 +260,11 @@
     "basis": "read: ModalContents.svelte:31 new ResizeObserver at instance top level (structurally true, SSR is on), but its only render site is Modal.svelte:47 inside bits-ui <Dialog.Content>, which renders only while the dialog is open; every <Modal isOpen> is user-toggled state that starts closed, so the component never runs on the server"
   },
   {
+    "key": "arackaf/booklist:svelte-kit::correctness/missing-cleanup::src/routes/(core-data)/+layout.svelte:64::Nothing removes this \"ws-info\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener(\"ws-info\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "arackaf/booklist:svelte-kit::correctness/prop-mutation::src/lib/components/editBook/EditBookInfo.svelte:33::Prop \"book\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: EditBookInfo.svelte:33 mutates the non-bindable book prop (book.subjects/tags/authors push or member write, props at 28); EditBook passes book={editingBook}, its own $state snapshot (EditBook.svelte:31-33, 72), so the child mutates a proxy owned by another component (ownership_invalid_mutation), as documented"

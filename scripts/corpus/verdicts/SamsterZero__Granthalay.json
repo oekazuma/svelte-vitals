@@ -250,6 +250,11 @@
     "basis": "read: src/lib/components/ui/range-calendar/range-calendar.svelte:82 '{#each weekdays as weekday, i (i)}' is keyed by its index binding and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; positional list (items have no identity beyond position): seven weekday header cells of the shadcn range calendar"
   },
   {
+    "key": "SamsterZero/Granthalay::correctness/missing-cleanup::src/routes/settings/+page.svelte:147::Nothing removes this \"resize\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('resize', …)` adds `checkMobile`, and the component calls no removeEventListener"
+  },
+  {
     "key": "SamsterZero/Granthalay::correctness/unmutated-state::src/routes/store/+page.svelte:27::$state \"size\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: size = $state(12); its only other mention is the shorthand size in the fetchCatalogTitles({...}) argument (81), a primitive copied by value; never written"

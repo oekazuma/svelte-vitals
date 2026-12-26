@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseComponentFacts } from '../src/component-parse.js';
-import { defaultProject } from '../src/types.js';
+import { defaultProject, defineConfig } from '../src/types.js';
 import type { RuleContext } from '../src/rule.js';
 import { correctnessMissingCleanup } from '../src/rules/correctness/missing-cleanup.js';
 
@@ -117,7 +117,7 @@ describe('unstoppedStarts', () => {
 describe('correctness/missing-cleanup', () => {
   const check = async (files: Record<string, string>) => {
     const components = Object.entries(files).map(([file, source]) => ({ file, ...parseComponentFacts(source, file) }));
-    const ctx = { heads: [], project: defaultProject, config: {}, components } as RuleContext;
+    const ctx = { heads: [], project: defaultProject, config: defineConfig({}), components } as RuleContext;
     return (await correctnessMissingCleanup.check(ctx)).map((r) => `${r.route}: ${r.message}`);
   };
   const timer = '<script>\nsetInterval(tick, 1000);\n</script>';

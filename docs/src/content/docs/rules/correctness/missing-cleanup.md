@@ -1,0 +1,95 @@
+---
+title: correctness/missing-cleanup · Timer or page-wide listener that nothing stops
+description: A timer or a listener on window or document goes on after its component is gone, and each new mount adds another.
+---
+
+**Severity:** warning · **Category:** correctness
+
+## What it checks
+
+Flags a timer or a listener that a component starts by itself and that nothing in the component can stop:
+
+- `setInterval(…)` whose return value is thrown away, so there is no id to pass to `clearInterval`.
+- `addEventListener` with a function written in place, on `window`, `document` or another object that belongs to the page. `removeEventListener` needs the same function, and a second one that reads the same is not it.
+- `addEventListener` with a function the component declares, when nothing in the component calls `removeEventListener`.
+
+It reads the top level of the script, the callbacks of `onMount` and `$effect`, and a function of the component that one of these calls directly.
+
+## Why it matters
+
+A client-side navigation destroys the component, but a timer or a listener on the page stays. It keeps running against a component that is gone. When the visitor comes back to the page one more is added, so the same request is sent twice, then three times.
+
+A timer started at the top level of the script also starts while the server renders the component. Nothing stops it there either, so each render leaves one running in the server process.
+
+## How to fix
+
+Keep the id and return a function that stops the timer:
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let { refresh } = $props();
+
+  // Instead of:
+  // onMount(() => {
+  //   setInterval(refresh, 5000);
+  // });
+  onMount(() => {
+    const id = setInterval(refresh, 5000);
+    return () => clearInterval(id);
+  });
+</script>
+```
+
+For an event on `window`, `document` or `body`, use [`<svelte:window>`](https://svelte.dev/docs/svelte/svelte-window), `<svelte:document>` or `<svelte:body>`. Svelte removes the listener with the component:
+
+```svelte
+<script>
+  let width = $state(0);
+</script>
+
+<svelte:window onresize={() => (width = window.innerWidth)} />
+```
+
+For any other object, give the function a name and pass the same one to both calls:
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let { onlost } = $props();
+
+  onMount(() => {
+    const lost = () => onlost();
+    navigator.mediaDevices.addEventListener('devicechange', lost);
+    return () => navigator.mediaDevices.removeEventListener('devicechange', lost);
+  });
+</script>
+```
+
+## What it leaves out
+
+- The root layout, and a component that only the root layout uses. They stay for as long as the page is open. One imported through a barrel file (`index.ts`) is still reported, since the rule follows imports of `.svelte` files only.
+- A listener with `once: true` or a `signal`, or with options that are not written out in the call.
+- Events a page gets about once: `load`, `DOMContentLoaded`, `beforeinstallprompt`, `appinstalled` and `controllerchange`.
+- A listener on an element, which goes with the element.
+- A timer or a listener that an event handler starts, and an id that is kept but never cleared.
+- `setTimeout`, `requestAnimationFrame`, observers and sockets.
+- `.svelte.ts` / `.svelte.js` modules.
+
+## Mode differences
+
+None. This rule reads source, the same `.svelte` files, everywhere it runs. The CLI, the Vite plugin's build pass, and the live dashboard's static baseline all report it identically, and the rendered-HTML pass never re-evaluates it. Scoping a run with `--route` skips it: component-scoped rules have no route to attribute a finding to.
+
+## Disabling
+
+Silence a single occurrence with `// svelte-vitals-disable-next-line correctness/missing-cleanup` on the line above it, or turn the rule off:
+
+```js svelte-vitals.config.js
+export default {
+  rules: {
+    'correctness/missing-cleanup': 'off'
+  }
+};
+```
