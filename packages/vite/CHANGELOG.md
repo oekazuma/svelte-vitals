@@ -1,5 +1,14 @@
 # @svelte-vitals/vite
 
+## 0.61.0
+
+### Patch Changes
+
+- Updated dependencies [1d4f9a4]
+- Updated dependencies [1d4f9a4]
+  - svelte-vitals@0.61.0
+  - @svelte-vitals/core@0.61.0
+
 ## 0.60.0
 
 ### Minor Changes
