@@ -953,6 +953,8 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
   const outcome = (call: Node, name: 'redirect' | 'error', inside: ReadonlyMap<string, Node>, changed: Set<string>) => {
     const arg: Node = call.arguments?.[name === 'redirect' ? 1 : 0];
     if (arg?.type === 'Literal') return `${name} ${JSON.stringify(arg.value)}`;
+    if (arg?.type === 'TemplateLiteral' && arg.expressions.length === 0)
+      return `${name} ${JSON.stringify(arg.quasis[0].value.cooked)}`;
     if ([...inside.keys(), ...changed].some((n) => readsName(arg, n))) return undefined;
     return `${name} ${arg ? source.slice(arg.start, arg.end) : ''}`;
   };

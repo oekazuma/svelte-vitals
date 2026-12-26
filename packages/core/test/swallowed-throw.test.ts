@@ -112,6 +112,7 @@ describe('correctness/swallowed-throw', () => {
     expect(await inTry("redirect(302, '/');", "redirect(303, '/');")).toBe(0);
     expect(await inTry("error(404, 'No such post');", "console.error(e); throw error(404, 'Not found');")).toBe(0);
     expect(await inTry("redirect(302, '/');", 'redirect(302, "/");')).toBe(0);
+    expect(await inTry("redirect(302, '/');", 'redirect(302, `/`);')).toBe(0);
     expect(await inTry('error(404);', 'if (e.code) error(404); else { console.error(e); throw error(404); }')).toBe(0);
     expect(await inTry('error(404);', 'if (e.code) error(404); else return { post: null };')).toBe(1);
     expect(await inTry('error(404);', 'if (e.code) error(404);')).toBe(1);
