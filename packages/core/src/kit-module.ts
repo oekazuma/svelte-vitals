@@ -47,6 +47,8 @@ export interface KitModuleFacts {
     /** Set on a read of any other `navigator` member whose value is used up where it is read, e.g. 'onLine': it is `undefined` on Node, and nothing is left of it to throw on. */
     absentMember?: string;
   }[];
+  /** `redirect()` / `error()` calls whose throw the `catch` around them takes and does not pass on (correctness/swallowed-throw). */
+  swallowedThrows?: { name: 'redirect' | 'error'; line: number }[];
   /** Root-relative `redirect()` literals in this Kit module (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];
   /** Set when this file disables SSR via `export const ssr = false` or `= dev` (inline or same-file alias export) — the declaration's line (seo/ssr-disabled). */
