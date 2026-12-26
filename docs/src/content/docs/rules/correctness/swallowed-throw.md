@@ -63,7 +63,7 @@ export const load = async ({ params }) => {
 
 - A `catch` that may pass the value on: it rethrows it, checks `isRedirect` or `isHttpError`, reads its `status`, `location` or `body`, stores it, or hands it to a function this rule does not read, such as `return toResponse(e)`. A logging function of your own counts as one of these too.
 - A `catch` that always ends the same way: a redirect to the same location, or an error with the same status. Both have to be written as a constant, such as `'/login'` or `404`.
-- An `error()` with a status of 500 or more. It reports a failure, and the `catch` handles every other failure of the block the same way.
+- An `error()` whose status is written as a number of 500 or more. It reports a failure, and the `catch` handles every other failure of the block the same way.
 - A helper that redirects, such as `requireUser()` in a `try`, and files outside the ones listed above.
 - A function declared in the `try`, since it may run after it.
 

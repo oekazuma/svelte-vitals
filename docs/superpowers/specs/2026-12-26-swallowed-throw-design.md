@@ -25,7 +25,7 @@ plugin reports it.
   errors with the same status, loses nothing. Only constants are compared: a name may stand for
   another value in the `catch`, and following every way to change it costs more than it gives. On the corpus
   apps, comparing names as well changes no finding.
-- **An `error()` with a status of 500 or more is left out.** It reports a failure, and the `catch` handles
+- **An `error()` with a status written as 500 or more is left out.** It reports a failure, and the `catch` handles
   every other failure of the block the same way. A 404 or a 403 is an answer the visitor was meant to get.
 - **Only the nearest `catch` is read.** When it passes the throw on, an outer one may still take it. That is
   rare, and leaving it out misses a finding rather than inventing one.
