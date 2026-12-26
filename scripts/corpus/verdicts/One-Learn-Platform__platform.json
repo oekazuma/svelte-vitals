@@ -2538,5 +2538,25 @@
     "key": "One-Learn-Platform/platform::seo/single-h1::src/routes/(app)/subject/[subjectCode]/[chapter]/assignments/create/+page.svelte:66::Missing <h#>",
     "verdict": "tp",
     "basis": "script-verified: layout chain + page + transitive local imports (barrels, .js->.ts) contain no <h1>, no heading-level <svelte:element>, no heading in {@html}; page title is an <h2> (+page.svelte:66); root/(app) layouts have no <h1>; npm bits-ui@2.19.2, @lucide/svelte@1.47.0, layerchart@2.5.0, @tanstack/svelte-table@9.2.4, svelte-sonner@1.2.1, formsnap@2.0.1, mode-watcher@1.1.0 (jsDelivr) render no <h1>"
+  },
+  {
+    "key": "One-Learn-Platform/platform::correctness/swallowed-throw::src/routes/admin/announcement/[slug]/+page.server.ts:139::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "One-Learn-Platform/platform::correctness/swallowed-throw::src/routes/admin/role/[slug]/+page.server.ts:129::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "One-Learn-Platform/platform::correctness/swallowed-throw::src/routes/admin/school/[slug]/+page.server.ts:184::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "One-Learn-Platform/platform::correctness/swallowed-throw::src/routes/admin/subject-type/[slug]/+page.server.ts:134::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

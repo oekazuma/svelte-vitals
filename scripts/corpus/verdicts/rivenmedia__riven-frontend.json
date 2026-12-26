@@ -290,6 +290,21 @@
     "basis": "read: countries.sort(order) in the template sorts the parent's array in place (phone-input passes svelte-tel-input normalizedCountries, a shared module array); toSorted is the non-mutating form"
   },
   {
+    "key": "rivenmedia/riven-frontend::correctness/swallowed-throw::src/routes/(protected)/api/stream/[itemId]/+server.ts:29::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(response.status, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "rivenmedia/riven-frontend::correctness/swallowed-throw::src/routes/(protected)/api/stream/[itemId]/hls/[...file]/+server.ts:31::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(response.status, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "rivenmedia/riven-frontend::correctness/swallowed-throw::src/routes/(protected)/api/tmdb/[type]/[window]/trending/+server.ts:77::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "rivenmedia/riven-frontend::correctness/unmutated-state::src/routes/(protected)/calendar/+page.svelte:19::$state \"isMobile\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: every reference of the name in the file listed (hc grep); no reassignment/mutation/bind:/call-arg/directive/component prop; IsMobile class instance (not proxied); only .current read; already const"

@@ -1148,5 +1148,10 @@
     "key": "doceazedo/doce.sh::seo/heading-level-skip::src/routes/blog/+page.svelte:29::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "page-title.svelte:16 unconditional <h1>{title}, then blog/+page.svelte:29 per-year <h3> in {#if mounted}{#each}; nothing between -> h1 to h3"
+  },
+  {
+    "key": "doceazedo/doce.sh::correctness/swallowed-throw::src/routes/gallery/[albumId]/+page.server.ts:8::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

@@ -285,6 +285,11 @@
     "basis": "read: auth/2fa/+page.svelte:16 data.form.data.temp_key = data.tempKey writes into the page's non-bindable load data prop at init; ledger convention for load data mutation"
   },
   {
+    "key": "lunzai/arguspam:web::correctness/swallowed-throw::src/routes/auth/logout/+page.server.ts:22::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "lunzai/arguspam:web::performance/image-dimensions::src/routes/auth/2fa/+page.svelte:42::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: /logo.png inside the fixed size-16 (64x64) flex box around it - the parent reserves the box, nothing around it shifts"

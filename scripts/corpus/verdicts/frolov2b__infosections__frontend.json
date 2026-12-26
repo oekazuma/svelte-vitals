@@ -250,6 +250,16 @@
     "basis": "read: src/lib/dashboard/dynamicUrls/DynamicURLEditor.svelte:310 url.refs.sort(…) in the template sorts the array of the url prop (DynamicURLModel record) in place during render; url is not $bindable, a real mutation as claimed"
   },
   {
+    "key": "frolov2b/infosections:frontend::correctness/swallowed-throw::src/routes/google_oath/+server.ts:47::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "frolov2b/infosections:frontend::correctness/swallowed-throw::src/routes/oath/+server.ts:83::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "frolov2b/infosections:frontend::performance/iframe-loading::src/lib/dashboard/eventList/EListPreview.svelte:41::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "tp",
     "basis": "<iframe> has no loading attribute and no spread; /elistPreview document in a card stacked after the avatar, general-info and display-settings cards (event-lists/[slug]/+page.svelte:120-136) - at or below the fold"

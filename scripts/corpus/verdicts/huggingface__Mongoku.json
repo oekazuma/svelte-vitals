@@ -220,6 +220,16 @@
     "basis": "read: src/routes/servers/[server]/databases/[database]/collections/[collection]/documents/+page.svelte:475 writes into the page's load `data` prop (data.params / data.count at line 475), not $bindable; kit hands page data to the root as a plain object, so the member write mutates page data without a tracked update, as the rule claims (ledger convention for load-data member writes)"
   },
   {
+    "key": "huggingface/Mongoku::correctness/swallowed-throw::src/api/servers.remote.ts:774::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "design",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer. The refusal still reaches the visitor, as a message in the returned data or as a 404"
+  },
+  {
+    "key": "huggingface/Mongoku::correctness/swallowed-throw::src/api/servers.remote.ts:983::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "design",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer. The refusal still reaches the visitor, as a message in the returned data or as a 404"
+  },
+  {
     "key": "huggingface/Mongoku::performance/state-raw::src/lib/components/SearchBox.svelte:203::\"newDocsDropdownPosition\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to newDocsDropdownPosition: only the whole-binding reassignment (:218) and read-only style: reads (:585-587); no member writes, mutating calls, bind:, or escapes"

@@ -2855,6 +2855,56 @@
     "basis": "read: tags/[id]/edit/+page.svelte:18 tag = data.tag copied at init and rendered; the page sits under an [id] route, so client-side navigation between ids (or an invalidated load) reuses the component and the copy stays on the first value (ledger [id]-route convention)"
   },
   {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/audiobooks/[id]/files/+server.ts:103::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/audiobooks/[id]/progress/+server.ts:87::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:156::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:173::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:235::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:252::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:267::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:40::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/catalog/merge/+server.ts:87::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "iamernie/BookShelf::correctness/swallowed-throw::src/routes/api/metadata/search/+server.ts:132::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "iamernie/BookShelf::correctness/unmutated-state::src/lib/components/audiobook/AudioPlayer.svelte:72::$state \"showVolumeSlider\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file): AudioPlayer.svelte:72 showVolumeSlider = $state(false) is declared and never mentioned again; never written"

@@ -5,8 +5,7 @@ const FIX =
   'Move the call out of the try block, or rethrow it first in the catch: `if (isRedirect(e) || isHttpError(e)) throw e;`.';
 
 const MESSAGE = {
-  redirect:
-    'redirect() works by throwing, and the catch around it takes that throw, so the visitor is never redirected',
+  redirect: 'redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen',
   error: 'error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status'
 } as const;
 

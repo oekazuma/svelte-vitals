@@ -3813,5 +3813,45 @@
     "key": "lissy93/networking-toolbox::correctness/effect-browser-guard::src/routes/+layout.svelte:229::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/email/+server.ts:248::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:212::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:216::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:262::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:266::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:273::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/network/+server.ts:285::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "lissy93/networking-toolbox::correctness/swallowed-throw::src/routes/api/internal/diagnostics/rdap/+server.ts:308::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

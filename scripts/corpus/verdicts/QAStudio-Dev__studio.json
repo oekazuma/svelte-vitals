@@ -930,6 +930,16 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "QAStudio-Dev/studio::correctness/swallowed-throw::src/routes/api/traces/[attachmentId]/+server.ts:63::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "QAStudio-Dev/studio::correctness/swallowed-throw::src/routes/api/traces/[attachmentId]/+server.ts:87::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "QAStudio-Dev/studio::correctness/unmutated-state::src/routes/onboarding/+page.svelte:12::$state \"step\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/routes/onboarding/+page.svelte:12; every mention of step in the file listed (cwork grep); no reassignment, mutation, live bind:, call argument, directive or component prop; only declared/read"

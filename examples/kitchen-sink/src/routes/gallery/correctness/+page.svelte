@@ -1,5 +1,6 @@
 <script lang="ts">
   import { browser } from '$app/environment';
+  import AsyncClock from './AsyncClock.svelte';
   import PropMutator from './PropMutator.svelte';
   import StaleDerivedCard from './StaleDerivedCard.svelte';
 
@@ -67,4 +68,5 @@
 <video autoplay src="/hero.mp4"></video>
 
 <PropMutator {user} />
+<AsyncClock />
 <StaleDerivedCard type="danger" />

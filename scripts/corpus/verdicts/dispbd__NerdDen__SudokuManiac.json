@@ -165,6 +165,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/sudoku/SudokuBoard.svelte has a single destructured $props() with 13 named props (> 6): puzzle, solution, playerGrid, activeDigit, theme, size, gridSize, readonly, hideDigits, opponentRow, opponentCol, onCellSelect, onSolved"
   },
   {
+    "key": "dispbd/NerdDen:SudokuManiac::correctness/async-onmount-cleanup::src/lib/components/sudoku/SudokuBoard.svelte:89::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "dispbd/NerdDen:SudokuManiac::correctness/each-index-key::src/lib/components/nonogram/NonogramThumb.svelte:39::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/nonogram/NonogramThumb.svelte:39 '{#each cells as filled, i (i)}' keyed by its index binding; cells = Array.from({ length: size * size }, ...) (:25), the cells of one nonogram grid; positional grid cells"

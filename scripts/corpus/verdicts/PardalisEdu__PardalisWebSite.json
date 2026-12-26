@@ -155,6 +155,11 @@
     "basis": "read: the effect only does userBio = data.profile?.bio || '' (:31); the other write is bind:bio on the whole variable (:76), the writable-$derived override pattern the ledger labels tp"
   },
   {
+    "key": "PardalisEdu/PardalisWebSite::correctness/swallowed-throw::src/routes/(class)/class/+page.server.ts:45::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "PardalisEdu/PardalisWebSite::correctness/unmutated-state::src/routes/(user)/profile/+page.svelte:17::$state \"showAlert\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: showAlert = $state(false) (:17) is never written; its only other mention is {#if showAlert} (:53), as claimed"

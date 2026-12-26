@@ -780,6 +780,26 @@
     "basis": "condition `!browser || !isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "MuhibNayem/Quantify:client::correctness/swallowed-throw::src/routes/locations/[id]/+page.ts:10::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "MuhibNayem/Quantify:client::correctness/swallowed-throw::src/routes/purchase-orders/[id]/+page.ts:10::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "MuhibNayem/Quantify:client::correctness/swallowed-throw::src/routes/sub-categories/[id]/+page.ts:10::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "MuhibNayem/Quantify:client::correctness/swallowed-throw::src/routes/suppliers/[id]/+page.ts:10::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "MuhibNayem/Quantify:client::correctness/unmutated-state::src/routes/audit/+page.svelte:33::$state \"limit\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/audit/+page.svelte:33 limit is only read (:43, :81), never written or bound; a const does the same"

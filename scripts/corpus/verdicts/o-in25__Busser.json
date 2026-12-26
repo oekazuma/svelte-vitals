@@ -1030,6 +1030,16 @@
     "basis": "read: users/[userId]/edit/+page.svelte:36 needsOldPassword = isSelf && data.hasPassword at init; claim structurally true, but nothing on the edit page navigates to another user's edit page, so not a demonstrable stale-UI defect"
   },
   {
+    "key": "o-in25/Busser::correctness/swallowed-throw::src/routes/api/generator/image/+server.ts:22::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(StatusCodes.BAD_REQUEST, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "o-in25/Busser::correctness/swallowed-throw::src/routes/api/upload/image/+server.ts:27::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(StatusCodes.BAD_REQUEST, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "o-in25/Busser::performance/heavy-import::src/lib/components/UserTable.svelte:15::Heavy import \"moment\" — use a lighter date library (date-fns or dayjs) — moment is large and not tree-shakeable",
     "verdict": "tp",
     "basis": "read src/lib/components/UserTable.svelte:15: value import moment from 'moment' (package.json moment ^2.30.1), used for fromNow/format - whole moment bundle shipped"

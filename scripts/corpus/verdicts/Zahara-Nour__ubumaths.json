@@ -19348,5 +19348,155 @@
     "key": "Zahara-Nour/ubumaths::correctness/effect-browser-guard::src/routes/+layout.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/(protected)/dashboard/admin/migration/[theme]/[domain]/[subdomain]/+page.server.ts:159::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/(protected)/dashboard/teacher/srs/decks/[id]/assign/+page.server.ts:32::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/(protected)/dashboard/teacher/srs/decks/[id]/assignments/+page.server.ts:32::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/(protected)/dashboard/teacher/srs/decks/[id]/edit/+page.server.ts:46::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/(protected)/dashboard/teacher/srs/decks/[id]/edit/+page.server.ts:51::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/achievements/+server.ts:37::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/latex/compile/+server.ts:35::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/latex/compile/+server.ts:54::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(response.status, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/test-mode/+server.ts:23::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:107::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:130::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:143::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:255::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:261::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:279::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:290::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:299::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:30::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:36::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:42::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:62::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:73::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:93::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/instances/+server.ts:98::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:25::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:31::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:37::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:57::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:76::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:86::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

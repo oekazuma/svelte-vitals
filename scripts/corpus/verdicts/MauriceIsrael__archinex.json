@@ -1695,6 +1695,21 @@
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "MauriceIsrael/archinex::correctness/swallowed-throw::src/routes/api/deliberation/elicit/+server.ts:12::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "MauriceIsrael/archinex::correctness/swallowed-throw::src/routes/api/doctrine/check/+server.ts:9::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "MauriceIsrael/archinex::correctness/swallowed-throw::src/routes/api/doctrine/frameworks/+server.ts:15::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "MauriceIsrael/archinex::correctness/unmutated-state::src/lib/components/deliberation/AddContributorDocDialog.svelte:18::$state \"pageCount\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (word grep of pageCount in the file) + read: src/lib/components/deliberation/AddContributorDocDialog.svelte:18 `let pageCount = $state<number>(30);` is never reassigned, mutated, bound or passed; only read as a primitive into a request object (:51)"

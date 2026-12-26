@@ -205,6 +205,31 @@
     "basis": "read: src/routes/(main)/[slug]/edit/+page.svelte:59 originalValues snapshots data.paste at init as the dirty-form baseline for the $state form fields initialised from the same data (38-48); making it $derived would desynchronise it from those snapshots, so the one-time capture is the intended pattern"
   },
   {
+    "key": "Trifall/cosmic::correctness/swallowed-throw::src/routes/(main)/(landing)/admin/users/+layout.server.ts:18::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(…, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Trifall/cosmic::correctness/swallowed-throw::src/routes/(main)/(landing)/admin/users/[userId]/+page.server.ts:39::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Trifall/cosmic::correctness/swallowed-throw::src/routes/(main)/(landing)/admin/users/[userId]/+page.server.ts:44::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Trifall/cosmic::correctness/swallowed-throw::src/routes/(main)/(landing)/profile/+page.server.ts:37::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Trifall/cosmic::correctness/swallowed-throw::src/routes/(main)/(landing)/profile/+page.server.ts:42::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "Trifall/cosmic::performance/sequential-awaits::src/routes/(auth)/signup/+page.server.ts:14::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/(auth)/signup/+page.server.ts:14: flagged await is getSetting(), served from settingsService's in-memory cache (lib/server/settings.ts:216-218; initialize() caches every row) — no DB round trip, nothing real serialized (ledger no-I/O convention)"

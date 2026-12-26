@@ -1060,6 +1060,11 @@
     "basis": "condition `!browser || !initializedFromUrl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "RajeshPandey057/orderhive::correctness/swallowed-throw::src/routes/api/get-docusign-document/+server.ts:16::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "RajeshPandey057/orderhive::performance/iframe-loading::src/routes/(secure)/education/+page.svelte:1231::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: video player in the {#if activeItem} full-screen viewer (:1181) the user opens from a card, min-h-[70vh] - the visible content when created"

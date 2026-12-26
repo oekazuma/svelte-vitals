@@ -5645,6 +5645,11 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() in src/lib/negotiation/RoundFeedback.svelte with 7 named props (> 6): topic, positions, userPosition, currentRound, maxRounds, onContinue, onClose"
   },
   {
+    "key": "Avi-ADAM/1.0::correctness/async-onmount-cleanup::src/lib/components/location/LocationPicker.svelte:173::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "Avi-ADAM/1.0::correctness/each-index-key::src/lib/components/bot/Bot.svelte:293::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/bot/Bot.svelte:293 '{#each messages as message, i (i)}' keyed by its index binding; list source is runtime data ($state chat/bot messages, hints, editable drafts/windows/mission lists with add/remove, version/event/supporter props from load data), items can be inserted/removed/reordered"

@@ -1575,6 +1575,31 @@
     "basis": "read: +page.svelte:4 legacy const stats = [...] reads data.stats once and is rendered (claim structurally true), but the dashboard page has no params, forms or invalidation, so data never changes while it is mounted"
   },
   {
+    "key": "Ak-sara/sso::correctness/swallowed-throw::src/routes/oauth/token/+server.ts:161::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Ak-sara/sso::correctness/swallowed-throw::src/routes/oauth/token/+server.ts:167::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Ak-sara/sso::correctness/swallowed-throw::src/routes/oauth/token/+server.ts:172::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Ak-sara/sso::correctness/swallowed-throw::src/routes/oauth/token/+server.ts:34::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Ak-sara/sso::correctness/swallowed-throw::src/routes/oauth/token/+server.ts:41::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "Ak-sara/sso::correctness/unmutated-state::src/lib/components/EntraIDSyncTab.svelte:39::$state \"availableIdentityFields\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file) + read: EntraIDSyncTab.svelte:39 the $state is declared and never reassigned, mutated, bound, passed or handed out (only template reads, or no other mention at all)"

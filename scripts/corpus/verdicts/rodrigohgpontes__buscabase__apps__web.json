@@ -155,6 +155,16 @@
     "basis": "read: src/routes/indices/+page.svelte:98 '{#each tax?.componentes || [] as comp}' BNCC components from getTaxonomies(), a fixed reference catalog rendered as links; static list"
   },
   {
+    "key": "rodrigohgpontes/buscabase:apps/web::correctness/swallowed-throw::src/routes/habilidade/[codigo]/+page.server.ts:15::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(301, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "rodrigohgpontes/buscabase:apps/web::correctness/swallowed-throw::src/routes/habilidade/[codigo]/+page.server.ts:18::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(301, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "rodrigohgpontes/buscabase:apps/web::performance/sequential-awaits::src/routes/indices/+page.server.ts:14::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read indices/+page.server.ts:7-18 + lib/api.ts:21-55: getHealth() (fetch /api/health) uses nothing from the preceding getTaxonomies() (fetch /api/taxonomias) — independent API requests serialized; Promise.all would work"
