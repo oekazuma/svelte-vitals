@@ -785,6 +785,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/SlotInput.svelte has a single destructured $props() with 10 named props (> 6): slot, type, value, unit, placeholder, required, recommended, options, label, colSpan"
   },
   {
+    "key": "SampleTown-org/eDNA-SampleTown::correctness/async-onmount-cleanup::src/lib/components/MapPicker.svelte:165::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "SampleTown-org/eDNA-SampleTown::correctness/each-key::src/lib/components/Breadcrumb.svelte:8::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/Breadcrumb.svelte:8 '{#each items as item, i}' has no key; items prop of Breadcrumb; callers pass crumbs of the current record's path (e.g. pcr/[pcrId]/+page.svelte:96); positional breadcrumb segments"

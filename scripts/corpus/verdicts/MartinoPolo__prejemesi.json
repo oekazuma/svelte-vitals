@@ -1363,5 +1363,10 @@
     "key": "MartinoPolo/prejemesi::correctness/effect-browser-guard::src/routes/+layout.svelte:28::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "MartinoPolo/prejemesi::correctness/swallowed-throw::src/routes/api/upload/[...path]/+server.ts:191::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "design",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer. The refusal still reaches the visitor, as a message in the returned data or as a 404"
   }
 ]

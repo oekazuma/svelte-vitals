@@ -510,6 +510,11 @@
     "basis": "read: src/routes/admin/setting/MemoryProfile.svelte:5-21 has a single destructured $props() with 7 named props (> 6): memoryId, persona, persona_zh, style, style_zh, knowledge, knowledge_zh (checked by hand: the svelte parser used by the verify script rejects this file's <style lang=\"scss\">)"
   },
   {
+    "key": "aolose/emm::correctness/async-onmount-cleanup::src/lib/components/adminPost/editor.svelte:297::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "aolose/emm::correctness/each-key::src/lib/components/adminPost/read.svelte:56::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/adminPost/read.svelte:56 '{#each ls …}' has no key; ls is $state([]) filled from the API; runtime data"

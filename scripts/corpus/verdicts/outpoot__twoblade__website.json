@@ -210,6 +210,11 @@
     "basis": "read: src/lib/components/self/icons/Star.svelte:10 'let _size = size + \"px\";' _size = size + 'px' at init and rendered (claim structurally true), but the only render sites (EmailList.svelte:293, :297) omit size, so it stays at its default 24 and never changes for a mounted icon"
   },
   {
+    "key": "outpoot/twoblade:website::correctness/swallowed-throw::src/routes/api/emails/read/+server.ts:41::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "outpoot/twoblade:website::correctness/unmutated-state::src/lib/components/self/ComposeEmail.svelte:42::$state \"from\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/self/ComposeEmail.svelte:42 'let from = $state($USER_DATA!.username + \"#\" + PUBLIC_DOMAIN);' from = $state(username + '#' + PUBLIC_DOMAIN) (:42), a string; its only other mention is the shorthand { from, ... } of the emailData object (:238), which copies a primitive; never reassigned, mutated, bound or passed, as claimed"

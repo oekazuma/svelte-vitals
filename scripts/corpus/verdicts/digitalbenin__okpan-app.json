@@ -1535,6 +1535,16 @@
     "basis": "read: src/website/src/lib/components/ObjectHeader.svelte:11 resolvedBackHref from the backHref/projectId props at init (structurally true), but nothing in the repo renders this component (grep: the only ObjectHeader imports are of src/lib/components/objects/ObjectHeader.svelte); not a demonstrable stale-UI defect"
   },
   {
+    "key": "digitalbenin/okpan-app::correctness/swallowed-throw::src/routes/projects/[project_id]/institutions/[institution_id]/assets/[asset_id]/+page.js:19::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "digitalbenin/okpan-app::correctness/swallowed-throw::src/routes/projects/[project_id]/institutions/[institution_id]/assets/[asset_id]/+page.js:26::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "digitalbenin/okpan-app::correctness/unmutated-state::src/lib/components/import/Datasource.svelte:31::$state \"allValidationErrors\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/import/Datasource.svelte:31 let allValidationErrors = $state([]); never mentioned again in the file (grep); never written, bound or passed"

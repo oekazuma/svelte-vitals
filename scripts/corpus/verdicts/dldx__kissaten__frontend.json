@@ -1000,6 +1000,16 @@
     "basis": "read: +page.ts:44-46 in load's catch, `isOfflineError(error) || (typeof navigator !== 'undefined' && !navigator.onLine)`; the universal load runs on the server (no ssr export), where Node's navigator has no onLine, so any server-side API failure returns offline: true, logs a warning instead of the error (:48-53), and the page renders \"Not Available Offline\" (+page.svelte:396) instead of \"Varietal Not Found\""
   },
   {
+    "key": "dldx/kissaten:frontend::correctness/swallowed-throw::src/routes/(main)/flavours/+page.ts:68::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(response.status, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "dldx/kissaten:frontend::correctness/swallowed-throw::src/routes/(main)/processes/[slug]/+page.ts:24::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "dldx/kissaten:frontend::correctness/unmutated-state::src/lib/components/flavours/Painting.svelte:12::$state \"tensorPassEnabled\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w tensorPassEnabled): src/lib/components/flavours/Painting.svelte:12; every other mention is a read in the render loop (91, 113); never written, bound or passed"

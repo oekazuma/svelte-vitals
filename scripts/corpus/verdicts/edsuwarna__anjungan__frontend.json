@@ -865,6 +865,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/ConfirmModal.svelte has a single destructured $props() with 11 named props (> 6): open, title, message, confirmText, cancelText, variant, loading, onconfirm, oncancel, onclose, children"
   },
   {
+    "key": "edsuwarna/anjungan:frontend::correctness/async-onmount-cleanup::src/lib/components/layout/Sidebar.svelte:38::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "edsuwarna/anjungan:frontend::correctness/async-onmount-cleanup::src/routes/+page.svelte:55::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "edsuwarna/anjungan:frontend::correctness/each-key::src/lib/components/bookmarks/BookmarkFormModal.svelte:191::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/bookmarks/BookmarkFormModal.svelte:191 '{#each allCategoryOptions as cat}' has no key and is not an exempt shape; a collection of independent records the backend API returns at run time (a $state assigned from an api.* call, load data, a $derived filter/sort over them, or a row's nested list inside such a list), so entries are inserted, removed or reordered as servers, events, scans and settings change"

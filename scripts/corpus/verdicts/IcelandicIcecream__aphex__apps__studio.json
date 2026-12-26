@@ -240,6 +240,11 @@
     "basis": "read: src/routes/(site)/image-lab/+page.svelte:136; dpr = window.devicePixelRatio reads a browser global post-mount; a $derived would throw during SSR, the docs-listed browser-global-capture limitation"
   },
   {
+    "key": "IcelandicIcecream/aphex:apps/studio::correctness/swallowed-throw::src/routes/(protected)/admin/+page.server.ts:10::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(307, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "IcelandicIcecream/aphex:apps/studio::performance/image-dimensions::src/routes/(site)/image-lab/+page.svelte:297::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: scoped CSS .rung-img img width:100%; height:auto (image-lab/+page.svelte:582-586) — natural aspect decides the height"

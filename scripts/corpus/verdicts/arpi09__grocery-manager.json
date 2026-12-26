@@ -1530,6 +1530,11 @@
     "basis": "read: src/lib/components/organisms/AddItemForm.svelte:28 const isEdit = !!item at init, rendered (structurally true), but item presence is fixed per call site: routes/item/[id]/edit/+page.svelte:29 always passes item={data.item}, item/new/+page.svelte:44 and AddItemModalOverlay.svelte:24 never pass it, so isEdit cannot flip while mounted (the field copies at 39-47 are an onMount snapshot, not a re-sync) (ledger formCoupled convention)"
   },
   {
+    "key": "arpi09/grocery-manager::correctness/swallowed-throw::src/routes/api/linkedin/callback/+server.ts:39::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "arpi09/grocery-manager::correctness/unmutated-state::src/lib/components/organisms/WeeklyRitualFlow.svelte:64::$state \"mealIntent\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w mealIntent): src/lib/components/organisms/WeeklyRitualFlow.svelte:64; its only other mention is the read value={mealIntent} (329); never written, bound or passed"

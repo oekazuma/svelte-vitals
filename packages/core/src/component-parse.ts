@@ -49,6 +49,7 @@ import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
   addReassigned,
+  blockStatements,
   collectBrowserChecks,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -57,6 +58,8 @@ import {
   collectProgramBindings,
   collectSuppressions,
   collectSvelteLifecycleImports,
+  hoistedVarNames,
+  isFunctionNode,
   matchLifecycleCall,
   parseModuleProgram,
   rootObjectName,
@@ -3205,6 +3208,71 @@ function collectOrphanEffects(program: Node, source: string): OrphanEffectFact[]
   );
 }
 
+const ON_MOUNT = new Set(['onMount']);
+
+/**
+ * Where an async `onMount` callback of the instance script returns a function that does something
+ * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
+ */
+function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
+  const names = collectProgramBindings(program);
+  const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
+  if (outer) {
+    const { locals, namespaces } = collectSvelteLifecycleImports(outer, ON_MOUNT);
+    for (const [local, canonical] of locals) if (!names.has(local)) imports.locals.set(local, canonical);
+    for (const local of namespaces) if (!names.has(local)) imports.namespaces.add(local);
+  }
+  if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
+  /** The scope or script that binds `name` for code of `root`. */
+  const homeOf = (name: string, binders: ReadonlyMap<string, Node>, root: Node): Node =>
+    binders.get(name) ?? (root !== outer && names.has(name) ? program : outer);
+  const reassigned = new Map<Node, Set<string>>();
+  for (const root of [program, outer, fragment])
+    walkBound(root, (n, binders) => {
+      const targets = new Set<string>();
+      addReassigned(n, targets);
+      for (const name of targets) {
+        const home = homeOf(name, binders, root);
+        reassigned.set(home, (reassigned.get(home) ?? new Set()).add(name));
+      }
+    });
+  const functionIn = (home: Node, name: string): Node => {
+    if (!home || reassigned.get(home)?.has(name)) return undefined;
+    for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
+      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
+      if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
+        for (const d of stmt.declarations)
+          if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
+    }
+    return undefined;
+  };
+  const out: number[] = [];
+  walkBound(program, (n, binders) => {
+    const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
+    const fn: Node = m && !binders.has(m.local) ? unwrapTs(n.arguments?.[0]) : undefined;
+    if (!isFunctionNode(fn) || !fn.async) return;
+    const report = (value: Node, bound: ReadonlyMap<string, Node>, at: number) => {
+      let v: Node = unwrapTs(value);
+      if (v?.type === 'Identifier') v = functionIn(homeOf(v.name, bound, program), v.name);
+      if (isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0)) out.push(at);
+    };
+    const own = new Set([...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)]);
+    const inner = new Map([...binders, ...[...own].map((name) => [name, fn] as const)]);
+    if (fn.body.type !== 'BlockStatement') return report(fn.body, inner, fn.body.start);
+    walkEvalScope(
+      fn.body,
+      (r, _, bound) => {
+        if (r.type === 'ReturnStatement') report(r.argument, bound, r.start);
+        return undefined;
+      },
+      own,
+      undefined,
+      inner
+    );
+  });
+  return out;
+}
+
 /** Orphan lifecycle-call facts for a module-context program (correctness/orphan-lifecycle). */
 function collectOrphanLifecycleCalls(program: Node, source: string): OrphanLifecycleCallFact[] {
   const imports = collectSvelteLifecycleImports(program);
@@ -3672,6 +3740,9 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   const mutatedProps: { name: string; line: number; legacy?: boolean }[] = [];
   let propCount = 0;
   const program = ast.instance?.content;
+  const asyncMountCleanups = program
+    ? collectAsyncMountCleanups(program, moduleProgram, ast.fragment).map((at) => lineOf(source, at))
+    : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
@@ -3753,6 +3824,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     eachBlocks,
     effects,
     effectBrowserGuards,
+    ...(asyncMountCleanups.length > 0 ? { asyncMountCleanups } : {}),
     htmlTags,
     javascriptUrls,
     loc,

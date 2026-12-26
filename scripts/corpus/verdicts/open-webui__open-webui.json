@@ -3450,6 +3450,56 @@
     "basis": "script-verified: src/routes/s/[id]/+page.svelte has 243 physical lines (> 200), matches reported count"
   },
   {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/admin/Functions.svelte:298::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/admin/Settings/Models.svelte:695::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/chat/FileNav/CellEditor.svelte:91::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/chat/MessageInput/CallOverlay.svelte:746::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work. onDestroy repeats the same cleanup"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/layout/Sidebar.svelte:741::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/workspace/Models.svelte:447::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/workspace/Prompts.svelte:354::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/workspace/Skills.svelte:245::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/lib/components/workspace/Tools.svelte:284::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/async-onmount-cleanup::src/routes/+layout.svelte:1361::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work. The root layout is not destroyed while the app runs"
+  },
+  {
     "key": "open-webui/open-webui::correctness/autoplay-muted::src/lib/components/chat/MessageInput/CallOverlay.svelte:941::<video autoplay> without muted — browsers block audible autoplay, so the video silently never starts playing",
     "verdict": "design",
     "basis": "read: <video id=\"camera-feed\" autoplay> is fed by video.srcObject from getUserMedia({video}) / getDisplayMedia({audio:false}) — no audio track (the docs' own exception) — and startVideoStream calls video.play() explicitly from the camera button click; the \"never starts\" claim does not hold, reported per docs"

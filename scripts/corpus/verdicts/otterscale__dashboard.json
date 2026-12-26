@@ -1230,6 +1230,11 @@
     "basis": "read: src/lib/components/dynamic-form/widgets/multi-combobox.svelte:90 mapped defaults to multipleOptions(...) from @sjsf/form/options.svelte, an object whose current setter calls update(v) => (value = v) (multi-combobox.svelte:49-53), so the write is a reactive setter call; the docs' class-instance limitation"
   },
   {
+    "key": "otterscale/dashboard::correctness/swallowed-throw::src/routes/bff/helm/repository/harbor/+server.ts:16::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "otterscale/dashboard::performance/heavy-import::src/lib/components/chart-viewer/chart-viewer-actions/install.svelte:11::Heavy import \"lodash\" — import a submodule (lodash/debounce) or use lodash-es for tree-shaking",
     "verdict": "tp",
     "basis": "read src/lib/components/chart-viewer/chart-viewer-actions/install.svelte:11: `import lodash from 'lodash'` (default value import of the whole package, package.json lodash ^4.18.1) in a client component/module — ships the non-tree-shakeable package; lodash/<fn> or lodash-es per docs (script-verified all 47 lines)"

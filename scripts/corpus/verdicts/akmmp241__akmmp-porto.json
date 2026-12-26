@@ -290,6 +290,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/fx/reveal.svelte has a single destructured $props() with 7 named props (> 6): children, direction, delay, duration, threshold, once, class"
   },
   {
+    "key": "akmmp241/akmmp-porto::correctness/async-onmount-cleanup::src/routes/admin/analytics/+page.svelte:333::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "akmmp241/akmmp-porto::correctness/each-index-key::src/lib/components/fx/icon-cloud.svelte:106::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/fx/icon-cloud.svelte:106 '{#each placed as icon, idx (idx)}' keyed by its index binding; positional list (placed = $derived icon positions of a decorative icon cloud): items have no identity beyond position"

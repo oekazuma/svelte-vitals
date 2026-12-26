@@ -4285,6 +4285,11 @@
     "basis": "read: src/routes/assessments/+page.svelte:2,52 default-imports ../hris/assessments/+page.svelte and renders <HrisAssessmentsPage {data} /> passing its own load data; src/routes/assessments/+page.server.ts:1-8 re-exports the hris route's load and actions, and the imported page reads only data (l.5) and posts ?/ actions the wrapper also exports, so it gets exactly what Kit would give it -- deliberate alias route, same explicit-{data} wrapper shape as the ledger's d347h-eth/artgod design entries; reported as documented, not a defect"
   },
   {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/async-onmount-cleanup::src/routes/fms/live-map/+page.svelte:441::This cleanup never runs: an async onMount callback returns a promise, and Svelte does not call the function it resolves to",
+    "verdict": "tp",
+    "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
+  },
+  {
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/each-key::src/lib/components/CalendarPopover.svelte:359::{#each} block has no key",
     "verdict": "design",
     "basis": "read: lib/components/CalendarPopover.svelte:359 '{#each calendarDays …}' has no key; calendar day cells of the displayed month ($derived); positional list (calendar days)"
@@ -6913,6 +6918,56 @@
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/stale-prop-derivation::src/routes/hris/performance/+page.svelte:39::\"masterData\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: hris/performance/+page.svelte:39 const masterData = data.masterData is a structural snapshot of a prop, but hris/performance/+page.server.ts never returns masterData (grep: no load in the app returns it), so it is always undefined; no demonstrable stale value"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/hooks.server.ts:109::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/hooks.server.ts:73::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/hooks.server.ts:95::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/hooks.server.ts:98::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(303, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/dms/transactions/documents/[id]/+page.server.ts:46::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/dms/transactions/documents/[id]/edit/+page.server.ts:21::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/finance/invoices/[id]/edit/+page.server.ts:30::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/finance/invoices/[id]/print/+page.server.ts:26::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/maintenance/work-orders/[id]/+page.server.ts:28::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/swallowed-throw::src/routes/marketing/pipeline/quotation/[id]/+page.server.ts:20::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   },
   {
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/unmutated-state::src/lib/components/CalendarPopover.svelte:35::$state \"formAttendees\" is never mutated — use const (or $state.raw if you only reassign it)",

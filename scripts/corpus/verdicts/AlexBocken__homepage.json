@@ -5168,5 +5168,25 @@
     "key": "AlexBocken/homepage::correctness/effect-browser-guard::src/routes/hikes/[slug]/+page.svelte:58::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/swallowed-throw::src/routes/api/[faithLang=faithLang]/bibel/[reference]/+server.ts:24::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/swallowed-throw::src/routes/api/cospend/recurring-payments/[id]/+server.ts:174::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/swallowed-throw::src/routes/api/cospend/recurring-payments/[id]/+server.ts:26::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/swallowed-throw::src/routes/api/cospend/recurring-payments/scheduler/+server.ts:50::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

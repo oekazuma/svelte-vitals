@@ -125,6 +125,11 @@
     "basis": "read: admin/guests/[id]/+page.svelte:217 '{#each data.guest.invites as invite}' has no key; the guest's invites from the route's load; runtime records"
   },
   {
+    "key": "whadafunk/haps:packages/web::correctness/swallowed-throw::src/routes/+page.server.ts:20::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
+    "verdict": "tp",
+    "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "whadafunk/haps:packages/web::correctness/unmutated-state::src/routes/event/[slug]/edit/+page.svelte:52::$state \"inviteError\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -n): event/[slug]/edit/+page.svelte:52 inviteError = $state('') is only read (:636); never written"

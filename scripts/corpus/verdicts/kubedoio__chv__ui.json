@@ -1170,6 +1170,16 @@
     "basis": "read: src/lib/components/shell/MobileNav.svelte:33 expandedNodes = $state(new Set([...])) is mutated with add/delete (:67-69) followed only by the no-op self-assignment expandedNodes = expandedNodes (:71), which the docs say is not an exemption; the mutations are untracked as claimed (the Set is never read in the template)"
   },
   {
+    "key": "kubedoio/chv:ui::correctness/swallowed-throw::src/routes/architectures/[id]/+page.ts:21::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "kubedoio/chv:ui::correctness/swallowed-throw::src/routes/networks/[id]/+page.ts:45::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "kubedoio/chv:ui::correctness/unmutated-state::src/lib/components/nodes/NodeHealthDashboard.svelte:28::$state \"selectedTimeRange\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/nodes/NodeHealthDashboard.svelte:28 selectedTimeRange = $state('1h') is never mentioned again (grep of the name in the file); never written, bound or passed, as claimed"

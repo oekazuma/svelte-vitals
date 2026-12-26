@@ -2823,5 +2823,15 @@
     "key": "jbndrf/ueberblick::correctness/effect-browser-guard::src/routes/(participant)/+layout.svelte:334::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!data.participant && !gateway && !offlineSession && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/swallowed-throw::src/routes/admin/projects/[projectId]/custom-tables/[tableId]/+page.server.ts:28::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/swallowed-throw::src/routes/admin/projects/[projectId]/marker-categories/[categoryId]/+page.server.ts:32::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   }
 ]

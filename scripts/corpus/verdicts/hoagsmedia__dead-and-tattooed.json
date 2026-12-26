@@ -50,6 +50,26 @@
     "basis": "read: dashboard/orders/+page.svelte:73 '{#each o.items as item, i (i)}' keyed by its index binding; the line items of a placed order, read-only and immutable once ordered; static list, never reordered"
   },
   {
+    "key": "hoagsmedia/dead-and-tattooed::correctness/swallowed-throw::src/routes/api/upload/+server.ts:28::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "hoagsmedia/dead-and-tattooed::correctness/swallowed-throw::src/routes/api/upload/+server.ts:33::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(413, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "hoagsmedia/dead-and-tattooed::correctness/swallowed-throw::src/routes/api/upload/+server.ts:39::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "hoagsmedia/dead-and-tattooed::correctness/swallowed-throw::src/routes/api/upload/+server.ts:48::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "hoagsmedia/dead-and-tattooed::performance/image-dimensions::src/routes/+page.svelte:105::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: /pig.svg with own class h-14 sm:h-20 w-auto - fixed-height box, the vector width only varies inline next to the h2, so no CLS"

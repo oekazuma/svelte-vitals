@@ -865,7 +865,7 @@ function ownNames(fn: Node): Set<string> {
 
 /**
  * Whether `stmt` calls an exit `isExit` accepts — as a statement, thrown or returned — before any
- * `return`, through nested blocks; `shadow` holds the names that are not the import there.
+ * `return`, through nested blocks and both arms of an `if`; `shadow` holds the names that are not the import there.
  */
 function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node) => boolean): boolean {
   if (stmt?.type === 'BlockStatement') {
@@ -876,6 +876,8 @@ function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node)
     }
     return false;
   }
+  if (stmt?.type === 'IfStatement')
+    return exitsBeforeReturn(stmt.consequent, shadow, isExit) && exitsBeforeReturn(stmt.alternate, shadow, isExit);
   const e: Node = unwrapTs(
     stmt?.type === 'ExpressionStatement'
       ? stmt.expression
@@ -884,6 +886,125 @@ function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node)
         : undefined
   );
   return e?.type === 'CallExpression' && e.callee?.type === 'Identifier' && !shadow.has(e.callee.name) && isExit(e);
+}
+
+/** What SvelteKit's `Redirect` and `HttpError` carry: a `catch` reading one of them knows what it caught. */
+const THROWN_KEYS = new Set(['status', 'location', 'body']);
+
+const LOG_METHOD = /^(log|error|warn|info|debug|trace|fatal|stringify|(capture|record|report)\w*)$/;
+
+/** Whether `call` only writes its arguments out: `String(e)`, `JSON.stringify(e)`, or a method named like a log (`logger.error(e)`). */
+function onlyPrints(call: Node): boolean {
+  const c: Node = unwrapTs(call.callee);
+  if (c?.type === 'Identifier') return c.name === 'String';
+  return c?.type === 'MemberExpression' && !c.computed && LOG_METHOD.test(c.property?.name);
+}
+
+/**
+ * Whether a `catch` body may pass on what it caught: it uses `param` for anything but its message, a log,
+ * a string, or a test against a class of its own. A helper it hands `param` to may rethrow it.
+ */
+function mayPassOn(node: Node, param: string, printed = false): boolean {
+  if (Array.isArray(node)) return node.some((n) => mayPassOn(n, param, printed));
+  if (!readsName(node, param)) return false;
+  const is = (n: Node) => {
+    const e: Node = unwrapTs(n);
+    return e?.type === 'Identifier' && e.name === param;
+  };
+  if (is(node)) return !printed;
+  if (node.type === 'ChainExpression') return mayPassOn(node.expression, param, printed);
+  if (node.type === 'MemberExpression' && is(node.object)) return node.computed || THROWN_KEYS.has(node.property?.name);
+  if (node.type === 'BinaryExpression' && node.operator === 'instanceof' && is(node.left))
+    return !(node.right?.type === 'Identifier' && !/^(Redirect|HttpError|Object)$/.test(node.right.name));
+  if (node.type === 'TemplateLiteral') return mayPassOn(node.expressions, param, true);
+  if (node.type === 'CallExpression')
+    return mayPassOn(node.callee, param) || mayPassOn(node.arguments, param, onlyPrints(node));
+  // Only a value written out as it stands stays printed: `log({ err: e })`, not `log(format(e))`.
+  const held =
+    printed && (node.type === 'ObjectExpression' || node.type === 'Property' || node.type === 'ArrayExpression');
+  return Object.keys(node).some(
+    (key) => !WALK_IGNORED_KEYS.has(key) && !namesNoBinding(node, key) && mayPassOn(node[key], param, held)
+  );
+}
+
+/** Whether an `error()` call reports a server error: thrown on a failure, it belongs in the `catch` like any other. */
+const isServerError = (call: Node): boolean => {
+  const status: Node = unwrapTs(call.arguments?.[0]);
+  return status?.type === 'Literal' && status.value >= 500;
+};
+
+/**
+ * The `redirect()` / `error()` calls in a `try` whose own `catch` takes the throw without passing it on
+ * (`mayPassOn`) and does not always end in the same outcome: a redirect to the same location, or an error
+ * with the same status. A server error (`isServerError`) is left out. A function declared in the `try` is
+ * not entered, since it may run after it.
+ */
+function collectSwallowedThrows(program: Node, exits: Map<string, 'redirect' | 'error'>) {
+  const out: { name: 'redirect' | 'error'; start: number }[] = [];
+  if (exits.size === 0) return out;
+  const nameOf = (n: Node, shadow: Set<string>) =>
+    n.type === 'CallExpression' && n.callee?.type === 'Identifier' && !shadow.has(n.callee.name)
+      ? exits.get(n.callee.name)
+      : undefined;
+  /** Where the call leads, when that is written as a constant: a name may stand for another value in the `catch`. */
+  const outcome = (call: Node, name: 'redirect' | 'error'): string | undefined => {
+    const arg: Node = unwrapTs(call.arguments?.[name === 'redirect' ? 1 : 0]);
+    if (arg?.type === 'Literal') return `${name} ${arg.value}`;
+    return arg?.type === 'TemplateLiteral' && arg.expressions.length === 0
+      ? `${name} ${arg.quasis[0].value.cooked}`
+      : undefined;
+  };
+  /** The one outcome every path through the `catch` ends in, if it has one. */
+  const outcomeOf = (handler: Node, shadow: Set<string>): string | undefined => {
+    const inner = blockNames([], shadow, handler.param);
+    if (!exitsBeforeReturn(handler.body, inner, (call) => exits.has(call.callee.name))) return undefined;
+    const ends = new Set<string | undefined>();
+    // What a nested `try` throws ends in its own `catch`.
+    const nested: Node[] = [];
+    walkEvalScope(
+      handler.body,
+      (n, own) => {
+        if (n.type === 'TryStatement' && n.handler) nested.push(n.block);
+        if (nested.some((block) => n.start >= block.start && n.end <= block.end)) return false;
+        const name = nameOf(n, own);
+        if (name) ends.add(outcome(n, name));
+        if (n.type === 'ThrowStatement' && !nameOf(unwrapTs(n.argument), own)) ends.add(undefined);
+        return false;
+      },
+      inner
+    );
+    return ends.size === 1 ? [...ends][0] : undefined;
+  };
+  const takes = (handler: Node): boolean => {
+    const { param } = handler;
+    if (param?.type === 'ObjectPattern')
+      return !param.properties.some(
+        (p: Node) => p.type === 'RestElement' || p.computed || THROWN_KEYS.has(p.key?.name ?? p.key?.value)
+      );
+    return !param || (param.type === 'Identifier' && !mayPassOn(handler.body, param.name));
+  };
+  const scan = (block: Node, handler: Node, outer: Set<string>) => {
+    const taken = takes(handler);
+    const same = taken ? outcomeOf(handler, outer) : undefined;
+    walkEvalScope(
+      block,
+      (n, shadow) => {
+        const name = nameOf(n, shadow);
+        const kept = name && same !== undefined && outcome(n, name) === same;
+        if (name && taken && !kept && !(name === 'error' && isServerError(n))) out.push({ name, start: n.start });
+        if (n.type !== 'TryStatement' || !n.handler) return false;
+        // The inner `catch` stands between its block and this one; the program walk reads that block.
+        scan(n.handler, handler, shadow);
+        if (n.finalizer) scan(n.finalizer, handler, shadow);
+        return true;
+      },
+      outer
+    );
+  };
+  walkScoped(program, (n, shadow) => {
+    if (n.type === 'TryStatement' && n.handler) scan(n.block, n.handler, shadow);
+  });
+  return out;
 }
 
 /**
@@ -2066,6 +2187,11 @@ export function parseKitModuleFacts(
   }
 
   const exitLocals = collectNamedImportAliases(program, '@sveltejs/kit', EXIT_NAMES);
+  const errorLocals = collectNamedImportAliases(program, '@sveltejs/kit', ERROR_NAMES);
+  const swallowed = collectSwallowedThrows(
+    program,
+    new Map([...exitLocals].map((local) => [local, errorLocals.has(local) ? 'error' : 'redirect'] as const))
+  ).map(({ name, start }) => ({ name, line: line(start) }));
   const neverRenders = loadNeverRenders(program, exitLocals);
   const building = collectKitEnvImports(program, BUILDING_NAMES);
   const hooks = /(^|\/)hooks\.server\.(ts|js)$/.test(filename);
@@ -2096,6 +2222,7 @@ export function parseKitModuleFacts(
     lifecycleCalls: byLine(lifecycleCalls),
     browserGlobalRefs: byLine(browserGlobalRefs),
     basePathLinks: byLine(basePathLinks),
+    ...(swallowed.length > 0 ? { swallowedThrows: byLine(swallowed) } : {}),
     ...(ssrOptOut ? { ssrDisabled: { line: Math.max(0, ssrOptOut.line - 1) } } : {}),
     ...(ssrOptOut?.literal ? { ssrFalse: true as const } : {}),
     ...(readsOptionsStatically(program) ? {} : { pageOptionsOpaque: true as const }),

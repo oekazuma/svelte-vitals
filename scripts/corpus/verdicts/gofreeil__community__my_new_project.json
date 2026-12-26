@@ -1990,6 +1990,41 @@
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/card-exchange/+server.ts:11::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/card-exchange/+server.ts:14::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/contact-request/+server.ts:11::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/contact-request/+server.ts:14::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/messages/+server.ts:11::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/messages/+server.ts:14::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/swallowed-throw::src/routes/api/messages/+server.ts:48::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "tp",
+    "basis": "call read: `error(401, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
     "key": "gofreeil/community:my_new_project::correctness/unmutated-state::src/lib/components/JerusalemMap.svelte:414::$state \"isLoggedIn\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w of the name in the file): src/lib/components/JerusalemMap.svelte:414 the $state is only declared and read (or never mentioned again); no reassignment, mutation, bind:, call argument, getter or directive, so it is never written as claimed"

@@ -705,6 +705,11 @@
     "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "rromenskyi/platform-dash::correctness/swallowed-throw::src/routes/k8s/[cluster]/crds/[name]/+page.server.ts:100::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
+    "verdict": "design",
+    "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer. The refusal still reaches the visitor, as a message in the returned data or as a 404"
+  },
+  {
     "key": "rromenskyi/platform-dash::performance/sequential-awaits::src/routes/db/+page.server.ts:24::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read src/routes/db/+page.server.ts:24: the only preceding await is event.locals.auth(), an Auth.js JWT-strategy session (src/auth.ts:32-80: no adapter, the encrypted cookie is decoded in-process) — it starts no request, so nothing is serialized (ledger no-I/O / session-gate conventions)"
