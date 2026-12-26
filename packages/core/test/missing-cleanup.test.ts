@@ -109,6 +109,53 @@ describe('unstoppedStarts', () => {
     expect(mount('a();', 'function a() { b(); } function b() { setInterval(tick, 1); }')).toEqual([]);
   });
 
+  it('reads an onMount that the module script imports', () => {
+    const module = (line: string) => `<script module>${line}</script>`;
+    const started = [{ kind: 'timer', where: 'mount', line: 1 }];
+    expect(starts('onMount(() => { setInterval(tick, 1); });', module("import { onMount } from 'svelte';"))).toEqual(
+      started
+    );
+    expect(starts('s.onMount(() => { setInterval(tick, 1); });', module("import * as s from 'svelte';"))).toEqual(
+      started
+    );
+    expect(
+      starts(
+        'const onMount = (f) => f; onMount(() => { setInterval(tick, 1); });',
+        module("import { onMount } from 'svelte';")
+      )
+    ).toEqual([]);
+  });
+
+  it('does not say that a server starts a timer of a function called behind a browser guard', () => {
+    const begin = 'function begin() { setInterval(tick, 1); }';
+    expect(starts(`${begin} if (typeof window !== 'undefined') begin();`)[0]?.server).toBeUndefined();
+    expect(starts(`${begin} begin();`)[0]?.server).toBe(true);
+  });
+
+  it('counts a local name only when it holds a function written in the component', () => {
+    const add = "window.addEventListener('resize', handler);";
+    expect(mount(`const handler = shared; ${add}`, "import { shared } from './shared';")).toEqual([]);
+    expect(mount(`const handler = () => fit(); ${add}`)).toHaveLength(1);
+    expect(starts(`$effect(() => { const handler = () => fit(); $effect(() => { ${add} }); });`)[0]?.where).toBe(
+      'mount'
+    );
+  });
+
+  it('reads the body of a one-expression function whose result the caller drops', () => {
+    const begin = "const begin = () => window.addEventListener('resize', () => fit());";
+    expect(mount('begin();', begin)).toHaveLength(1);
+    expect(starts(`${begin} $effect(() => begin());`)).toHaveLength(1);
+    expect(
+      mount('const id = begin(); return () => clearInterval(id);', 'const begin = () => setInterval(tick, 1);')
+    ).toEqual([]);
+  });
+
+  it('knows a local name of the function around a callback from the page object', () => {
+    const inner = (body: string) => starts(`$effect(() => { const window = element; $effect(() => ${body}); });`);
+    expect(inner("{ window.addEventListener('click', () => fit()); }")).toEqual([]);
+    expect(inner("window.addEventListener('click', () => fit())")).toEqual([]);
+  });
+
   it('leaves out a start in an event handler', () => {
     expect(starts('function play() { setInterval(tick, 1); }', '<button onclick={play}>Play</button>')).toEqual([]);
   });
@@ -150,6 +197,11 @@ describe('correctness/missing-cleanup', () => {
     };
     expect(await check(files)).toEqual([]);
     expect(await check({ ...files, 'src/lib/A.svelte': timer })).toHaveLength(1);
+    const cycle = {
+      'src/lib/B.svelte': uses('./A.svelte'),
+      'src/lib/A.svelte': timer.replace('>', ">\nimport B from './B.svelte';")
+    };
+    expect(await check({ ...cycle, 'src/routes/+layout.svelte': uses('$lib/A.svelte') })).toEqual([]);
     const loop = "<script>\nimport B from './B.svelte';\nsetInterval(tick, 1000);\n</script>";
     expect(await check({ 'src/lib/B.svelte': uses('./A.svelte'), 'src/lib/A.svelte': loop })).toHaveLength(1);
   });

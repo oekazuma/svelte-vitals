@@ -26,9 +26,9 @@ The rule takes the first.
 
 - **A listener written in place counts even when the component calls `removeEventListener`.** Passing a
   second function that reads the same removes nothing.
-- **A named listener counts only when the component never mentions `removeEventListener`** and the function
-  is declared in the instance script. The browser adds the same function once, so an imported one does not
-  pile up, and one declared outside an effect does not pile up when the effect runs again.
+- **A named listener counts only when the component never mentions `removeEventListener`** and the name holds
+  a function written in the instance script. The browser adds the same function once, so an imported one does
+  not pile up, and one written outside an effect does not pile up when the effect runs again.
 - **Only objects that outlive every component count**: `window`, `document`, `document.body`,
   `document.documentElement`, `navigator.serviceWorker`, `navigator.mediaDevices` and `window.visualViewport`.
   A listener on an element goes with the element.
@@ -36,8 +36,10 @@ The rule takes the first.
 - **Events that a page gets about once are left out**: `load`, `DOMContentLoaded`, `beforeinstallprompt`,
   `appinstalled` and `controllerchange`. A listener left behind has nothing more to do.
 - **The root layout is left out, and so is a component that only the root layout uses**, directly or through
-  other such components. They stay for as long as the page is open. A component imported through a barrel
-  file is still reported.
+  other such components. They stay for as long as the page is open. Only imports of `.svelte`
+  files are followed. A component reached through a barrel file alone is still reported, and one the root
+  layout imports directly is left out even when a page also reaches it through a barrel file. Counting every
+  barrel file as a possible user would report components that never leave the page.
 
 ## Non-goals
 

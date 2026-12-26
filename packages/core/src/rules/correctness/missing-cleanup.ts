@@ -9,14 +9,21 @@ const FIX =
 
 const ROOT_LAYOUT = 'src/routes/+layout.svelte';
 
-/** Whether the component stays for as long as the page is open: the root layout, or used by nothing else. */
-function outlivesNavigation(file: string, ctx: RuleContext, below: string[] = []): boolean {
-  if (file === ROOT_LAYOUT) return true;
-  if (below.includes(file)) return false;
-  const users = (ctx.components ?? []).filter((c) =>
-    c.imports.some((source) => resolveRepoLocalPath(source, c.file, ctx.project.kitAliases) === file)
-  );
-  return users.length > 0 && users.every((c) => outlivesNavigation(c.file, ctx, [...below, file]));
+/**
+ * Whether the component stays for as long as the page is open: the root layout, or used by nothing else.
+ * Users are followed up to the root layout; one that nothing imports, or another route file, comes and goes.
+ */
+function outlivesNavigation(file: string, ctx: RuleContext): boolean {
+  const above = new Set([file]);
+  for (const component of above) {
+    if (component === ROOT_LAYOUT) continue;
+    const users = (ctx.components ?? []).filter((c) =>
+      c.imports.some((source) => resolveRepoLocalPath(source, c.file, ctx.project.kitAliases) === component)
+    );
+    if (users.length === 0 || /\/\+[^/]*$/.test(component)) return false;
+    for (const { file: user } of users) above.add(user);
+  }
+  return above.has(ROOT_LAYOUT);
 }
 
 type Start = NonNullable<ComponentFacts['unstoppedStarts']>[number];

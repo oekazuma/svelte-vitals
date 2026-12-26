@@ -3213,18 +3213,34 @@ const ON_MOUNT = new Set(['onMount']);
 
 type UnstoppedStart = Omit<NonNullable<ComponentFacts['unstoppedStarts']>[number], 'line'> & { at: number };
 
-/**
- * Where an async `onMount` callback of the instance script returns a function that does something
- * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
- */
-function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
-  const names = collectProgramBindings(program);
+/** `onMount` as the instance script sees it: its own imports, and those of the module script it does not hide. */
+function onMountImports(program: Node, outer: Node | undefined, names: ReadonlySet<string>) {
   const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
   if (outer) {
     const { locals, namespaces } = collectSvelteLifecycleImports(outer, ON_MOUNT);
     for (const [local, canonical] of locals) if (!names.has(local)) imports.locals.set(local, canonical);
     for (const local of namespaces) if (!names.has(local)) imports.namespaces.add(local);
   }
+  return imports;
+}
+
+/** What `name` holds for good in `home`, the script or block that binds it: a function declaration or a `const`. */
+function fixedValue(home: Node, name: string): Node {
+  for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
+    if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
+    if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
+      for (const d of stmt.declarations) if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
+  }
+  return undefined;
+}
+
+/**
+ * Where an async `onMount` callback of the instance script returns a function that does something
+ * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
+ */
+function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
+  const names = collectProgramBindings(program);
+  const imports = onMountImports(program, outer, names);
   if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
   /** The scope or script that binds `name` for code of `root`. */
   const homeOf = (name: string, binders: ReadonlyMap<string, Node>, root: Node): Node =>
@@ -3239,16 +3255,8 @@ function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragm
         reassigned.set(home, (reassigned.get(home) ?? new Set()).add(name));
       }
     });
-  const functionIn = (home: Node, name: string): Node => {
-    if (!home || reassigned.get(home)?.has(name)) return undefined;
-    for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
-      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
-      if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
-        for (const d of stmt.declarations)
-          if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
-    }
-    return undefined;
-  };
+  const functionIn = (home: Node, name: string): Node =>
+    home && !reassigned.get(home)?.has(name) ? fixedValue(home, name) : undefined;
   const out: number[] = [];
   walkBound(program, (n, binders) => {
     const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
@@ -3275,6 +3283,8 @@ function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragm
   });
   return out;
 }
+
+const NO_NAMES: ReadonlyMap<string, Node> = new Map();
 
 /** Objects that outlive every component. */
 const PAGE_OBJECTS = new Set([
@@ -3322,21 +3332,16 @@ function keepsListening(options: Node): boolean {
  * place, or nothing in the component removes one. Starts in an event handler are not read.
  */
 function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment: Node): UnstoppedStart[] {
-  const names = new Set([...collectProgramBindings(program), ...(outer ? collectProgramBindings(outer) : [])]);
-  const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
+  const own = collectProgramBindings(program);
+  const names = new Set([...own, ...(outer ? collectProgramBindings(outer) : [])]);
+  const imports = onMountImports(program, outer, own);
   const guards = collectBrowserGuardImports(program);
   if (outer) {
     const outerGuards = collectBrowserGuardImports(outer);
     for (const name of [...outerGuards, ...collectDerivedGuardBindings(outer, outerGuards)]) guards.add(name);
   }
   const browserOnly = browserOnlyRanges(program, guards);
-  const functions = new Map<string, Node>();
-  for (const stmt of program.body.map(unwrapExport)) {
-    if (stmt.type === 'FunctionDeclaration') functions.set(stmt.id.name, stmt);
-    if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
-      for (const d of stmt.declarations)
-        if (d.id.type === 'Identifier' && isFunctionNode(unwrapTs(d.init))) functions.set(d.id.name, unwrapTs(d.init));
-  }
+  const inBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
   let removes = false;
   for (const root of [program, outer, fragment])
     walkEstree(root, (n) => {
@@ -3344,19 +3349,23 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     });
   const out = new Map<number, UnstoppedStart>();
   const entered = new Set<Node>();
+  const dropped = new Set<Node>();
 
-  const record = (value: Node, at: number, where: UnstoppedStart['where'], shadowed: Set<string>): void => {
+  /** Reads an expression whose value goes nowhere; `fn` is the function it runs in. */
+  const drop = (value: Node, where: UnstoppedStart['where'], bound: ReadonlyMap<string, Node>, fn: Node): void => {
+    const at = value.start;
     let call: Node = unwrapTs(value);
     if (call?.type === 'UnaryExpression' && call.operator === 'void') call = unwrapTs(call.argument);
     if (call?.type === 'ChainExpression') call = call.expression;
-    if (call?.type !== 'CallExpression' || out.has(at)) return;
-    const isLocal = (name: string) => names.has(name) || shadowed.has(name);
+    if (call?.type !== 'CallExpression') return;
+    dropped.add(call);
+    if (out.has(at)) return;
+    const isLocal = (name: string) => names.has(name) || bound.has(name);
     const path = memberPath(call.callee);
     if (!path || isLocal(path.split('.')[0]!)) return;
     const callee = path.replace(/^(window|globalThis|self)\.(?=\w+$)/, '');
     if (callee === 'setInterval') {
-      const server = where === 'init' && !browserOnly.some(([from, to]) => at >= from && at < to);
-      out.set(at, { at, where, kind: 'timer', ...(server ? { server } : {}) });
+      out.set(at, { at, where, kind: 'timer', ...(where === 'init' && !inBrowser(at) ? { server: true } : {}) });
       return;
     }
     const target = callee === 'addEventListener' ? 'window' : callee.replace(/\.addEventListener$/, '');
@@ -3365,42 +3374,62 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     if (event?.type !== 'Literal' || ONE_TIME_EVENTS.has(event.value)) return;
     if (isFunctionNode(handler) && !handler.id) out.set(at, { at, where, kind: 'listener', event: event.value });
     if (removes || handler?.type !== 'Identifier') return;
-    // The browser adds the same function once, so one the script declares piles up per mount, not per effect run.
-    if (shadowed.has(handler.name)) out.set(at, { at, where, kind: 'listener', event: event.value });
-    else if (functions.has(handler.name))
-      out.set(at, { at, where: where === 'effect' ? 'mount' : where, kind: 'listener', event: event.value });
+    const named = fixedValue(bound.get(handler.name) ?? program, handler.name);
+    if (!isFunctionNode(named)) return;
+    // The browser adds the same function once, so one made outside the effect piles up per mount, not per run.
+    const perRun = where === 'effect' && named.start >= fn.start && named.start < fn.end;
+    out.set(at, { at, where: where === 'effect' && !perRun ? 'mount' : where, kind: 'listener', event: event.value });
   };
 
-  const visit = (root: Node, where: UnstoppedStart['where'], own: Set<string>, called: boolean): void =>
+  const visit = (
+    root: Node,
+    where: UnstoppedStart['where'],
+    binders: ReadonlyMap<string, Node>,
+    fn: Node,
+    called: boolean
+  ): void =>
     walkEvalScope(
       root,
-      (n, shadowed) => {
-        if (n.type === 'ExpressionStatement') record(n.expression, n.start, where, shadowed);
+      (n, _, bound) => {
+        if (n.type === 'ExpressionStatement') drop(n.expression, where, bound, fn);
         if (n.type !== 'CallExpression') return undefined;
-        const named = (id: Node): Node =>
-          id?.type === 'Identifier' && !shadowed.has(id.name) ? functions.get(id.name) : undefined;
+        const helper = (id: Node): Node => {
+          const value = id?.type === 'Identifier' && !bound.has(id.name) ? fixedValue(program, id.name) : undefined;
+          return isFunctionNode(value) ? value : undefined;
+        };
         const mount = matchLifecycleCall(n, imports, ON_MOUNT);
-        if ((mount && !shadowed.has(mount.local)) || isEffectCall(n)) {
+        if ((mount && !bound.has(mount.local)) || isEffectCall(n)) {
           const callback: Node = unwrapTs(n.arguments[0]);
-          const fn = isFunctionNode(callback) ? callback : named(callback);
-          if (!fn) return true;
-          if (fn.body.type !== 'BlockStatement')
-            record(fn.body, fn.body.start, mount ? 'mount' : 'effect', scopeIntroducedNames(fn));
-          enter(fn, mount ? 'mount' : 'effect', false);
+          const inline = isFunctionNode(callback);
+          const target = inline ? callback : helper(callback);
+          if (target) enter(target, mount ? 'mount' : 'effect', inline ? bound : NO_NAMES, true, false);
           return true;
         }
-        const fn = called ? undefined : named(unwrapTs(n.callee));
-        if (fn) enter(fn, where, true);
+        const target = called ? undefined : helper(unwrapTs(n.callee));
+        // What only the browser calls starts on mount, whatever the function itself checks.
+        if (target)
+          enter(target, where === 'init' && inBrowser(n.start) ? 'mount' : where, NO_NAMES, dropped.has(n), true);
         return undefined;
       },
-      own
+      undefined,
+      undefined,
+      binders
     );
-  const enter = (fn: Node, where: UnstoppedStart['where'], called: boolean): void => {
+  const enter = (
+    fn: Node,
+    where: UnstoppedStart['where'],
+    around: ReadonlyMap<string, Node>,
+    dropsResult: boolean,
+    called: boolean
+  ): void => {
+    const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
+    const binders = new Map([...around, ...own]);
+    if (dropsResult && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn);
     if (entered.has(fn)) return;
     entered.add(fn);
-    visit(fn.body, where, new Set([...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)]), called);
+    visit(fn.body, where, binders, fn, called);
   };
-  visit(program, 'init', new Set(), false);
+  visit(program, 'init', NO_NAMES, program, false);
   return [...out.values()];
 }
 

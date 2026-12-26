@@ -70,7 +70,7 @@ For any other object, give the function a name and pass the same one to both cal
 
 ## What it leaves out
 
-- The root layout, and a component that only the root layout uses. They stay for as long as the page is open. One imported through a barrel file (`index.ts`) is still reported, since the rule follows imports of `.svelte` files only.
+- The root layout, and a component that only the root layout uses. They stay for as long as the page is open. The rule follows imports of `.svelte` files only: a component reached through a barrel file (`index.ts`) alone is still reported, and one the root layout imports directly is left out even when a page also reaches it that way.
 - A listener with `once: true` or a `signal`, or with options that are not written out in the call.
 - Events a page gets about once: `load`, `DOMContentLoaded`, `beforeinstallprompt`, `appinstalled` and `controllerchange`.
 - A listener on an element, which goes with the element.
