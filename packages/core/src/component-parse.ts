@@ -49,6 +49,7 @@ import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
   addReassigned,
+  blockStatements,
   collectBrowserChecks,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -3210,34 +3211,48 @@ const ON_MOUNT = new Set(['onMount']);
 
 /**
  * Where an async `onMount` callback of the instance script returns a function that does something
- * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the instance script sees.
+ * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
  */
-function collectAsyncMountCleanups(program: Node, outer: Node | undefined): number[] {
-  const topLevel: Node[] = [...(outer?.body ?? []), ...program.body];
-  const imports = collectSvelteLifecycleImports({ body: topLevel }, ON_MOUNT);
+function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
+  const names = collectProgramBindings(program);
+  const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
+  if (outer) {
+    const { locals, namespaces } = collectSvelteLifecycleImports(outer, ON_MOUNT);
+    for (const [local, canonical] of locals) if (!names.has(local)) imports.locals.set(local, canonical);
+    for (const local of namespaces) if (!names.has(local)) imports.namespaces.add(local);
+  }
   if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
-  const out: number[] = [];
-  const reassigned = new Set<string>();
-  walkEstree(topLevel, (n) => addReassigned(n, reassigned));
-  const functionIn = (body: Node[], name: string): Node => {
-    for (const stmt of body) {
-      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return reassigned.has(name) ? undefined : stmt;
+  /** The scope or script that binds `name` for code of `root`. */
+  const homeOf = (name: string, binders: ReadonlyMap<string, Node>, root: Node): Node =>
+    binders.get(name) ?? (root !== outer && names.has(name) ? program : outer);
+  const reassigned = new Map<Node, Set<string>>();
+  for (const root of [program, outer, fragment])
+    walkBound(root, (n, binders) => {
+      const targets = new Set<string>();
+      addReassigned(n, targets);
+      for (const name of targets) {
+        const home = homeOf(name, binders, root);
+        reassigned.set(home, (reassigned.get(home) ?? new Set()).add(name));
+      }
+    });
+  const functionIn = (home: Node, name: string): Node => {
+    if (!home || reassigned.get(home)?.has(name)) return undefined;
+    for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
+      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
       if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
         for (const d of stmt.declarations)
           if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
     }
     return undefined;
   };
+  const out: number[] = [];
   walkBound(program, (n, binders) => {
     const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
     const fn: Node = m && !binders.has(m.local) ? unwrapTs(n.arguments?.[0]) : undefined;
     if (!isFunctionNode(fn) || !fn.async) return;
     const report = (value: Node, bound: ReadonlyMap<string, Node>, at: number) => {
       let v: Node = unwrapTs(value);
-      if (v?.type === 'Identifier') {
-        const binder = bound.get(v.name);
-        v = !binder ? functionIn(topLevel, v.name) : binder === fn.body ? functionIn(fn.body.body, v.name) : undefined;
-      }
+      if (v?.type === 'Identifier') v = functionIn(homeOf(v.name, bound, program), v.name);
       if (isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0)) out.push(at);
     };
     const own = scopeIntroducedNames(fn);
@@ -3725,7 +3740,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   let propCount = 0;
   const program = ast.instance?.content;
   const asyncMountCleanups = program
-    ? collectAsyncMountCleanups(program, moduleProgram).map((at) => lineOf(source, at))
+    ? collectAsyncMountCleanups(program, moduleProgram, ast.fragment).map((at) => lineOf(source, at))
     : [];
   if (program) {
     collectImportSources(program, source, importSpans);

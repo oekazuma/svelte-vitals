@@ -891,6 +891,9 @@ function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node)
 /** What SvelteKit's `Redirect` and `HttpError` carry: a `catch` reading one of them knows what it caught. */
 const THROWN_KEYS = new Set(['status', 'location', 'body']);
 
+/** The methods that change the object a location is built from: `url.searchParams.set(…)`. */
+const CHANGING_METHODS = new Set([...MUTATING_METHODS, 'append', 'delete']);
+
 const LOG_METHOD = /^(log|error|warn|info|debug|trace|fatal|stringify|(capture|record|report)\w*)$/;
 
 /** Whether `call` only writes its arguments out: `String(e)`, `JSON.stringify(e)`, or a method named like a log (`logger.error(e)`). */
@@ -946,7 +949,7 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
     n.type === 'CallExpression' && n.callee?.type === 'Identifier' && !shadow.has(n.callee.name)
       ? exits.get(n.callee.name)
       : undefined;
-  /** Where the call leads, unless it reads a name the `try` or the `catch` binds (`inside`) or assigns (`changed`). */
+  /** Where the call leads, unless it reads a name the `try` or the `catch` binds (`inside`) or whose value it changes (`changed`). */
   const outcome = (call: Node, name: 'redirect' | 'error', inside: ReadonlyMap<string, Node>, changed: Set<string>) => {
     const arg: Node = call.arguments?.[name === 'redirect' ? 1 : 0];
     if (arg?.type === 'Literal') return `${name} ${JSON.stringify(arg.value)}`;
@@ -959,13 +962,14 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
     if (!exitsBeforeReturn(handler.body, inner, (call) => exits.has(call.callee.name))) return undefined;
     const ends = new Set<string | undefined>();
     walkEvalScope(
-      handler.body,
+      handler,
       (n, own, inside) => {
         const name = nameOf(n, own);
         if (name) ends.add(outcome(n, name, inside, changed));
+        if (n.type === 'ThrowStatement' && !nameOf(unwrapTs(n.argument), own)) ends.add(undefined);
         return false;
       },
-      inner,
+      shadow,
       undefined,
       new Map()
     );
@@ -1008,7 +1012,14 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
   walkScoped(program, (n, shadow) => {
     if (n.type !== 'TryStatement' || !n.handler) return;
     const changed = new Set<string>();
-    walkEstree(n, (m) => addReassigned(m, changed));
+    walkScoped(n, (m, own) => {
+      const names = new Set<string>();
+      addReassigned(m, names);
+      const callee: Node = m.type === 'CallExpression' ? unwrapTs(m.callee) : undefined;
+      const filled = callee?.type === 'MemberExpression' && CHANGING_METHODS.has(callee.property?.name) ? [callee] : [];
+      for (const member of [...writtenMembers(m), ...filled]) names.add(rootObjectName(member) ?? '');
+      for (const name of names) if (!own.has(name)) changed.add(name);
+    });
     scan(n.block, n.handler, shadow, changed);
   });
   return out;

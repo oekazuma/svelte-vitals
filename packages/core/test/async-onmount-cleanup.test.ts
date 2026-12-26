@@ -60,6 +60,35 @@ describe('correctness/async-onmount-cleanup', () => {
     expect(await lines('onMount(async () => { await go(); return off; });', script)).toHaveLength(1);
   });
 
+  it('reads a name of the instance script before one of the module script', async () => {
+    const back = 'onMount(async () => { return off; });';
+    const fn = `<script module>${ON_MOUNT} export function off() { stop(); }</script>`;
+    const value = `<script module>${ON_MOUNT} const off = 0;</script>`;
+    expect(await lines(`const off = 0; ${back}`, fn)).toEqual([]);
+    expect(await lines(`function off() { stop(); } ${back}`, value)).toHaveLength(1);
+    expect(await lines(`off = undefined; ${back}`, fn)).toEqual([]);
+    expect(await lines(`function onMount(f) { f(); } onMount(async () => () => stop());`, fn)).toEqual([]);
+  });
+
+  it('tells an assignment to another binding of the name from one to the function', async () => {
+    const back = 'onMount(async () => { return off; });';
+    expect(await count(`function off() { stop(); } function reset(off) { off = 0; } ${back}`)).toBe(1);
+    expect(await count(`function off() { stop(); } function reset() { off = 0; } ${back}`)).toBe(0);
+    expect(await count('onMount(async () => { function off() { stop(); } { let off; off = 0; } return off; });')).toBe(
+      1
+    );
+  });
+
+  it('reads an exported function and one bound in a nested block', async () => {
+    expect(await count('export const off = () => stop(); onMount(async () => { return off; });')).toBe(1);
+    expect(await count('export function off() { stop(); } onMount(async () => { return off; });')).toBe(1);
+    expect(await count('onMount(async () => { if (a) { const off = () => stop(); return off; } });')).toBe(1);
+    expect(await count('onMount(async () => { switch (a) { case 1: const off = () => stop(); return off; } });')).toBe(
+      1
+    );
+    expect(await count('onMount(async () => { for (const off of offs) return off; });')).toBe(0);
+  });
+
   it('leaves out a synchronous callback and a callback that returns no function', async () => {
     expect(await count('onMount(() => { go(); return () => stop(); });')).toBe(0);
     expect(await count('onMount(async () => { await go(); return; });')).toBe(0);

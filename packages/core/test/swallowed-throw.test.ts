@@ -136,6 +136,25 @@ describe('correctness/swallowed-throw', () => {
     ).toBe(1);
   });
 
+  it('compares outcomes read from an object', async () => {
+    const load = async (body: string) =>
+      (await findings(`${KIT} export const load = async ({ url }) => { const to = { at: '/a' }; ${body} };`)).length;
+    expect(await load('try { redirect(303, to.at); } catch { redirect(303, to.at); }')).toBe(0);
+    expect(await load("try { redirect(303, to.at); } catch { to.at = '/b'; redirect(303, to.at); }")).toBe(1);
+    expect(
+      await load("try { redirect(303, url); } catch { url.searchParams.set('e', '1'); redirect(303, url); }")
+    ).toBe(1);
+    expect(await load('try { redirect(303, to.at); } catch ({ message: to }) { redirect(303, to.at); }')).toBe(1);
+  });
+
+  it('reports a catch that replaces the throw on one path', async () => {
+    expect(await inTry('error(404);', "if (abort) throw new Error('Failed'); error(404);")).toBe(1);
+    expect(
+      await inTry('error(404);', "if (abort) throw new Error('Failed'); if (flag) error(404); else error(404);")
+    ).toBe(1);
+    expect(await inTry('error(404);', 'if (abort) throw error(404); error(404);')).toBe(0);
+  });
+
   it('leaves out a server error, which the catch handles like any other failure', async () => {
     expect(await inTry("error(500, 'Could not load');", 'return { items: [] };')).toBe(0);
     expect(await inTry("throw error(503, 'Busy');", "error(500, 'Failed');")).toBe(0);
