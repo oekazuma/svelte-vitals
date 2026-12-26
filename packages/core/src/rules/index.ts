@@ -45,6 +45,7 @@ import { correctnessEachIndexKey } from './correctness/each-index-key.js';
 import { correctnessEffectAsDerived } from './correctness/effect-as-derived.js';
 import { correctnessEffectAsOnMount } from './correctness/effect-as-onmount.js';
 import { correctnessAsyncOnmountCleanup } from './correctness/async-onmount-cleanup.js';
+import { correctnessMissingCleanup } from './correctness/missing-cleanup.js';
 import { correctnessSwallowedThrow } from './correctness/swallowed-throw.js';
 import { correctnessEffectBrowserGuard } from './correctness/effect-browser-guard.js';
 import { correctnessUnmutatedState } from './correctness/unmutated-state.js';
@@ -158,6 +159,7 @@ export const allRules: Rule[] = [
   correctnessEffectBrowserGuard,
   correctnessSwallowedThrow,
   correctnessAsyncOnmountCleanup,
+  correctnessMissingCleanup,
   correctnessUnmutatedState,
   correctnessPropMutation,
   correctnessStalePropDerivation,
@@ -270,6 +272,7 @@ export {
   correctnessEffectBrowserGuard,
   correctnessSwallowedThrow,
   correctnessAsyncOnmountCleanup,
+  correctnessMissingCleanup,
   correctnessUnmutatedState,
   correctnessPropMutation,
   correctnessStalePropDerivation,
