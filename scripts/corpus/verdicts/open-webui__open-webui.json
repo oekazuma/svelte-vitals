@@ -4710,6 +4710,31 @@
     "basis": "script-verified: header '{#each userIds as id}' has no key and is not an inline literal/length-only/itemless shape; list source resolves to runtime data (prop: userIds), not shown static; sheet-read"
   },
   {
+    "key": "open-webui/open-webui::correctness/missing-cleanup::src/lib/components/chat/MessageInput/CallOverlay.svelte:728::Nothing removes this \"visibilitychange\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('visibilitychange', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/missing-cleanup::src/lib/components/common/Marquee.svelte:12::Nothing stops this timer: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` on mount drops its id, and nothing in the component stops it"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/missing-cleanup::src/lib/components/common/SlideShow.svelte:15::Nothing stops this timer: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` on mount drops its id, and nothing in the component stops it"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/missing-cleanup::src/routes/(app)/admin/functions/create/+page.svelte:72::Nothing removes this \"message\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('message', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "open-webui/open-webui::correctness/missing-cleanup::src/routes/(app)/workspace/tools/create/+page.svelte:58::Nothing removes this \"message\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('message', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "open-webui/open-webui::correctness/prop-mutation::src/lib/components/chat/MessageInput/IntegrationsMenu.svelte:365::Prop \"toggleFilters\" is mutated directly — Svelte's legacy-mode reactivity is assignment-based, so this alone will not update the UI. Reassign it after mutating (e.g. \"toggleFilters = toggleFilters\").",
     "verdict": "design",
     "basis": "toggleFilters.sort(...) inside the {#each} expression: the sorted return value is what renders, so the UI is correct; the in-place sort of the parent array is real but not the stale-UI failure the legacy message claims, and \"reassign after mutating\" is not the fix"

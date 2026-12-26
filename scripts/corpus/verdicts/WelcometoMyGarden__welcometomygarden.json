@@ -665,6 +665,11 @@
     "basis": "read: src/lib/components/Map/Map.svelte:140; document.querySelector at instance top level, but every <Map> render site (explore/+layout, every15km, garden add/edit via Garden/Form -> CoordinateForm) sits under (stateful)/+layout.svelte `{#if $appHasLoaded}`, which is false on the server (isInitializingFirebase = writable(true), auth.ts:13); the author notes it would break under SSR"
   },
   {
+    "key": "WelcometoMyGarden/welcometomygarden::correctness/missing-cleanup::src/routes/[[lang]]/routeplanner/+page.svelte:76::Nothing removes this \"message\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('message', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "WelcometoMyGarden/welcometomygarden::correctness/unmutated-state::src/routes/[[lang]]/(stateful)/sign-in/+page.svelte:90::$state \"lastTarget\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/routes/[[lang]]/(stateful)/sign-in/+page.svelte:90; lastTarget is only compared (line 92), never assigned; the unlock toggle is broken, and const would do"

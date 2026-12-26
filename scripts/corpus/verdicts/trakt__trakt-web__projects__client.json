@@ -1715,6 +1715,11 @@
     "basis": "read: PlexSyncServerRow.svelte:33 the effect only calls accounts.subscribe() and returns its unsubscribe; accounts = useSyncAccounts(...) (:31) is an RxJS Observable (useSyncAccounts.ts:15-20, useQuery(...).pipe(map, tap)), and subscribing reads no Svelte state, so the effect runs once after mount, the onMount shape claimed"
   },
   {
+    "key": "trakt/trakt-web:projects/client::correctness/missing-cleanup::src/routes/_design_system/pwa/android/+page.svelte:75::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "trakt/trakt-web:projects/client::correctness/nonreactive-builtin-state::src/lib/components/charts/BubbleChart.svelte:47::\"failedImages\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: BubbleChart.svelte:47 failedImages = $state(new Set()) is mutated with .add in handleImageError (:141) and never reassigned; the template reads !failedImages.has(node.item.id) (:177), so a failed image's fallback never renders, the stale UI claimed"

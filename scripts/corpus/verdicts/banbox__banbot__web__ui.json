@@ -600,6 +600,16 @@
     "basis": "read: src/lib/order/InOutOrderDetail.svelte:18 the effect copies order/editable into currentOrder/isEditable, and currentOrder is then deeply written through bind:value={currentOrder.enter_tag} / {currentOrder.enter.order_type} (InOutOrderDetail.svelte:256-427); a $derived value is not deeply proxied, so the $state copy is needed (ledger deep-write convention)"
   },
   {
+    "key": "banbox/banbot:web/ui::correctness/missing-cleanup::src/lib/kline/Chart.svelte:101::Nothing removes this \"resize\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('resize', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "banbox/banbot:web/ui::correctness/missing-cleanup::src/routes/(dev)/strategy/+page.svelte:204::Nothing removes this \"keydown\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('keydown', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "banbox/banbot:web/ui::correctness/prop-mutation::src/lib/treeview/TreeView.svelte:57::Prop \"tree\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/treeview/TreeView.svelte:57 tree[node.id].collapsed = collapsed writes into the non-bindable tree prop; both callers pass a store value (tree={$treeData} in backtest/item/+page.svelte:1016, tree={$filteredTreeData} in strategy/+page.svelte:420), a plain object, so the write is an untracked mutation as documented"

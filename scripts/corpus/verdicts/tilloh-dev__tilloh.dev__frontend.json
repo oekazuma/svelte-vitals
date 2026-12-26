@@ -250,6 +250,26 @@
     "basis": "read: src/routes/uno-sort/+page.svelte:55 the effect only does locale = $languageStore; locale is never written elsewhere (only its declaration, 19), a plain $derived as claimed"
   },
   {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/missing-cleanup::src/lib/components/shared/Navigation.svelte:41::Nothing removes this \"resize\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('resize', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/missing-cleanup::src/lib/components/todo/TodoList.svelte:96::Nothing removes this \"rename\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('rename', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/missing-cleanup::src/routes/todo/+page.svelte:105::Nothing removes this \"list-created\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('list-created', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/missing-cleanup::src/routes/todo/+page.svelte:110::Nothing removes this \"list-deleted\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('list-deleted', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "tilloh-dev/tilloh.dev:frontend::performance/image-dimensions::src/routes/catch-em-all/+page.svelte:87::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: .mobile_message img sets width:50vw; height:auto (:120-124) — natural aspect decides the height"

@@ -225,6 +225,11 @@
     "basis": "read: video/[id]/+page.svelte:372 '{#each comments as comment}' has no key; comments $state(data.video.commentData) (41), reloaded after posting/deleting (152-217); runtime records"
   },
   {
+    "key": "lqn5/senftube::correctness/missing-cleanup::src/routes/me/+page.svelte:65::Nothing stops this timer: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` on mount drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "lqn5/senftube::performance/image-dimensions::src/routes/+layout.svelte:104::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width/height, no spread; read: header avatar class h-9 w-9 - box reserved by CSS; key covers 15 routes"

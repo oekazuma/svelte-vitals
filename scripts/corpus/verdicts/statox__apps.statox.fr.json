@@ -680,6 +680,21 @@
     "basis": "read: the component reads document at instance top level, but its only render site is routes/(apps)/home-tracker/+page.svelte, whose +page.ts exports ssr = false, so it never runs on the server"
   },
   {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(apps)/home-tracker/components/SensorsHistogram.svelte:26::Nothing removes this \"HomeTracker-RefreshData\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('HomeTracker-RefreshData', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(apps)/home-tracker/components/SensorsSummary.svelte:15::Nothing removes this \"HomeTracker-RefreshData\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('HomeTracker-RefreshData', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(noso)/noso/+page.svelte:6::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "statox/apps.statox.fr::correctness/prop-mutation::src/routes/(apps)/clipboard/components/ClipboardView.svelte:16::Prop \"clipboard\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: {#each clipboard.sort(...)} / {#each watchers.sort(sortWatchers)} sorts the non-$bindable array prop in place inside the template, mutating the parent's list (toSorted is the non-mutating form)"

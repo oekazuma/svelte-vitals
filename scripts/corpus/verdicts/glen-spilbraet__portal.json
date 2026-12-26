@@ -925,6 +925,16 @@
     "basis": "read: src/routes/events/[id]/+page.svelte:9 form = { ...data.event } is then deep-edited through bind:value={form.title}/{form.venue_id}/{form.event_date}... (152-182); a $derived value is not deeply proxied, so the $effect re-copy is the working pattern (ledger convention)"
   },
   {
+    "key": "glen-spilbraet/portal::correctness/missing-cleanup::src/routes/planograms/[id]/+page.svelte:1090::Nothing removes this \"click\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('click', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "glen-spilbraet/portal::correctness/missing-cleanup::src/routes/planograms/share/[token]/+page.svelte:311::Nothing removes this \"click\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('click', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "glen-spilbraet/portal::correctness/stale-prop-derivation::src/routes/admin/sheet-data/+page.svelte:8::\"fieldKeys\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/routes/admin/sheet-data/+page.svelte:8 fieldKeys = data.fieldKeys, rendered (105, 135); the route has no params and the page has no forms, goto or invalidate, so data does not change while it is mounted"
