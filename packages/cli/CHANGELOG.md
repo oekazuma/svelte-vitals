@@ -1,5 +1,16 @@
 # svelte-vitals
 
+## 0.61.0
+
+### Minor Changes
+
+- 1d4f9a4: New rule `correctness/async-onmount-cleanup` (warning): reports a function returned from an `async` callback passed to `onMount`. Svelte calls only a function the callback returns directly, so the cleanup never runs and its listeners and timers stay behind.
+- 1d4f9a4: New rule `correctness/swallowed-throw` (warning): reports a `redirect()` or `error()` called in a `try` whose `catch` does not pass it on. Both work by throwing, so the `catch` takes the throw: the redirect does not happen, or the visitor gets another status. A `catch` that rethrows, checks `isRedirect` / `isHttpError`, or hands what it caught to a helper is not reported, and neither is an `error()` with a status of 500 or more.
+
+### Patch Changes
+
+- @svelte-vitals/core@0.61.0
+
 ## 0.60.0
 
 ### Minor Changes
