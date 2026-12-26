@@ -22,7 +22,8 @@ plugin reports it.
   call unreported: `throw err`, `isRedirect(err)`, `err.status`, `'location' in err`, `lastError = err`, or
   a helper this file does not show (`return actionError(err)`).
 - **The same outcome is not a finding.** A `catch` that always redirects to the same location, or always
-  errors with the same status, loses nothing.
+  errors with the same status, loses nothing. A location or a status held in a variable counts as the same only
+  when neither the `try` nor the `catch` declares or assigns that variable.
 - **An `error()` with a status of 500 or more is left out.** It reports a failure, and the `catch` handles
   every other failure of the block the same way. A 404 or a 403 is an answer the visitor was meant to get.
 - **Only the nearest `catch` is read.** When it passes the throw on, an outer one may still take it. That is

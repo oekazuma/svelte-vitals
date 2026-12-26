@@ -942,26 +942,32 @@ const isServerError = (call: Node): boolean => {
 function collectSwallowedThrows(program: Node, source: string, exits: Map<string, 'redirect' | 'error'>) {
   const out: { name: 'redirect' | 'error'; start: number }[] = [];
   if (exits.size === 0) return out;
-  const text = (n: Node) => (n?.type === 'Literal' ? JSON.stringify(n.value) : n ? source.slice(n.start, n.end) : '');
   const nameOf = (n: Node, shadow: Set<string>) =>
     n.type === 'CallExpression' && n.callee?.type === 'Identifier' && !shadow.has(n.callee.name)
       ? exits.get(n.callee.name)
       : undefined;
-  const outcome = (call: Node, name: 'redirect' | 'error') =>
-    `${name} ${text(call.arguments?.[name === 'redirect' ? 1 : 0])}`;
+  /** Where the call leads, unless it reads a name the `try` or the `catch` binds (`inside`) or assigns (`changed`). */
+  const outcome = (call: Node, name: 'redirect' | 'error', inside: ReadonlyMap<string, Node>, changed: Set<string>) => {
+    const arg: Node = call.arguments?.[name === 'redirect' ? 1 : 0];
+    if (arg?.type === 'Literal') return `${name} ${JSON.stringify(arg.value)}`;
+    if ([...inside.keys(), ...changed].some((n) => readsName(arg, n))) return undefined;
+    return `${name} ${arg ? source.slice(arg.start, arg.end) : ''}`;
+  };
   /** The one outcome every path through the `catch` ends in, if it has one. */
-  const outcomeOf = (handler: Node, shadow: Set<string>): string | undefined => {
+  const outcomeOf = (handler: Node, shadow: Set<string>, changed: Set<string>): string | undefined => {
     const inner = blockNames([], shadow, handler.param);
     if (!exitsBeforeReturn(handler.body, inner, (call) => exits.has(call.callee.name))) return undefined;
-    const ends = new Set<string>();
+    const ends = new Set<string | undefined>();
     walkEvalScope(
       handler.body,
-      (n, own) => {
+      (n, own, inside) => {
         const name = nameOf(n, own);
-        if (name) ends.add(outcome(n, name));
+        if (name) ends.add(outcome(n, name, inside, changed));
         return false;
       },
-      inner
+      inner,
+      undefined,
+      new Map()
     );
     return ends.size === 1 ? [...ends][0] : undefined;
   };
@@ -973,26 +979,37 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
       );
     return !param || (param.type === 'Identifier' && !mayPassOn(handler.body, param.name));
   };
-  const scan = (block: Node, handler: Node, outer: Set<string>) => {
+  const scan = (
+    block: Node,
+    handler: Node,
+    outer: Set<string>,
+    changed: Set<string>,
+    binders: ReadonlyMap<string, Node> = new Map()
+  ) => {
     const taken = takes(handler);
-    const same = taken ? outcomeOf(handler, outer) : undefined;
+    const same = taken ? outcomeOf(handler, outer, changed) : undefined;
     walkEvalScope(
       block,
-      (n, shadow) => {
+      (n, shadow, inside) => {
         const name = nameOf(n, shadow);
-        if (name && taken && outcome(n, name) !== same && !(name === 'error' && isServerError(n)))
-          out.push({ name, start: n.start });
+        const kept = name && same !== undefined && outcome(n, name, inside, changed) === same;
+        if (name && taken && !kept && !(name === 'error' && isServerError(n))) out.push({ name, start: n.start });
         if (n.type !== 'TryStatement' || !n.handler) return false;
         // The inner `catch` stands between its block and this one; the program walk reads that block.
-        scan(n.handler, handler, shadow);
-        if (n.finalizer) scan(n.finalizer, handler, shadow);
+        scan(n.handler, handler, shadow, changed, inside);
+        if (n.finalizer) scan(n.finalizer, handler, shadow, changed, inside);
         return true;
       },
-      outer
+      outer,
+      undefined,
+      binders
     );
   };
   walkScoped(program, (n, shadow) => {
-    if (n.type === 'TryStatement' && n.handler) scan(n.block, n.handler, shadow);
+    if (n.type !== 'TryStatement' || !n.handler) return;
+    const changed = new Set<string>();
+    walkEstree(n, (m) => addReassigned(m, changed));
+    scan(n.block, n.handler, shadow, changed);
   });
   return out;
 }

@@ -119,6 +119,23 @@ describe('correctness/swallowed-throw', () => {
     expect(await inTry("error(404, 'Not found');", "if (e.code === 'P2025') error(404); error(500);")).toBe(1);
   });
 
+  it('compares outcomes held in a variable', async () => {
+    const load = async (body: string) => (await findings(`${KIT} export const load = async () => { ${body} };`)).length;
+    expect(await load("const to = '/a'; try { redirect(303, to); } catch { redirect(303, to); }")).toBe(0);
+    expect(
+      await load("const to = '/a'; try { redirect(303, to); } catch { const to = '/b'; redirect(303, to); }")
+    ).toBe(1);
+    expect(
+      await load("const to = '/a'; try { const to = '/b'; redirect(303, to); } catch { redirect(303, to); }")
+    ).toBe(1);
+    expect(await load("let to = '/a'; try { redirect(303, to); } catch { to = '/b'; redirect(303, to); }")).toBe(1);
+    expect(
+      await load(
+        "const to = '/a'; try { const to = '/b'; try { go(); } catch { redirect(303, to); } } catch { redirect(303, to); }"
+      )
+    ).toBe(1);
+  });
+
   it('leaves out a server error, which the catch handles like any other failure', async () => {
     expect(await inTry("error(500, 'Could not load');", 'return { items: [] };')).toBe(0);
     expect(await inTry("throw error(503, 'Busy');", "error(500, 'Failed');")).toBe(0);
