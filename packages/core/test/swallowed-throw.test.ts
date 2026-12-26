@@ -99,6 +99,8 @@ describe('correctness/swallowed-throw', () => {
     expect(await inTry(go, "if (e.status === 303) return; return fail(500, { message: 'x' });")).toBe(0);
     expect(await inTry(go, "if ('location' in e) return; return fail(500);")).toBe(0);
     expect(await inTry(go, 'return fail(status);', '({ status })')).toBe(0);
+    expect(await inTry(go, 'return fail(code);', "({ 'status': code })")).toBe(0);
+    expect(await inTry(go, 'return fail(code);', "({ ['status']: code })")).toBe(0);
     expect(await inTry(go, 'failure = e;')).toBe(0);
     expect(await inTry(go, 'return actionError(e);')).toBe(0);
     expect(await inTry(go, 'rethrow(e);')).toBe(0);
@@ -109,6 +111,10 @@ describe('correctness/swallowed-throw', () => {
   it('leaves out a catch with the same outcome', async () => {
     expect(await inTry("redirect(302, '/');", "redirect(303, '/');")).toBe(0);
     expect(await inTry("error(404, 'No such post');", "console.error(e); throw error(404, 'Not found');")).toBe(0);
+    expect(await inTry("redirect(302, '/');", 'redirect(302, "/");')).toBe(0);
+    expect(await inTry('error(404);', 'if (e.code) error(404); else { console.error(e); throw error(404); }')).toBe(0);
+    expect(await inTry('error(404);', 'if (e.code) error(404); else return { post: null };')).toBe(1);
+    expect(await inTry('error(404);', 'if (e.code) error(404);')).toBe(1);
     expect(await inTry("redirect(302, '/');", "redirect(302, '/?failed');")).toBe(1);
     expect(await inTry("error(404, 'Not found');", "if (e.code === 'P2025') error(404); error(500);")).toBe(1);
   });

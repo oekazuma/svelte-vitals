@@ -865,7 +865,7 @@ function ownNames(fn: Node): Set<string> {
 
 /**
  * Whether `stmt` calls an exit `isExit` accepts — as a statement, thrown or returned — before any
- * `return`, through nested blocks; `shadow` holds the names that are not the import there.
+ * `return`, through nested blocks and both arms of an `if`; `shadow` holds the names that are not the import there.
  */
 function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node) => boolean): boolean {
   if (stmt?.type === 'BlockStatement') {
@@ -876,6 +876,8 @@ function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node)
     }
     return false;
   }
+  if (stmt?.type === 'IfStatement')
+    return exitsBeforeReturn(stmt.consequent, shadow, isExit) && exitsBeforeReturn(stmt.alternate, shadow, isExit);
   const e: Node = unwrapTs(
     stmt?.type === 'ExpressionStatement'
       ? stmt.expression
@@ -940,7 +942,7 @@ const isServerError = (call: Node): boolean => {
 function collectSwallowedThrows(program: Node, source: string, exits: Map<string, 'redirect' | 'error'>) {
   const out: { name: 'redirect' | 'error'; start: number }[] = [];
   if (exits.size === 0) return out;
-  const text = (n: Node) => (n ? source.slice(n.start, n.end) : '');
+  const text = (n: Node) => (n?.type === 'Literal' ? JSON.stringify(n.value) : n ? source.slice(n.start, n.end) : '');
   const nameOf = (n: Node, shadow: Set<string>) =>
     n.type === 'CallExpression' && n.callee?.type === 'Identifier' && !shadow.has(n.callee.name)
       ? exits.get(n.callee.name)
@@ -966,7 +968,9 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
   const takes = (handler: Node): boolean => {
     const { param } = handler;
     if (param?.type === 'ObjectPattern')
-      return !param.properties.some((p: Node) => p.type === 'RestElement' || THROWN_KEYS.has(p.key?.name));
+      return !param.properties.some(
+        (p: Node) => p.type === 'RestElement' || p.computed || THROWN_KEYS.has(p.key?.name ?? p.key?.value)
+      );
     return !param || (param.type === 'Identifier' && !mayPassOn(handler.body, param.name));
   };
   const scan = (block: Node, handler: Node, outer: Set<string>) => {

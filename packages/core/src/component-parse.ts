@@ -3208,43 +3208,50 @@ function collectOrphanEffects(program: Node, source: string): OrphanEffectFact[]
 
 const ON_MOUNT = new Set(['onMount']);
 
-/** Where an async `onMount` callback returns a function that does something (correctness/async-onmount-cleanup). */
-function collectAsyncMountCleanups(program: Node): number[] {
-  const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
+/**
+ * Where an async `onMount` callback of the instance script returns a function that does something
+ * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the instance script sees.
+ */
+function collectAsyncMountCleanups(program: Node, outer: Node | undefined): number[] {
+  const topLevel: Node[] = [...(outer?.body ?? []), ...program.body];
+  const imports = collectSvelteLifecycleImports({ body: topLevel }, ON_MOUNT);
   if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
   const out: number[] = [];
-  const declared = (body: Node[]) => {
-    const fns = new Map<string, Node>();
-    for (const stmt of body ?? []) {
-      if (stmt.type === 'FunctionDeclaration') fns.set(stmt.id.name, stmt);
+  const reassigned = new Set<string>();
+  walkEstree(topLevel, (n) => addReassigned(n, reassigned));
+  const functionIn = (body: Node[], name: string): Node => {
+    for (const stmt of body) {
+      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return reassigned.has(name) ? undefined : stmt;
       if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
-        for (const d of stmt.declarations) if (d.id.type === 'Identifier') fns.set(d.id.name, unwrapTs(d.init));
+        for (const d of stmt.declarations)
+          if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
     }
-    return fns;
+    return undefined;
   };
-  const topLevel = declared(program.body);
-  walkScoped(program, (n, shadowed) => {
+  walkBound(program, (n, binders) => {
     const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
-    const fn: Node = m && !shadowed.has(m.local) ? unwrapTs(n.arguments?.[0]) : undefined;
+    const fn: Node = m && !binders.has(m.local) ? unwrapTs(n.arguments?.[0]) : undefined;
     if (!isFunctionNode(fn) || !fn.async) return;
-    const own = declared(fn.body.type === 'BlockStatement' ? fn.body.body : []);
-    const cleans = (value: Node, shadow: Set<string>): boolean => {
+    const report = (value: Node, bound: ReadonlyMap<string, Node>, at: number) => {
       let v: Node = unwrapTs(value);
-      if (v?.type === 'Identifier') v = own.get(v.name) ?? (shadow.has(v.name) ? undefined : topLevel.get(v.name));
-      return isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0);
+      if (v?.type === 'Identifier') {
+        const binder = bound.get(v.name);
+        v = !binder ? functionIn(topLevel, v.name) : binder === fn.body ? functionIn(fn.body.body, v.name) : undefined;
+      }
+      if (isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0)) out.push(at);
     };
-    const scope = scopeIntroducedNames(fn);
-    if (fn.body.type !== 'BlockStatement') {
-      if (cleans(fn.body, scope)) out.push(fn.body.start);
-      return;
-    }
+    const own = scopeIntroducedNames(fn);
+    const inner = new Map([...binders, ...[...own].map((name) => [name, fn] as const)]);
+    if (fn.body.type !== 'BlockStatement') return report(fn.body, inner, fn.body.start);
     walkEvalScope(
       fn.body,
-      (r, shadow) => {
-        if (r.type === 'ReturnStatement' && cleans(r.argument, shadow)) out.push(r.start);
+      (r, _, bound) => {
+        if (r.type === 'ReturnStatement') report(r.argument, bound, r.start);
         return undefined;
       },
-      scope
+      own,
+      undefined,
+      inner
     );
   });
   return out;
@@ -3717,7 +3724,9 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   const mutatedProps: { name: string; line: number; legacy?: boolean }[] = [];
   let propCount = 0;
   const program = ast.instance?.content;
-  const asyncMountCleanups = program ? collectAsyncMountCleanups(program).map((at) => lineOf(source, at)) : [];
+  const asyncMountCleanups = program
+    ? collectAsyncMountCleanups(program, moduleProgram).map((at) => lineOf(source, at))
+    : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
