@@ -58,6 +58,7 @@ import {
   collectProgramBindings,
   collectSuppressions,
   collectSvelteLifecycleImports,
+  hoistedVarNames,
   isFunctionNode,
   matchLifecycleCall,
   parseModuleProgram,
@@ -3255,7 +3256,7 @@ function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragm
       if (v?.type === 'Identifier') v = functionIn(homeOf(v.name, bound, program), v.name);
       if (isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0)) out.push(at);
     };
-    const own = scopeIntroducedNames(fn);
+    const own = new Set([...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)]);
     const inner = new Map([...binders, ...[...own].map((name) => [name, fn] as const)]);
     if (fn.body.type !== 'BlockStatement') return report(fn.body, inner, fn.body.start);
     walkEvalScope(

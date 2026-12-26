@@ -891,9 +891,6 @@ function exitsBeforeReturn(stmt: Node, shadow: Set<string>, isExit: (call: Node)
 /** What SvelteKit's `Redirect` and `HttpError` carry: a `catch` reading one of them knows what it caught. */
 const THROWN_KEYS = new Set(['status', 'location', 'body']);
 
-/** The methods that change the object a location is built from: `url.searchParams.set(…)`. */
-const CHANGING_METHODS = new Set([...MUTATING_METHODS, 'append', 'delete']);
-
 const LOG_METHOD = /^(log|error|warn|info|debug|trace|fatal|stringify|(capture|record|report)\w*)$/;
 
 /** Whether `call` only writes its arguments out: `String(e)`, `JSON.stringify(e)`, or a method named like a log (`logger.error(e)`). */
@@ -942,38 +939,35 @@ const isServerError = (call: Node): boolean => {
  * with the same status. A server error (`isServerError`) is left out. A function declared in the `try` is
  * not entered, since it may run after it.
  */
-function collectSwallowedThrows(program: Node, source: string, exits: Map<string, 'redirect' | 'error'>) {
+function collectSwallowedThrows(program: Node, exits: Map<string, 'redirect' | 'error'>) {
   const out: { name: 'redirect' | 'error'; start: number }[] = [];
   if (exits.size === 0) return out;
   const nameOf = (n: Node, shadow: Set<string>) =>
     n.type === 'CallExpression' && n.callee?.type === 'Identifier' && !shadow.has(n.callee.name)
       ? exits.get(n.callee.name)
       : undefined;
-  /** Where the call leads, unless it reads a name the `try` or the `catch` binds (`inside`) or whose value it changes (`changed`). */
-  const outcome = (call: Node, name: 'redirect' | 'error', inside: ReadonlyMap<string, Node>, changed: Set<string>) => {
+  /** Where the call leads, when that is written as a constant: a name may stand for another value in the `catch`. */
+  const outcome = (call: Node, name: 'redirect' | 'error'): string | undefined => {
     const arg: Node = call.arguments?.[name === 'redirect' ? 1 : 0];
-    if (arg?.type === 'Literal') return `${name} ${JSON.stringify(arg.value)}`;
-    if (arg?.type === 'TemplateLiteral' && arg.expressions.length === 0)
-      return `${name} ${JSON.stringify(arg.quasis[0].value.cooked)}`;
-    if ([...inside.keys(), ...changed].some((n) => readsName(arg, n))) return undefined;
-    return `${name} ${arg ? source.slice(arg.start, arg.end) : ''}`;
+    if (arg?.type === 'Literal') return `${name} ${arg.value}`;
+    return arg?.type === 'TemplateLiteral' && arg.expressions.length === 0
+      ? `${name} ${arg.quasis[0].value.cooked}`
+      : undefined;
   };
   /** The one outcome every path through the `catch` ends in, if it has one. */
-  const outcomeOf = (handler: Node, shadow: Set<string>, changed: Set<string>): string | undefined => {
+  const outcomeOf = (handler: Node, shadow: Set<string>): string | undefined => {
     const inner = blockNames([], shadow, handler.param);
     if (!exitsBeforeReturn(handler.body, inner, (call) => exits.has(call.callee.name))) return undefined;
     const ends = new Set<string | undefined>();
     walkEvalScope(
-      handler,
-      (n, own, inside) => {
+      handler.body,
+      (n, own) => {
         const name = nameOf(n, own);
-        if (name) ends.add(outcome(n, name, inside, changed));
+        if (name) ends.add(outcome(n, name));
         if (n.type === 'ThrowStatement' && !nameOf(unwrapTs(n.argument), own)) ends.add(undefined);
         return false;
       },
-      shadow,
-      undefined,
-      new Map()
+      inner
     );
     return ends.size === 1 ? [...ends][0] : undefined;
   };
@@ -985,44 +979,26 @@ function collectSwallowedThrows(program: Node, source: string, exits: Map<string
       );
     return !param || (param.type === 'Identifier' && !mayPassOn(handler.body, param.name));
   };
-  const scan = (
-    block: Node,
-    handler: Node,
-    outer: Set<string>,
-    changed: Set<string>,
-    binders: ReadonlyMap<string, Node> = new Map()
-  ) => {
+  const scan = (block: Node, handler: Node, outer: Set<string>) => {
     const taken = takes(handler);
-    const same = taken ? outcomeOf(handler, outer, changed) : undefined;
+    const same = taken ? outcomeOf(handler, outer) : undefined;
     walkEvalScope(
       block,
-      (n, shadow, inside) => {
+      (n, shadow) => {
         const name = nameOf(n, shadow);
-        const kept = name && same !== undefined && outcome(n, name, inside, changed) === same;
+        const kept = name && same !== undefined && outcome(n, name) === same;
         if (name && taken && !kept && !(name === 'error' && isServerError(n))) out.push({ name, start: n.start });
         if (n.type !== 'TryStatement' || !n.handler) return false;
         // The inner `catch` stands between its block and this one; the program walk reads that block.
-        scan(n.handler, handler, shadow, changed, inside);
-        if (n.finalizer) scan(n.finalizer, handler, shadow, changed, inside);
+        scan(n.handler, handler, shadow);
+        if (n.finalizer) scan(n.finalizer, handler, shadow);
         return true;
       },
-      outer,
-      undefined,
-      binders
+      outer
     );
   };
   walkScoped(program, (n, shadow) => {
-    if (n.type !== 'TryStatement' || !n.handler) return;
-    const changed = new Set<string>();
-    walkScoped(n, (m, own) => {
-      const names = new Set<string>();
-      addReassigned(m, names);
-      const callee: Node = m.type === 'CallExpression' ? unwrapTs(m.callee) : undefined;
-      const filled = callee?.type === 'MemberExpression' && CHANGING_METHODS.has(callee.property?.name) ? [callee] : [];
-      for (const member of [...writtenMembers(m), ...filled]) names.add(rootObjectName(member) ?? '');
-      for (const name of names) if (!own.has(name)) changed.add(name);
-    });
-    scan(n.block, n.handler, shadow, changed);
+    if (n.type === 'TryStatement' && n.handler) scan(n.block, n.handler, shadow);
   });
   return out;
 }
@@ -2210,7 +2186,6 @@ export function parseKitModuleFacts(
   const errorLocals = collectNamedImportAliases(program, '@sveltejs/kit', ERROR_NAMES);
   const swallowed = collectSwallowedThrows(
     program,
-    wrapped,
     new Map([...exitLocals].map((local) => [local, errorLocals.has(local) ? 'error' : 'redirect'] as const))
   ).map(({ name, start }) => ({ name, line: line(start) }));
   const neverRenders = loadNeverRenders(program, exitLocals);

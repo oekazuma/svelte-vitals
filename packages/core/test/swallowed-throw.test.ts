@@ -120,32 +120,10 @@ describe('correctness/swallowed-throw', () => {
     expect(await inTry("error(404, 'Not found');", "if (e.code === 'P2025') error(404); error(500);")).toBe(1);
   });
 
-  it('compares outcomes held in a variable', async () => {
-    const load = async (body: string) => (await findings(`${KIT} export const load = async () => { ${body} };`)).length;
-    expect(await load("const to = '/a'; try { redirect(303, to); } catch { redirect(303, to); }")).toBe(0);
-    expect(
-      await load("const to = '/a'; try { redirect(303, to); } catch { const to = '/b'; redirect(303, to); }")
-    ).toBe(1);
-    expect(
-      await load("const to = '/a'; try { const to = '/b'; redirect(303, to); } catch { redirect(303, to); }")
-    ).toBe(1);
-    expect(await load("let to = '/a'; try { redirect(303, to); } catch { to = '/b'; redirect(303, to); }")).toBe(1);
-    expect(
-      await load(
-        "const to = '/a'; try { const to = '/b'; try { go(); } catch { redirect(303, to); } } catch { redirect(303, to); }"
-      )
-    ).toBe(1);
-  });
-
-  it('compares outcomes read from an object', async () => {
-    const load = async (body: string) =>
-      (await findings(`${KIT} export const load = async ({ url }) => { const to = { at: '/a' }; ${body} };`)).length;
-    expect(await load('try { redirect(303, to.at); } catch { redirect(303, to.at); }')).toBe(0);
-    expect(await load("try { redirect(303, to.at); } catch { to.at = '/b'; redirect(303, to.at); }")).toBe(1);
-    expect(
-      await load("try { redirect(303, url); } catch { url.searchParams.set('e', '1'); redirect(303, url); }")
-    ).toBe(1);
-    expect(await load('try { redirect(303, to.at); } catch ({ message: to }) { redirect(303, to.at); }')).toBe(1);
+  it('compares only outcomes written as a constant', async () => {
+    expect(await inTry('redirect(303, to);', "const to = '/b'; redirect(303, to);")).toBe(1);
+    expect(await inTry('redirect(303, to.at);', "to.at = '/b'; redirect(303, to.at);")).toBe(1);
+    expect(await inTry('redirect(303, `/${id}`);', 'redirect(303, `/${id}`);')).toBe(1);
   });
 
   it('reports a catch that replaces the throw on one path', async () => {

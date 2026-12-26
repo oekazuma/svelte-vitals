@@ -51,6 +51,10 @@ describe('correctness/async-onmount-cleanup', () => {
       await count('function off() { stop(); } function setup(off) { onMount(async () => { return off; }); }')
     ).toBe(0);
     expect(await count('function off() { stop(); } onMount(async (off) => off);')).toBe(0);
+    expect(await count('function off() { stop(); } onMount(async () => { var off = 0; return off; });')).toBe(0);
+    expect(
+      await count('function off() { stop(); } onMount(async () => { if (a) { var off = 0; } return off; });')
+    ).toBe(0);
     expect(await count('onMount(async () => { const off = () => stop(); { return off; } });')).toBe(1);
   });
 
