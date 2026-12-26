@@ -222,6 +222,8 @@ export interface ComponentFacts {
   eachBlocks: EachBlockFact[];
   effects: EffectFact[];
   effectBrowserGuards: EffectBrowserGuardFact[];
+  /** Lines where an async `onMount` callback returns a function, which Svelte never calls (correctness/async-onmount-cleanup). */
+  asyncMountCleanups?: number[];
   /** `{@html …}` occurrences — raw-HTML render surfaces (security/raw-html). */
   htmlTags: SourceSpan[];
   /** Element attributes with a literal `javascript:` URL (security/javascript-url). */

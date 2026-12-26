@@ -57,6 +57,7 @@ import {
   collectProgramBindings,
   collectSuppressions,
   collectSvelteLifecycleImports,
+  isFunctionNode,
   matchLifecycleCall,
   parseModuleProgram,
   rootObjectName,
@@ -3205,6 +3206,50 @@ function collectOrphanEffects(program: Node, source: string): OrphanEffectFact[]
   );
 }
 
+const ON_MOUNT = new Set(['onMount']);
+
+/** Where an async `onMount` callback returns a function that does something (correctness/async-onmount-cleanup). */
+function collectAsyncMountCleanups(program: Node): number[] {
+  const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
+  if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
+  const out: number[] = [];
+  const declared = (body: Node[]) => {
+    const fns = new Map<string, Node>();
+    for (const stmt of body ?? []) {
+      if (stmt.type === 'FunctionDeclaration') fns.set(stmt.id.name, stmt);
+      if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
+        for (const d of stmt.declarations) if (d.id.type === 'Identifier') fns.set(d.id.name, unwrapTs(d.init));
+    }
+    return fns;
+  };
+  const topLevel = declared(program.body);
+  walkScoped(program, (n, shadowed) => {
+    const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
+    const fn: Node = m && !shadowed.has(m.local) ? unwrapTs(n.arguments?.[0]) : undefined;
+    if (!isFunctionNode(fn) || !fn.async) return;
+    const own = declared(fn.body.type === 'BlockStatement' ? fn.body.body : []);
+    const cleans = (value: Node, shadow: Set<string>): boolean => {
+      let v: Node = unwrapTs(value);
+      if (v?.type === 'Identifier') v = own.get(v.name) ?? (shadow.has(v.name) ? undefined : topLevel.get(v.name));
+      return isFunctionNode(v) && !(v.body.type === 'BlockStatement' && v.body.body.length === 0);
+    };
+    const scope = scopeIntroducedNames(fn);
+    if (fn.body.type !== 'BlockStatement') {
+      if (cleans(fn.body, scope)) out.push(fn.body.start);
+      return;
+    }
+    walkEvalScope(
+      fn.body,
+      (r, shadow) => {
+        if (r.type === 'ReturnStatement' && cleans(r.argument, shadow)) out.push(r.start);
+        return undefined;
+      },
+      scope
+    );
+  });
+  return out;
+}
+
 /** Orphan lifecycle-call facts for a module-context program (correctness/orphan-lifecycle). */
 function collectOrphanLifecycleCalls(program: Node, source: string): OrphanLifecycleCallFact[] {
   const imports = collectSvelteLifecycleImports(program);
@@ -3672,6 +3717,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   const mutatedProps: { name: string; line: number; legacy?: boolean }[] = [];
   let propCount = 0;
   const program = ast.instance?.content;
+  const asyncMountCleanups = program ? collectAsyncMountCleanups(program).map((at) => lineOf(source, at)) : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
@@ -3753,6 +3799,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     eachBlocks,
     effects,
     effectBrowserGuards,
+    ...(asyncMountCleanups.length > 0 ? { asyncMountCleanups } : {}),
     htmlTags,
     javascriptUrls,
     loc,
