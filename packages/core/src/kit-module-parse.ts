@@ -948,7 +948,7 @@ function collectSwallowedThrows(program: Node, exits: Map<string, 'redirect' | '
       : undefined;
   /** Where the call leads, when that is written as a constant: a name may stand for another value in the `catch`. */
   const outcome = (call: Node, name: 'redirect' | 'error'): string | undefined => {
-    const arg: Node = call.arguments?.[name === 'redirect' ? 1 : 0];
+    const arg: Node = unwrapTs(call.arguments?.[name === 'redirect' ? 1 : 0]);
     if (arg?.type === 'Literal') return `${name} ${arg.value}`;
     return arg?.type === 'TemplateLiteral' && arg.expressions.length === 0
       ? `${name} ${arg.quasis[0].value.cooked}`
@@ -959,9 +959,13 @@ function collectSwallowedThrows(program: Node, exits: Map<string, 'redirect' | '
     const inner = blockNames([], shadow, handler.param);
     if (!exitsBeforeReturn(handler.body, inner, (call) => exits.has(call.callee.name))) return undefined;
     const ends = new Set<string | undefined>();
+    // What a nested `try` throws ends in its own `catch`.
+    const nested: Node[] = [];
     walkEvalScope(
       handler.body,
       (n, own) => {
+        if (n.type === 'TryStatement' && n.handler) nested.push(n.block);
+        if (nested.some((block) => n.start >= block.start && n.end <= block.end)) return false;
         const name = nameOf(n, own);
         if (name) ends.add(outcome(n, name));
         if (n.type === 'ThrowStatement' && !nameOf(unwrapTs(n.argument), own)) ends.add(undefined);

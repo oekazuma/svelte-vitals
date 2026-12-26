@@ -113,6 +113,7 @@ describe('correctness/swallowed-throw', () => {
     expect(await inTry("error(404, 'No such post');", "console.error(e); throw error(404, 'Not found');")).toBe(0);
     expect(await inTry("redirect(302, '/');", 'redirect(302, "/");')).toBe(0);
     expect(await inTry("redirect(302, '/');", 'redirect(302, `/`);')).toBe(0);
+    expect(await inTry('error(404);', 'error(404 as const);')).toBe(0);
     expect(await inTry('error(404);', 'if (e.code) error(404); else { console.error(e); throw error(404); }')).toBe(0);
     expect(await inTry('error(404);', 'if (e.code) error(404); else return { post: null };')).toBe(1);
     expect(await inTry('error(404);', 'if (e.code) error(404);')).toBe(1);
@@ -132,6 +133,9 @@ describe('correctness/swallowed-throw', () => {
       await inTry('error(404);', "if (abort) throw new Error('Failed'); if (flag) error(404); else error(404);")
     ).toBe(1);
     expect(await inTry('error(404);', 'if (abort) throw error(404); error(404);')).toBe(0);
+    expect(await inTry('error(404);', "try { throw new Error('x'); } catch {} error(404);")).toBe(0);
+    expect(await inTry('error(404);', "try { go(); } catch { throw new Error('x'); } error(404);")).toBe(1);
+    expect(await inTry('error(404);', "try { throw new Error('x'); } finally { stop(); } error(404);")).toBe(1);
   });
 
   it('leaves out a server error, which the catch handles like any other failure', async () => {
