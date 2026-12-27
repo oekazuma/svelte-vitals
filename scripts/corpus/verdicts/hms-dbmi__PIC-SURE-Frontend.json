@@ -740,7 +740,7 @@
     "basis": "read: src/routes/(picsure)/+page.svelte:44 '{#each actionsToDisplay as ...}' has no key; actionsToDisplay filters config.branding.landing.actions by isUserLoggedIn() ((picsure)/+page.svelte:21); a branding config list, static per session"
   },
   {
-    "key": "hms-dbmi/PIC-SURE-Frontend::correctness/missing-cleanup::src/lib/components/explorer/export/TreeStep.svelte:13::Nothing ends this subscription to `exports`: it stays after the component is gone, and every new mount or server render adds another",
+    "key": "hms-dbmi/PIC-SURE-Frontend::correctness/missing-cleanup::src/lib/components/explorer/export/TreeStep.svelte:13::Nothing ends this subscription to `exports`: it stays after the component is gone, and every new mount or server render of it adds another",
     "verdict": "tp",
     "basis": "read: the function that `exports.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
   },

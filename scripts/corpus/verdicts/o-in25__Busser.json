@@ -1000,7 +1000,7 @@
     "basis": "condition `typeof document === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
-    "key": "o-in25/Busser::correctness/missing-cleanup::src/lib/components/ThemeMixer.svelte:9::Nothing ends this subscription to `themeStore`: it stays after the component is gone, and every new mount or server render adds another",
+    "key": "o-in25/Busser::correctness/missing-cleanup::src/lib/components/ThemeMixer.svelte:9::Nothing ends this subscription to `themeStore`: it stays after the component is gone, and every new mount or server render of it adds another",
     "verdict": "tp",
     "basis": "read: the function that `themeStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
   },

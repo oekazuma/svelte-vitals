@@ -66,20 +66,21 @@ This takes stores off the non-goals above.
 
 - **Reported when the call is a statement of its own**, in the places the rule already reads. A subscription
   that a callback of `onMount` or `$effect` returns is the cleanup, also when it comes from a helper function.
+  In an async function it is not: Svelte gets a promise and never calls what is in it.
 - **Only a name the component imports.** A store the component makes goes with it, and one that comes from a
   prop, from context or from a library call made in the component may go with it too. The file behind the
   import is not read: a `subscribe` that takes a function first keeps it, in a store and in most other sources.
-- **The first argument has to be a function**, in place or by name. `bus.subscribe('topic', fn)` and a call
+- **The first argument has to be a function**, written in place or declared in the component's script. `bus.subscribe('topic', fn)` and a call
   without arguments follow another contract.
-- **Left out when the component calls `unsubscribe` on the same object**, which takes the function back.
+- **Left out when the component calls `unsubscribe` on the same object**, which takes the function back. An
+  imported object that the component ends under another name, like `actor.stop()`, is still reported.
 - **An arm of this rule instead of a rule of its own.** The cause, the places read and the components left out
   are the same. Suppressions recorded for the rule cover the new findings too, so the changeset says so.
-- **The message speaks of a server render only when one happens**: a page or layout that the server renders
-  uses the component, found by the same walk up the imports that finds the root layout. This holds for timers
-  too. SvelteKit makes the `$app/stores` stores anew for each render, so those are left out of it.
+- **The message speaks of a server render only when a page or layout that the server renders uses the
+  component**, found by the same walk up the imports that finds the root layout. This holds for timers too. A
+  condition in the markup, like `{#if browser}`, is not read, so the message says "server render of it". SvelteKit makes the `$app/stores` stores anew for each render, so those are left out of it.
 
 Measured on the 66 corpus apps where a search finds a `subscribe` whose result a component does not keep: 117
 findings in 30 apps, and no other finding changed. All 117 were read, with the store behind each one and the
 files that use each component. In each one the function that ends the subscription is dropped, and none of the
-components stays for as long as the page is open. Two of the stores come from a package, whose source was not
-read. Six findings are in components that no page uses.
+components stays for as long as the page is open. Six findings are in components that no page uses.

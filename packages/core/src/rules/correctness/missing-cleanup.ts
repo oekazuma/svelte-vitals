@@ -12,7 +12,8 @@ const ROUTE_FILE = /\/\+[^/]*$/;
 
 /**
  * Where following the users of a component ends: the route files it is part of, and components that nothing
- * imports. Only imports of `.svelte` files are followed.
+ * imports. Only imports of `.svelte` files are followed, and only those that can take the component: not a type
+ * import, nor one of names that `<script module>` exports.
  */
 function topUsers(file: string, ctx: RuleContext): string[] {
   const above = new Set([file]);
@@ -21,7 +22,10 @@ function topUsers(file: string, ctx: RuleContext): string[] {
     const users = ROUTE_FILE.test(component)
       ? []
       : (ctx.components ?? []).filter((c) =>
-          c.imports.some((source) => resolveRepoLocalPath(source, c.file, ctx.project.kitAliases) === component)
+          c.importSpans.some(
+            ({ source, type, named }) =>
+              !type && !named && resolveRepoLocalPath(source, c.file, ctx.project.kitAliases) === component
+          )
         );
     if (users.length === 0) top.push(component);
     for (const { file: user } of users) above.add(user);
@@ -40,7 +44,7 @@ function describe({ kind, event, store, where, server }: Start, ssr: boolean): s
     listener: `Nothing removes this "${event}" listener`,
     subscription: `Nothing ends this subscription to \`${store}\``
   }[kind];
-  const each = where === 'effect' ? 'run of the effect' : onServer ? 'new mount or server render' : 'new mount';
+  const each = where === 'effect' ? 'run of the effect' : onServer ? 'new mount or server render of it' : 'new mount';
   return `${what}: it stays after the component is gone, and every ${each} adds another`;
 }
 

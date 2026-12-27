@@ -3390,10 +3390,13 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
   ): void => {
     const at = value.start;
     let call: Node = unwrapTs(value);
-    if (call?.type === 'UnaryExpression' && call.operator === 'void') call = unwrapTs(call.argument);
+    const discarded = call?.type === 'UnaryExpression' && call.operator === 'void';
+    if (discarded) call = unwrapTs(call.argument);
     if (call?.type === 'ChainExpression') call = call.expression;
     if (call?.type !== 'CallExpression') return;
-    dropped.set(call, result);
+    // Svelte does not wait for the promise of an async function, so it never gets the cleanup in it.
+    const kept = result === 'cleanup' && !discarded && !fn.async;
+    dropped.set(call, kept ? 'cleanup' : 'lost');
     const server = where === 'init' && !inBrowser(at);
     if (out.has(at) && !server) return;
     const isLocal = (name: string) => names.has(name) || bound.has(name);
@@ -3404,10 +3407,10 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
       const store = path.slice(0, -'.subscribe'.length);
       const run: Node = unwrapTs(call.arguments[0]);
       const reads = run?.type === 'Identifier' ? fixedValue(bound.get(run.name) ?? program, run.name) : run;
-      if (result === 'cleanup' || unsubscribed.has(store) || !isFunctionNode(reads)) return;
+      if (kept || unsubscribed.has(store) || !isFunctionNode(reads)) return;
       // SvelteKit makes the `$app/stores` stores anew for each server render.
-      const kept = server && sources.get(root) !== '$app/stores';
-      out.set(at, { at, where, kind: 'subscription', store, ...(kept ? { server } : {}) });
+      const stays = server && sources.get(root) !== '$app/stores';
+      out.set(at, { at, where, kind: 'subscription', store, ...(stays ? { server } : {}) });
       return;
     }
     if (isLocal(root)) return;

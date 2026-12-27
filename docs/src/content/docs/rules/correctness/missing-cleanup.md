@@ -20,7 +20,7 @@ It reads the top level of the script, the callbacks of `onMount` and `$effect`, 
 
 A client-side navigation destroys the component, but the timer, the listener on the page or the function in the store stays. It keeps running against a component that is gone. When the visitor comes back to the page one more is added, so the same request is sent twice, then three times.
 
-A timer started at the top level of the script also starts while the server renders the component. Nothing stops it there either, so each render leaves one running in the server process. A subscription made there stays too, because a store in a module is shared by all requests.
+A timer started at the top level of the script also starts while the server renders the component. Nothing stops it there either, so each render leaves one running in the server process. A subscription made there stays too, because a store in a module is shared by all requests. The stores of `$app/stores` are the exception: SvelteKit makes them for each request.
 
 ## How to fix
 
@@ -92,12 +92,12 @@ To run something on each change, return what `subscribe` gives you:
 
 ## What it leaves out
 
-- The root layout, and a component that only the root layout uses. They stay for as long as the page is open. The rule follows imports of `.svelte` files only: a component reached through a barrel file (`index.ts`) alone is still reported, and one the root layout imports directly is left out even when a page also reaches it that way.
+- The root layout, and a component that only the root layout uses. They stay for as long as the page is open. The rule follows imports of `.svelte` files only: a component reached through a barrel file (`index.ts`) or `import()` alone is still reported, and one the root layout imports directly is left out even when a page also reaches it that way.
 - A listener with `once: true` or a `signal`, or with options that are not written out in the call.
 - Events a page gets about once: `load`, `DOMContentLoaded`, `beforeinstallprompt`, `appinstalled` and `controllerchange`.
 - A listener on an element, which goes with the element.
 - A store the component makes itself, or takes from a prop, from context or from a call.
-- A `subscribe` whose first argument is not a function, and one on an object whose `unsubscribe` the component calls.
+- A `subscribe` whose first argument is not a function written in place or declared with `function` or `const` in the component's script, and one on an object whose `unsubscribe` the component calls.
 - Anything an event handler starts, and an id or an unsubscribe function that is kept but never used.
 - `setTimeout`, `requestAnimationFrame`, observers and sockets.
 - `.svelte.ts` / `.svelte.js` modules.

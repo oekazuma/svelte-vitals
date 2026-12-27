@@ -119,6 +119,19 @@ describe('unstoppedStarts', () => {
       expect(starts(`import { onMount } from 'svelte'; ${store} ${start}`)).toEqual([]);
   });
 
+  it('reports an unsubscribe that a callback discards or returns inside a promise', () => {
+    for (const start of [
+      'onMount(() => void cart.subscribe(() => go()));',
+      '$effect(() => void cart.subscribe(() => go()));',
+      'onMount(async () => cart.subscribe(() => go()));',
+      'const begin = async () => cart.subscribe(() => go()); onMount(() => begin());'
+    ])
+      expect(
+        starts(`import { onMount } from 'svelte'; import { cart } from '$lib/cart'; ${start}`),
+        start
+      ).toHaveLength(1);
+  });
+
   it('tells a helper that hands its unsubscribe to onMount from one whose result is dropped', () => {
     const script = (start: string) =>
       starts(
@@ -300,7 +313,7 @@ describe('correctness/missing-cleanup', () => {
       check({ 'src/routes/a/+page.svelte': `<script>\nimport { cart } from '$lib/cart';\n${body}\n</script>` });
     const start = 'cart.subscribe((v) => save(v));';
     expect(await page(start)).toEqual([
-      expect.stringMatching(/subscription to `cart`: .* every new mount or server render adds another$/)
+      expect.stringMatching(/subscription to `cart`: .* every new mount or server render of it adds another$/)
     ]);
     expect(await page(`$effect(() => { ${start} });`)).toEqual([expect.stringMatching(/every run of the effect adds/)]);
   });
@@ -332,6 +345,17 @@ describe('correctness/missing-cleanup', () => {
         'src/lib/A.svelte': timer
       })
     ).toHaveLength(1);
+  });
+
+  it('does not count an import that takes no component as a use', async () => {
+    const files = { 'src/routes/+layout.svelte': uses('$lib/A.svelte'), 'src/lib/A.svelte': timer };
+    for (const line of ["import { add } from '$lib/A.svelte';", "import type A from '$lib/A.svelte';"])
+      expect(
+        await check({ ...files, 'src/routes/b/+page.svelte': `<script lang="ts">\n${line}\n</script>` }),
+        line
+      ).toEqual([]);
+    const renamed = "<script>\nimport { default as A } from '$lib/A.svelte';\n</script>\n<A />";
+    expect(await check({ ...files, 'src/routes/b/+page.svelte': renamed })).toHaveLength(1);
   });
 
   it('follows the imports up to the root layout, by path', async () => {
