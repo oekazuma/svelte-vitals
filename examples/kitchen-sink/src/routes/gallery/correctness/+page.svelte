@@ -1,6 +1,7 @@
 <script lang="ts">
   import { browser } from '$app/environment';
   import AsyncClock from './AsyncClock.svelte';
+  import ConnectionStatus from './ConnectionStatus.svelte';
   import PropMutator from './PropMutator.svelte';
   import StaleDerivedCard from './StaleDerivedCard.svelte';
 
@@ -69,4 +70,5 @@
 
 <PropMutator {user} />
 <AsyncClock />
+<ConnectionStatus />
 <StaleDerivedCard type="danger" />

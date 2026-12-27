@@ -19498,5 +19498,10 @@
     "key": "Zahara-Nour/ubumaths::correctness/swallowed-throw::src/routes/api/worksheets/[id]/preview/+server.ts:86::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/missing-cleanup::src/lib/components/test/TestCourse.svelte:195::Nothing removes this \"scroll\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('scroll', …)` adds `handleScroll`, and the component calls no removeEventListener"
   }
 ]

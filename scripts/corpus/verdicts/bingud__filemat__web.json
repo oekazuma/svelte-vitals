@@ -590,6 +590,11 @@
     "basis": "read: FileViewer.svelte:32 localStorage.getItem at instance top level (structurally true), but its only render sites are the files page (+page.ts ssr = false) and pages under src/routes/(app)/+layout.svelte, which renders children only {#if mounted} (:60) with mounted = $state(null) set inside onMount (:16-18), so it never runs on the server"
   },
   {
+    "key": "bingud/filemat:web::correctness/missing-cleanup::src/routes/(app)/+layout.svelte:44::Nothing removes this \"beforeunload\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener(\"beforeunload\", …)` adds `beforeUnload`, and the component calls no removeEventListener"
+  },
+  {
     "key": "bingud/filemat:web::correctness/unmutated-state::src/routes/(app)/settings/roles/[roleId]/+page.svelte:34::$state \"addUsersButton\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -n): settings/roles/[roleId]/+page.svelte:34 addUsersButton = $state() has no mention besides its declaration; never written or bound"

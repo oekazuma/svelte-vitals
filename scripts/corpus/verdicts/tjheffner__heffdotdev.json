@@ -215,6 +215,21 @@
     "basis": "read: +error.svelte:4 `typeof navigator !== 'undefined' && navigator.onLine === false`; the error page renders during SSR and Node's navigator has no onLine (undefined), so offline is false there, the fallback's value; not demonstrably a defect"
   },
   {
+    "key": "tjheffner/heffdotdev::correctness/missing-cleanup::src/routes/(nowrapper)/christmas/+page.svelte:112::Nothing removes this \"resize\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('resize', …)` adds `resize`, and the component calls no removeEventListener"
+  },
+  {
+    "key": "tjheffner/heffdotdev::correctness/missing-cleanup::src/routes/(nowrapper)/christmas/+page.svelte:113::Nothing removes this \"blur\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('blur', …)` adds `pause`, and the component calls no removeEventListener"
+  },
+  {
+    "key": "tjheffner/heffdotdev::correctness/missing-cleanup::src/routes/(nowrapper)/christmas/+page.svelte:114::Nothing removes this \"focus\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('focus', …)` adds `resume`, and the component calls no removeEventListener"
+  },
+  {
     "key": "tjheffner/heffdotdev::performance/image-dimensions::src/routes/(nowrapper)/christmas/+page.svelte:132::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: decorative holly corner, christmas.css .holly position:absolute; width:20% - out of flow, cannot shift content"

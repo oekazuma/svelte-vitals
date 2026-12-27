@@ -5188,5 +5188,10 @@
     "key": "AlexBocken/homepage::correctness/swallowed-throw::src/routes/api/cospend/recurring-payments/scheduler/+server.ts:50::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/missing-cleanup::src/lib/components/UserHeader.svelte:37::Nothing removes this \"click\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener(\"click\", …)` takes a function written in place, and no call can remove it"
   }
 ]

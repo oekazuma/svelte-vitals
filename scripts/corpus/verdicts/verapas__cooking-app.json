@@ -130,6 +130,16 @@
     "basis": "read: src/routes/offline/+page.svelte:5 `let isOnline = $state(navigator.onLine)` at instance top level, unguarded; no ssr export anywhere (root +layout.server.ts only loads data), /offline is a public path (hooks.server.ts:29) and the PWA navigateFallback (vite.config.ts:93), so it is server-rendered; ledger convention for unguarded navigator reads (note: the Dockerfile runs node:22, whose global navigator exists, so onLine is undefined there rather than a ReferenceError)"
   },
   {
+    "key": "verapas/cooking-app::correctness/missing-cleanup::src/routes/offline/+page.svelte:12::Nothing removes this \"online\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('online', …)` adds `updateOnlineStatus`, and the component calls no removeEventListener"
+  },
+  {
+    "key": "verapas/cooking-app::correctness/missing-cleanup::src/routes/offline/+page.svelte:13::Nothing removes this \"offline\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('offline', …)` adds `updateOnlineStatus`, and the component calls no removeEventListener"
+  },
+  {
     "key": "verapas/cooking-app::performance/image-dimensions::src/routes/public/[id]/+page.svelte:114::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; hero photo in .hero {aspect-ratio:16/10} with .hero img {width:100%;height:100%} (public/[id]/+page.svelte) - box reserved by CSS"

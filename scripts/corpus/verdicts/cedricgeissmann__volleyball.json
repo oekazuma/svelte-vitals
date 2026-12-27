@@ -790,6 +790,11 @@
     "basis": "read: routes/[lang]/uebungen/[uebungId]/+page.svelte:97 uebung.anleitung from committed YAML; static authored list of a prerendered site"
   },
   {
+    "key": "cedricgeissmann/volleyball::correctness/missing-cleanup::src/lib/components/shared/QRCode.svelte:45::Nothing removes this \"beforeprint\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('beforeprint', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "cedricgeissmann/volleyball::performance/image-dimensions::src/routes/[lang]/+page.svelte:17::Missing <img> width/height",
     "verdict": "tp",
     "basis": "read: <img> lacks width/height, no spread; hero /logo.png (180x123) with .logo max-width:300px; height:auto only (+page.svelte:42-46) above the <h1> - natural size decides the box, the heading below shifts"

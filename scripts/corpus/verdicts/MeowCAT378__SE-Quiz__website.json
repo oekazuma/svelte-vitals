@@ -620,6 +620,16 @@
     "basis": "read: [[lang=locale]]/+page.svelte:44 the effect only copies data.quizzes/data.activeGames into $state and resets ownedGameCodes; later writes are whole reassignments (:57, :89), the writable-$derived override pattern (svelte ^5.56.8)"
   },
   {
+    "key": "MeowCAT378/SE-Quiz:website::correctness/missing-cleanup::src/lib/layout/Fullscreen.svelte:13::Nothing removes this \"fullscreenchange\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('fullscreenchange', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "MeowCAT378/SE-Quiz:website::correctness/missing-cleanup::src/routes/[[lang=locale]]/host/Host.svelte:126::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
+  },
+  {
     "key": "MeowCAT378/SE-Quiz:website::performance/image-dimensions::src/routes/[[lang=locale]]/+page.svelte:287::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; quiz thumbnail inside .quiz-thumb {aspect-ratio:16/9} with .quiz-thumb img {width:100%;height:100%} (+page.svelte:661-672) - box reserved by CSS"

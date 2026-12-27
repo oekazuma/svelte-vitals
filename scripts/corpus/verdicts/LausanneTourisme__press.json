@@ -275,6 +275,11 @@
     "basis": "read: src/routes/[locale=locale]/(type)/[type=typeHighlights]/+page.svelte:139 '{#each chunk as poi, index (index)}' keyed by its index binding; runtime list (chunk items: POIs from getGroup() API in +layout.server.ts (groupPois +page.svelte:25), placed into an index-styled mosaic): runtime records"
   },
   {
+    "key": "LausanneTourisme/press::correctness/missing-cleanup::src/lib/components/Map/Map.svelte:193::Nothing removes this \"keyup\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('keyup', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "LausanneTourisme/press::performance/iframe-loading::src/lib/components/Blocks/Embed/Youtube.svelte:10::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "tp",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: YouTube embed block rendered for each video block of a post body (PostContent.svelte:87) — can sit below the fold"

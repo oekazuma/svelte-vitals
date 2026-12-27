@@ -50,6 +50,7 @@ import {
   addBoundNames,
   addReassigned,
   blockStatements,
+  browserOnlyRanges,
   collectBrowserChecks,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -3210,18 +3211,36 @@ function collectOrphanEffects(program: Node, source: string): OrphanEffectFact[]
 
 const ON_MOUNT = new Set(['onMount']);
 
-/**
- * Where an async `onMount` callback of the instance script returns a function that does something
- * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
- */
-function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
-  const names = collectProgramBindings(program);
+type UnstoppedStart = Omit<NonNullable<ComponentFacts['unstoppedStarts']>[number], 'line'> & { at: number };
+
+/** `onMount` as the instance script sees it: its own imports, and those of the module script it does not hide. */
+function onMountImports(program: Node, outer: Node | undefined, names: ReadonlySet<string>) {
   const imports = collectSvelteLifecycleImports(program, ON_MOUNT);
   if (outer) {
     const { locals, namespaces } = collectSvelteLifecycleImports(outer, ON_MOUNT);
     for (const [local, canonical] of locals) if (!names.has(local)) imports.locals.set(local, canonical);
     for (const local of namespaces) if (!names.has(local)) imports.namespaces.add(local);
   }
+  return imports;
+}
+
+/** What `name` holds for good in `home`, the script or block that binds it: a function declaration or a `const`. */
+function fixedValue(home: Node, name: string): Node {
+  for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
+    if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
+    if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
+      for (const d of stmt.declarations) if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
+  }
+  return undefined;
+}
+
+/**
+ * Where an async `onMount` callback of the instance script returns a function that does something
+ * (correctness/async-onmount-cleanup). `outer` is the module script, whose names the other parts see.
+ */
+function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragment: Node): number[] {
+  const names = collectProgramBindings(program);
+  const imports = onMountImports(program, outer, names);
   if (imports.locals.size === 0 && imports.namespaces.size === 0) return [];
   /** The scope or script that binds `name` for code of `root`. */
   const homeOf = (name: string, binders: ReadonlyMap<string, Node>, root: Node): Node =>
@@ -3236,16 +3255,8 @@ function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragm
         reassigned.set(home, (reassigned.get(home) ?? new Set()).add(name));
       }
     });
-  const functionIn = (home: Node, name: string): Node => {
-    if (!home || reassigned.get(home)?.has(name)) return undefined;
-    for (const stmt of home.type === 'Program' ? home.body.map(unwrapExport) : blockStatements(home)) {
-      if (stmt.type === 'FunctionDeclaration' && stmt.id.name === name) return stmt;
-      if (stmt.type === 'VariableDeclaration' && stmt.kind === 'const')
-        for (const d of stmt.declarations)
-          if (d.id.type === 'Identifier' && d.id.name === name) return unwrapTs(d.init);
-    }
-    return undefined;
-  };
+  const functionIn = (home: Node, name: string): Node =>
+    home && !reassigned.get(home)?.has(name) ? fixedValue(home, name) : undefined;
   const out: number[] = [];
   walkBound(program, (n, binders) => {
     const m = n.type === 'CallExpression' ? matchLifecycleCall(n, imports, ON_MOUNT) : undefined;
@@ -3271,6 +3282,177 @@ function collectAsyncMountCleanups(program: Node, outer: Node | undefined, fragm
     );
   });
   return out;
+}
+
+const NO_NAMES: ReadonlyMap<string, Node> = new Map();
+
+/** Objects that outlive every component. */
+const PAGE_OBJECTS = new Set([
+  'window',
+  'document',
+  'document.body',
+  'document.documentElement',
+  'navigator.serviceWorker',
+  'navigator.mediaDevices',
+  'window.visualViewport'
+]);
+/** Events a page gets about once, so a listener left behind has nothing more to do. */
+const ONE_TIME_EVENTS = new Set([
+  'load',
+  'DOMContentLoaded',
+  'beforeinstallprompt',
+  'appinstalled',
+  'controllerchange'
+]);
+
+/** `a.b` for a plain member chain on a name. */
+function memberPath(node: Node): string | undefined {
+  const n: Node = unwrapTs(node);
+  if (n?.type === 'Identifier') return n.name;
+  const object = n?.type === 'MemberExpression' && !n.computed ? memberPath(n.object) : undefined;
+  return object && `${object}.${n.property.name}`;
+}
+
+/** Whether listener options are written out and neither end the listener by themselves nor hand it to a signal. */
+function keepsListening(options: Node): boolean {
+  const o: Node = unwrapTs(options);
+  if (!o || o.type === 'Literal') return true;
+  return (
+    o.type === 'ObjectExpression' &&
+    o.properties.every((p: Node) => {
+      const key = p.type === 'Property' && !p.computed ? (p.key.name ?? p.key.value) : 'signal';
+      return key !== 'signal' && (key !== 'once' || p.value.value === false);
+    })
+  );
+}
+
+/** Whether a function written in place refers to itself by name, the only way it can remove its own listener. */
+function namesItself(fn: Node): boolean {
+  const params = new Set<string>();
+  for (const p of fn.params) addBoundNames(p, params);
+  if (!fn.id || params.has(fn.id.name)) return false;
+  let found = false;
+  /** Property names, which are not references. Walked parent first. */
+  const keys = new Set<Node>();
+  walkScoped([fn.params, fn.body], (n, shadowed) => {
+    if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
+    if (n.key && !n.computed && !n.shorthand) keys.add(n.key);
+    found ||= n.type === 'Identifier' && n.name === fn.id.name && !shadowed.has(n.name) && !keys.has(n);
+  });
+  return found;
+}
+
+/**
+ * The timers and page-wide listeners the instance script starts by itself and keeps no way to stop
+ * (correctness/missing-cleanup): the timer's id is dropped, the listener is a function written in
+ * place, or nothing in the component removes one. Starts in an event handler are not read.
+ */
+function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment: Node): UnstoppedStart[] {
+  const own = new Set([...collectProgramBindings(program), ...hoistedVarNames(program)]);
+  const names = new Set([...own, ...(outer ? collectProgramBindings(outer) : [])]);
+  const imports = onMountImports(program, outer, own);
+  const guards = collectBrowserGuardImports(program);
+  if (outer) {
+    const outerGuards = collectBrowserGuardImports(outer);
+    for (const name of [...outerGuards, ...collectDerivedGuardBindings(outer, outerGuards)]) guards.add(name);
+  }
+  const browserOnly = browserOnlyRanges(program, guards);
+  const inBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
+  let removes = false;
+  for (const root of [program, outer, fragment])
+    walkEstree(root, (n) => {
+      if (n.type === 'Identifier' && n.name === 'removeEventListener') removes = true;
+    });
+  const out = new Map<number, UnstoppedStart>();
+  const entered = new Map<Node, { init: boolean; called: boolean }[]>();
+  const dropped = new Set<Node>();
+
+  /** Reads an expression whose value goes nowhere; `fn` is the function it runs in. */
+  const drop = (value: Node, where: UnstoppedStart['where'], bound: ReadonlyMap<string, Node>, fn: Node): void => {
+    const at = value.start;
+    let call: Node = unwrapTs(value);
+    if (call?.type === 'UnaryExpression' && call.operator === 'void') call = unwrapTs(call.argument);
+    if (call?.type === 'ChainExpression') call = call.expression;
+    if (call?.type !== 'CallExpression') return;
+    dropped.add(call);
+    const server = where === 'init' && !inBrowser(at);
+    if (out.has(at) && !server) return;
+    const isLocal = (name: string) => names.has(name) || bound.has(name);
+    const path = memberPath(call.callee);
+    if (!path || isLocal(path.split('.')[0]!)) return;
+    const callee = path.replace(/^(window|globalThis|self)\.(?=\w+$)/, '');
+    if (callee === 'setInterval') {
+      out.set(at, { at, where, kind: 'timer', ...(server ? { server } : {}) });
+      return;
+    }
+    if (out.has(at)) return;
+    const target = callee === 'addEventListener' ? 'window' : callee.replace(/\.addEventListener$/, '');
+    const [event, handler, options]: Node[] = call.arguments.map(unwrapTs);
+    if (target === callee || !PAGE_OBJECTS.has(target) || !keepsListening(options)) return;
+    if (event?.type !== 'Literal' || ONE_TIME_EVENTS.has(event.value)) return;
+    if (isFunctionNode(handler) && !namesItself(handler))
+      out.set(at, { at, where, kind: 'listener', event: event.value });
+    if (removes || handler?.type !== 'Identifier') return;
+    const named = fixedValue(bound.get(handler.name) ?? program, handler.name);
+    if (!isFunctionNode(named)) return;
+    // The browser adds the same function once, so one made outside the effect piles up per mount, not per run.
+    const perRun = where === 'effect' && named.start >= fn.start && named.start < fn.end;
+    out.set(at, { at, where: where === 'effect' && !perRun ? 'mount' : where, kind: 'listener', event: event.value });
+  };
+
+  const visit = (
+    root: Node,
+    where: UnstoppedStart['where'],
+    binders: ReadonlyMap<string, Node>,
+    fn: Node,
+    called: boolean
+  ): void =>
+    walkEvalScope(
+      root,
+      (n, _, bound) => {
+        if (n.type === 'ExpressionStatement') drop(n.expression, where, bound, fn);
+        if (n.type !== 'CallExpression') return undefined;
+        const helper = (id: Node): Node => {
+          const value = id?.type === 'Identifier' && !bound.has(id.name) ? fixedValue(program, id.name) : undefined;
+          return isFunctionNode(value) ? value : undefined;
+        };
+        const mount = matchLifecycleCall(n, imports, ON_MOUNT);
+        if ((mount && !bound.has(mount.local)) || isEffectCall(n)) {
+          const callback: Node = unwrapTs(n.arguments[0]);
+          const inline = isFunctionNode(callback);
+          const target = inline ? callback : helper(callback);
+          if (target) enter(target, mount ? 'mount' : 'effect', inline ? bound : NO_NAMES, true, false);
+          return true;
+        }
+        const target = called ? undefined : helper(unwrapTs(n.callee));
+        // What only the browser calls starts on mount, whatever the function itself checks.
+        if (target)
+          enter(target, where === 'init' && inBrowser(n.start) ? 'mount' : where, NO_NAMES, dropped.has(n), true);
+        return undefined;
+      },
+      undefined,
+      undefined,
+      binders
+    );
+  const enter = (
+    fn: Node,
+    where: UnstoppedStart['where'],
+    around: ReadonlyMap<string, Node>,
+    dropsResult: boolean,
+    called: boolean
+  ): void => {
+    const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
+    const binders = new Map([...around, ...own]);
+    if (dropsResult && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn);
+    // Read again only for what no earlier read covered: the server render, or the functions `fn` itself calls.
+    const init = where === 'init';
+    const reads = entered.get(fn) ?? [];
+    if (reads.some((r) => (r.init || !init) && (called || !r.called))) return;
+    entered.set(fn, [...reads, { init, called }]);
+    visit(fn.body, where, binders, fn, called);
+  };
+  visit(program, 'init', NO_NAMES, program, false);
+  return [...out.values()];
 }
 
 /** Orphan lifecycle-call facts for a module-context program (correctness/orphan-lifecycle). */
@@ -3743,6 +3925,12 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   const asyncMountCleanups = program
     ? collectAsyncMountCleanups(program, moduleProgram, ast.fragment).map((at) => lineOf(source, at))
     : [];
+  const unstoppedStarts = program
+    ? collectUnstoppedStarts(program, moduleProgram, ast.fragment).map(({ at, ...s }) => ({
+        ...s,
+        line: lineOf(source, at)
+      }))
+    : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
@@ -3825,6 +4013,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     effects,
     effectBrowserGuards,
     ...(asyncMountCleanups.length > 0 ? { asyncMountCleanups } : {}),
+    ...(unstoppedStarts.length > 0 ? { unstoppedStarts } : {}),
     htmlTags,
     javascriptUrls,
     loc,

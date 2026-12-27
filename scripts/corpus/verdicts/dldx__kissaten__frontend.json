@@ -970,6 +970,11 @@
     "basis": "read: +error.svelte:18-20 `let isOffline = $state(typeof navigator !== \"undefined\" && !navigator.onLine)` at instance top level; no ssr export in the app, so the root error page renders on the server, where Node's navigator has no onLine, isOffline is true, and offlineish (:39) renders \"You're offline\" (:54-56) into the SSR HTML of every server-side error outside (main)"
   },
   {
+    "key": "dldx/kissaten:frontend::correctness/missing-cleanup::src/routes/(main)/+layout.svelte:189::Nothing removes this \"unhandledrejection\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener(\"unhandledrejection\", …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "dldx/kissaten:frontend::correctness/prop-mutation::src/lib/components/infinite-scroll/InfiniteLoader.svelte:110::Prop \"loaderState\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/lib/components/infinite-scroll/InfiniteLoader.svelte:110 loaderState.status = ...; loaderState is a LoaderState class instance (search/+page.svelte:82 new LoaderState()) whose status is a $state field (loaderState.svelte.ts:10), so the write is reactive; the docs' class-instance limitation"

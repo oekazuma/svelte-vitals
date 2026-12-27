@@ -225,6 +225,11 @@
     "basis": "read: src/routes/relogin/+page.svelte:14 localStorage.getItem at instance top level, but numerique-gouv mobile-app svelte.config.js sets kit.router.type = 'hash' (with adapter-static), and SvelteKit 2.70.2 (the app's pinned version) documents that with the hash router 'SSR and prerendering are disabled' (types/index.d.ts router.type); no route ever renders on the server, so the claim that this runs during SSR is false; the analyzer only reads ssr exports and misses the hash-router switch"
   },
   {
+    "key": "numerique-gouv/ami-notifications-api:public/mobile-app::correctness/missing-cleanup::src/routes/+page.svelte:66::Nothing removes this \"visibilitychange\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('visibilitychange', …)` adds `handleVisibility`, and the component calls no removeEventListener"
+  },
+  {
     "key": "numerique-gouv/ami-notifications-api:public/mobile-app::correctness/server-browser-global::src/routes/+page.ts:12::window is accessed in a load/handler — it runs on the server during SSR, where window is not defined",
     "verdict": "fp",
     "basis": "read: src/routes/+page.ts:12 window?.location read in the universal load, but numerique-gouv mobile-app svelte.config.js sets kit.router.type = 'hash' (with adapter-static), and SvelteKit 2.70.2 (the app's pinned version) documents that with the hash router 'SSR and prerendering are disabled' (types/index.d.ts router.type); no route ever renders on the server, so the claim that this runs during SSR is false; the analyzer only reads ssr exports and misses the hash-router switch (the root +layout.ts load also reads localStorage via userStore.buildUser, consistent with a client-only SPA)"

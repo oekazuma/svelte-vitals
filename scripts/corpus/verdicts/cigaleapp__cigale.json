@@ -905,6 +905,26 @@
     "basis": "read: (app)/about/+page.svelte sits under src/routes/(app)/+layout.ts exporting ssr = false (no child re-enables it), so this page never renders on the server; applies() only honours a root-layout ssr=false (appSsrDisabled, kit-module.ts:74-84; instance-browser-global.ts:14-15); repro-h-correctness/group-ssr-false (root-layout control silent)"
   },
   {
+    "key": "cigaleapp/cigale::correctness/missing-cleanup::src/lib/Logo.svelte:25::Nothing stops this timer: it stays after the component is gone, and every run of the effect adds another",
+    "verdict": "tp",
+    "basis": "script read: `setInterval(…)` in the effect drops its id, and nothing in the component stops it"
+  },
+  {
+    "key": "cigaleapp/cigale::correctness/missing-cleanup::src/routes/(app)/Navigation.svelte:125::Nothing removes this \"processing-queue-drained\" listener: it stays after the component is gone, and every run of the effect adds another",
+    "verdict": "tp",
+    "basis": "script read: `document.addEventListener('processing-queue-drained', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "cigaleapp/cigale::correctness/missing-cleanup::src/routes/(app)/Navigation.svelte:130::Nothing removes this \"focus\" listener: it stays after the component is gone, and every run of the effect adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('focus', …)` takes a function written in place, and no call can remove it"
+  },
+  {
+    "key": "cigaleapp/cigale::correctness/missing-cleanup::src/routes/(app)/Navigation.svelte:134::Nothing removes this \"blur\" listener: it stays after the component is gone, and every run of the effect adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('blur', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "cigaleapp/cigale::correctness/prop-mutation::src/lib/AsyncEach.svelte:152::Prop \"cache\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: prop is a reactive class instance (cache.entries is sessionsCache = new SvelteMap (sessions/+page.svelte:40)); mutation through its methods is reactive and not ownership-checked; flagged as the docs' class-instance limitation says"

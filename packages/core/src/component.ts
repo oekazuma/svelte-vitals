@@ -224,6 +224,17 @@ export interface ComponentFacts {
   effectBrowserGuards: EffectBrowserGuardFact[];
   /** Lines where an async `onMount` callback returns a function, which Svelte never calls (correctness/async-onmount-cleanup). */
   asyncMountCleanups?: number[];
+  /**
+   * Timers and page-wide listeners the instance script starts and keeps no way to stop
+   * (correctness/missing-cleanup). `server` marks a timer that every server render starts too.
+   */
+  unstoppedStarts?: {
+    line: number;
+    kind: 'timer' | 'listener';
+    event?: string;
+    where: 'init' | 'mount' | 'effect';
+    server?: true;
+  }[];
   /** `{@html …}` occurrences — raw-HTML render surfaces (security/raw-html). */
   htmlTags: SourceSpan[];
   /** Element attributes with a literal `javascript:` URL (security/javascript-url). */

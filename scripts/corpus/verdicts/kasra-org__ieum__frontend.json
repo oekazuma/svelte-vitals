@@ -595,6 +595,11 @@
     "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "kasra-org/ieum:frontend::correctness/missing-cleanup::src/routes/+page.svelte:107::Nothing removes this \"scroll\" listener: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "script read: `window.addEventListener('scroll', …)` takes a function written in place, and no call can remove it"
+  },
+  {
     "key": "kasra-org/ieum:frontend::correctness/stale-prop-derivation::src/routes/(event)/event/[slug]/(after_login)/abstract/+page.svelte:15::\"me\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: abstract/+page.svelte:15 let me = data.user at init, rendered (:202), structurally true; data.user is the signed-in user, which does not change across same-route navigation between events: not a demonstrable stale-UI defect (ledger logged-in-user convention)"
