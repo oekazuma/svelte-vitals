@@ -1,5 +1,15 @@
 # svelte-vitals
 
+## 0.62.0
+
+### Minor Changes
+
+- 6aa6b01: New rule `correctness/missing-cleanup` (warning): reports a `setInterval` whose id is thrown away, and a listener on `window`, `document` or another page-wide object that nothing in the component can remove or does remove. Both stay after the component is gone, and each new mount adds another. The root layout and components only it uses are left out.
+
+### Patch Changes
+
+- @svelte-vitals/core@0.62.0
+
 ## 0.61.0
 
 ### Minor Changes
