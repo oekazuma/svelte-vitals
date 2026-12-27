@@ -147,6 +147,11 @@ describe('unstoppedStarts', () => {
     const add = (body: string) => mount(`window.addEventListener('resize', function onResize() { ${body} });`);
     expect(add('fit();')).toEqual([{ kind: 'listener', event: 'resize', where: 'mount', line: 1 }]);
     expect(add("window.removeEventListener('resize', onResize);")).toEqual([]);
+    expect(
+      mount(
+        "window.addEventListener('resize', function onResize() { fit(); }); return () => window.removeEventListener('resize', function onResize() { fit(); });"
+      )
+    ).toHaveLength(1);
   });
 
   it('reads what a callback calls whether or not something else calls it first', () => {

@@ -3326,6 +3326,15 @@ function keepsListening(options: Node): boolean {
   );
 }
 
+/** Whether a function written in place uses its own name, the only way it can remove its own listener. */
+function namesItself(fn: Node): boolean {
+  let found = false;
+  walkEstree(fn.body, (n) => {
+    if (n.type === 'Identifier' && n.name === fn.id?.name) found = true;
+  });
+  return found;
+}
+
 /**
  * The timers and page-wide listeners the instance script starts by itself and keeps no way to stop
  * (correctness/missing-cleanup): the timer's id is dropped, the listener is a function written in
@@ -3374,8 +3383,7 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     const [event, handler, options]: Node[] = call.arguments.map(unwrapTs);
     if (target === callee || !PAGE_OBJECTS.has(target) || !keepsListening(options)) return;
     if (event?.type !== 'Literal' || ONE_TIME_EVENTS.has(event.value)) return;
-    // A function written in place can end its own listener only through its own name.
-    if (isFunctionNode(handler) && !(handler.id && removes))
+    if (isFunctionNode(handler) && !namesItself(handler))
       out.set(at, { at, where, kind: 'listener', event: event.value });
     if (removes || handler?.type !== 'Identifier') return;
     const named = fixedValue(bound.get(handler.name) ?? program, handler.name);
