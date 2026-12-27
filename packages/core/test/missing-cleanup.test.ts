@@ -132,6 +132,26 @@ describe('unstoppedStarts', () => {
       ).toHaveLength(1);
   });
 
+  it('reads what a block returns like the value of a one-expression function', () => {
+    const script = (start: string) =>
+      starts(`import { onMount } from 'svelte'; import { cart } from '$lib/cart'; ${start}`);
+    const begin = 'function begin() { return cart.subscribe(() => go()); }';
+    for (const lost of [
+      'onMount(async () => { await load(); return cart.subscribe(() => go()); });',
+      `${begin} onMount(async () => { return begin(); });`,
+      `${begin} onMount(() => { begin(); });`,
+      `${begin} onMount(() => begin()); onMount(() => { begin(); });`,
+      'onMount(() => { if (ready) { return setInterval(tick, 1); } });'
+    ])
+      expect(script(lost), lost).toHaveLength(1);
+    for (const kept of [
+      `${begin} onMount(() => { return begin(); });`,
+      `${begin} const stop = begin(); onMount(() => stop);`,
+      'onMount(async () => { stops.push(cart.subscribe(() => { return go(); })); });'
+    ])
+      expect(script(kept), kept).toEqual([]);
+  });
+
   it('tells a helper that hands its unsubscribe to onMount from one whose result is dropped', () => {
     const script = (start: string) =>
       starts(
@@ -158,6 +178,16 @@ describe('unstoppedStarts', () => {
     ])
       expect(mount(body, bus)).toEqual([]);
     expect(starts('const bus = make(); bus.subscribe(() => go());', `<script module>${bus}</script>`)).toEqual([]);
+  });
+
+  it('leaves out a subscription only when the component can end it on the same object', () => {
+    const bus = "import { onDestroy } from 'svelte'; import { bus } from './bus'; bus.subscribe(() => go());";
+    expect(starts(`${bus} onDestroy(bus.unsubscribe);`)).toEqual([]);
+    expect(starts(bus, '<button onclick={() => bus.unsubscribe()}>Stop</button>')).toEqual([]);
+    expect(starts(`${bus} function stop(bus) { bus.unsubscribe(); }`)).toHaveLength(1);
+    expect(
+      starts(bus, '{#each buses as bus}<button onclick={() => bus.unsubscribe()}>Stop</button>{/each}')
+    ).toHaveLength(1);
   });
 
   it('does not say that a server keeps a subscription to a store SvelteKit makes for each request', () => {

@@ -66,13 +66,16 @@ This takes stores off the non-goals above.
 
 - **Reported when the call is a statement of its own**, in the places the rule already reads. A subscription
   that a callback of `onMount` or `$effect` returns is the cleanup, also when it comes from a helper function.
-  In an async function it is not: Svelte gets a promise and never calls what is in it.
+  In an async function it is not: Svelte gets a promise and never calls what is in it. What a block returns is
+  read like the value of a one-expression function, for timers and listeners too.
 - **Only a name the component imports.** A store the component makes goes with it, and one that comes from a
   prop, from context or from a library call made in the component may go with it too. The file behind the
   import is not read: a `subscribe` that takes a function first keeps it, in a store and in most other sources.
 - **The first argument has to be a function**, written in place or declared in the component's script. `bus.subscribe('topic', fn)` and a call
   without arguments follow another contract.
-- **Left out when the component calls `unsubscribe` on the same object**, which takes the function back. An
+- **Left out when the component names `unsubscribe` on the same object**, which takes the function back. A
+  call is not required, because `onDestroy(bus.unsubscribe)` ends it too. A parameter or a template name that
+  hides the import is another object. An
   imported object that the component ends under another name, like `actor.stop()`, is still reported.
 - **An import counts as a use only when it can take the component.** A type import and an import of names that
   `<script module>` exports do not, so they no longer make a component of the root layout alone reported.

@@ -3363,11 +3363,14 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
   const browserOnly = browserOnlyRanges(program, guards);
   const inBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
   let removes = false;
-  const unsubscribed = new Set<string | undefined>();
+  const unsubscribed = new Set<string>();
   for (const root of [program, outer, fragment])
-    walkEstree(root, (n) => {
+    walkScoped(root, (n, shadowed) => {
       if (n.type === 'Identifier' && n.name === 'removeEventListener') removes = true;
-      if (n.type === 'MemberExpression' && n.property.name === 'unsubscribe') unsubscribed.add(memberPath(n.object));
+      if (n.type !== 'MemberExpression' || n.property.name !== 'unsubscribe') return;
+      // Not only a call: `onDestroy(bus.unsubscribe)` ends it too.
+      const path = memberPath(n.object);
+      if (path && !shadowed.has(path.split('.')[0]!)) unsubscribed.add(path);
     });
   /** Where each imported name comes from; the instance script hides a name of the module script it binds itself. */
   const sources = new Map<string, string>();
@@ -3478,6 +3481,17 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
     const binders = new Map([...around, ...own]);
     if (result && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn, result);
+    else if (result)
+      walkEvalScope(
+        fn.body,
+        (n, _, bound) => {
+          if (n.type === 'ReturnStatement' && n.argument) drop(n.argument, where, bound, fn, result);
+          return undefined;
+        },
+        undefined,
+        undefined,
+        binders
+      );
     // Read again only for what no earlier read covered: the server render, or the functions `fn` itself calls.
     const init = where === 'init';
     const reads = entered.get(fn) ?? [];
