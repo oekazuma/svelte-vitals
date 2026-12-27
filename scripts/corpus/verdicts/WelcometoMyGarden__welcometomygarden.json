@@ -665,6 +665,11 @@
     "basis": "read: src/lib/components/Map/Map.svelte:140; document.querySelector at instance top level, but every <Map> render site (explore/+layout, every15km, garden add/edit via Garden/Form -> CoordinateForm) sits under (stateful)/+layout.svelte `{#if $appHasLoaded}`, which is false on the server (isInitializingFirebase = writable(true), auth.ts:13); the author notes it would break under SSR"
   },
   {
+    "key": "WelcometoMyGarden/welcometomygarden::correctness/missing-cleanup::src/lib/components/Map/FileTrailModal.svelte:108::Nothing ends this subscription to `keyboardEvent`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `keyboardEvent.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "WelcometoMyGarden/welcometomygarden::correctness/missing-cleanup::src/routes/[[lang]]/routeplanner/+page.svelte:76::Nothing removes this \"message\" listener: it stays after the component is gone, and every new mount adds another",
     "verdict": "tp",
     "basis": "script read: `window.addEventListener('message', …)` takes a function written in place, and no call can remove it"

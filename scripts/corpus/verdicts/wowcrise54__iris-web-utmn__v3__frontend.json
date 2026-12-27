@@ -2045,6 +2045,11 @@
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/missing-cleanup::src/lib/components/ui/data-table/data-table.svelte:21::Nothing ends this subscription to `mode`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `mode.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/prop-mutation::src/lib/components/common/CustomAttributes/CustomAttributeRenderer.svelte:87::Prop \"values\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/common/CustomAttributes/CustomAttributeRenderer.svelte:87 values[tab] = {} writes into the non-bindable values prop (:50, :54), which the component edits in place on purpose (comment :26-28, :82-84); the caller (CustomAttributesSection.svelte:92, :101) passes its own values object without bind, so the child mutates a prop it does not own, as documented"

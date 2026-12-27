@@ -1885,6 +1885,21 @@
     "basis": "read: src/routes/fitness/[workout=fitnessWorkout]/[active=fitnessActive]/+page.svelte:743 reads gps.isTracking and workout.paused where gps = getGpsTracker() (62) and workout = getWorkout() (60) are plain function returns whose fields are $state (gps.svelte.ts:125, workout.svelte.ts:108), so the effect does re-run; the docs-listed function-return limitation"
   },
   {
+    "key": "AlexBocken/homepage::correctness/missing-cleanup::src/lib/components/recipes/CreateIngredientList.svelte:33::Nothing ends this subscription to `portions`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `portions.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/missing-cleanup::src/routes/[recipeLang=recipeLang]/add/+page.svelte:34::Nothing ends this subscription to `portions`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `portions.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "AlexBocken/homepage::correctness/missing-cleanup::src/routes/[recipeLang=recipeLang]/edit/[name]/+page.svelte:54::Nothing ends this subscription to `portions`: it stays after the component is gone, and every run of the effect adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `portions.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "AlexBocken/homepage::correctness/prop-mutation::src/lib/components/hikes/HikesFilterBar.svelte:145::Prop \"filter\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/hikes/HikesFilterBar.svelte:145 filter.<field> = … writes a scalar field of the non-bindable filter prop, which hikes/+page.svelte:75 owns as `const filter = $state<HikesFilter>({ … })` and passes as {filter} (258): non-owner proxy mutation, as documented"

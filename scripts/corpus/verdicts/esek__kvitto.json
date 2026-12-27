@@ -85,6 +85,36 @@
     "basis": "read: src/routes/admin/vouchers/[id]/+page.svelte:49 the effect assigns voucher = structuredClone(data.voucher), which is then deep-written (voucher.accounting = voucher.accounting.concat(…) :79, and the voucher form edits it in place); a $derived value is not deeply proxied, so converting would break those writes (ledger convention)"
   },
   {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/components/kvitto/form.svelte:17::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/components/kvitto/voucher-form.svelte:16::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/routes/admin/accounts/+page.svelte:16::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/routes/admin/profitcenters/+page.svelte:16::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/routes/admin/projects/+page.svelte:15::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "esek/kvitto::correctness/missing-cleanup::src/routes/admin/vouchers/[id]/+page.svelte:69::Nothing ends this subscription to `formErrors`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `formErrors.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "esek/kvitto::correctness/stale-prop-derivation::src/components/ui/e-button.svelte:39::\"classes\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/components/ui/e-button.svelte:39 classes from the padding/className props at init (structurally true), but every caller passes literals or nothing for them (script-verified over all <EButton> uses in src), so the frozen value never differs for an instance (flat-grep-verified: every className=/padding=/color=/isSecondary=/flex= {…} in src was listed; the only E* one is wares-table.svelte:55, whose quantities every <WaresTable> use passes literally or omits)"

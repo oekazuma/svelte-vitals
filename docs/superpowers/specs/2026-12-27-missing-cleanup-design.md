@@ -57,3 +57,35 @@ them, and in each one nothing stops the timer or the listener. Four are in compo
 Seven are timers at the top level of the script, which a server render starts too unless a parent keeps the
 component off the server. Two of the listeners run on the server as well, where
 `correctness/instance-browser-global` reports the same line for its own reason.
+
+## Amendment 2026-12-28: store subscriptions
+
+`store.subscribe(fn)` returns the function that ends the subscription. A component that drops it leaves `fn`
+in the store for good. A store in a module outlives every component, and on the server it outlives the request.
+This takes stores off the non-goals above.
+
+- **Reported when the call is a statement of its own**, in the places the rule already reads. A subscription
+  that a callback of `onMount` or `$effect` returns is the cleanup, also when it comes from a helper function.
+  In an async function it is not: Svelte gets a promise and never calls what is in it. What a block returns is
+  read like the value of a one-expression function, for timers and listeners too.
+- **Only a name the component imports.** A store the component makes goes with it, and one that comes from a
+  prop, from context or from a library call made in the component may go with it too. The file behind the
+  import is not read: a `subscribe` that takes a function first keeps it, in a store and in most other sources.
+- **The first argument has to be a function**, written in place or declared in the component's script. `bus.subscribe('topic', fn)` and a call
+  without arguments follow another contract.
+- **Left out when the component names `unsubscribe` on the same object**, which takes the function back. A
+  call is not required, because `onDestroy(bus.unsubscribe)` ends it too. A parameter or a template name that
+  hides the import is another object. An
+  imported object that the component ends under another name, like `actor.stop()`, is still reported.
+- **An import counts as a use only when it can take the component.** A type import and an import of names that
+  `<script module>` exports do not, so they no longer make a component of the root layout alone reported.
+- **An arm of this rule instead of a rule of its own.** The cause, the places read and the components left out
+  are the same. Suppressions recorded for the rule cover the new findings too, so the changeset says so.
+- **The message speaks of a server render only when a page or layout that the server renders uses the
+  component**, found by the same walk up the imports that finds the root layout. This holds for timers too. A
+  condition in the markup, like `{#if browser}`, is not read, so the message says "server render of it". SvelteKit makes the `$app/stores` stores anew for each render, so those are left out of it.
+
+Measured on the 657 corpus apps: 117 new findings in 30 apps, all of them subscriptions, and no finding
+disappears. All 117 were read, with the store behind each one and the files that use each component. In each
+one the function that ends the subscription is dropped, and none of the components stays for as long as the
+page is open. Six findings are in components that no page uses.

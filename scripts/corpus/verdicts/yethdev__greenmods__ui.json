@@ -465,6 +465,11 @@
     "basis": "read: src/routes/p/[id]/versions/[ver]/+page.svelte:213 '{#each version?.files ?? [] as file}' has no key; version?.files of version $state from the API (:55); runtime records"
   },
   {
+    "key": "yethdev/greenmods:ui::correctness/missing-cleanup::src/routes/me/+page.svelte:13::Nothing ends this subscription to `user`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `user.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "yethdev/greenmods:ui::performance/image-dimensions::src/routes/admin/projects/+page.svelte:84::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width/height, no spread; read: class h-full inside the fixed h-16 p-4 card row (:79-81) - fixed-height box, the width only varies inline"

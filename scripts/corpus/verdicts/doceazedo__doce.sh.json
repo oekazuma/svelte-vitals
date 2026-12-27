@@ -330,6 +330,11 @@
     "basis": "read: body only touches document.body.style; no reactive read, runs once per mount"
   },
   {
+    "key": "doceazedo/doce.sh::correctness/missing-cleanup::src/lib/components/misc/gachapon/scenes/play-scene.svelte:341::Nothing ends this subscription to `GAME_STATE`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `GAME_STATE.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "doceazedo/doce.sh::correctness/prop-mutation::src/lib/components/misc/gachapon/scenes/gift-scene.svelte:62::Prop \"flashTweener\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: prop is a reactive class instance (Tween (svelte/motion) created in gift.svelte); mutation through its methods is reactive and not ownership-checked; flagged as the docs' class-instance limitation says"

@@ -740,6 +740,11 @@
     "basis": "read: src/routes/(picsure)/+page.svelte:44 '{#each actionsToDisplay as ...}' has no key; actionsToDisplay filters config.branding.landing.actions by isUserLoggedIn() ((picsure)/+page.svelte:21); a branding config list, static per session"
   },
   {
+    "key": "hms-dbmi/PIC-SURE-Frontend::correctness/missing-cleanup::src/lib/components/explorer/export/TreeStep.svelte:13::Nothing ends this subscription to `exports`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `exports.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "hms-dbmi/PIC-SURE-Frontend::correctness/unmutated-state::src/lib/components/UserToken.svelte:20::$state \"account\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/components/UserToken.svelte:20 account = $state($user?.email || ...) is only read in the template (UserToken.svelte:98); never written, bound or passed (per the docs, $derived is the fix for a value computed from a store)"

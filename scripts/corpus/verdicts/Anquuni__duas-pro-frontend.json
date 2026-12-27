@@ -135,6 +135,11 @@
     "basis": "condition `typeof window !== \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "Anquuni/duas-pro-frontend::correctness/missing-cleanup::src/lib/dua-detail/audio-player/AudioPlayer.svelte:43::Nothing ends this subscription to `duaStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `duaStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "Anquuni/duas-pro-frontend::correctness/stale-prop-derivation::src/lib/SEOHead.svelte:18::\"schemaType\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: SEOHead.svelte:18 schemaType from the type prop at init (structurally true); every caller passes a literal type ('organization'/'webpage'/'article', e.g. BrowsePage.svelte:61, DuaDetailPage.svelte:169), so the frozen value never differs within an instance"

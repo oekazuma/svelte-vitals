@@ -880,6 +880,21 @@
     "basis": "read: '{#each orgs as org}' has no key; $state from the API (:46), runtime records"
   },
   {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/missing-cleanup::src/lib/components/CallPlayer.svelte:10::Nothing ends this subscription to `scale`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `scale.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/missing-cleanup::src/lib/components/EventRow.svelte:6::Nothing ends this subscription to `scale`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `scale.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/missing-cleanup::src/lib/components/Span.svelte:7::Nothing ends this subscription to `scale`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `scale.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "comcent-io/comcent-ce:packages/web-app::correctness/prop-mutation::src/routes/app/[subdomain]/numbers/flow/nodes/DialGroupNode.svelte:115::Prop \"node\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: DialGroupNode.svelte:115 'node.data = $state.snapshot(editData)'; node is a FlowNode class instance (nodes/FlowNode.svelte.ts:7 'data: any = $state()', its comment says components edit node data in place) created by FlowDiagram's graph and passed as {node} (FlowDiagram.svelte:500-506); the write is reactive by design, the docs' class-instance limitation"

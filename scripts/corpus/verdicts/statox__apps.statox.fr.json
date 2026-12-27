@@ -690,6 +690,21 @@
     "basis": "script read: `document.addEventListener('HomeTracker-RefreshData', …)` takes a function written in place, and no call can remove it"
   },
   {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(apps)/songbook/components/ChordLink.svelte:18::Nothing ends this subscription to `visitCountsStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `visitCountsStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(apps)/songbook/components/views/ListByAccessDate.svelte:15::Nothing ends this subscription to `visitCountsStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `visitCountsStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(apps)/songbook/components/views/ListByVisitsCounts.svelte:15::Nothing ends this subscription to `visitCountsStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `visitCountsStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "statox/apps.statox.fr::correctness/missing-cleanup::src/routes/(noso)/noso/+page.svelte:6::Nothing stops this timer, and it starts while the component initialises, so a server render leaves one running on the server too",
     "verdict": "tp",
     "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"

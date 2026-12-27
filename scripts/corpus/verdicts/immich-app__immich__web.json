@@ -790,6 +790,16 @@
     "basis": "read: $effect only adds/removes a window pagehide listener bound to a local const arrow; reads nothing reactive, so it runs once like onMount/<svelte:window onpagehide>"
   },
   {
+    "key": "immich-app/immich:web::correctness/missing-cleanup::src/lib/components/album-page/AlbumViewer.svelte:40::Nothing ends this subscription to `dragAndDropFilesStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `dragAndDropFilesStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "immich-app/immich:web::correctness/missing-cleanup::src/lib/components/share-page/IndividualSharedViewer.svelte:37::Nothing ends this subscription to `dragAndDropFilesStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `dragAndDropFilesStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "immich-app/immich:web::correctness/prop-mutation::src/lib/components/asset-viewer/AssetViewer.svelte:176::Prop \"cursor\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "cursor.current = ... on AssetCursor (plain object type); callers pass $derived object literal (GalleryViewer:334) or inline literal (IndividualSharedViewer:139, map page) so the write is a silent no-op for asset=$derived(cursor.current), and $state callers (TimelineAssetViewer:65) hit ownership_invalid_mutation"

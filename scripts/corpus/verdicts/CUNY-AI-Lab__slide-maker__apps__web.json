@@ -495,6 +495,21 @@
     "basis": "read: src/lib/components/renderers/ArtifactModule.svelte:291 the effect only adds/removes a window message listener bound to the local handleArtifactMessage and reads nothing reactive, so it runs once like onMount"
   },
   {
+    "key": "CUNY-AI-Lab/slide-maker:apps/web::correctness/missing-cleanup::src/routes/(app)/+page.svelte:53::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "CUNY-AI-Lab/slide-maker:apps/web::correctness/missing-cleanup::src/routes/(app)/admin/+page.svelte:11::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "CUNY-AI-Lab/slide-maker:apps/web::correctness/missing-cleanup::src/routes/(app)/debug/+page.svelte:38::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "CUNY-AI-Lab/slide-maker:apps/web::correctness/unmutated-state::src/lib/components/renderers/RichTextEditor.svelte:30::$state \"toolbarEl\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/renderers/RichTextEditor.svelte:30 toolbarEl = $state(undefined); the declaration is its only mention in the file (no bind:this, no write); dead state, never written"

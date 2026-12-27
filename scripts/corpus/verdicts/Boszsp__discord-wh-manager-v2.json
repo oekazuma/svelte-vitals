@@ -175,6 +175,21 @@
     "basis": "read: src/lib/components/app/template/template-variable-form.svelte:31 '{#each variables as variable}' has no key; variables = $derived(extractVariables(templateContent)) names parsed from one template text (template-variable-form.svelte:20); inputs bind values by variable name (values[variable]); positional list of one document's tokens"
   },
   {
+    "key": "Boszsp/discord-wh-manager-v2::correctness/missing-cleanup::src/lib/components/app/file/debug-value.svelte:5::Nothing ends this subscription to `selectedFileStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `selectedFileStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Boszsp/discord-wh-manager-v2::correctness/missing-cleanup::src/lib/components/app/nav/channel-sidebar.svelte:34::Nothing ends this subscription to `channelCurId`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `channelCurId.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Boszsp/discord-wh-manager-v2::correctness/missing-cleanup::src/lib/components/app/nav/channel-sidebar.svelte:36::Nothing ends this subscription to `channelCurId`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `channelCurId.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "Boszsp/discord-wh-manager-v2::correctness/nonreactive-builtin-state::src/lib/components/app/preview/image-popup-show.svelte:4::\"imgList\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: src/lib/components/app/preview/image-popup-show.svelte:4 imgList = $state(new Map()) mutated with clear/set in a window handler (:8-10), untracked as claimed; but the only template reads are inside {#if isOpen}, which mounts after the map is filled (isOpen = true on dblclick) and reads it fresh, and while open the handler refills it with the same DOM images; no visible staleness"

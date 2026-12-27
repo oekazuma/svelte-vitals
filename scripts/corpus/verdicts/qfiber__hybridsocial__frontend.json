@@ -1230,6 +1230,86 @@
     "basis": "read: MessageInput.svelte:143-146 `typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && …`; Node's navigator has no mediaDevices, so the server gets false, the fallback's value; not demonstrably a defect"
   },
   {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/BottomTabs.svelte:16::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/BottomTabs.svelte:17::Nothing ends this subscription to `unreadCount`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `unreadCount.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/BottomTabs.svelte:18::Nothing ends this subscription to `dmUnreadTotal`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `dmUnreadTotal.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/Header.svelte:24::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/Header.svelte:25::Nothing ends this subscription to `isLoggedIn`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `isLoggedIn.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/layout/Header.svelte:26::Nothing ends this subscription to `dmUnreadTotal`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `dmUnreadTotal.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/ui/ConnectionBanner.svelte:16::Nothing ends this subscription to `serverReachable`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `serverReachable.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/ui/ConnectionBanner.svelte:20::Nothing ends this subscription to `sessionExpired`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `sessionExpired.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/lib/components/ui/Toast.svelte:7::Nothing ends this subscription to `toasts`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `toasts.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/(app)/+layout.svelte:38::Nothing ends this subscription to `cookieConsent`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `cookieConsent.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/(app)/[handle]/+page.svelte:61::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/(app)/messages/+layout.svelte:17::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/(app)/messages/[id]/+page.svelte:57::Nothing ends this subscription to `currentUser`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `currentUser.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/(auth)/+layout.svelte:14::Nothing ends this subscription to `cookieConsent`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `cookieConsent.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/+error.svelte:7::Nothing ends this subscription to `page`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `page.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/missing-cleanup::src/routes/legal/+layout.svelte:13::Nothing ends this subscription to `isLoggedIn`: it stays after the component is gone, and every new mount or server render of it adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `isLoggedIn.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "qfiber/hybridsocial:frontend::correctness/prop-mutation::src/lib/components/post/PostCard.svelte:458::Prop \"post\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: PostCard.svelte:458 post.<field> = updated.<field> after an edit writes a field of the non-bindable post prop; callers (FeedList.svelte:324, ThreadedReplies.svelte:94, post/[id]/+page.svelte:146) pass post objects owned by their lists, so the edit mutates the parent's data without $bindable (an ownership violation, or not reactive when the parent's list is not a proxy)"
