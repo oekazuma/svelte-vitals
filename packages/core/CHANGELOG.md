@@ -1,5 +1,9 @@
 # @svelte-vitals/core
 
+## 0.63.0
+
+No changes in this release.
+
 ## 0.62.0
 
 No changes in this release.
