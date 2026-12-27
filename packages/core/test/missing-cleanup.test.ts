@@ -128,8 +128,25 @@ describe('unstoppedStarts', () => {
 
   it('does not say that a server starts a timer of a function called behind a browser guard', () => {
     const begin = 'function begin() { setInterval(tick, 1); }';
-    expect(starts(`${begin} if (typeof window !== 'undefined') begin();`)[0]?.server).toBeUndefined();
+    expect(starts(`${begin} if (typeof window !== 'undefined') begin();`)).toEqual([
+      { kind: 'timer', where: 'mount', line: 1 }
+    ]);
     expect(starts(`${begin} begin();`)[0]?.server).toBe(true);
+  });
+
+  it('says that a server starts the timer when only some of the calls are behind a browser guard', () => {
+    const guarded = "if (typeof window !== 'undefined') begin();";
+    const server = [{ kind: 'timer', where: 'init', server: true, line: 1 }];
+    for (const begin of ['function begin() { setInterval(tick, 1); }', 'const begin = () => setInterval(tick, 1);']) {
+      expect(starts(`${begin} ${guarded} begin();`)).toEqual(server);
+      expect(starts(`${begin} begin(); ${guarded}`)).toEqual(server);
+    }
+  });
+
+  it('knows a var of a top-level block from the page object', () => {
+    const listen = "window.addEventListener('resize', () => fit());";
+    expect(starts(`if (ready) { var window = new EventTarget(); ${listen} }`)).toEqual([]);
+    expect(starts(`if (ready) { var other = new EventTarget(); ${listen} }`)).toHaveLength(1);
   });
 
   it('counts a local name only when it holds a function written in the component', () => {

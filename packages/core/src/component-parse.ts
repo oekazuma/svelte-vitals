@@ -3332,7 +3332,7 @@ function keepsListening(options: Node): boolean {
  * place, or nothing in the component removes one. Starts in an event handler are not read.
  */
 function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment: Node): UnstoppedStart[] {
-  const own = collectProgramBindings(program);
+  const own = new Set([...collectProgramBindings(program), ...hoistedVarNames(program)]);
   const names = new Set([...own, ...(outer ? collectProgramBindings(outer) : [])]);
   const imports = onMountImports(program, outer, own);
   const guards = collectBrowserGuardImports(program);
@@ -3348,7 +3348,7 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
       if (n.type === 'Identifier' && n.name === 'removeEventListener') removes = true;
     });
   const out = new Map<number, UnstoppedStart>();
-  const entered = new Set<Node>();
+  const entered = new Map<Node, UnstoppedStart['where']>();
   const dropped = new Set<Node>();
 
   /** Reads an expression whose value goes nowhere; `fn` is the function it runs in. */
@@ -3359,15 +3359,17 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     if (call?.type === 'ChainExpression') call = call.expression;
     if (call?.type !== 'CallExpression') return;
     dropped.add(call);
-    if (out.has(at)) return;
+    const server = where === 'init' && !inBrowser(at);
+    if (out.has(at) && !server) return;
     const isLocal = (name: string) => names.has(name) || bound.has(name);
     const path = memberPath(call.callee);
     if (!path || isLocal(path.split('.')[0]!)) return;
     const callee = path.replace(/^(window|globalThis|self)\.(?=\w+$)/, '');
     if (callee === 'setInterval') {
-      out.set(at, { at, where, kind: 'timer', ...(where === 'init' && !inBrowser(at) ? { server: true } : {}) });
+      out.set(at, { at, where, kind: 'timer', ...(server ? { server } : {}) });
       return;
     }
+    if (out.has(at)) return;
     const target = callee === 'addEventListener' ? 'window' : callee.replace(/\.addEventListener$/, '');
     const [event, handler, options]: Node[] = call.arguments.map(unwrapTs);
     if (target === callee || !PAGE_OBJECTS.has(target) || !keepsListening(options)) return;
@@ -3425,8 +3427,10 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
     const binders = new Map([...around, ...own]);
     if (dropsResult && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn);
-    if (entered.has(fn)) return;
-    entered.add(fn);
+    // A call that a server render makes too is read even after one that only the browser makes.
+    const before = entered.get(fn);
+    if (before === 'init' || (before && where !== 'init')) return;
+    entered.set(fn, where);
     visit(fn.body, where, binders, fn, called);
   };
   visit(program, 'init', NO_NAMES, program, false);

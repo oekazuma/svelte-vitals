@@ -11,7 +11,7 @@ description: タイマーや window・document のリスナーは、コンポー
 
 - 戻り値を受け取っていない `setInterval(…)`。`clearInterval` に渡す id が残りません。
 - `window` や `document` など、ページそのものに属するオブジェクトの `addEventListener` に、関数を直接書いたもの。`removeEventListener` には同じ関数を渡す必要があり、同じ内容をもう一度書いた関数では外れません。
-- `addEventListener` にコンポーネントで宣言した関数を渡し、コンポーネントのどこでも `removeEventListener` を呼んでいないもの。
+- `addEventListener` に、コンポーネントで `function` か `const` を使って宣言した関数を渡し、コンポーネントのどこでも `removeEventListener` を呼んでいないもの。
 
 読むのは、スクリプトの最上位、`onMount` と `$effect` のコールバック、そこから直接呼んでいるコンポーネント内の関数です。
 

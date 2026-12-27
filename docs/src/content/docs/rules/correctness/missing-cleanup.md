@@ -11,7 +11,7 @@ Flags a timer or a listener that a component starts by itself and that nothing i
 
 - `setInterval(…)` whose return value is thrown away, so there is no id to pass to `clearInterval`.
 - `addEventListener` with a function written in place, on `window`, `document` or another object that belongs to the page. `removeEventListener` needs the same function, and a second one that reads the same is not it.
-- `addEventListener` with a function the component declares, when nothing in the component calls `removeEventListener`.
+- `addEventListener` with a function the component declares with `function` or `const`, when nothing in the component calls `removeEventListener`.
 
 It reads the top level of the script, the callbacks of `onMount` and `$effect`, and a function of the component that one of these calls directly.
 

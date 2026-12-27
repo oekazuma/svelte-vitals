@@ -26,9 +26,11 @@ The rule takes the first.
 
 - **A listener written in place counts even when the component calls `removeEventListener`.** Passing a
   second function that reads the same removes nothing.
-- **A named listener counts only when the component never mentions `removeEventListener`** and the name holds
-  a function written in the instance script. The browser adds the same function once, so an imported one does
-  not pile up, and one written outside an effect does not pile up when the effect runs again.
+- **A named listener counts only when the component never mentions `removeEventListener`** and a `function`
+  or a `const` of the instance script gives the name its function. The browser adds the same function once, so
+  an imported one does not pile up, and one written outside an effect does not pile up when the effect runs
+  again. A `let` is left out: it can be a prop or change later, and all 14 listeners found in the corpus apps
+  that are declared with one are in components that call `removeEventListener`.
 - **Only objects that outlive every component count**: `window`, `document`, `document.body`,
   `document.documentElement`, `navigator.serviceWorker`, `navigator.mediaDevices` and `window.visualViewport`.
   A listener on an element goes with the element.
