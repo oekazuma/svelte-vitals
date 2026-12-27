@@ -143,6 +143,21 @@ describe('unstoppedStarts', () => {
     }
   });
 
+  it('counts a named function written in place unless it can remove itself', () => {
+    const add = (body: string) => mount(`window.addEventListener('resize', function onResize() { ${body} });`);
+    expect(add('fit();')).toEqual([{ kind: 'listener', event: 'resize', where: 'mount', line: 1 }]);
+    expect(add("window.removeEventListener('resize', onResize);")).toEqual([]);
+  });
+
+  it('reads what a callback calls whether or not something else calls it first', () => {
+    const inner = 'function begin() { setInterval(tick, 1); } function setup() { begin(); }';
+    const calls = ['onMount(() => { setup(); });', 'onMount(setup);'];
+    for (const order of [calls, [...calls].reverse()])
+      expect(starts(`import { onMount } from 'svelte'; ${inner} ${order.join(' ')}`)).toEqual([
+        { kind: 'timer', where: 'mount', line: 1 }
+      ]);
+  });
+
   it('knows a var of a top-level block from the page object', () => {
     const listen = "window.addEventListener('resize', () => fit());";
     expect(starts(`if (ready) { var window = new EventTarget(); ${listen} }`)).toEqual([]);

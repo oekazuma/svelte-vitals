@@ -3348,7 +3348,7 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
       if (n.type === 'Identifier' && n.name === 'removeEventListener') removes = true;
     });
   const out = new Map<number, UnstoppedStart>();
-  const entered = new Map<Node, UnstoppedStart['where']>();
+  const entered = new Map<Node, { init: boolean; called: boolean }[]>();
   const dropped = new Set<Node>();
 
   /** Reads an expression whose value goes nowhere; `fn` is the function it runs in. */
@@ -3374,7 +3374,9 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     const [event, handler, options]: Node[] = call.arguments.map(unwrapTs);
     if (target === callee || !PAGE_OBJECTS.has(target) || !keepsListening(options)) return;
     if (event?.type !== 'Literal' || ONE_TIME_EVENTS.has(event.value)) return;
-    if (isFunctionNode(handler) && !handler.id) out.set(at, { at, where, kind: 'listener', event: event.value });
+    // A function written in place can end its own listener only through its own name.
+    if (isFunctionNode(handler) && !(handler.id && removes))
+      out.set(at, { at, where, kind: 'listener', event: event.value });
     if (removes || handler?.type !== 'Identifier') return;
     const named = fixedValue(bound.get(handler.name) ?? program, handler.name);
     if (!isFunctionNode(named)) return;
@@ -3427,10 +3429,11 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
     const binders = new Map([...around, ...own]);
     if (dropsResult && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn);
-    // A call that a server render makes too is read even after one that only the browser makes.
-    const before = entered.get(fn);
-    if (before === 'init' || (before && where !== 'init')) return;
-    entered.set(fn, where);
+    // Read again only for what no earlier read covered: the server render, or the functions `fn` itself calls.
+    const init = where === 'init';
+    const reads = entered.get(fn) ?? [];
+    if (reads.some((r) => (r.init || !init) && (called || !r.called))) return;
+    entered.set(fn, [...reads, { init, called }]);
     visit(fn.body, where, binders, fn, called);
   };
   visit(program, 'init', NO_NAMES, program, false);
