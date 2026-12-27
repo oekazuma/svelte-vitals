@@ -585,6 +585,11 @@
     "basis": "condition `browser && $authStore?.isValid && $page.url.pathname === \"/login\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "stamler/tybalt_turbo:ui::correctness/missing-cleanup::src/lib/components/DSJobsMap.svelte:84::Nothing ends this subscription to `jobs`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `jobs.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "stamler/tybalt_turbo:ui::correctness/prop-mutation::src/routes/profile/[uid]/+page.svelte:64::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/profile/[uid]/+page.svelte:64 data.id = record.id writes into the page's load data prop (not $bindable): a member write on a non-$bindable prop, as documented"

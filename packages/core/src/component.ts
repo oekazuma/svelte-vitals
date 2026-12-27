@@ -225,13 +225,14 @@ export interface ComponentFacts {
   /** Lines where an async `onMount` callback returns a function, which Svelte never calls (correctness/async-onmount-cleanup). */
   asyncMountCleanups?: number[];
   /**
-   * Timers and page-wide listeners the instance script starts and keeps no way to stop
-   * (correctness/missing-cleanup). `server` marks a timer that every server render starts too.
+   * Timers, page-wide listeners and store subscriptions the instance script starts and keeps no way to stop
+   * (correctness/missing-cleanup). `server` marks one that every server render starts and leaves behind too.
    */
   unstoppedStarts?: {
     line: number;
-    kind: 'timer' | 'listener';
+    kind: 'timer' | 'listener' | 'subscription';
     event?: string;
+    store?: string;
     where: 'init' | 'mount' | 'effect';
     server?: true;
   }[];

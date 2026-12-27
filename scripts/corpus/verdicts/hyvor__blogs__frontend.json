@@ -490,6 +490,16 @@
     "basis": "read: src/routes/console/lib/components/BlogSelector/BlogSelectorModal.svelte:24; the effect only assigns $state from reactive sources ($blogListStore; dnd handlers reassign items wholesale); later writes are top-level reassignments or binds, i.e. the writable-$derived override pattern, available in the app's svelte (^5.57.0)"
   },
   {
+    "key": "hyvor/blogs:frontend::correctness/missing-cleanup::src/routes/console/(nav)/[subdomain]/posts/Posts.svelte:100::Nothing ends this subscription to `postListFiltersStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `postListFiltersStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "hyvor/blogs:frontend::correctness/missing-cleanup::src/routes/console/(nav)/[subdomain]/posts/[postId]/Body/Title.svelte:103::Nothing ends this subscription to `postVariantStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `postVariantStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "hyvor/blogs:frontend::performance/iframe-loading::src/routes/(marketing)/@components/ThemesPreview.svelte:197::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: iframe is mounted only inside {#if isLoaded}, set by an IntersectionObserver on .observer-root (ThemesPreview.svelte:36-100) — already deferred until in view, so a loading attribute adds nothing"

@@ -7095,6 +7095,91 @@
     "basis": "script read: `setInterval(…)` at the top level drops its id, and nothing in the component stops it"
   },
   {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/addnew/addNewRole.svelte:12::Nothing ends this subscription to `idr`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `idr.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/main/bein.svelte:21::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/main/beinang.svelte:23::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/main/beinang.svelte:27::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/hello.svelte:37::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/roles.svelte:25::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/roles.svelte:26::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/skills.svelte:17::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/skills.svelte:18::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/vallues.svelte:24::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/vallues.svelte:25::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/vidValDate.svelte:15::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/vidValDate.svelte:19::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/workways.svelte:17::Nothing ends this subscription to `userName`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `userName.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/registration/workways.svelte:18::Nothing ends this subscription to `show`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `show.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/lib/components/userPr/edit.svelte:60::Nothing ends this subscription to `skillsNew`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `skillsNew.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "Avi-ADAM/1.0::correctness/missing-cleanup::src/routes/hascama/+page.svelte:87::Nothing ends this subscription to `regHelper`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `regHelper.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "Avi-ADAM/1.0::correctness/nonreactive-builtin-state::src/routes/deals/sales-center/+page.svelte:31::\"activeSales\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/routes/deals/sales-center/+page.svelte:31 activeSales = $state(new Map()) mutated with .set/.delete in the sale handlers (72/84/121) and never reassigned; the template's isSaleInProgress(product.id) (400) reads activeSales.has, which never updates, as claimed"

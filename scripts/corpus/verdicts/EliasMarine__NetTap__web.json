@@ -830,6 +830,11 @@
     "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "EliasMarine/NetTap:web::correctness/missing-cleanup::src/routes/connections/+page.svelte:177::Nothing ends this subscription to `captureMode`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `captureMode.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "EliasMarine/NetTap:web::correctness/prop-mutation::src/lib/components/AlertDetailPanel.svelte:107::Prop \"alert\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/AlertDetailPanel.svelte:107 `alert.acknowledged = true;` writes a field of the non-bindable alert prop (Alert | null, :20-25), a plain API record object; AlertDetailPanel currently has no importer (alerts/+page.svelte:33-35 keeps its import commented out), but the mutation is as the docs describe"

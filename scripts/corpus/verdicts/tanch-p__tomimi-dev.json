@@ -1595,6 +1595,51 @@
     "basis": "read: ResultsContainer.svelte:53 the effect only assigns visibleItems = characters.slice(0, itemsPerLoad) and currentIndex = Math.min(...) from the characters prop; their other writes are wholesale reassignments in loadMoreItems (:31-32), the writable-$derived override pattern (svelte ^5.57.1)"
   },
   {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=mizuki_maps]/FloorEffect.svelte:13::Nothing ends this subscription to `activeFloorEffects`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `activeFloorEffects.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=phantom_maps]/CapsuleOption.svelte:12::Nothing ends this subscription to `capsule`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `capsule.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=phantom_maps]/FloorEffect.svelte:12::Nothing ends this subscription to `activeFloorEffects`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `activeFloorEffects.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sami_maps]/FloorEffect.svelte:13::Nothing ends this subscription to `activeChaosEffects`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `activeChaosEffects.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sami_maps]/FloorOptions.svelte:37::Nothing ends this subscription to `portalMods`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `portalMods.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sarkaz_maps]/FloorEffect.svelte:22::Nothing ends this subscription to `disasterEffects`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `disasterEffects.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sarkaz_maps]/FloorOptions.svelte:23::Nothing ends this subscription to `actualDifficulty`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `actualDifficulty.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sui_maps]/FloorEffect.svelte:16::Nothing ends this subscription to `activeFloorEffects`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `activeFloorEffects.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "tanch-p/tomimi-dev::correctness/missing-cleanup::src/routes/[lang=lang]/stages/(is)/[name=sui_maps]/FloorOptions.svelte:26::Nothing ends this subscription to `difficulty`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `difficulty.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "tanch-p/tomimi-dev::correctness/prop-mutation::src/lib/components/EliteToggle.svelte:124::Prop \"eliteMode\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: calls .set on the eliteMode prop, a svelte/store writable (read as $eliteMode in the same component); .set is the store's own reactive API, not a plain-object mutation; the docs' class-instance limitation (ledger store.set convention)"

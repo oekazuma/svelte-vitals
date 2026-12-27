@@ -116,7 +116,7 @@ correctness (19)
   correctness/effect-browser-guard       info     Browser check inside $effect
   correctness/swallowed-throw            warning  redirect() or error() swallowed by a catch
   correctness/async-onmount-cleanup      warning  Cleanup returned from an async onMount
-  correctness/missing-cleanup            warning  Timer or page-wide listener that nothing stops
+  correctness/missing-cleanup            warning  Timer, page-wide listener or store subscription that nothing stops
   correctness/unmutated-state            info     Unmutated $state
   correctness/prop-mutation              warning  Mutated non-bindable prop
   correctness/stale-prop-derivation      warning  Stale prop derivation
@@ -546,7 +546,7 @@ exports[`gunshi/bone explain — pinned behavior across the argv-shape matrix > 
     "id": "correctness/missing-cleanup",
     "category": "correctness",
     "severity": "warning",
-    "title": "Timer or page-wide listener that nothing stops"
+    "title": "Timer, page-wide listener or store subscription that nothing stops"
   },
   {
     "id": "correctness/unmutated-state",

@@ -1840,6 +1840,66 @@
     "basis": "condition `browser && currentOrg && currentOrg.id !== lastLoadedOrgId` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/notification-channels/ChannelSelector.svelte:38::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/notification-channels/ChannelSelector.svelte:42::Nothing ends this subscription to `notificationChannelsStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `notificationChannelsStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/notification-channels/CreateChannelDialog.svelte:39::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/notification-channels/DefaultChannelsSettings.svelte:17::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/notification-channels/DefaultChannelsSettings.svelte:31::Nothing ends this subscription to `notificationChannelsStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `notificationChannelsStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/lib/components/onboarding/OnboardingWizard.svelte:44::Nothing ends this subscription to `onboardingStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `onboardingStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/+page.svelte:34::Nothing ends this subscription to `authStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `authStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/+page.svelte:38::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/[id]/+page.svelte:35::Nothing ends this subscription to `authStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `authStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/[id]/+page.svelte:39::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/new/+page.svelte:46::Nothing ends this subscription to `authStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `authStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "logtide-dev/logtide:packages/frontend::correctness/missing-cleanup::src/routes/dashboard/settings/pipelines/new/+page.svelte:50::Nothing ends this subscription to `organizationStore`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `organizationStore.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "logtide-dev/logtide:packages/frontend::correctness/nonreactive-builtin-state::src/lib/components/SigmaTreeMultiSelect.svelte:26::\"loadedRules\" is a plain Map in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteMap from 'svelte/reactivity'.",
     "verdict": "design",
     "basis": "read: src/lib/components/SigmaTreeMultiSelect.svelte:26; loadedRules.set() (line 64) is untracked, but toggleNode then reassigns expandedNodes = new Set(...) (line 72), which first mounts the {#if expandedNodes.has} block that reads loadedRules.has() (line 247), so the rules do render; claim true, no visible stale UI"

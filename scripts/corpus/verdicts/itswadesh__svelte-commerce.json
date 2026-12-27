@@ -1485,6 +1485,11 @@
     "basis": "condition `browser && updated.current` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "itswadesh/svelte-commerce::correctness/missing-cleanup::src/lib/components/auth/auth-modal.svelte:90::Nothing ends this subscription to `showModal`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `showModal.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "itswadesh/svelte-commerce::correctness/nonreactive-builtin-state::src/lib/components/home/homepage-banners.svelte:6::\"loadedImages\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",
     "verdict": "tp",
     "basis": "read: src/lib/components/home/homepage-banners.svelte:6; loadedImages = $state(new Set()) is mutated with .add in onImageLoad (line 9) and never reassigned, so the mutation is untracked as claimed; nothing reads it, so there is no visible staleness, the state is dead code"

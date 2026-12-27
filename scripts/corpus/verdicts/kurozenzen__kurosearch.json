@@ -230,6 +230,11 @@
     "basis": "read: IntersectionDetector.svelte:10 new IntersectionObserver at instance top level (structurally true, SSR on), but every render site (routes/+page.svelte:75, result-wrapper/ResultWrapper.svelte:45, FullscreenScroller:94) sits under {:else if $results.hasPage}, false on the server (results-store.ts:20, filled client-side) or inside the fullscreen view, so it never runs on the server"
   },
   {
+    "key": "kurozenzen/kurosearch::correctness/missing-cleanup::src/lib/components/kurosearch/layout-common/LayoutCommon.svelte:24::Nothing ends this subscription to `theme`: it stays after the component is gone, and every new mount or server render adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `theme.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "kurozenzen/kurosearch::performance/iframe-loading::src/routes/troubleshoot/+page.svelte:63::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "tp",
     "basis": "read: <iframe> has no loading attribute and no spread; a 500px frame of the full rule34.xxx listing page in the last section, after the Network Checks list (troubleshoot/+page.svelte:12-60) - can sit offscreen on load"

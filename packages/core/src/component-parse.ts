@@ -3211,6 +3211,9 @@ function collectOrphanEffects(program: Node, source: string): OrphanEffectFact[]
 
 const ON_MOUNT = new Set(['onMount']);
 
+/** What becomes of a value the script does not keep: gone, or handed to `onMount`/`$effect`, which call it at the end. */
+type Result = 'lost' | 'cleanup';
+
 type UnstoppedStart = Omit<NonNullable<ComponentFacts['unstoppedStarts']>[number], 'line'> & { at: number };
 
 /** `onMount` as the instance script sees it: its own imports, and those of the module script it does not hide. */
@@ -3343,9 +3346,10 @@ function namesItself(fn: Node): boolean {
 }
 
 /**
- * The timers and page-wide listeners the instance script starts by itself and keeps no way to stop
- * (correctness/missing-cleanup): the timer's id is dropped, the listener is a function written in
- * place, or nothing in the component removes one. Starts in an event handler are not read.
+ * The timers, page-wide listeners and store subscriptions the instance script starts by itself and keeps
+ * no way to stop (correctness/missing-cleanup): the timer's id or the store's unsubscribe is dropped, the
+ * listener is a function written in place, or nothing in the component removes one. Starts in an event
+ * handler are not read.
  */
 function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment: Node): UnstoppedStart[] {
   const own = new Set([...collectProgramBindings(program), ...hoistedVarNames(program)]);
@@ -3359,27 +3363,54 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
   const browserOnly = browserOnlyRanges(program, guards);
   const inBrowser = (at: number) => browserOnly.some(([from, to]) => at >= from && at < to);
   let removes = false;
+  const unsubscribed = new Set<string | undefined>();
   for (const root of [program, outer, fragment])
     walkEstree(root, (n) => {
       if (n.type === 'Identifier' && n.name === 'removeEventListener') removes = true;
+      if (n.type === 'MemberExpression' && n.property.name === 'unsubscribe') unsubscribed.add(memberPath(n.object));
     });
+  /** Where each imported name comes from; the instance script hides a name of the module script it binds itself. */
+  const sources = new Map<string, string>();
+  for (const script of [outer, program])
+    for (const stmt of script?.body ?? [])
+      if (stmt.type === 'ImportDeclaration' && stmt.importKind !== 'type')
+        for (const { local } of stmt.specifiers)
+          if (script === program || !own.has(local.name)) sources.set(local.name, stmt.source.value);
   const out = new Map<number, UnstoppedStart>();
   const entered = new Map<Node, { init: boolean; called: boolean }[]>();
-  const dropped = new Set<Node>();
+  const dropped = new Map<Node, Result>();
 
-  /** Reads an expression whose value goes nowhere; `fn` is the function it runs in. */
-  const drop = (value: Node, where: UnstoppedStart['where'], bound: ReadonlyMap<string, Node>, fn: Node): void => {
+  /** Reads an expression whose value the script does not keep; `fn` is the function it runs in. */
+  const drop = (
+    value: Node,
+    where: UnstoppedStart['where'],
+    bound: ReadonlyMap<string, Node>,
+    fn: Node,
+    result: Result
+  ): void => {
     const at = value.start;
     let call: Node = unwrapTs(value);
     if (call?.type === 'UnaryExpression' && call.operator === 'void') call = unwrapTs(call.argument);
     if (call?.type === 'ChainExpression') call = call.expression;
     if (call?.type !== 'CallExpression') return;
-    dropped.add(call);
+    dropped.set(call, result);
     const server = where === 'init' && !inBrowser(at);
     if (out.has(at) && !server) return;
     const isLocal = (name: string) => names.has(name) || bound.has(name);
     const path = memberPath(call.callee);
-    if (!path || isLocal(path.split('.')[0]!)) return;
+    if (!path) return;
+    const root = path.split('.')[0]!;
+    if (path.endsWith('.subscribe') && sources.has(root) && !bound.has(root)) {
+      const store = path.slice(0, -'.subscribe'.length);
+      const run: Node = unwrapTs(call.arguments[0]);
+      const reads = run?.type === 'Identifier' ? fixedValue(bound.get(run.name) ?? program, run.name) : run;
+      if (result === 'cleanup' || unsubscribed.has(store) || !isFunctionNode(reads)) return;
+      // SvelteKit makes the `$app/stores` stores anew for each server render.
+      const kept = server && sources.get(root) !== '$app/stores';
+      out.set(at, { at, where, kind: 'subscription', store, ...(kept ? { server } : {}) });
+      return;
+    }
+    if (isLocal(root)) return;
     const callee = path.replace(/^(window|globalThis|self)\.(?=\w+$)/, '');
     if (callee === 'setInterval') {
       out.set(at, { at, where, kind: 'timer', ...(server ? { server } : {}) });
@@ -3410,7 +3441,7 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     walkEvalScope(
       root,
       (n, _, bound) => {
-        if (n.type === 'ExpressionStatement') drop(n.expression, where, bound, fn);
+        if (n.type === 'ExpressionStatement') drop(n.expression, where, bound, fn, 'lost');
         if (n.type !== 'CallExpression') return undefined;
         const helper = (id: Node): Node => {
           const value = id?.type === 'Identifier' && !bound.has(id.name) ? fixedValue(program, id.name) : undefined;
@@ -3421,13 +3452,13 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
           const callback: Node = unwrapTs(n.arguments[0]);
           const inline = isFunctionNode(callback);
           const target = inline ? callback : helper(callback);
-          if (target) enter(target, mount ? 'mount' : 'effect', inline ? bound : NO_NAMES, true, false);
+          if (target) enter(target, mount ? 'mount' : 'effect', inline ? bound : NO_NAMES, 'cleanup', false);
           return true;
         }
         const target = called ? undefined : helper(unwrapTs(n.callee));
         // What only the browser calls starts on mount, whatever the function itself checks.
         if (target)
-          enter(target, where === 'init' && inBrowser(n.start) ? 'mount' : where, NO_NAMES, dropped.has(n), true);
+          enter(target, where === 'init' && inBrowser(n.start) ? 'mount' : where, NO_NAMES, dropped.get(n), true);
         return undefined;
       },
       undefined,
@@ -3438,12 +3469,12 @@ function collectUnstoppedStarts(program: Node, outer: Node | undefined, fragment
     fn: Node,
     where: UnstoppedStart['where'],
     around: ReadonlyMap<string, Node>,
-    dropsResult: boolean,
+    result: Result | undefined,
     called: boolean
   ): void => {
     const own = [...scopeIntroducedNames(fn), ...hoistedVarNames(fn.body)].map((name) => [name, fn] as const);
     const binders = new Map([...around, ...own]);
-    if (dropsResult && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn);
+    if (result && fn.body.type !== 'BlockStatement') drop(fn.body, where, binders, fn, result);
     // Read again only for what no earlier read covered: the server render, or the functions `fn` itself calls.
     const init = where === 'init';
     const reads = entered.get(fn) ?? [];

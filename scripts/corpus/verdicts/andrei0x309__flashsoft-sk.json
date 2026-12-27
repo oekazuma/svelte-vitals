@@ -130,6 +130,16 @@
     "basis": "read: src/components/Lazy.svelte:13 new IntersectionObserver at instance top level, unguarded (structurally true), but its only render site is ContactForm.svelte:152-153 inside {#if browser}, so it never runs on the server (the docs' parent-guard case)"
   },
   {
+    "key": "andrei0x309/flashsoft-sk::correctness/missing-cleanup::src/routes/(app)/certs/components/CertSingle.svelte:19::Nothing ends this subscription to `certBackRoute`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `certBackRoute.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
+    "key": "andrei0x309/flashsoft-sk::correctness/missing-cleanup::src/routes/(app)/projects/components/ProjectSingle.svelte:36::Nothing ends this subscription to `projectBackRoute`: it stays after the component is gone, and every new mount adds another",
+    "verdict": "tp",
+    "basis": "read: the function that `projectBackRoute.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
+  },
+  {
     "key": "andrei0x309/flashsoft-sk::correctness/prop-mutation::src/routes/(index)/mobile/SideMenuToggle.svelte:9::Prop \"sideMenu\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/routes/(index)/mobile/SideMenuToggle.svelte:9 sideMenu?.classList.add(…) on the sideMenu prop, an HTMLElement (the side-menu node); a DOM side effect that takes effect directly, none of the documented proxy/no-op failure modes apply; reported per the rule's method-call semantics (ledger DOM-element convention)"

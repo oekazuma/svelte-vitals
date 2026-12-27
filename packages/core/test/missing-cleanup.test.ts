@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseComponentFacts } from '../src/component-parse.js';
+import type { KitModuleFacts } from '../src/kit-module.js';
+import { parseKitModuleFacts } from '../src/kit-module-parse.js';
 import { defaultProject, defineConfig } from '../src/types.js';
 import type { RuleContext } from '../src/rule.js';
 import { correctnessMissingCleanup } from '../src/rules/correctness/missing-cleanup.js';
@@ -89,6 +91,66 @@ describe('unstoppedStarts', () => {
   it('leaves out a listener on something that goes with the component', () => {
     expect(mount("el.addEventListener('click', () => go());")).toEqual([]);
     expect(mount("document.querySelector('p').addEventListener('click', () => go());")).toEqual([]);
+  });
+
+  it('reports a subscription to an imported store whose unsubscribe is dropped', () => {
+    const store = "import { cart } from '$lib/cart';";
+    const found = { kind: 'subscription', store: 'cart', line: 1 };
+    expect(mount('cart.subscribe((v) => save(v));', store)).toEqual([{ ...found, where: 'mount' }]);
+    expect(starts(`${store} $effect(() => { cart.subscribe(save); }); function save() {}`)).toEqual([
+      { ...found, where: 'effect' }
+    ]);
+    expect(starts(`${store} cart.subscribe((v) => save(v));`)).toEqual([{ ...found, where: 'init', server: true }]);
+    expect(starts('cart.items.subscribe(() => go());', `<script module>${store}</script>`)).toEqual([
+      { ...found, store: 'cart.items', where: 'init', server: true }
+    ]);
+  });
+
+  it('leaves out a subscription whose unsubscribe goes somewhere', () => {
+    const store = "import { cart } from '$lib/cart';";
+    for (const body of [
+      'const stop = cart.subscribe(() => go()); return stop;',
+      'return cart.subscribe(() => go());',
+      'stops.push(cart.subscribe(() => go()));',
+      'cart.subscribe(() => go())();'
+    ])
+      expect(mount(body, store)).toEqual([]);
+    for (const start of ['onMount(() => cart.subscribe(() => go()));', '$effect(() => cart.subscribe(() => go()));'])
+      expect(starts(`import { onMount } from 'svelte'; ${store} ${start}`)).toEqual([]);
+  });
+
+  it('tells a helper that hands its unsubscribe to onMount from one whose result is dropped', () => {
+    const script = (start: string) =>
+      starts(
+        `import { onMount } from 'svelte'; import { cart } from '$lib/cart'; const begin = () => cart.subscribe(() => go()); ${start}`
+      );
+    expect(script('onMount(begin);')).toEqual([]);
+    expect(script('onMount(() => begin());')).toEqual([]);
+    expect(script('onMount(() => { begin(); });')).toHaveLength(1);
+  });
+
+  it('leaves out a subscription to something that is not an imported store', () => {
+    expect(starts("import { writable } from 'svelte/store'; const n = writable(0); n.subscribe(() => go());")).toEqual(
+      []
+    );
+    expect(starts('let { store } = $props(); store.subscribe(() => go());')).toEqual([]);
+    expect(starts("import type { cart } from './cart'; cart.subscribe(() => go());")).toEqual([]);
+    const bus = "import { bus } from './bus';";
+    for (const body of [
+      "bus.subscribe('topic', () => go());",
+      'bus.subscribe();',
+      'bus.subscribe(handler);',
+      'const bus = make(); bus.subscribe(() => go());',
+      'bus.subscribe(() => go()); return () => bus.unsubscribe();'
+    ])
+      expect(mount(body, bus)).toEqual([]);
+    expect(starts('const bus = make(); bus.subscribe(() => go());', `<script module>${bus}</script>`)).toEqual([]);
+  });
+
+  it('does not say that a server keeps a subscription to a store SvelteKit makes for each request', () => {
+    expect(starts("import { page } from '$app/stores'; page.subscribe(() => go());")).toEqual([
+      { kind: 'subscription', store: 'page', where: 'init', line: 1 }
+    ]);
   });
 
   it('leaves out names the component binds itself', () => {
@@ -219,9 +281,9 @@ describe('unstoppedStarts', () => {
 });
 
 describe('correctness/missing-cleanup', () => {
-  const check = async (files: Record<string, string>) => {
+  const check = async (files: Record<string, string>, kitModules: KitModuleFacts[] = []) => {
     const components = Object.entries(files).map(([file, source]) => ({ file, ...parseComponentFacts(source, file) }));
-    const ctx = { heads: [], project: defaultProject, config: defineConfig({}), components } as RuleContext;
+    const ctx = { heads: [], project: defaultProject, config: defineConfig({}), components, kitModules } as RuleContext;
     return (await correctnessMissingCleanup.check(ctx)).map((r) => `${r.route}: ${r.message}`);
   };
   const timer = '<script>\nsetInterval(tick, 1000);\n</script>';
@@ -231,6 +293,32 @@ describe('correctness/missing-cleanup', () => {
     expect(await check({ 'src/routes/a/+page.svelte': timer })).toEqual([
       expect.stringContaining('a server render leaves one running')
     ]);
+  });
+
+  it('says what adds another subscription', async () => {
+    const page = (body: string) =>
+      check({ 'src/routes/a/+page.svelte': `<script>\nimport { cart } from '$lib/cart';\n${body}\n</script>` });
+    const start = 'cart.subscribe((v) => save(v));';
+    expect(await page(start)).toEqual([
+      expect.stringMatching(/subscription to `cart`: .* every new mount or server render adds another$/)
+    ]);
+    expect(await page(`$effect(() => { ${start} });`)).toEqual([expect.stringMatching(/every run of the effect adds/)]);
+  });
+
+  it('speaks of a server render only when a page that the server renders uses the component', async () => {
+    const cart = "<script>\nimport { cart } from '$lib/cart';\ncart.subscribe((v) => save(v));\n</script>";
+    const page = 'src/routes/a/+page.svelte';
+    const ssrOff = parseKitModuleFacts('export const ssr = false;', 'src/routes/a/+page.ts');
+    for (const component of [timer, cart]) {
+      const files = { [page]: uses('$lib/A.svelte'), 'src/lib/A.svelte': component };
+      expect(await check(files)).toEqual([expect.stringContaining('server render')]);
+      expect(await check(files, [{ file: 'src/routes/a/+page.ts', kind: 'universal', ...ssrOff }])).toEqual([
+        expect.stringMatching(/every new mount adds another$/)
+      ]);
+      expect(await check({ 'src/lib/A.svelte': component })).toEqual([
+        expect.stringMatching(/every new mount adds another$/)
+      ]);
+    }
   });
 
   it('leaves out the root layout and what only the root layout uses', async () => {
