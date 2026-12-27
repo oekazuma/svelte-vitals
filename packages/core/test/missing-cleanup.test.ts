@@ -154,6 +154,26 @@ describe('unstoppedStarts', () => {
     ).toHaveLength(1);
   });
 
+  it('leaves out a function written in place only when its name there means the function itself', () => {
+    const add = (fn: string) => mount(`window.addEventListener('resize', function resize${fn});`);
+    const itself = [
+      "(event, callback = resize) { window.removeEventListener('resize', callback); }",
+      '() { stop({ resize }); }',
+      '() { stop([resize]); }',
+      '(event, callback = resize) { var resize = fit; stop(callback); }'
+    ];
+    for (const fn of itself) expect(add(fn), fn).toEqual([]);
+    const other = [
+      '() { chart.resize(); }',
+      '() { fit({ resize: true }); }',
+      '(resize) { fit(resize); }',
+      '({ resize: size }) { fit(size); }',
+      '() { const resize = chart.fit; resize(); }',
+      '() { sizes.forEach((resize) => fit(resize)); }'
+    ];
+    for (const fn of other) expect(add(fn), fn).toHaveLength(1);
+  });
+
   it('reads what a callback calls whether or not something else calls it first', () => {
     const inner = 'function begin() { setInterval(tick, 1); } function setup() { begin(); }';
     const calls = ['onMount(() => { setup(); });', 'onMount(setup);'];

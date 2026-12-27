@@ -3326,11 +3326,18 @@ function keepsListening(options: Node): boolean {
   );
 }
 
-/** Whether a function written in place uses its own name, the only way it can remove its own listener. */
+/** Whether a function written in place refers to itself by name, the only way it can remove its own listener. */
 function namesItself(fn: Node): boolean {
+  const params = new Set<string>();
+  for (const p of fn.params) addBoundNames(p, params);
+  if (!fn.id || params.has(fn.id.name)) return false;
   let found = false;
-  walkEstree(fn.body, (n) => {
-    if (n.type === 'Identifier' && n.name === fn.id?.name) found = true;
+  /** Property names, which are not references. Walked parent first. */
+  const keys = new Set<Node>();
+  walkScoped([fn.params, fn.body], (n, shadowed) => {
+    if (n.type === 'MemberExpression' && !n.computed) keys.add(n.property);
+    if (n.key && !n.computed && !n.shorthand) keys.add(n.key);
+    found ||= n.type === 'Identifier' && n.name === fn.id.name && !shadowed.has(n.name) && !keys.has(n);
   });
   return found;
 }

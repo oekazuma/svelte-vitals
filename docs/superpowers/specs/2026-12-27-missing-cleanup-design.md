@@ -26,7 +26,7 @@ The rule takes the first.
 
 - **A listener written in place counts even when the component calls `removeEventListener`.** Passing a
   second function that reads the same removes nothing. The one exception is a function written in place that
-  uses its own name in its body, since it can remove itself.
+  refers to itself by its own name, since it can remove itself.
 - **A named listener counts only when the component never mentions `removeEventListener`** and a `function`
   or a `const` of the instance script gives the name its function. The browser adds the same function once, so
   an imported one does not pile up, and one written outside an effect does not pile up when the effect runs
