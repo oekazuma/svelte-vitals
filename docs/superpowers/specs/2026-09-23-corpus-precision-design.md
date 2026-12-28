@@ -102,3 +102,17 @@ A rule that throws is skipped with a `rule <id> failed and was skipped` warning 
 JSON report still parses. Its findings would then read as removed in the PR diff, or be missing from
 a committed measurement. The script rejects any app whose stderr carries that warning, the same way
 it rejects a non-JSON report or an exit 2.
+
+## Amendment 2026-12-28: the PR job measures in shards
+
+With about 650 apps, measuring both sides in one job took 34 to 57 minutes of its 60. Two jobs that started
+together took 34 and 49, since the runners differ in speed. A higher limit would only move the point where it
+runs out.
+
+- **`run --shard <i>/<n>` measures a part of the targets.** The parts are dealt out by repository, because
+  the targets of one repository share its clone. A shard measures its apps on both sides, so each clone is
+  fetched once.
+- **`measure` is a matrix of shards, and a `diff` job reads what they upload.** `comment` and `gate` depend on
+  `diff`. It runs the PR's script, so it has `contents: read` only, like `measure`.
+- **An app that no shard measured counts as failed**, so the gate fails when a shard's results are missing.
+- The corpus grows, so the next step is another entry in the matrix.
