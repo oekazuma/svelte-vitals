@@ -115,7 +115,8 @@ Get the machine map before applying judgment:
   and move on: don't run generators, edit the Knip config, or pass \`--fix\`.
   If the project does not have Knip, don't add it. Tell the user that one
   \`npx knip\` run would cover this, that it downloads the package, and run it
-  only after a yes; non-interactively, skip it.
+  only after a yes, with the same three flags: without \`--no-exit-code\`, a
+  report that has entries also exits \`1\`. Non-interactively, skip it.
 - **Stack**: SvelteKit version, static/prerendered vs. SSR vs. adapter-node,
   whether the Vite dev dashboard (\`@svelte-vitals/vite\`, \`ui: true\`) is
   already wired up, whether the \`svelte-vitals\` skill is already installed.
