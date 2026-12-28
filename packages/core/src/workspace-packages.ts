@@ -43,16 +43,21 @@ export function pnpmWorkspaceGlobs(yaml: string): string[] {
     if (value) out.push(value);
   };
   let inPackages = false;
+  let flow = '';
   for (const line of yaml.split(/\r?\n/)) {
     if (/^\s*(#|$)/.test(line)) continue;
-    const key = /^packages\s*:\s*(.*)$/.exec(line);
-    if (key) {
-      const flow = /^\[(.*)\]/.exec(key[1]!.replace(/\s+#.*$/, ''));
-      if (flow) flow[1]!.split(',').forEach(item);
-      inPackages = !flow;
-      continue;
-    }
+    const key = /^(['"]?)packages\1\s*:(.*)$/.exec(line);
+    if (key) inPackages = true;
     if (!inPackages) continue;
+    const text = (key?.[2] ?? line).replace(/\s#.*$/, '').trim();
+    if (flow || text.startsWith('[')) {
+      flow += text;
+      const list = /^\[(.*)\]$/.exec(flow);
+      if (!list) continue;
+      list[1]!.split(',').forEach(item);
+      break;
+    }
+    if (key) continue;
     // YAML allows a block sequence at the key's own indentation (`packages:` then `- 'apps/*'`).
     if (/^[^\s-]/.test(line)) break;
     const entry = /^\s*-\s*(.*?)\s*(?:\s#.*)?$/.exec(line);

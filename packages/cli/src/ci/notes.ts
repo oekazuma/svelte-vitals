@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { pnpmWorkspaceGlobs } from '@svelte-vitals/core/internal';
 import { discoverApps, isSvelteKitApp } from '../discover-apps.js';
 import { RETIRED_ACTION } from '../github-actions.js';
 import { detectPackageManager } from '../install/package-manager.js';
@@ -18,8 +19,12 @@ interface ReadIO {
 
 type WorkspacePkg = (PkgJson & { workspaces?: unknown }) | undefined;
 
+// pnpm also keeps plain settings in pnpm-workspace.yaml, so a single-package project can have one.
 function isWorkspaceRoot(io: ReadIO, pkg: WorkspacePkg): boolean {
-  return pkg?.workspaces !== undefined || io.readFile(join(io.cwd, 'pnpm-workspace.yaml')) !== undefined;
+  return (
+    pkg?.workspaces !== undefined ||
+    pnpmWorkspaceGlobs(io.readFile(join(io.cwd, 'pnpm-workspace.yaml')) ?? '').length > 0
+  );
 }
 
 // Compares the release triple only, so a prerelease or build of the minimum passes.

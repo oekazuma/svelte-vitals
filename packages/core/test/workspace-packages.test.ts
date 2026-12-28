@@ -57,6 +57,21 @@ describe('workspace globs', () => {
     expect(pnpmWorkspaceGlobs(`packages: ['apps/*', "packages/*"]\n`)).toEqual(['apps/*', 'packages/*']);
   });
 
+  it.each([
+    [
+      'over several lines',
+      `packages: [\n  'apps/*', # sites [all]\n  # shared\n  "packages/*",\n]\ncatalog:\n  a: 1\n`
+    ],
+    ['on the line below the key', `packages:\n  ['apps/*', packages/*]\n`],
+    ['under a quoted key', `'packages': ['apps/*', packages/*]\n`]
+  ])('reads a pnpm-workspace.yaml flow list written %s', (_, yaml) => {
+    expect(pnpmWorkspaceGlobs(yaml)).toEqual(['apps/*', 'packages/*']);
+  });
+
+  it('reads pnpm-workspace.yaml block items under a quoted key', () => {
+    expect(pnpmWorkspaceGlobs(`"packages":\n  - 'apps/*'\nlinkWorkspacePackages: true\n`)).toEqual(['apps/*']);
+  });
+
   it('reads package.json workspaces as an array or as { packages }', () => {
     expect(packageJsonWorkspaceGlobs(JSON.stringify({ workspaces: ['packages/*'] }))).toEqual(['packages/*']);
     expect(packageJsonWorkspaceGlobs(JSON.stringify({ workspaces: { packages: ['libs/*'] } }))).toEqual(['libs/*']);
