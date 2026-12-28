@@ -105,10 +105,13 @@ Get the machine map before applying judgment:
   npx --no -- knip --reporter json --no-progress --no-exit-code
   ```
 
-  Knip loads the project's own config files, the Vite config included. Exit
-  code `0` is a report; anything else means there is none, most often because
-  a config needs generated files such as `.svelte-kit/`. Say so in the audit
-  and move on: don't run generators, edit the Knip config, or pass `--fix`.
+  Knip executes the project's own config files, the Vite config included, so
+  run it, installed or not, only on a project the user already runs on this
+  machine. Skip it for a checkout they only want inspected, and ask when you
+  can't tell. Exit code `0` is a report; anything else means there is none,
+  most often because a config needs generated files such as `.svelte-kit/`.
+  Say so in the audit and move on: don't run generators, edit the Knip config,
+  or pass `--fix`.
   If the project does not have Knip, don't add it. Tell the user that one
   `npx knip` run would cover this, that it downloads the package, and run it
   only after a yes, with the same three flags: without `--no-exit-code`, a
