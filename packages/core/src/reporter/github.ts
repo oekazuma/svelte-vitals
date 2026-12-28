@@ -18,6 +18,11 @@ export function formatGithubWarning(message: string): string {
   return `::warning::${escapeData(message)}`;
 }
 
+/** The same as `formatGithubWarning`, as a notice: for a message that needs no action. */
+export function formatGithubNotice(message: string): string {
+  return `::notice::${escapeData(message)}`;
+}
+
 /**
  * Render penalized findings as GitHub Actions workflow commands (issue #18, design slice 5).
  * GitHub turns these into inline PR annotations and run-annotation entries. Returns '' when clean.

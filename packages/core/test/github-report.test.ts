@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { defineConfig, type Result } from '../src/index.js';
-import { formatGithubReport, formatGithubWarning } from '../src/internal.js';
+import { formatGithubNotice, formatGithubReport, formatGithubWarning } from '../src/internal.js';
 
 const config = defineConfig({});
 
@@ -117,8 +117,9 @@ describe('formatGithubReport', () => {
     expect(out).toContain('title=seo/title-presence%3A Title presence::Missing <title>');
   });
 
-  it('formatGithubWarning escapes % CR LF so the warning stays one command', () => {
+  it('run-level messages escape % CR LF so each stays one command', () => {
     expect(formatGithubWarning('a%b\r\nc')).toBe('::warning::a%25b%0D%0Ac');
+    expect(formatGithubNotice('a%b\r\nc')).toBe('::notice::a%25b%0D%0Ac');
   });
 
   it("keeps the rendering helpers out of the package's stable entry", async () => {

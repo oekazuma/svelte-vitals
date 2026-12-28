@@ -19,6 +19,7 @@ import {
   formatAgentReport,
   formatSarifReport,
   formatGithubReport,
+  formatGithubNotice,
   formatGithubWarning,
   formatHtmlReport,
   formatMarkdownReport,
@@ -234,6 +235,8 @@ export interface AnalyzeResult {
   failedRuleIds: string[];
   /** Non-fatal issues surfaced during analysis: config-file problems (unknown top-level keys, invalid enum values), version-floor notices, `--rules`/overrides conflicts, closed-world skip notices (`a11y/no-missing-id-ref`), and skipped-file notices. Empty when none apply. */
   warnings: string[];
+  /** The entries of `warnings` that need no action, so the github reporter does not raise them as warnings. */
+  notices: string[];
   /**
    * This analysis's config-file load result (`undefined` when no config file exists at its
    * `cwd`). A caller running a second `analyzeProject` against a different cwd for the same
@@ -350,7 +353,8 @@ export async function analyzeProject(opts: AnalyzeOptions = {}): Promise<Analyze
   const selected = selectRules(allRules, config);
   const rules = opts.categories ? selected.filter((r) => opts.categories!.includes(r.category)) : selected;
   const idRefSkips = rules.some((r) => r.id === ID_REF_RULE) ? buildIdRefSkips(a11y) : [];
-  if (idRefSkips.length > 0) warnings.push(idRefSkipWarning(idRefSkips, a11y.length));
+  const notices = idRefSkips.length > 0 ? [idRefSkipWarning(idRefSkips, a11y.length)] : [];
+  warnings.push(...notices);
   // `--route` skips the component/Kit-module/source-file collectors, so a component-scoped rule the
   // user named by id runs against nothing and reports a clean 100 (project-scoped rules read only
   // project facts, which every run collects, except the one that needs the Kit modules too). Only
@@ -380,6 +384,7 @@ export async function analyzeProject(opts: AnalyzeOptions = {}): Promise<Analyze
     ...(idRefSkips.length > 0 ? { skipped: { [ID_REF_RULE]: idRefSkips } } : {}),
     failedRuleIds,
     warnings: [...warnings, ...skippedFileWarnings([...components, ...kitModules]), ...failedRuleWarnings(failedRules)],
+    notices,
     loadedConfig: loaded
   };
 }
@@ -672,7 +677,12 @@ export async function run(opts: RunOptions = {}): Promise<number> {
       } else if (reporter === 'github') {
         // The retired action writes its own summary and path prefix on top of this output.
         const inActions = isGithubActionsEnv(env) && !retiredAction;
-        if (inActions) for (const w of analysis.warnings) log(formatGithubWarning(terminalSafe(`svelte-vitals: ${w}`)));
+        if (inActions) {
+          for (const w of analysis.warnings) {
+            const format = analysis.notices.includes(w) ? formatGithubNotice : formatGithubWarning;
+            log(format(terminalSafe(`svelte-vitals: ${w}`)));
+          }
+        }
         const output = formatGithubReport(
           results,
           config,
