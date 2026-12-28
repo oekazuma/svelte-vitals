@@ -39,6 +39,8 @@ It scans the whole project and ranks findings by real user and search-engine imp
 
 Every fix recommendation comes from svelte-vitals's own rule catalog, the same one `/svelte-vitals` embeds, never invented on the spot, so it needs no network access. It never edits source itself, so it's safe to run any time. Where `/svelte-vitals` is the every-edit regression check, `/improve-svelte` is the periodic "give me a prioritized roadmap" pass. Run it before a push, a refactor, or a focused SEO/performance effort.
 
+Unused exports and dependencies are outside svelte-vitals's rules, so the skill reads them from [Knip](https://knip.dev) when your project already has it installed. It checks each entry against your code before reporting it. Without Knip, it never adds the package. It asks first if you want a single `npx knip` run, which downloads Knip.
+
 ## `/svelte-vitals`
 
 The every-edit companion. It embeds the full rule catalog: every rule's id, title, severity, and rationale, grouped by category. The agent therefore knows the rules before it writes code, and knows to run `svelte-vitals --diff`/`--staged` as a regression check once it's done.
