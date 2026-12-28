@@ -33,6 +33,8 @@ jobs:
     # the script's per-app limit on both sides.
     timeout-minutes: 60
     strategy:
+      # Lets the other shards finish, so re-running the failed jobs repeats only the shard that broke.
+      fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     env:
@@ -171,6 +173,6 @@ jobs:
           FAILED: ${{ needs.diff.outputs.failed }}
         run: |
           if [ "$RESULT" != "success" ] || [ "$FAILED" != "false" ]; then
-            echo "::error::Corpus gate failed (diff: $RESULT, failed: ${FAILED:-unset}) — see the PR comment or the diff job summary."
+            echo "::error::Corpus gate failed (diff: $RESULT, failed: ${FAILED:-unset}) — see the PR comment, or the job that failed when there is no new one."
             exit 1
           fi
