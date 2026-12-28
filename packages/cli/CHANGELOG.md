@@ -1,5 +1,15 @@
 # svelte-vitals
 
+## 0.63.1
+
+### Patch Changes
+
+- a95715f: `ci install` no longer takes a single-package project for a workspace root because it has a `pnpm-workspace.yaml` with settings such as `catalog` and no `packages`. When `package.json` does not declare `svelte-vitals`, such a project now gets the note that says how to add it.
+  
+  A `packages` list in `pnpm-workspace.yaml` written as `[…]` over several lines, or under a quoted key, is now read, so the packages it names are found during analysis too.
+- f403d52: Under GitHub Actions, the `github` reporter prints the note about routes that `a11y/no-missing-id-ref` skipped as a `::notice` instead of a `::warning`, so a project with such a route no longer gets a warning annotation on every pull request. Other warnings, such as a rule that crashed or a config problem, stay `::warning`.
+- @svelte-vitals/core@0.63.1
+
 ## 0.63.0
 
 ### Minor Changes
