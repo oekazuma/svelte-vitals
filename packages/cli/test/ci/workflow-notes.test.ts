@@ -34,7 +34,8 @@ describe('workflowNotes', () => {
   it.each([
     ['settings only', 'catalog:\n  svelte: ^5.63.0\n', 'Add it: pnpm add -D svelte-vitals'],
     ['an empty packages list', 'packages: []\n', 'Add it: pnpm add -D svelte-vitals'],
-    ['packages', 'packages:\n  - apps/*\n', 'This is a workspace root.']
+    ['packages', 'packages:\n  - apps/*\n', 'This is a workspace root.'],
+    ['packages over several lines', "packages: [\n  'apps/*'\n]\n", 'This is a workspace root.']
   ])('a pnpm-workspace.yaml with %s', (_, yaml, expected) => {
     const files = { '/proj/pnpm-lock.yaml': '', '/proj/package.json': '{}', '/proj/pnpm-workspace.yaml': yaml };
     const got = workflowNotes(io(files), undefined);
