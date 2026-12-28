@@ -3,15 +3,24 @@
 // Measures every rule's findings on real third-party SvelteKit apps pinned in scripts/corpus/targets.json
 // and joins them with the human verdicts in scripts/corpus/verdicts/. Reports; never gates.
 //
-//   node scripts/corpus-measure.js run [--cli <bin.js>] [--cache <dir>] [--targets <file>] [--jobs <n>] --out <file>
-//   node scripts/corpus-measure.js diff <before.json> <after.json> [--measurement <file>] [--base-verdicts <dir>]
+//   node scripts/corpus-measure.js run [--cli <bin.js>] [--cache <dir>] [--targets <file>] [--shard <i>/<n>] [--jobs <n>] --out <file>
+//   node scripts/corpus-measure.js diff <before> <after> [--measurement <file>] [--base-verdicts <dir>]
 //   node scripts/corpus-measure.js update [--cache <dir>] [--jobs <n>]
 //   node scripts/corpus-measure.js fetch [--cache <dir>] [--jobs <n>]
 //
 // Node builtins plus `git`, like ecosystem-smoke.js: no dev dependency may leak in here.
 
 import { execFile, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -232,6 +241,26 @@ async function forEachTarget(jobs, each) {
     for (let group = queue.shift(); group; group = queue.shift()) for (const i of group) await each(i);
   };
   await Promise.all(Array.from({ length: Math.max(1, jobs) }, worker));
+}
+
+/** The targets of shard `i/n`. Those of one repository stay together, since they share its clone. */
+function shardOf(list, shard) {
+  const [, i, n] = (/^(\d+)\/(\d+)$/.exec(shard) ?? []).map(Number);
+  if (!(i >= 1 && i <= n)) throw new Error(`--shard must be <i>/<n> with 1 <= i <= n, got ${shard}`);
+  const repos = [...new Set(list.map((t) => t.repo))];
+  return list.filter((t) => repos.indexOf(t.repo) % n === i - 1);
+}
+
+/**
+ * One side of a diff: a file that `run` wrote, or a directory with one file per shard. An app that no
+ * shard measured counts as failed, so a lost shard cannot read as "nothing changed".
+ */
+function readMeasured(path) {
+  if (!statSync(path).isDirectory()) return readJson(path);
+  const byApp = new Map(readdirSync(path).flatMap((f) => readJson(join(path, f)).apps.map((a) => [a.app, a])));
+  return {
+    apps: targets.map((t) => byApp.get(appId(t)) ?? { app: appId(t), sha: t.sha, error: 'no shard measured it' })
+  };
 }
 
 /** `apps` keeps the order of `targets`. */
@@ -554,6 +583,7 @@ async function main() {
       measurement: { type: 'string' },
       'base-verdicts': { type: 'string' },
       targets: { type: 'string' },
+      shard: { type: 'string' },
       jobs: { type: 'string', default: String(availableParallelism()) }
     }
   });
@@ -564,11 +594,12 @@ async function main() {
   if (command === 'run') {
     if (!values.out) throw new Error('run needs --out <file>');
     if (values.targets) targets = readJson(resolve(values.targets));
+    if (values.shard) targets = shardOf(targets, values.shard);
     const measured = await run({ cli: resolve(values.cli), cache, jobs });
     writeFileSync(values.out, JSON.stringify(measured));
     if (measured.apps.some((a) => a.error)) process.exitCode = 1;
   } else if (command === 'diff' && files.length === 2) {
-    const [before, after] = files.map(readJson);
+    const [before, after] = files.map(readMeasured);
     const measurement = values.measurement ? readJson(values.measurement) : undefined;
     const baseLedger = values['base-verdicts'];
     const verdicts = verdictMap();
@@ -583,11 +614,9 @@ async function main() {
     if (await fetchAll({ cache, jobs })) process.exitCode = 1;
   } else {
     console.error(
-      'usage: corpus-measure.js run [--cli <bin.js>] [--cache <dir>] [--targets <file>] [--jobs <n>] --out <file>'
+      'usage: corpus-measure.js run [--cli <bin.js>] [--cache <dir>] [--targets <file>] [--shard <i>/<n>] [--jobs <n>] --out <file>'
     );
-    console.error(
-      '       corpus-measure.js diff <before.json> <after.json> [--measurement <file>] [--base-verdicts <dir>]'
-    );
+    console.error('       corpus-measure.js diff <before> <after> [--measurement <file>] [--base-verdicts <dir>]');
     console.error('       corpus-measure.js update [--cache <dir>] [--jobs <n>]');
     console.error('       corpus-measure.js fetch [--cache <dir>] [--jobs <n>]');
     process.exitCode = 2;
