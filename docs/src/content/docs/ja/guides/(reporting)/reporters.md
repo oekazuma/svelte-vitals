@@ -166,7 +166,7 @@ GitHub Actions の [ワークフローコマンド](https://docs.github.com/en/a
 
 - [`md`](#md) レポートをジョブサマリー（`GITHUB_STEP_SUMMARY`）に追記します。
 - アノテーションのパスをリポジトリのルート（`GITHUB_WORKSPACE`）からの相対パスで書き出します。解析したアプリがサブディレクトリにあっても、アノテーションが diff 上に付きます。
-- クラッシュしたルールなど、自身の警告を `::warning` アノテーションとして出力します。
+- クラッシュしたルールなど、自身の警告を `::warning` アノテーションとして出力します。[`a11y/no-missing-id-ref`](/ja/rules/a11y/no-missing-id-ref) がスキップしたルートの案内は `::notice` です。
 
 ```bash
 svelte-vitals --reporter github

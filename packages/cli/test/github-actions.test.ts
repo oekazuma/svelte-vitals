@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { run, type RunOptions } from '../src/index.js';
 import { runCli } from '../src/cli.js';
@@ -82,6 +82,30 @@ describe('github reporter under GitHub Actions', () => {
     const warnings = out.split('\n').filter((line) => line.startsWith('::warning::'));
     expect(warnings).toContainEqual(expect.stringMatching(/^::warning::svelte-vitals: .*unknown config key/));
     expect(err).toContainEqual(expect.stringMatching(/^svelte-vitals: .*unknown config key/));
+  });
+
+  it('emits the no-missing-id-ref skip as ::notice, not ::warning', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sv-github-skip-'));
+    try {
+      mkdirSync(join(dir, 'src/routes'), { recursive: true });
+      writeFileSync(join(dir, 'package.json'), '{ "devDependencies": { "@sveltejs/kit": "^2.0.0" } }');
+      writeFileSync(
+        join(dir, 'src/routes/+page.svelte'),
+        '<script>\n  const id = \'name\';\n</script>\n\n<label for="name">Name</label>\n<input {id} />\n'
+      );
+      const { out, err, code } = await runCaptured({
+        cwd: dir,
+        reporter: 'github',
+        allowRules: ['a11y/no-missing-id-ref'],
+        env: { GITHUB_ACTIONS: 'true' }
+      });
+      expect(code).toBe(0);
+      expect(out).toMatch(/^::notice::svelte-vitals: a11y\/no-missing-id-ref skipped 1 of 1 analyzed route/m);
+      expect(out).not.toContain('::warning::');
+      expect(err).toContainEqual(expect.stringMatching(/^svelte-vitals: a11y\/no-missing-id-ref skipped 1 of 1/));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('strips control characters from the ::warning lines', async () => {

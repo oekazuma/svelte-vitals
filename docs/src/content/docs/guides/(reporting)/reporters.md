@@ -208,7 +208,8 @@ The `github` reporter is auto-selected when `GITHUB_ACTIONS=true` is set (which 
 - appends the [`md`](#md) report to the job summary (`GITHUB_STEP_SUMMARY`),
 - writes annotation paths relative to the repository root (`GITHUB_WORKSPACE`), so they attach to
   the diff when the analyzed app is in a subdirectory,
-- prints its own warnings, such as a rule that crashed, as `::warning` annotations.
+- prints its own warnings, such as a rule that crashed, as `::warning` annotations, and the note about
+  routes that [`a11y/no-missing-id-ref`](/rules/a11y/no-missing-id-ref) skipped as a `::notice`.
 
 ```bash
 svelte-vitals --reporter github
