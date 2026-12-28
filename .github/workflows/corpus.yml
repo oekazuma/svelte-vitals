@@ -56,7 +56,7 @@ jobs:
       - name: Compare the CLI sources
         id: cli
         run: |
-          same=false
+          same=true
           for p in packages package.json pnpm-lock.yaml pnpm-workspace.yaml; do
             [ "$(git rev-parse "HEAD:$p")" = "$(git -C .corpus-base rev-parse "HEAD:$p")" ] || same=false
           done
