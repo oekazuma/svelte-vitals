@@ -40,8 +40,8 @@ without a judgment call of its own.
    agent, or to the `svelte-vitals` skill's own diff/staged gate.
 2. **No mutating operations.** No `--fix`-style flags (svelte-vitals ships
    none, by design), no code edits, no commits, no formatters, no
-   dependency installs. Run svelte-vitals read-only, for evidence only. The
-   one other tool you may run is the project's own Knip, as Phase 1 says.
+   dependency installs. Run svelte-vitals read-only, for evidence only.
+   Beyond it, run only what Phase 1 allows.
 3. **Plans must be fully self-contained.** The executor has zero context
    from this conversation. Never write "fix it like seo/title-presence above" — inline
    the exact file, line, current code, and the exact fix (the finding's own
@@ -80,6 +80,21 @@ the catalog below.
 
 Get the machine map before applying judgment:
 
+- **Whose code may run.** Config files, package scripts and everything in
+  `node_modules` are the project's own code. Run them only on a project the
+  user already runs on this machine. Ask when you can't tell;
+  non-interactively, treat it as a checkout they only want inspected. On such
+  a checkout, run no package script and no Knip, and run svelte-vitals only
+  from an empty directory outside it:
+
+  ```bash
+  echo 'export default {}' > empty.config.ts
+  npx svelte-vitals <checkout> --config empty.config.ts --reporter json > report.json
+  ```
+
+  Inside the checkout `npx` would start its own copy, and without `--config`
+  the scan would execute its `svelte-vitals.config.{js,ts}`. Read that file as
+  text and apply Hard Rule 5 yourself.
 - **Scan for evidence.** Run svelte-vitals once, read-only, as JSON so
   findings are structured (rule id, category, severity, route/`file:line`):
 
@@ -106,12 +121,10 @@ Get the machine map before applying judgment:
   ```
 
   Knip executes the project's own config files, the Vite config included, so
-  run it, installed or not, only on a project the user already runs on this
-  machine. Skip it for a checkout they only want inspected, and ask when you
-  can't tell. Exit code `0` is a report; anything else means there is none,
-  most often because a config needs generated files such as `.svelte-kit/`.
-  Say so in the audit and move on: don't run generators, edit the Knip config,
-  or pass `--fix`.
+  run it, installed or not, only where the project's code may run. Exit code
+  `0` is a report; anything else means there is none, most often because a
+  config needs generated files such as `.svelte-kit/`. Say so in the audit and
+  move on: don't run generators, edit the Knip config, or pass `--fix`.
   If the project does not have Knip, don't add it. Tell the user that one
   `npx knip` run would cover this, that it downloads the package, and run it
   only after a yes, with the same three flags: without `--no-exit-code`, a
@@ -122,6 +135,11 @@ Get the machine map before applying judgment:
 - **Verification commands**: read `package.json`'s `scripts` — do not assume
   a specific package manager; this project's build/typecheck/test/lint
   commands may differ from svelte-vitals' own repo.
+- **Confirming a finding.** Where the project's code may run, you may use its
+  typecheck and lint scripts, or start its dev server on a free port and read
+  pages with GET requests; stop the server when done. Don't submit forms, and
+  don't run build, test, seed, migration or deploy scripts: they can reach a
+  real database or service. Leave the rest to the plan's verification section.
 - **Where risk concentrates**: routes with dynamic/user-generated
   `<title>`/meta (SEO), image-heavy routes (Performance), forms and
   `{@html}` usage (Security), large or unkeyed list-rendering routes
