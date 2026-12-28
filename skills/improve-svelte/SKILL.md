@@ -40,7 +40,8 @@ without a judgment call of its own.
    agent, or to the `svelte-vitals` skill's own diff/staged gate.
 2. **No mutating operations.** No `--fix`-style flags (svelte-vitals ships
    none, by design), no code edits, no commits, no formatters, no
-   dependency installs. Run svelte-vitals read-only, for evidence only.
+   dependency installs. Run svelte-vitals read-only, for evidence only. The
+   one other tool you may run is the project's own Knip, as Phase 1 says.
 3. **Plans must be fully self-contained.** The executor has zero context
    from this conversation. Never write "fix it like seo/title-presence above" — inline
    the exact file, line, current code, and the exact fix (the finding's own
@@ -96,6 +97,25 @@ Get the machine map before applying judgment:
   project has a `svelte-vitals.config.{js,ts}` or
   `svelte-vitals-suppressions.json`, read them too — they change which
   findings even appear (see Hard Rule 5).
+- **Unused exports and dependencies.** svelte-vitals does not look for them.
+  If a `package.json` lists `knip`, run that installed copy from the
+  directory holding its config:
+
+  ```bash
+  npx --no -- knip --reporter json --no-progress --no-exit-code
+  ```
+
+  Knip executes the project's own config files, the Vite config included, so
+  run it, installed or not, only on a project the user already runs on this
+  machine. Skip it for a checkout they only want inspected, and ask when you
+  can't tell. Exit code `0` is a report; anything else means there is none,
+  most often because a config needs generated files such as `.svelte-kit/`.
+  Say so in the audit and move on: don't run generators, edit the Knip config,
+  or pass `--fix`.
+  If the project does not have Knip, don't add it. Tell the user that one
+  `npx knip` run would cover this, that it downloads the package, and run it
+  only after a yes, with the same three flags: without `--no-exit-code`, a
+  report that has entries also exits `1`. Non-interactively, skip it.
 - **Stack**: SvelteKit version, static/prerendered vs. SSR vs. adapter-node,
   whether the Vite dev dashboard (`@svelte-vitals/vite`, `ui: true`) is
   already wired up, whether the `svelte-vitals` skill is already installed.
@@ -369,6 +389,28 @@ category the rule catalog above can't cover:
   for illogical tab order, missing visible focus styles, color contrast
   below WCAG thresholds, and modal/menu components that don't trap or
   restore focus — all invisible to a static scan.
+
+## Reading Knip's report
+
+Use its unused exports, dependencies and devDependencies. Leave out its unused
+files: on SvelteKit projects that list also holds files loaded by path or by
+name, such as `static/` assets, build output and scripts run by hand.
+
+Each entry is a lead, not a finding. Search the project for the name first,
+and drop the entry when you find one of the uses Knip does not follow:
+
+- a component used in markup through a namespace import
+  (`import * as Dialog`, then `<Dialog.Content>`);
+- a module namespace stored in an object or spread (`api.users.get()`,
+  `{ ...defaults }`);
+- a test file that Knip lists as unused itself, because it did not recognize
+  the test runner;
+- a dependency named only in a CLI flag or a config string.
+
+Also drop re-exports in generated UI-kit folders (`components/ui/*/index.ts`).
+When the rest of the file still uses the export, the fix is to remove the
+`export` keyword, not the code. Report what remains as one LOW Architecture
+finding, not one per entry; its rule is "Beyond the scan".
 
 ## Plan template
 
