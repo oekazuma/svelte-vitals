@@ -1,5 +1,15 @@
 # svelte-vitals
 
+## 0.64.0
+
+### Minor Changes
+
+- 3093c78: The `improve-svelte` skill now covers unused exports and dependencies, which svelte-vitals has no rule for. When the project has Knip installed, the skill runs that copy read-only, checks each entry against the code, and reports what remains as one low-priority finding. It never installs Knip. Without it, the skill asks before a one-off `npx knip` run.
+
+### Patch Changes
+
+- @svelte-vitals/core@0.64.0
+
 ## 0.63.1
 
 ### Patch Changes
