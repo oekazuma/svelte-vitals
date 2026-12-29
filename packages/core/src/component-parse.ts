@@ -60,6 +60,7 @@ import {
   collectProgramBindings,
   collectSuppressions,
   collectSvelteLifecycleImports,
+  hasSlot,
   hoistedVarNames,
   isFunctionNode,
   isNamedSlot,
@@ -1248,11 +1249,12 @@ function collectStalePropCandidates(
 }
 
 /**
- * The names shadowed under `key` of `node`. Attributes, the list and fallback of an `{#each}`, and the promise and
- * pending branch of an `{#await}` see none of the node's bindings, and `then`/`catch` only their own.
+ * The names shadowed under `key` of `node`. The attributes of a node without a `slot`, the list and fallback of an
+ * `{#each}`, and the promise and pending branch of an `{#await}` see none of the node's bindings, and `then`/`catch`
+ * only their own.
  */
 function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: Set<string>): Set<string> {
-  if (key === 'attributes') return shadowed;
+  if (key === 'attributes') return hasSlot(node) ? scope : shadowed;
   if (node.type === 'EachBlock' && (key === 'expression' || key === 'fallback')) return shadowed;
   if (node.type !== 'AwaitBlock') return scope;
   const own = key === 'then' ? node.value : key === 'catch' ? node.error : undefined;
@@ -1270,10 +1272,7 @@ function contentScopes(node: Node, shadowed: Set<string>, scope: Set<string>): [
   return node.fragment.nodes.map((child: Node) => [child, isNamedSlot(child) ? named : content]);
 }
 
-/**
- * Visit every template attribute with the names template bindings shadow where it is evaluated. An
- * attribute sees the scope outside its element's own `let:`.
- */
+/** Visit every template attribute with the names template bindings shadow where it is evaluated. */
 function walkTemplateAttributes(
   node: Node,
   visit: (owner: Node, attr: Node, shadowed: Set<string>) => void,
@@ -1284,9 +1283,10 @@ function walkTemplateAttributes(
     return;
   }
   if (!node || typeof node !== 'object' || typeof node.type !== 'string') return;
-  if (Array.isArray(node.attributes)) for (const attr of node.attributes) visit(node, attr, shadowed);
   const introduced = scopeIntroducedNames(node);
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
+  if (Array.isArray(node.attributes))
+    for (const attr of node.attributes) visit(node, attr, blockChildScope(node, 'attributes', shadowed, scope));
   for (const key of CHILD_NODE_KEYS) {
     if (!(key in node)) continue;
     const content = key === 'fragment' ? contentScopes(node, shadowed, scope) : undefined;

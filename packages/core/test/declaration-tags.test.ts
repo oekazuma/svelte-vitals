@@ -175,7 +175,7 @@ describe('a prop read by a {const} or {let} tag', () => {
       '{#await p}{label}{:then label}{label}{/await}',
       '{#await p then value}{label}{:catch label}{label}{/await}',
       '{#await p then label}{label}{:catch error}{label}{/await}',
-      '<Row><p slot="cell" title={label} let:label>{label}</p></Row>'
+      '<Row let:label><p slot="cell" title={label}>x</p></Row>'
     ])
       expect(stale(`${props('item')}{const label = item.name}\n${markup}`), markup).toEqual([
         { name: 'label', line: 4 }
@@ -184,7 +184,7 @@ describe('a prop read by a {const} or {let} tag', () => {
       '{#each items as label, i}{label}{/each}',
       '{#each items as { label = 1 }}{label}{/each}',
       '{#await p then label}{label}{:catch label}{label}{/await}',
-      '<Row><p slot="cell" let:label>{label}</p></Row>',
+      '<Row><p slot="cell" title={label} let:label>{label}</p></Row>',
       '{other.label}{({ label: 1 }).a}'
     ])
       expect(stale(`${props('item')}{const label = item.name}\n${markup}`), markup).toEqual([]);

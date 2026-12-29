@@ -535,6 +535,11 @@ describe('walkBound', () => {
       'RegularElement'
     ]);
     expect(binders('<A><B slot="x" let:s><p slot="y">{f(s)}</p></B></A>')).toEqual(['Component']);
+    expect(binders('<A let:s><p slot="default">{f(s)}</p></A>')).toEqual(['Component']);
+    expect(binders('<A let:s title={f(s)}><p slot="x" let:s title={f(s)}></p></A>')).toEqual([
+      undefined,
+      'RegularElement'
+    ]);
     expect(binders('{#each xs as s}<A let:s><p slot="x">{f(s)}</p></A>{/each}')).toEqual(['EachBlock']);
   });
 

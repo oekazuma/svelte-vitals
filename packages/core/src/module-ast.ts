@@ -4,7 +4,7 @@
 
 import { parse } from 'svelte/compiler';
 import type { Expression } from 'estree';
-import { lineOf } from './svelte-ast.js';
+import { attrTextOf, lineOf } from './svelte-ast.js';
 import type { SuppressionDirective } from './component.js';
 
 // The Svelte AST is structurally complex and only partially typed for our needs,
@@ -242,8 +242,8 @@ export function scopeIntroducedNames(node: Node): Set<string> {
     if (node.value) addBoundNames(node.value, introduced);
     if (node.error) addBoundNames(node.error, introduced);
   } else if (Array.isArray(node.attributes) && node.fragment) {
-    // A `let:` directive binds its slot prop for the element or component's content; its attribute
-    // expressions still see the outer binding (`OUTER_SCOPE_KEYS`).
+    // A `let:` directive binds its slot prop for the element or component's content; the attribute
+    // expressions of a component without a `slot` still see the outer binding (`outerScopeKeys`).
     for (const attr of node.attributes) {
       if (attr?.type !== 'LetDirective') continue;
       if (attr.expression) addBoundNames(attr.expression, introduced);
@@ -410,21 +410,28 @@ function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node
  */
 export const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
 
-export const isNamedSlot = (node: Node): boolean =>
-  Array.isArray(node?.attributes) && node.attributes.some((a: Node) => a?.type === 'Attribute' && a.name === 'slot');
+const slotAttribute = (node: Node): Node | undefined =>
+  Array.isArray(node?.attributes)
+    ? node.attributes.find((a: Node) => a?.type === 'Attribute' && a.name === 'slot')
+    : undefined;
+
+/** The `let:` of a node with a `slot` attribute binds that whole slot, the node's own attributes included. */
+export const hasSlot = (node: Node): boolean => slotAttribute(node) !== undefined;
+
+/** `slot="default"` is the default slot, where the browser code reads the `let:` of the component. */
+export const isNamedSlot = (node: Node): boolean => hasSlot(node) && attrTextOf(slotAttribute(node)) !== 'default';
 
 /**
- * What the children of `component` that have a `slot` attribute see. Its `let:` directives and `{@const}` tags reach
- * only the default slot, but the `let:` of a component that is itself in a named slot binds that whole slot
- * (Svelte's `phases/scope.js`).
+ * What the children of `component` in a named slot see. Its `let:` directives and `{@const}` tags reach only the
+ * default slot, unless the component is itself in a slot (Svelte's `phases/scope.js`).
  */
-export const namedSlotScope = <T>(component: Node, outer: T, inner: T): T => (isNamedSlot(component) ? inner : outer);
+export const namedSlotScope = <T>(component: Node, outer: T, inner: T): T => (hasSlot(component) ? inner : outer);
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {
   if (node.type === 'EachBlock' || node.type === 'AwaitBlock') return OUTER_SCOPE_KEYS[node.type as 'EachBlock'];
   if (node.type === 'SwitchStatement') return DISCRIMINANT_KEYS;
-  if (Array.isArray(node.attributes) && node.fragment) return ATTRIBUTE_KEYS;
+  if (Array.isArray(node.attributes) && node.fragment && !hasSlot(node)) return ATTRIBUTE_KEYS;
   return undefined;
 }
 const OUTER_SCOPE_KEYS = {
