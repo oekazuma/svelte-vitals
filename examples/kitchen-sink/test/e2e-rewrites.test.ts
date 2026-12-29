@@ -12,16 +12,14 @@ const bin = join(appDir, '..', '..', 'packages', 'cli', 'dist', 'bin.js');
 interface Issue {
   id: string;
   severity: string;
-  title: string;
-  location?: string;
-  line?: number;
 }
 interface JsonReport {
   routes: Array<{ route: string; issues: Issue[] }>;
   siteIssues: Issue[];
+  skipped?: Record<string, Array<{ route: string }>>;
 }
 
-/** One line per finding, with renamed imports read as their original name. */
+/** One line per finding and per route a rule skipped, with renamed imports read as their original name. */
 function findings(dir: string): string[] {
   const res = spawnSync(process.execPath, [bin, dir, '--reporter', 'json'], {
     encoding: 'utf8',
@@ -30,15 +28,15 @@ function findings(dir: string): string[] {
   if (res.status !== 0 && res.status !== 1) throw new Error(`svelte-vitals exited ${res.status}: ${res.stderr}`);
   expect(res.stderr).not.toContain('failed and was skipped');
   const report: JsonReport = JSON.parse(res.stdout);
-  const line = (issue: Issue, route: string) =>
-    `${issue.severity} ${issue.id} ${route} ${issue.location}:${issue.line} ${issue.title}`.replaceAll(
-      ALIAS_SUFFIX,
-      ''
-    );
   return [
-    ...report.routes.flatMap((r) => r.issues.map((issue) => line(issue, r.route))),
-    ...report.siteIssues.map((issue) => line(issue, '(site)'))
-  ];
+    ...report.routes.flatMap(({ route, issues }) =>
+      issues.map((issue) => `${issue.severity} ${issue.id} ${route} ${JSON.stringify(issue)}`)
+    ),
+    ...report.siteIssues.map((issue) => `${issue.severity} ${issue.id} (site) ${JSON.stringify(issue)}`),
+    ...Object.entries(report.skipped ?? {}).flatMap(([id, routes]) =>
+      routes.map((skip) => `skipped ${id} ${skip.route} ${JSON.stringify(skip)}`)
+    )
+  ].map((line) => line.replaceAll(ALIAS_SUFFIX, ''));
 }
 
 /** The findings of `a` that `b` lacks; one reported twice in `a` needs two in `b`. */
