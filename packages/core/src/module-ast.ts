@@ -317,7 +317,9 @@ export function walkEvalScope(
   ) => boolean | undefined,
   shadowed: Set<string> = new Set(),
   boundaries: Set<string> = EVAL_SCOPE_BOUNDARIES,
-  binders?: ReadonlyMap<string, Node>
+  binders?: ReadonlyMap<string, Node>,
+  /** For the fragment of a component: what its named-slot children see instead of the fragment's scope. */
+  named?: { shadowed: Set<string>; binders?: ReadonlyMap<string, Node> }
 ): void {
   if (Array.isArray(node)) {
     for (const child of node) walkEvalScope(child, visit, shadowed, boundaries, binders);
@@ -344,6 +346,16 @@ export function walkEvalScope(
     } else if (bound && key === 'body' && EVAL_SCOPE_BOUNDARIES.has(node.type)) {
       // A default value of a parameter does not see the `var`s of the body.
       walkEvalScope(node.body, visit, scope, boundaries, withBinder(bound, hoistedVarNames(node.body), node));
+    } else if (key === 'fragment' && COMPONENT_LIKE_TYPES.has(node.type)) {
+      const slots = {
+        shadowed: namedSlotScope(node, shadowed, scope),
+        binders: namedSlotScope(node, binders, bound)
+      };
+      walkEvalScope(node.fragment, visit, scope, boundaries, bound, slots);
+    } else if (named && key === 'nodes') {
+      for (const child of node.nodes)
+        if (isNamedSlot(child)) walkEvalScope(child, visit, named.shadowed, boundaries, named.binders);
+        else walkEvalScope(child, visit, scope, boundaries, bound);
     } else if (!outer?.has(key)) walkEvalScope(node[key], visit, scope, boundaries, bound);
     else if (!Array.isArray(node[key])) walkEvalScope(node[key], visit, shadowed, boundaries, binders);
     // A `let:` directive's own pattern is the binding, not a read of the outer name.
@@ -390,6 +402,23 @@ function ownNames(node: Node, introduced: Set<string>): Set<string> {
 function withBinder(binders: ReadonlyMap<string, Node>, names: Set<string>, node: Node): ReadonlyMap<string, Node> {
   return names.size > 0 ? new Map([...binders, ...[...names].map((name) => [name, node] as const)]) : binders;
 }
+
+/**
+ * Component-like nodes whose attributes are props passed INTO another component
+ * (an escape), as opposed to `SvelteElement` (`<svelte:element this={...}>`), whose
+ * attributes are DOM-attribute reads on a dynamically-named element — not an escape.
+ */
+export const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
+
+export const isNamedSlot = (node: Node): boolean =>
+  Array.isArray(node?.attributes) && node.attributes.some((a: Node) => a?.type === 'Attribute' && a.name === 'slot');
+
+/**
+ * What the children of `component` that have a `slot` attribute see. Its `let:` directives and `{@const}` tags reach
+ * only the default slot, but the `let:` of a component that is itself in a named slot binds that whole slot
+ * (Svelte's `phases/scope.js`).
+ */
+export const namedSlotScope = <T>(component: Node, outer: T, inner: T): T => (isNamedSlot(component) ? inner : outer);
 
 /** Children of a binding construct that are evaluated before its bindings exist. */
 function outerScopeKeys(node: Node): Set<string> | undefined {

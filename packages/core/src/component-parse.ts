@@ -51,6 +51,7 @@ import {
   addReassigned,
   blockStatements,
   browserOnlyRanges,
+  COMPONENT_LIKE_TYPES,
   collectBrowserChecks,
   collectBrowserGlobalRefs,
   collectBrowserGuardImports,
@@ -61,7 +62,9 @@ import {
   collectSvelteLifecycleImports,
   hoistedVarNames,
   isFunctionNode,
+  isNamedSlot,
   matchLifecycleCall,
+  namedSlotScope,
   parseModuleProgram,
   rootObjectName,
   scopeIntroducedNames,
@@ -1005,8 +1008,11 @@ function collectBuiltinStateSignals(
   for (const key of Object.keys(node)) {
     if (WALK_IGNORED_KEYS.has(key)) continue;
     const deferred = nextInFunction || (instanceField && key === 'value');
-    const inner = blockChildScope(node, key, shadowed, scope);
-    collectBuiltinStateSignals(node[key], candidates, mutated, reassigned, inner, deferred);
+    const inner = (key === 'fragment' && contentScopes(node, shadowed, scope)) || [
+      [node[key], blockChildScope(node, key, shadowed, scope)] as const
+    ];
+    for (const [child, names] of inner)
+      collectBuiltinStateSignals(child, candidates, mutated, reassigned, names, deferred);
   }
 }
 
@@ -1242,13 +1248,6 @@ function collectStalePropCandidates(
 }
 
 /**
- * Component-like nodes whose attributes are props passed INTO another component
- * (an escape), as opposed to `SvelteElement` (`<svelte:element this={...}>`), whose
- * attributes are DOM-attribute reads on a dynamically-named element — not an escape.
- */
-const COMPONENT_LIKE_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf']);
-
-/**
  * The names shadowed under `key` of `node`. Attributes, the list and fallback of an `{#each}`, and the promise and
  * pending branch of an `{#await}` see none of the node's bindings, and `then`/`catch` only their own.
  */
@@ -1263,13 +1262,17 @@ function blockChildScope(node: Node, key: string, shadowed: Set<string>, scope: 
   return names;
 }
 
-const isNamedSlot = (node: Node): boolean =>
-  Array.isArray(node?.attributes) && node.attributes.some((a: Node) => a?.type === 'Attribute' && a.name === 'slot');
+/** The names shadowed in each child of a component's content, or undefined when `node` is not a component (see `namedSlotScope`). */
+function contentScopes(node: Node, shadowed: Set<string>, scope: Set<string>): [Node, Set<string>][] | undefined {
+  if (!COMPONENT_LIKE_TYPES.has(node.type)) return undefined;
+  const content = new Set([...scope, ...scopeIntroducedNames(node.fragment)]);
+  const named = namedSlotScope(node, shadowed, scope);
+  return node.fragment.nodes.map((child: Node) => [child, isNamedSlot(child) ? named : content]);
+}
 
 /**
  * Visit every template attribute with the names template bindings shadow where it is evaluated. An
- * attribute sees the scope outside its element's own `let:`, and a component's `let:` reaches only
- * its default-slot content, not a child with a `slot` attribute (Svelte's `phases/scope.js`).
+ * attribute sees the scope outside its element's own `let:`.
  */
 function walkTemplateAttributes(
   node: Node,
@@ -1286,11 +1289,9 @@ function walkTemplateAttributes(
   const scope = introduced.size > 0 ? new Set([...shadowed, ...introduced]) : shadowed;
   for (const key of CHILD_NODE_KEYS) {
     if (!(key in node)) continue;
-    if (key === 'fragment' && introduced.size > 0 && Array.isArray(node.fragment?.nodes)) {
-      const own = scopeIntroducedNames(node.fragment);
-      for (const child of node.fragment.nodes)
-        walkTemplateAttributes(child, visit, new Set([...(isNamedSlot(child) ? shadowed : scope), ...own]));
-    } else walkTemplateAttributes(node[key], visit, blockChildScope(node, key, shadowed, scope));
+    const content = key === 'fragment' ? contentScopes(node, shadowed, scope) : undefined;
+    if (content) for (const [child, names] of content) walkTemplateAttributes(child, visit, names);
+    else walkTemplateAttributes(node[key], visit, blockChildScope(node, key, shadowed, scope));
   }
 }
 
