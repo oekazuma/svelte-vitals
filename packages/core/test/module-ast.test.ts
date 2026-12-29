@@ -452,6 +452,11 @@ describe('scopeIntroducedNames', () => {
     expect(introduced(ast, 'Component')).toEqual([['alias', 'item', 'x', 'y', 'z']]);
     expect(introduced(ast, 'Fragment').filter((names) => names.length > 0)).toEqual([['c']]);
   });
+
+  it('binds every name of a let: directive that destructures', () => {
+    const ast = parse('<Comp let:row={{ a: { b }, c: [, d], ...e }} let:pair={[f = g, ...h]} />', { modern: true });
+    expect(introduced(ast, 'Component')).toEqual([['b', 'd', 'e', 'f', 'h']]);
+  });
 });
 
 describe('svelte lifecycle imports and calls', () => {

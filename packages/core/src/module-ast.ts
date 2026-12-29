@@ -112,18 +112,20 @@ export function addBoundNames(target: Node, acc: Set<string>): void {
     case 'Identifier':
       acc.add(id.name);
       break;
+    // Svelte parses the pattern of a `let:x={{ a }}` as an expression.
+    case 'ObjectExpression':
     case 'ObjectPattern':
-      for (const p of id.properties ?? []) {
-        if (p?.type === 'Property') addBoundNames(p.value, acc);
-        else if (p?.type === 'RestElement') addBoundNames(p.argument, acc);
-      }
+      for (const p of id.properties ?? []) addBoundNames(p?.type === 'Property' ? p.value : p, acc);
       break;
+    case 'ArrayExpression':
     case 'ArrayPattern':
       for (const el of id.elements ?? []) addBoundNames(el, acc);
       break;
+    case 'AssignmentExpression':
     case 'AssignmentPattern':
       addBoundNames(id.left, acc);
       break;
+    case 'SpreadElement':
     case 'RestElement':
       addBoundNames(id.argument, acc);
       break;
@@ -244,10 +246,7 @@ export function scopeIntroducedNames(node: Node): Set<string> {
     // expressions still see the outer binding (`OUTER_SCOPE_KEYS`).
     for (const attr of node.attributes) {
       if (attr?.type !== 'LetDirective') continue;
-      const e = attr.expression;
-      // Svelte parses a destructuring `let:x={{ a }}` as an expression, not a pattern.
-      const asPattern = { ObjectExpression: 'ObjectPattern', ArrayExpression: 'ArrayPattern' }[e?.type as string];
-      if (e) addBoundNames(asPattern ? { ...e, type: asPattern } : e, introduced);
+      if (attr.expression) addBoundNames(attr.expression, introduced);
       else introduced.add(attr.name);
     }
   } else if (node.type === 'Fragment') {

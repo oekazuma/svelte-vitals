@@ -806,7 +806,8 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
       [`{#if ready}{@const tr = () => ''}`, '{/if}'],
       ['{#each labels as tr}', '{/each}'],
       ['{#snippet row(tr)}', '{/snippet}{@render row(label)}'],
-      ['<Slotted let:tr>', '</Slotted>']
+      ['<Slotted let:tr>', '</Slotted>'],
+      ['<Slotted let:row={{ cells: { tr } }}>', '</Slotted>']
     ])
       expect(await count(renamed, `${open}<Card title={tr('Split')} />${close}`)).toEqual(undecided);
     const elsewhere = `{#each labels as tr}<p>{tr}</p>{/each}`;
