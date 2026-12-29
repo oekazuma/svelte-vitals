@@ -26,6 +26,7 @@ import {
   isSvgSrc,
   TS_VALUE_NODES,
   unwrapTs,
+  walkBound,
   walkEstree,
   walkEvalScope
 } from '@svelte-vitals/core/internal';
@@ -606,8 +607,7 @@ function mountFlags(ast: AST.Root, bound: ReadonlySet<string>, imports: ImportMa
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration' || stmt.kind !== 'let') continue;
     for (const d of stmt.declarations) {
-      const init =
-        d.init?.type === 'CallExpression' && calleeText(d.init.callee) === '$state' ? d.init.arguments[0] : d.init;
+      const init = runeArgument(d.init, '$state') ?? (d.init && unwrapTs(d.init as never));
       if (d.id.type === 'Identifier' && !bound.has(d.id.name) && init?.type === 'Literal' && init.value === false)
         flags.add(d.id.name);
     }
@@ -1034,6 +1034,7 @@ function runeArgument(init: Expr | null | undefined, name: string): Expr | null 
   const call = init ? (unwrapTs(init as never) as Expr) : undefined;
   if (call?.type !== 'CallExpression' || call.callee.type !== 'Identifier' || call.callee.name !== name)
     return undefined;
+  if (call.arguments.length > 1) return undefined;
   return call.arguments[0] ? (unwrapTs(call.arguments[0] as never) as Expr) : null;
 }
 
@@ -1108,8 +1109,9 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
   // `const t = $derived(title?.trim() ?? '')` reads as `title`: it is truthy exactly when the prop
   // holds a non-blank string.
   const tests = new Map<string, Expr>();
-  const unwrap = (n: Expr | undefined): Expr | undefined => {
-    if (!n) return undefined;
+  const unwrap = (raw: Expr | undefined): Expr | undefined => {
+    if (!raw) return undefined;
+    const n = unwrapTs(raw as never) as Expr;
     if (n.type === 'LogicalExpression' && n.operator !== '&&' && n.right.type === 'Literal' && n.right.value === '')
       return unwrap(n.left);
     if (n.type === 'ChainExpression') return unwrap(n.expression as Expr);
@@ -1122,10 +1124,9 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration' || stmt.kind !== 'const') continue;
     for (const d of stmt.declarations) {
-      const init = d.init;
-      if (d.id.type !== 'Identifier' || init?.type !== 'CallExpression' || init.arguments.length !== 1) continue;
-      if (init.callee.type !== 'Identifier' || init.callee.name !== '$derived') continue;
-      const inner = unwrap(init.arguments[0] as Expr);
+      const derived = runeArgument(d.init, '$derived');
+      if (d.id.type !== 'Identifier' || !derived) continue;
+      const inner = unwrap(derived);
       const own = inner?.type === 'Identifier' ? inner.name : undefined;
       const prop =
         own === undefined ? inner && wholeMember(inner, props) : untrusted.has(own) ? undefined : props.get(own);
@@ -1144,6 +1145,17 @@ function heldProps(ast: AST.Root, reassigned: ReadonlySet<string>): Map<string, 
   return held;
 }
 
+/** What the file reads SvelteKit's page object by: `page` of `$app/state`, or the value of the `$app/stores` store. */
+function pageRoots(imports: ImportMap): Set<string> {
+  const roots = new Set<string>();
+  for (const [local, { source, imported }] of imports) {
+    if (imported !== 'page') continue;
+    if (source === '$app/state') roots.add(local);
+    if (source === '$app/stores') roots.add(`$${local}`);
+  }
+  return roots;
+}
+
 /**
  * Names a reference so the route's chain files agree on it: a field of the `load` data read through
  * the `data` prop, `page` from `$app/state`, `$page` from `$app/stores` or a `$derived` of one of
@@ -1159,11 +1171,7 @@ function chainNames(
   // Only a page or layout is handed the `load` data as `data`; a component's `data` prop is whatever its use passes.
   if (/\+(page|layout)(@[^/]*)?\.svelte$/.test(filename))
     for (const [local, prop] of heldProps(ast, reassigned)) if (prop === 'data') roots.set(local, 'page.data');
-  for (const [local, info] of imports) {
-    if (info.imported !== 'page') continue;
-    if (info.source === '$app/state') roots.set(`${local}.data`, 'page.data');
-    if (info.source === '$app/stores') roots.set(`$${local}.data`, 'page.data');
-  }
+  for (const root of pageRoots(imports)) roots.set(`${root}.data`, 'page.data');
   const shared = (reference: string): string | undefined => {
     for (const [root, as] of roots)
       if (reference === root || reference.startsWith(`${root}.`)) return as + reference.slice(root.length);
@@ -1172,12 +1180,9 @@ function chainNames(
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration') continue;
     for (const d of stmt.declarations) {
-      const init = d.init;
       if (d.id.type !== 'Identifier' || reassigned.has(d.id.name)) continue;
-      if (init?.type !== 'CallExpression' || init.callee.type !== 'Identifier' || init.callee.name !== '$derived')
-        continue;
-      const inner = init.arguments[0] ? unwrapTs(init.arguments[0] as never) : undefined;
-      const text = inner && memberText(inner as AST.IfBlock['test']);
+      const inner = runeArgument(d.init, '$derived');
+      const text = inner ? memberText(inner) : undefined;
       const as = text === undefined ? undefined : shared(text);
       if (as?.startsWith('page.data')) roots.set(d.id.name, as);
     }
@@ -1185,11 +1190,12 @@ function chainNames(
   return (reference) => shared(reference) ?? `${filename}#${reference}`;
 }
 
-/** `a.b.c` for a plain member chain, else undefined. */
-function memberText(n: AST.IfBlock['test']): string | undefined {
+/** `a.b.c` for a plain member chain, optional or type-asserted links included, else undefined. */
+function memberText(raw: Expr): string | undefined {
+  const n = unwrapTs(raw as never) as Expr;
   if (n.type === 'Identifier') return n.name;
   if (n.type === 'MemberExpression' && !n.computed && n.property.type === 'Identifier') {
-    const object = memberText(n.object as AST.IfBlock['test']);
+    const object = memberText(n.object as Expr);
     return object === undefined ? undefined : `${object}.${n.property.name}`;
   }
   return undefined;
@@ -1570,19 +1576,29 @@ export const HOLE = -1;
 /**
  * The request-path test each `{@render children()}` / `<slot />` renders under, keyed by the tag's
  * offset: the conjunction of its `{#if}` arms, read through `$derived` bindings of the instance script.
- * `page.url.pathname` (`$page` too), optionally through a de-localizing call or `|| '/'`, is the path;
- * `startsWith`/`endsWith`/`includes`/`===` against a string literal are the tests it reads.
+ * `url.pathname` of the imported page (`pageRoots`), optionally through a de-localizing call or
+ * `|| '/'`, is the path; `startsWith`/`endsWith`/`includes`/`===` against a string literal are the
+ * tests it reads.
  */
 function childrenUrlConds(
   ast: AST.Root,
   source: string,
   props: ReadonlyMap<string, string>,
-  snippets: RenderedSnippets
+  snippets: RenderedSnippets,
+  imports: ImportMap
 ) {
   const out = new Map<number, UrlCond>();
   // Each `{#if}` whose first test reads the request: decided per route like a flag (`urlGates`).
   const blocks = new Map<number, UrlCond>();
   if (!source.includes('pathname') && !source.includes('route.id')) return { sites: out, blocks };
+  const pages = pageRoots(imports);
+  const around = new Map<unknown, ReadonlyMap<string, unknown>>();
+  walkBound(ast.fragment, (n, binders) => {
+    if (n.type === 'IfBlock') around.set(n, binders);
+  });
+  let hidden: ReadonlyMap<string, unknown> | undefined;
+  // Past `depth` 0 a name is read in the script, where the template's bindings do not reach.
+  const hides = (name: string, depth: number) => depth === 0 && hidden?.has(name) === true;
   const derived = new Map<string, Expr>();
   // `const PUBLIC = ['/login', '/setup']` or `new Set([…])`, never changed: a list a test may search.
   const constant = collectComponentConstantLists(ast, { sets: true });
@@ -1590,11 +1606,10 @@ function childrenUrlConds(
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration') continue;
     for (const d of stmt.declarations) {
-      const init = d.init;
-      if (d.id.type === 'Identifier' && init?.type === 'CallExpression' && init.callee.type === 'Identifier')
-        if (init.callee.name === '$derived' && init.arguments.length === 1)
-          derived.set(d.id.name, init.arguments[0] as Expr);
-      if (d.id.type === 'Identifier' && init && constant.has(d.id.name)) lists.set(d.id.name, init as Expr);
+      if (d.id.type !== 'Identifier') continue;
+      const value = runeArgument(d.init, '$derived');
+      if (value) derived.set(d.id.name, value);
+      if (d.init && constant.has(d.id.name)) lists.set(d.id.name, d.init as Expr);
     }
   }
   const strip = (n: Expr): Expr => {
@@ -1603,15 +1618,17 @@ function childrenUrlConds(
       cur = cur.expression as typeof cur;
     return cur;
   };
-  const text = (n: Expr) => {
-    const { start, end } = n as Expr & { start: number; end: number };
-    return source.slice(start, end).replace(/\s+/g, '');
+  const derivedOf = (n: Expr, depth: number) =>
+    n.type === 'Identifier' && depth < 4 && !hides(n.name, depth) ? derived.get(n.name) : undefined;
+  const ofPage = (n: Expr, field: string, depth: number) => {
+    const chain = memberText(n);
+    return [...pages].some((root) => chain === `${root}.${field}` && !hides(root.replace(/^\$/, ''), depth));
   };
   const literal = (n: Expr) => (n.type === 'Literal' && typeof n.value === 'string' ? n.value : undefined);
   // `set`: the strings of a `new Set([…])` instead of an array literal.
-  const stringsOf = (raw: Expr, set = false): string[] | undefined => {
+  const stringsOf = (raw: Expr, depth: number, set = false): string[] | undefined => {
     const n = strip(raw);
-    const named = n.type === 'Identifier' ? lists.get(n.name) : n;
+    const named = n.type !== 'Identifier' ? n : hides(n.name, depth) ? undefined : lists.get(n.name);
     let list = named && strip(named);
     if (set) {
       const isSet = list?.type === 'NewExpression' && list.callee.type === 'Identifier' && list.callee.name === 'Set';
@@ -1624,8 +1641,9 @@ function childrenUrlConds(
   };
   const isRouteId = (raw: Expr, depth = 0): boolean => {
     const n = strip(raw);
-    if (n.type === 'MemberExpression') return /^\$?page\.route\.id$/.test(text(n));
-    if (n.type === 'Identifier') return depth < 4 && derived.has(n.name) && isRouteId(derived.get(n.name)!, depth + 1);
+    if (n.type === 'MemberExpression') return ofPage(n, 'route.id', depth);
+    const value = derivedOf(n, depth);
+    if (value) return isRouteId(value, depth + 1);
     if (n.type === 'LogicalExpression' && n.operator !== '&&')
       return isRouteId(n.left, depth) && literal(n.right) !== undefined;
     return false;
@@ -1633,7 +1651,8 @@ function childrenUrlConds(
   // A template literal as path segments: a literal one, or `null` for one built from an expression.
   const template = (raw: Expr, depth = 0): (string | null)[] | undefined => {
     const n = strip(raw);
-    if (n.type === 'Identifier' && depth < 4 && derived.has(n.name)) return template(derived.get(n.name)!, depth + 1);
+    const value = derivedOf(n, depth);
+    if (value) return template(value, depth + 1);
     if (n.type !== 'TemplateLiteral' || n.expressions.length === 0) return undefined;
     const joined = n.quasis.map((q) => q.value.cooked ?? '').join('\0');
     if (!joined.startsWith('/')) return undefined;
@@ -1643,8 +1662,9 @@ function childrenUrlConds(
   };
   const isPath = (raw: Expr, depth = 0): boolean => {
     const n = strip(raw);
-    if (n.type === 'MemberExpression') return /^\$?page\.url\.pathname$/.test(text(n));
-    if (n.type === 'Identifier') return depth < 4 && derived.has(n.name) && isPath(derived.get(n.name)!, depth + 1);
+    if (n.type === 'MemberExpression') return ofPage(n, 'url.pathname', depth);
+    const value = derivedOf(n, depth);
+    if (value) return isPath(value, depth + 1);
     if (n.type === 'LogicalExpression' && n.operator !== '&&') return isPath(n.left, depth) && literal(n.right) === '/';
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && /locali[sz]e/i.test(n.callee.name))
       return n.arguments.length === 1 && isPath(n.arguments[0] as Expr, depth);
@@ -1652,7 +1672,8 @@ function childrenUrlConds(
   };
   const cond = (raw: Expr, depth = 0): UrlCond => {
     const n = strip(raw);
-    if (n.type === 'Identifier' && depth < 4 && derived.has(n.name)) return cond(derived.get(n.name)!, depth + 1);
+    const value = derivedOf(n, depth);
+    if (value) return cond(value, depth + 1);
     if (n.type === 'Literal' && typeof n.value === 'boolean') return { k: n.value };
     if (n.type === 'UnaryExpression' && n.operator === '!') return { not: cond(n.argument, depth) };
     // A page always has a route id, so `page.route.id?.startsWith('/a') ?? false` is the test itself.
@@ -1669,7 +1690,7 @@ function childrenUrlConds(
       if (op && v !== undefined && isPath(n.callee.object as Expr, depth)) return { op, v };
       if (op && v !== undefined && isRouteId(n.callee.object as Expr, depth)) return { idOp: op, v };
       // `['/a', '/b'].includes(page.route.id)`, or `.has` on a `new Set([…])` of them
-      const ids = stringsOf(n.callee.object as Expr, name === 'has');
+      const ids = stringsOf(n.callee.object as Expr, depth, name === 'has');
       if (
         (name === 'includes' || name === 'has') &&
         ids &&
@@ -1716,6 +1737,7 @@ function childrenUrlConds(
     if (Array.isArray(node)) return node.forEach((child) => walk(child, stack));
     if (!node) return;
     if (node.type === 'IfBlock') {
+      hidden = around.get(node);
       const tests = ifTests(node).map((t) => cond(t));
       if (tests[0] && JSON.stringify(tests[0]) !== '{"u":true}') blocks.set(node.start, tests[0]);
       ifArms(node).forEach((arm, i) =>
@@ -2834,8 +2856,8 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   // `{#each tabs as props}` may hide the whole object where the template reads a member of it.
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const snippets = renderedSnippets(ast.fragment);
-  const urls = childrenUrlConds(ast, source, props, snippets);
   const imports = collectImports(ast);
+  const urls = childrenUrlConds(ast, source, props, snippets, imports);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);
   const headingAcc = collectHeadings(

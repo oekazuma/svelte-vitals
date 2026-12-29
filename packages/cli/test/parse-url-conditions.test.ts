@@ -47,6 +47,60 @@ describe('parse: a request-path test on an {#if}', () => {
     expect(gateOf("delocalize(other) === '/a'")).toBeUndefined();
   });
 
+  it('reads page under any name it is imported by', () => {
+    const file = (script: string, test: string, body = '<h1>x</h1>') =>
+      parseFile(`<script lang="ts">${script}</script>{#if ${test}}${body}{/if}`, 'x.svelte').headingUrlGates?.get(0);
+    const state = "import { page as appPage } from '$app/state';";
+    expect(file(state, "appPage.url.pathname === '/a'")).toStrictEqual(eq('/a'));
+    expect(file(state, "appPage.route.id === '/a'")).toStrictEqual({ id: ['/a'] });
+    expect(file(`${state} const home = $derived(appPage.url.pathname === '/');`, 'home')).toStrictEqual(eq('/'));
+    const stores = "import { page as current } from '$app/stores';";
+    expect(file(stores, "$current.url.pathname === '/a'")).toStrictEqual(eq('/a'));
+    expect(file(stores, "$current.route.id === '/a'")).toStrictEqual({ id: ['/a'] });
+  });
+
+  it('reads no path from a page that is not the one SvelteKit exports', () => {
+    const file = (script: string, template: string) =>
+      parseFile(`<script lang="ts">${script}</script>${template}`, 'x.svelte').headingUrlGates;
+    const test = (root: string) => `{#if ${root}.url.pathname === '/a'}<h1>x</h1>{/if}`;
+    expect(file('let { page } = $props();', test('page'))).toBeUndefined();
+    expect(file("import { page } from '$lib/cms';", test('page'))).toBeUndefined();
+    expect(file("import { navigating as page } from '$app/state';", test('page'))).toBeUndefined();
+    // The store itself, not its value, and a rune-era `page` read as a store.
+    expect(file("import { page } from '$app/stores';", test('page'))).toBeUndefined();
+    expect(file(PAGE, test('$page'))).toBeUndefined();
+    expect(file(PAGE, `{#each pages as page}${test('page')}{/each}`)).toBeUndefined();
+    expect(
+      file(`${PAGE} const home = $derived(${PATH} === '/');`, '{#each homes as home}{#if home}<h1>x</h1>{/if}{/each}')
+    ).toBeUndefined();
+  });
+
+  it('hides a name only inside the block that binds it', () => {
+    const gates = (script: string, template: string) =>
+      parseFile(`<script lang="ts">${PAGE} ${script}</script>${template}`, 'x.svelte').headingUrlGates;
+    const loop = (name: string) => `{#each xs as ${name}}<p>{${name}}</p>{/each}`;
+    const home = `const home = $derived(${PATH} === '/a');`;
+    const list = "const PUBLIC = ['/a', '/b'];";
+    const listed = '{#if PUBLIC.includes(page.route.id)}<h1>x</h1>{/if}';
+    expect(gates('', `{#if ${PATH} === '/a'}<h1>x</h1>{/if}${loop('page')}`)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(home, `{#if home}<h1>x</h1>{/if}${loop('home')}`)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(list, `${listed}${loop('PUBLIC')}`)?.get(0)).toStrictEqual({ id: ['/a', '/b'] });
+    expect(gates(list, `{#each xs as PUBLIC}${listed}{/each}`)).toBeUndefined();
+    const suffixed = "import { page as page$ } from '$app/state';";
+    const own = "{#if page$.url.pathname === '/a'}<h1>x</h1>{/if}";
+    expect(gates(suffixed, own)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(suffixed, `{#each xs as page$}${own}{/each}`)).toBeUndefined();
+    // The script's own reads are not under the template's binding. The loop is group 0 here.
+    const alias = `${home} const isA = $derived(home);`;
+    expect(gates(alias, '{#each xs as home}{#if isA}<h1>x</h1>{/if}{/each}')?.get(1)).toStrictEqual(eq('/a'));
+  });
+
+  it('reads a $derived with a type assertion around it', () => {
+    expect(gateOf('home', `const home = $derived(${PATH} === '/a') as boolean;`)).toStrictEqual(eq('/a'));
+    expect(gateOf('home', `const home = $derived(${PATH} === '/a') satisfies boolean;`)).toStrictEqual(eq('/a'));
+    expect(gateOf('home', `const home = $derived((${PATH} === '/a') as boolean);`)).toStrictEqual(eq('/a'));
+  });
+
   it('reads the path through a fallback to the root only', () => {
     expect(gateOf(`(${PATH} || '/').startsWith('/a')`)).toStrictEqual({ op: 'starts', v: '/a' });
     expect(gateOf(`(${PATH} ?? '/').startsWith('/a')`)).toStrictEqual({ op: 'starts', v: '/a' });
@@ -63,6 +117,8 @@ describe('parse: a request-path test on an {#if}', () => {
     expect(gateOf("page.\n  url.\n  pathname === '/a'")).toStrictEqual(eq('/a'));
     expect(gateOf("(page.url.pathname as string) === '/a'")).toStrictEqual(eq('/a'));
     expect(gateOf("page.url.pathname! === '/a'")).toStrictEqual(eq('/a'));
+    expect(gateOf("page.url!.pathname === '/a'")).toStrictEqual(eq('/a'));
+    expect(gateOf("page.url?.pathname === '/a'")).toStrictEqual(eq('/a'));
   });
 
   it('follows a chain of four aliases and no more', () => {

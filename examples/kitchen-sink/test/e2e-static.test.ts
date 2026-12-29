@@ -143,7 +143,9 @@ describe('kitchen-sink e2e (static mode)', () => {
       '/clean/route-arms',
       '/clean/data-arms',
       '/clean/list-arms/bare',
-      '/clean/bom-arms/inner'
+      '/clean/bom-arms/inner',
+      '/clean/page-alias/inner',
+      '/clean/typed-arms/inner'
     ]) {
       const canary = report.routes.find((r) => r.route === route);
       expect(canary, route).toBeDefined();

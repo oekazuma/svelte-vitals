@@ -458,6 +458,18 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     expect(await h1s('embedded', '')).not.toEqual(['Heading hierarchy']);
   });
 
+  it('decides a component arm on a $derived with a type assertion around it', async () => {
+    const h1s = async (derived: string, attrs: string) => {
+      const thread = `<script lang="ts">let { variant = 'page', title } = $props(); const embedded = ${derived};</script>{#if embedded}<h2>Discussion</h2>{:else}<h1>Thread</h1>{/if}`;
+      const page = `<script>import Thread from '$lib/Thread.svelte';</script><h1>Session</h1><Thread ${attrs} />`;
+      return singleH1({ 'src/lib/Thread.svelte': thread, 'src/routes/+page.svelte': page });
+    };
+    const only = ['Heading hierarchy'];
+    expect(await h1s("$derived(variant === 'embedded') as boolean", 'variant="embedded"')).toEqual(only);
+    expect(await h1s("$derived((variant === 'embedded') as boolean)", 'variant="embedded"')).toEqual(only);
+    expect(await h1s('$derived((title as string)?.trim())', 'title="Notes"')).toEqual(only);
+  });
+
   it('decides a component arm on a double negation of a prop test', async () => {
     const h1s = async (derived: string, attrs: string) => {
       const thread = `<script>let { title, heading } = $props(); const embedded = $derived(${derived});</script>{#if embedded}<h2>Discussion</h2>{:else}<h1>Thread</h1>{/if}`;

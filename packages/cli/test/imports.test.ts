@@ -154,6 +154,14 @@ describe('collectComponentBindings', () => {
     expect(bindings(`<script>let C = $derived(cond ? A : B); C = D;</script>`).has('C')).toBe(false);
   });
 
+  it('follows a binding with a type assertion around it', () => {
+    const held = (init: string) => bindings(`<script lang="ts">let C = ${init};</script>`).get('C');
+    expect(held('$derived(cond ? A : B) as Component')).toEqual(['A', 'B']);
+    expect(held('$derived((cond ? A : B) as Component)')).toEqual(['A', 'B']);
+    expect(bindings(`<script lang="ts">const C = (cond ? A : B) as Component;</script>`).get('C')).toEqual(['A', 'B']);
+    expect(bindings(`<script lang="ts">const C = cond ? (A as Component) : B!;</script>`).get('C')).toEqual(['A', 'B']);
+  });
+
   it('reads a {@const} binding even when a script let of the same name holds a call', () => {
     const map = bindings(`<script>let C = foo();</script>{#if x}{@const C = A}{/if}`);
     expect(map.get('C')).toEqual(['A']);
