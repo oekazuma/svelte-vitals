@@ -793,7 +793,8 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
       singleH1({
         'src/lib/Card.svelte': card,
         'src/lib/Wrapper.svelte': `<script>${importCard} ${wrapper} let { title } = $props();</script><Card {title} />`,
-        'src/routes/+page.svelte': `<script>import Wrapper from '$lib/Wrapper.svelte'; ${importCard} ${script}</script><h1>Crew</h1>${body}`
+        'src/lib/Slotted.svelte': `<slot tr={() => ''} />`,
+        'src/routes/+page.svelte': `<script>import Wrapper from '$lib/Wrapper.svelte'; import Slotted from '$lib/Slotted.svelte'; ${importCard} ${script}</script><h1>Crew</h1>${body}`
       });
     const renamed = `import { t as tr } from '$lib/i18n';`;
     const decided = ['Heading hierarchy'];
@@ -804,9 +805,12 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     for (const [open, close] of [
       [`{#if ready}{@const tr = () => ''}`, '{/if}'],
       ['{#each labels as tr}', '{/each}'],
-      ['{#snippet row(tr)}', '{/snippet}{@render row(label)}']
+      ['{#snippet row(tr)}', '{/snippet}{@render row(label)}'],
+      ['<Slotted let:tr>', '</Slotted>']
     ])
       expect(await count(renamed, `${open}<Card title={tr('Split')} />${close}`)).toEqual(undecided);
+    const elsewhere = `{#each labels as tr}<p>{tr}</p>{/each}`;
+    expect(await count(renamed, `${elsewhere}<Card title={tr('Split')} />`)).toEqual(decided);
   });
 
   it('reads a message function passed to a prop as non-empty text, and a call on anything else as undecided', async () => {

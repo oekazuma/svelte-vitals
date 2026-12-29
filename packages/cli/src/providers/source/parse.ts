@@ -711,16 +711,14 @@ function calleeText(n: {
  */
 const importedCallees = new WeakMap<object, string>();
 
-function noteImportedCallees(fragment: AST.Fragment, imports: ImportMap, bound: ReadonlySet<string>): void {
-  const renamed = new Map(
-    [...imports].filter(([local, { imported }]) => ![local, 'default'].includes(imported) && !bound.has(local))
-  );
+function noteImportedCallees(fragment: AST.Fragment, imports: ImportMap): void {
+  const renamed = new Map([...imports].filter(([local, { imported }]) => ![local, 'default'].includes(imported)));
   if (renamed.size === 0) return;
-  walkEstree(fragment, (n) => {
+  walkBound(fragment, (n, binders) => {
     if (n.type !== 'CallExpression') return;
     const text = calleeText(n.callee);
     const root = /^\$?([^.]+)/.exec(text)?.[1] ?? '';
-    const imported = renamed.get(root)?.imported;
+    const imported = binders.has(root) ? undefined : renamed.get(root)?.imported;
     if (imported) importedCallees.set(n.callee, text.replace(root, imported));
   });
 }
@@ -2889,7 +2887,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const snippets = renderedSnippets(ast.fragment);
   const imports = collectImports(ast);
-  noteImportedCallees(ast.fragment, imports, bound);
+  noteImportedCallees(ast.fragment, imports);
   const urls = childrenUrlConds(ast, source, props, snippets, imports);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);
