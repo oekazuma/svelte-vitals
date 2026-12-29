@@ -687,7 +687,7 @@ type DefaultValue = PropDefault | { length: number };
 // A `Literal` node's value when it is one a gate can compare (not a regex or bigint).
 /** The conventional names of a translation function: `t`, `$t`, `_`, `$_`, `translate`, or one of those on an object (`i18n.t`). */
 const TRANSLATE_CALL = /^(?:[^.]+\.)?(?:\$?t|\$?_|translate)$/;
-/** A message function, whose name is its key: `m.title()`, `m.nav.title({ count })`. `decidedArms` has only the component's imports, not the use's, so `m` is taken by its name. */
+/** A message function, whose name is its key: `m.title()`, `m.nav.title({ count })`. */
 const MESSAGE_CALL = /^m\./;
 
 /** `t`, `$_`, `i18n.t`: the dotted name of a callee, or '' for anything else. */
@@ -885,11 +885,19 @@ export function decidedArms<K = number>(
   attributes: AST.Component['attributes'],
   gates: ReadonlyMap<K, PropGate> = parsed.headingGates as ReadonlyMap<K, PropGate>,
   // Snippet props the tag's content supplies, which no attribute names.
-  supplied: readonly string[] = []
+  supplied: readonly string[] = [],
+  // The imports of the file the tag is in.
+  imports: ImportMap = new Map()
 ): Map<K, boolean> {
   const out = new Map<K, boolean>();
   if (gates.size === 0 || attributes.some((a) => a.type === 'SpreadAttribute')) return out;
   type Held = { value: unknown } | { type: string } | { length: number } | 'unknown';
+  // Whether a callee has the name, here or where it is imported from (`import { t as tr }`).
+  const called = (name: RegExp, callee: Parameters<typeof calleeText>[0]): boolean => {
+    const text = calleeText(callee);
+    const root = /^\$?([^.]+)/.exec(text)?.[1] ?? '';
+    return name.test(text) || name.test(text.replace(root, imports.get(root)?.imported ?? root));
+  };
   // Whether the gate's first arm renders, or undefined when the use does not decide it.
   const decide = (gate: PropGate): boolean | undefined => {
     if (gate.kind === 'opaque') return undefined;
@@ -918,13 +926,13 @@ export function decidedArms<K = number>(
       // A translation call given a non-empty key (`t('Title')`, `$_('Title')`) returns non-empty text.
       if (
         expr.type === 'CallExpression' &&
-        TRANSLATE_CALL.test(calleeText(expr.callee)) &&
+        called(TRANSLATE_CALL, expr.callee) &&
         first?.type === 'Literal' &&
         typeof first.value === 'string' &&
         first.value.trim()
       )
         return { type: 'text' };
-      if (expr.type === 'CallExpression' && MESSAGE_CALL.test(calleeText(expr.callee))) return { type: 'text' };
+      if (expr.type === 'CallExpression' && called(MESSAGE_CALL, expr.callee)) return { type: 'text' };
       return literalValue(expr);
     };
     let held: Held;
@@ -1000,10 +1008,11 @@ export function ruledOutArms(
   parsed: ParsedFile,
   attributes: AST.Component['attributes'],
   chains: ReadonlyMap<number, readonly (PropGate | undefined)[]>,
-  supplied: readonly string[] = []
+  supplied: readonly string[] = [],
+  imports: ImportMap = new Map()
 ): Map<number, Set<number>> {
   const all = [...chains.values()].flat().filter((g) => g !== undefined);
-  const decided = decidedArms(parsed, attributes, new Map(all.map((g) => [g, g])), supplied);
+  const decided = decidedArms(parsed, attributes, new Map(all.map((g) => [g, g])), supplied, imports);
   const out = new Map<number, Set<number>>();
   for (const [group, tests] of chains) {
     const ruled = new Set<number>();
@@ -1700,9 +1709,19 @@ function childrenUrlConds(
         return { id: ids };
       // `PUBLIC.some((r) => page.url.pathname.startsWith(r))`
       const fn = n.arguments[0] as Expr;
-      if (name === 'some' && ids && n.arguments.length === 1 && fn.type === 'ArrowFunctionExpression') {
+      if (
+        name === 'some' &&
+        ids &&
+        n.arguments.length === 1 &&
+        (fn.type === 'ArrowFunctionExpression' || fn.type === 'FunctionExpression') &&
+        !fn.async &&
+        !fn.generator
+      ) {
         const param = fn.params.length === 1 && fn.params[0]!.type === 'Identifier' ? fn.params[0]!.name : undefined;
-        const body = fn.body.type === 'BlockStatement' ? undefined : strip(fn.body as Expr);
+        const first = fn.body.type === 'BlockStatement' ? fn.body.body[0] : undefined;
+        const returned =
+          fn.body.type !== 'BlockStatement' ? fn.body : first?.type === 'ReturnStatement' ? first.argument : undefined;
+        const body = returned ? strip(returned as Expr) : undefined;
         if (
           param &&
           body?.type === 'CallExpression' &&

@@ -1276,6 +1276,19 @@ describe('parseComponentFacts — module-scope $state declarations (security/sha
     ].join('\n');
     expect(decls(src)).toEqual([{ name: 'quizState', line: 4 }]);
   });
+  it('collects such a new through a type assertion', () => {
+    const src = [
+      'class Counter {',
+      '  count = $state(0);',
+      '}',
+      'export const counter = new Counter() as Counter;',
+      'export const { count } = new Counter()!;'
+    ].join('\n');
+    expect(decls(src)).toEqual([
+      { name: 'counter', line: 4 },
+      { name: 'Counter', line: 5 }
+    ]);
+  });
   it('ignores $state inside functions and classes without a module-scope new', () => {
     const src = [
       'export function createStore() {',

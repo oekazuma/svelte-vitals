@@ -1805,17 +1805,17 @@ const isContainerCtor = (n: Node): boolean =>
  * properties is itself a container. One whose properties are all functions (`{ get, set }` of the
  * module's own functions) holds no data: `.set()` on it calls its own method.
  */
-function isInMemoryInit(init: Node | undefined, fns: ReadonlySet<string> = new Set()): boolean {
+function isInMemoryInit(value: Node | undefined, fns: ReadonlySet<string> = new Set()): boolean {
+  const init = unwrapTs(value);
   if (!init) return false;
   if (init.type === 'ArrayExpression') return true;
   if (init.type === 'ObjectExpression') {
     const props: Node[] = init.properties ?? [];
-    const isFn = (p: Node) =>
-      p?.type === 'Property' &&
-      (p.method ||
-        p.value?.type === 'FunctionExpression' ||
-        p.value?.type === 'ArrowFunctionExpression' ||
-        (p.value?.type === 'Identifier' && fns.has(p.value.name)));
+    const isFn = (p: Node) => {
+      if (p?.type !== 'Property') return false;
+      const v = unwrapTs(p.value);
+      return p.method || isFunctionNode(v) || (v?.type === 'Identifier' && fns.has(v.name));
+    };
     if (props.length > 0 && props.every(isFn)) return false;
     if (!props.some((p) => p?.type === 'SpreadElement')) return true;
     return props.some((p) => p?.type === 'Property' && isInMemoryInit(p.value, fns));

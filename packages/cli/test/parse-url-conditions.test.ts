@@ -305,7 +305,14 @@ describe('parse: a route-id test on an {#if}', () => {
     expect(some(`${PATH}.trim(r)`)).toBeUndefined();
     expect(some(`other.startsWith(r)`)).toBeUndefined();
     expect(some(`r`)).toBeUndefined();
-    expect(gateOf(`PUBLIC.some((r) => { return ${PATH}.startsWith(r); })`, list)).toBeUndefined();
+    const starts = some(`${PATH}.startsWith(r)`);
+    expect(some(`{ return ${PATH}.startsWith(r); }`)).toStrictEqual(starts);
+    expect(gateOf(`PUBLIC.some(function (r) { return ${PATH}.startsWith(r); })`, list)).toStrictEqual(starts);
+    expect(some(`{ if (x) return false; return ${PATH}.startsWith(r); }`)).toBeUndefined();
+    expect(some(`{ return; }`)).toBeUndefined();
+    expect(gateOf(`PUBLIC.some(async (r) => ${PATH}.startsWith(r))`, list)).toBeUndefined();
+    expect(gateOf(`PUBLIC.some(function* (r) { return ${PATH}.startsWith(r); })`, list)).toBeUndefined();
+    expect(some(`{}`)).toBeUndefined();
     expect(gateOf(`PUBLIC.some((r) => ${PATH}.startsWith(r), 1)`, list)).toBeUndefined();
     expect(gateOf(`PUBLIC.some(x)`, list)).toBeUndefined();
     expect(gateOf(`PUBLIC.map((r) => ${PATH}.startsWith(r))`, list)).toBeUndefined();

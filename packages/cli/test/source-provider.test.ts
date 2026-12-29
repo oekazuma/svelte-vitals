@@ -761,6 +761,31 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     expect(rs.map((r) => r.message)).toEqual(['Heading order']);
   });
 
+  it('reads a translation or message function by the name it is imported under', async () => {
+    const card = `<script>let { title, children } = $props();</script>{#if title}<h2>{title}</h2>{:else}<b id="x">x</b>{/if}{@render children?.()}`;
+    const read = async (imported: string, title: string) => {
+      const page = `<script>import Card from '$lib/Card.svelte'; import ${imported} from '$lib/i18n';</script><h1>Crew</h1><i id="x">y</i><Card title={${title}}><h3>Split</h3></Card>`;
+      const files = { 'src/lib/Card.svelte': card, 'src/routes/+page.svelte': page };
+      const { headings, a11y } = await collectRoutes(createMemoryRuntime(files), '');
+      const rs = await seoHeadingLevelSkip.check({
+        heads: [],
+        headings,
+        project: defaultProject,
+        config: defaultConfig
+      });
+      return { skips: rs.some((r) => r.message !== 'Heading order'), ids: a11y[0]!.ids.x!.length };
+    };
+    const decided = { skips: false, ids: 1 };
+    expect(await read('{ t as tr }', "tr('Receipts')")).toEqual(decided);
+    expect(await read('{ _ as msg }', "$msg('Receipts')")).toEqual(decided);
+    expect(await read('{ m as messages }', 'messages.receipts()')).toEqual(decided);
+    expect(await read('{ i18nText as t }', "t('Receipts')")).toEqual(decided);
+    const undecided = { skips: true, ids: 2 };
+    expect(await read('{ label as tr }', "tr('Receipts')")).toEqual(undecided);
+    expect(await read('{ t as tr }', "other('Receipts')")).toEqual(undecided);
+    expect(await read('{ t as tr }', "tr('')")).toEqual(undecided);
+  });
+
   it('reads a message function passed to a prop as non-empty text, and a call on anything else as undecided', async () => {
     const skips = async (title: string) => {
       const panel = `<script>let { title, children } = $props();</script>{#if title}<h2>{title}</h2>{/if}{@render children?.()}`;
