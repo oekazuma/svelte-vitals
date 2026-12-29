@@ -558,11 +558,12 @@ describe('state writes', () => {
     ).toEqual(['s']);
   });
 
-  it('reads a block header and an element attribute outside the bindings they introduce, and a let: pattern inside them', () => {
+  it('reads a block header and a component attribute outside the bindings they introduce, and a slotted element attribute and a let: pattern inside them', () => {
     const script = 'let s = $state({ items: [] });\nconst d = s;';
     expect(marked(script, '{#each d.items.reverse() as d}{d}{/each}')).toEqual([]);
     expect(marked('let items = $state([]);', '<div slot="row" let:row={{ items }}>{items}</div>')).toEqual(['items']);
-    expect(marked(script, '<div slot="row" let:d onclick={() => d.items.push(1)}>{d}</div>')).toEqual([]);
+    expect(marked(script, '<Row let:d onclick={() => d.items.push(1)}>{d}</Row>')).toEqual([]);
+    expect(marked(script, '<Row><div slot="row" let:d onclick={() => d.items.push(1)}>{d}</div></Row>')).toEqual(['s']);
   });
 
   it('keeps a template handler local apart from a template binding of the same name', () => {

@@ -521,6 +521,28 @@ describe('walkBound', () => {
     expect(outerStarts).toEqual([8, undefined]);
   });
 
+  it("leaves a component's let: and {@const} out of its named slots, and keeps those of a component that is in one", () => {
+    const binders = (markup: string) => {
+      const types: (string | undefined)[] = [];
+      walkBound(parse(markup, { modern: true }).fragment, (n, bound) => {
+        if (n.type === 'CallExpression') types.push(bound.get('s')?.type);
+      });
+      return types;
+    };
+    expect(binders('<A let:s>{f(s)}<p slot="x">{f(s)}</p></A>')).toEqual(['Component', undefined]);
+    expect(binders('<A>{@const s = 1}{f(s)}<p slot="x">{f(s)}</p></A>')).toEqual(['Fragment', undefined]);
+    expect(binders('<svelte:component this={A} let:s><p slot="x" let:s>{f(s)}</p></svelte:component>')).toEqual([
+      'RegularElement'
+    ]);
+    expect(binders('<A><B slot="x" let:s><p slot="y">{f(s)}</p></B></A>')).toEqual(['Component']);
+    expect(binders('<A let:s><p slot="default">{f(s)}</p></A>')).toEqual(['Component']);
+    expect(binders('<A let:s title={f(s)}><p slot="x" let:s title={f(s)}></p></A>')).toEqual([
+      undefined,
+      'RegularElement'
+    ]);
+    expect(binders('{#each xs as s}<A let:s><p slot="x">{f(s)}</p></A>{/each}')).toEqual(['EachBlock']);
+  });
+
   const binderTypes = (code: string, name: string) => {
     const types: (string | undefined)[] = [];
     const ast = parse(`<script>${code}</script>`, { modern: true });

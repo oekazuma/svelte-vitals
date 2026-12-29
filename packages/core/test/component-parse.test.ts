@@ -1843,6 +1843,28 @@ describe('constableStates — template bindings handed out', () => {
       expect(constable(doc('let s = $state({ n: 0 });', markup)), markup).toEqual([]);
   });
 
+  it("counts a write to the $state in a named slot, which a component's own let: and {@const} do not reach", () => {
+    for (const markup of [
+      '<Slots let:s><button slot="other" onclick={() => s.n++}>{s.n}</button></Slots>',
+      '<Slots let:s><svelte:fragment slot="other"><button onclick={() => (s.n = 1)}>x</button></svelte:fragment></Slots>',
+      '<Slots>{@const s = { n: 1 }}{s.n}<button slot="other" onclick={() => s.n++}>x</button></Slots>',
+      '<Slots>{@const s = { n: 1 }}{s.n}<div slot="other"><Child item={s} /></div></Slots>',
+      '<Slots let:s item={s} />'
+    ])
+      expect(constable(doc('let s = $state({ n: 0 });', markup)), markup).toEqual([]);
+  });
+
+  it('reports a $state whose name is bound where it is written: in the default slot, by the let: of a component that is itself in a named slot, or on the slotted element', () => {
+    for (const markup of [
+      '<Slots let:s><button onclick={() => s.n++}>x</button></Slots>',
+      '<Slots let:s><button slot="default" onclick={() => s.n++}>x</button></Slots>',
+      '<Slots><button slot="a" let:s onclick={() => s.n++}>x</button></Slots>',
+      '<Slots><Inner slot="a" let:s item={s} /></Slots>',
+      '<Slots><Inner slot="a" let:s><button slot="b" onclick={() => s.n++}>x</button></Inner></Slots>'
+    ])
+      expect(constable(doc('let s = $state({ n: 0 });', markup)), markup).toEqual([{ name: 's', line: 2 }]);
+  });
+
   it("reports a $state whose name a component's let:, a named slot's own let: or a component's {@const} binds where it is handed out", () => {
     for (const markup of [
       '<Slots let:s><Child item={s} /></Slots>',

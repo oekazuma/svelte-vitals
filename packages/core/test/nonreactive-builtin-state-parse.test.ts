@@ -44,6 +44,18 @@ describe('nonreactiveBuiltinStates — records', () => {
 });
 
 describe('nonreactiveBuiltinStates — exclusions', () => {
+  it("reads a named slot outside the component's own let:", () => {
+    const slot = (code: string) => `<Slots let:m><button slot="other" onclick={() => ${code}}>x</button></Slots>`;
+    expect(nrb(script('let m = $state(new Set());', slot('m.add(1)')))).toEqual([{ name: 'm', type: 'Set', line: 2 }]);
+    const mutated = 'let m = $state(new Set());\nfunction f() {\n  m.add(1);\n}';
+    expect(nrb(script(mutated, slot('(m = new Set(m))')))).toEqual([]);
+    for (const markup of [
+      '<Slots let:m><button slot="default" onclick={() => m.add(1)}>x</button></Slots>',
+      '<Slots><button slot="other" let:m onclick={() => m.add(1)}>x</button></Slots>'
+    ])
+      expect(nrb(script('let m = $state(new Set());', markup)), markup).toEqual([]);
+  });
+
   it('does not record reassign-only or mutate-then-fresh-reassign usage', () => {
     const reassignOnly = script(`let d = $state(new Date());\nfunction f() {\n  d = new Date();\n}`);
     expect(nrb(reassignOnly)).toEqual([]);
