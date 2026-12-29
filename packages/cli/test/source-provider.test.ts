@@ -786,6 +786,29 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     expect(await read('{ t as tr }', "tr('')")).toEqual(undecided);
   });
 
+  it('reads a renamed function in the file that writes the call, not where a component passes it on', async () => {
+    const card = `<script>let { title } = $props();</script>{#if title}<h2>{title}</h2>{:else}<h1>Untitled</h1>{/if}`;
+    const importCard = `import Card from '$lib/Card.svelte';`;
+    const count = async (script: string, body: string, wrapper = '') =>
+      singleH1({
+        'src/lib/Card.svelte': card,
+        'src/lib/Wrapper.svelte': `<script>${importCard} ${wrapper} let { title } = $props();</script><Card {title} />`,
+        'src/routes/+page.svelte': `<script>import Wrapper from '$lib/Wrapper.svelte'; ${importCard} ${script}</script><h1>Crew</h1>${body}`
+      });
+    const renamed = `import { t as tr } from '$lib/i18n';`;
+    const decided = ['Heading hierarchy'];
+    const undecided = ['Multiple <h1> (2); a single <h1> is the conventional signal'];
+    expect(await count(renamed, `<Card title={tr('Split')} />`)).toEqual(decided);
+    expect(await count(renamed, `<Wrapper title={tr('Split')} />`)).toEqual(decided);
+    expect(await count(`const tr = () => '';`, `<Wrapper title={tr('Split')} />`, renamed)).toEqual(undecided);
+    for (const [open, close] of [
+      [`{#if ready}{@const tr = () => ''}`, '{/if}'],
+      ['{#each labels as tr}', '{/each}'],
+      ['{#snippet row(tr)}', '{/snippet}{@render row(label)}']
+    ])
+      expect(await count(renamed, `${open}<Card title={tr('Split')} />${close}`)).toEqual(undecided);
+  });
+
   it('reads a message function passed to a prop as non-empty text, and a call on anything else as undecided', async () => {
     const skips = async (title: string) => {
       const panel = `<script>let { title, children } = $props();</script>{#if title}<h2>{title}</h2>{/if}{@render children?.()}`;

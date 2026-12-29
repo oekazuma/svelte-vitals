@@ -565,8 +565,7 @@ export async function resolveFileTags(
           : child.tags;
         broad = broad || (child.broad && !clientOnly);
         // An arm a prop this use decides never renders here, so neither do its headings.
-        const supplied = [...(use.holes?.keys() ?? [])];
-        const decided = decidedArms(childParsed, attributes, undefined, supplied, parsed.imports);
+        const decided = decidedArms(childParsed, attributes, undefined, [...(use.holes?.keys() ?? [])]);
         const childHeadings = [...child.ownHeadings, ...child.headings]
           .filter(
             (h) => !h.path?.some((step) => decided.has(step.group) && decided.get(step.group) !== (step.branch === 0))

@@ -265,9 +265,7 @@ async function composeA11y(
       const childParsed = parsedFiles[branch]!;
       const gates = childParsed.a11y.gates;
       const childDecided =
-        gates && node.attributes
-          ? ruledOutArms(childParsed, node.attributes, gates, node.snippets, parsed.imports)
-          : undefined;
+        gates && node.attributes ? ruledOutArms(childParsed, node.attributes, gates, node.snippets) : undefined;
       const childBase = state.nextGroup;
       const childExpanded = new Map<number, BranchStep[][]>();
       const child = await composeA11y(

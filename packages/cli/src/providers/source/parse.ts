@@ -705,6 +705,26 @@ function calleeText(n: {
   return object && property ? `${object}.${property}` : '';
 }
 
+/**
+ * What a template callee is called where it is imported from: `t` for `tr('Title')` with `import { t as tr }`.
+ * Kept per node, as a component passes the expressions it is given on to other files' components.
+ */
+const importedCallees = new WeakMap<object, string>();
+
+function noteImportedCallees(fragment: AST.Fragment, imports: ImportMap, bound: ReadonlySet<string>): void {
+  const renamed = new Map(
+    [...imports].filter(([local, { imported }]) => ![local, 'default'].includes(imported) && !bound.has(local))
+  );
+  if (renamed.size === 0) return;
+  walkEstree(fragment, (n) => {
+    if (n.type !== 'CallExpression') return;
+    const text = calleeText(n.callee);
+    const root = /^\$?([^.]+)/.exec(text)?.[1] ?? '';
+    const imported = renamed.get(root)?.imported;
+    if (imported) importedCallees.set(n.callee, text.replace(root, imported));
+  });
+}
+
 function literalValue(node: { type: string; value?: unknown; regex?: unknown }): PropDefault {
   const v = node.value;
   return node.type === 'Literal' && !node.regex && (v === null || ['string', 'number', 'boolean'].includes(typeof v))
@@ -885,19 +905,13 @@ export function decidedArms<K = number>(
   attributes: AST.Component['attributes'],
   gates: ReadonlyMap<K, PropGate> = parsed.headingGates as ReadonlyMap<K, PropGate>,
   // Snippet props the tag's content supplies, which no attribute names.
-  supplied: readonly string[] = [],
-  // The imports of the file the tag is in.
-  imports: ImportMap = new Map()
+  supplied: readonly string[] = []
 ): Map<K, boolean> {
   const out = new Map<K, boolean>();
   if (gates.size === 0 || attributes.some((a) => a.type === 'SpreadAttribute')) return out;
   type Held = { value: unknown } | { type: string } | { length: number } | 'unknown';
-  // Whether a callee has the name, here or where it is imported from (`import { t as tr }`).
-  const called = (name: RegExp, callee: Parameters<typeof calleeText>[0]): boolean => {
-    const text = calleeText(callee);
-    const root = /^\$?([^.]+)/.exec(text)?.[1] ?? '';
-    return name.test(text) || name.test(text.replace(root, imports.get(root)?.imported ?? root));
-  };
+  const called = (name: RegExp, callee: Parameters<typeof calleeText>[0]): boolean =>
+    name.test(calleeText(callee)) || name.test(importedCallees.get(callee) ?? '');
   // Whether the gate's first arm renders, or undefined when the use does not decide it.
   const decide = (gate: PropGate): boolean | undefined => {
     if (gate.kind === 'opaque') return undefined;
@@ -1008,11 +1022,10 @@ export function ruledOutArms(
   parsed: ParsedFile,
   attributes: AST.Component['attributes'],
   chains: ReadonlyMap<number, readonly (PropGate | undefined)[]>,
-  supplied: readonly string[] = [],
-  imports: ImportMap = new Map()
+  supplied: readonly string[] = []
 ): Map<number, Set<number>> {
   const all = [...chains.values()].flat().filter((g) => g !== undefined);
-  const decided = decidedArms(parsed, attributes, new Map(all.map((g) => [g, g])), supplied, imports);
+  const decided = decidedArms(parsed, attributes, new Map(all.map((g) => [g, g])), supplied);
   const out = new Map<number, Set<number>>();
   for (const [group, tests] of chains) {
     const ruled = new Set<number>();
@@ -1718,7 +1731,7 @@ function childrenUrlConds(
         !fn.generator
       ) {
         const param = fn.params.length === 1 && fn.params[0]!.type === 'Identifier' ? fn.params[0]!.name : undefined;
-        const first = fn.body.type === 'BlockStatement' ? fn.body.body[0] : undefined;
+        const first = fn.body.type === 'BlockStatement' && fn.body.body.length === 1 ? fn.body.body[0] : undefined;
         const returned =
           fn.body.type !== 'BlockStatement' ? fn.body : first?.type === 'ReturnStatement' ? first.argument : undefined;
         const body = returned ? strip(returned as Expr) : undefined;
@@ -2876,6 +2889,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const snippets = renderedSnippets(ast.fragment);
   const imports = collectImports(ast);
+  noteImportedCallees(ast.fragment, imports, bound);
   const urls = childrenUrlConds(ast, source, props, snippets, imports);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);

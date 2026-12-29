@@ -309,6 +309,7 @@ describe('parse: a route-id test on an {#if}', () => {
     expect(some(`{ return ${PATH}.startsWith(r); }`)).toStrictEqual(starts);
     expect(gateOf(`PUBLIC.some(function (r) { return ${PATH}.startsWith(r); })`, list)).toStrictEqual(starts);
     expect(some(`{ if (x) return false; return ${PATH}.startsWith(r); }`)).toBeUndefined();
+    expect(some(`{ return ${PATH}.startsWith(r); function r() {} }`)).toBeUndefined();
     expect(some(`{ return; }`)).toBeUndefined();
     expect(gateOf(`PUBLIC.some(async (r) => ${PATH}.startsWith(r))`, list)).toBeUndefined();
     expect(gateOf(`PUBLIC.some(function* (r) { return ${PATH}.startsWith(r); })`, list)).toBeUndefined();
