@@ -48,7 +48,7 @@ pnpm --filter kitchen-sink test   # static (CLI) + build (vite plugin) e2e
 pnpm bench --target examples/kitchen-sink
 ```
 
-`pnpm --filter kitchen-sink test` runs four suites:
+`pnpm --filter kitchen-sink test` runs every suite in `test/`, including:
 
 - `test/e2e-static.test.ts` — runs the built CLI (`svelte-vitals`) against the source tree and
   checks the JSON report against `expected-findings.json`.
@@ -63,6 +63,11 @@ pnpm bench --target examples/kitchen-sink
   than in a user's CI. The gallery files themselves are never edited.
 - `test/e2e-config-path.test.ts` — runs `--config <path>` against the gallery and checks that the
   named file replaces the discovered `svelte-vitals.config.ts` rather than merging with it.
+- `test/e2e-rewrites.test.ts` — rewrites the gallery's components on a scratch copy in ways that change nothing
+  about what they do (an import alias, `as any` on an initializer, an `{#if true}` wrapper, a block body for an
+  arrow function) and checks that the findings stay the same. A difference usually means a rule reads one way of
+  writing the code and not the other: fix the rule. List it in `expectedDifferences` only when the rewrite itself
+  justifies it.
 
 This package has no `build` script — nothing here should ever produce `examples/kitchen-sink/build/`
 as a side effect of `pnpm -r build`. If it appears after a full build, that's a bug.
