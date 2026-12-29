@@ -1798,7 +1798,7 @@ function collectHeadings(
   let groups = 0;
   // `{#if}` groups with an `{:else}`: how many arms, for marking those where every arm renders a heading.
   const fullArms = new Map<number, number>();
-  // Each block with an `{:else}`: where it sits, and the conditions of each of its arms.
+  // Each block with an `{:else}`: where it sits, and the conditions its own tests give each of its arms.
   const fullWhen = new Map<number, { path: BranchStep[]; arms: Cond[][] }>();
   // `at` is the `{@render}`s a snippet body is read from, outermost first: its content sits there in
   // document order, a snippet rendered from inside another one at its own `{@render}` within that one.
@@ -1910,7 +1910,6 @@ function collectHeadings(
         fullWhen.set(group, {
           path,
           arms: arms.map((_, branch) => [
-            ...when,
             ...tests.slice(0, branch).map((t): Cond => ({ not: t })),
             ...(tests[branch] ? [tests[branch]] : [])
           ])
@@ -2070,9 +2069,15 @@ function collectHeadings(
         : []
     )
   ];
-  const oneArmFrom = (p: Placed, from: number) =>
-    p.path.slice(from).every((s) => s.branch === HOLE || armCount.get(s.group) === 1);
-  for (const clique of contradictingArms(exclusive.filter((p) => oneArmFrom(p, 0)))) {
+  const oneArmFrom = (path: BranchStep[], from: number) =>
+    path.slice(from).every((s) => s.branch === HOLE || armCount.get(s.group) === 1);
+  // Where each place is written, before any step is added below, and whether only blocks without an
+  // `{:else}` hold it from there: `exclusiveIfs` numbers a set of those as the arms of one block.
+  const written = new Map(exclusive.map((p) => [p, p.path]));
+  const sets = new Set([...shared.values()].map((s) => s.group));
+  const noElseFrom = (path: BranchStep[], from: number) =>
+    path.slice(from).every((s) => sets.has(s.group) || oneArmFrom([s], 0));
+  for (const clique of contradictingArms(exclusive.filter((p) => oneArmFrom(p.path, 0)))) {
     const group = groups++;
     clique.forEach((members, branch) => members.forEach((m) => m.insert(0, { group, branch })));
   }
@@ -2085,23 +2090,26 @@ function collectHeadings(
     for (const [group, block] of fullWhen) {
       if (p.path.some((s) => s.group === group)) continue;
       if (![...refs(block.arms.flat())].some((r) => own.has(r))) continue;
-      if (!block.path.every((s) => p.path.some((t) => t.group === s.group && t.branch === s.branch))) continue;
+      // The blocks around this one whose arm `p` is not in, as written or by a step added here.
+      const outside = block.path.filter((s) => !p.path.some((t) => t.group === s.group && t.branch === s.branch));
+      const at = written.get(p)!;
+      if (outside.length > 0 && !(noElseFrom(at, commonPrefix(at, block.path).length) && noElseFrom(outside, 0)))
+        continue;
       const fits = block.arms.flatMap((w, branch) => (unsatisfiable([...p.when, ...w]) ? [] : [branch]));
       if (fits.length !== 1) continue;
       const step = { group, branch: fits[0]!, always: true as const };
-      const depth = block.path.length;
-      const below = block.path.every((s, i) => p.path[i]?.group === s.group && p.path[i]?.branch === s.branch);
-      // Where only one-arm blocks hold `p` below the block's own place, it sits in that arm there, so the
+      // Where only one-arm blocks hold `p` below the point the two part, it sits in that arm there, so the
       // block's other arms exclude it. Otherwise innermost: the arm folds below the blocks `p` really sits
       // in, which keeps them exclusive. It adds no condition of its own, so it never stops `p` counting
       // before a heading outside that block.
-      p.insert(below && oneArmFrom(p, depth) ? depth : p.path.length, step);
+      const depth = commonPrefix(p.path, block.path).length;
+      p.insert(oneArmFrom(p.path, depth) ? depth : p.path.length, step);
     }
   }
   // A block whose every arm renders a heading directly (not below a further block) always renders one.
   const armsWithHeading = new Map<number, Set<number>>();
   for (const h of headings) {
-    const last = h.path?.at(-1);
+    const last = h.path?.filter((s) => !s.always).at(-1);
     if (last && fullArms.has(last.group))
       armsWithHeading.set(last.group, (armsWithHeading.get(last.group) ?? new Set()).add(last.branch));
   }

@@ -85,15 +85,23 @@ export function foldOccurrences<T extends Foldable>(nodes: T[]): Map<string, T[]
     else byKey.set(node.key, [node]);
   }
   const folded = new Map<string, T[]>();
-  for (const [key, list] of byKey) folded.set(key, foldAt(list, 0));
+  for (const [key, list] of byKey) {
+    // A block that holds the key in one arm only excludes nothing, but as a step above a shared block it
+    // would keep the arms of that block apart.
+    const arms = new Map<number, Set<number>>();
+    for (const { path } of list)
+      for (const { group, branch } of path) arms.set(group, (arms.get(group) ?? new Set()).add(branch));
+    const paths = new Map(list.map((node) => [node, node.path.filter((s) => arms.get(s.group)!.size > 1)]));
+    folded.set(key, foldAt(list, 0, paths));
+  }
   return folded;
 }
 
-function foldAt<T extends Foldable>(nodes: T[], depth: number): T[] {
+function foldAt<T extends Foldable>(nodes: T[], depth: number, paths: ReadonlyMap<T, BranchStep[]>): T[] {
   const unconditional: T[] = [];
   const groups = new Map<number, Map<number, T[]>>();
   for (const node of nodes) {
-    const step = node.path[depth];
+    const step = paths.get(node)![depth];
     if (!step) {
       unconditional.push(node);
       continue;
@@ -110,7 +118,7 @@ function foldAt<T extends Foldable>(nodes: T[], depth: number): T[] {
     let best: T[] = [];
     let bestBranch = Number.POSITIVE_INFINITY;
     for (const [branch, list] of branches) {
-      const arm = foldAt(list, depth + 1);
+      const arm = foldAt(list, depth + 1, paths);
       if (arm.length > best.length || (arm.length === best.length && branch < bestBranch)) {
         best = arm;
         bestBranch = branch;
