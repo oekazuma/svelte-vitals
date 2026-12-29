@@ -619,6 +619,15 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
       }
     });
 
+    it('reads an <h1> whose test leaves one arm of the outer block and one of the inner', async () => {
+      const both = '{#if a}{#if c}<p>x</p>{:else}<h1>B</h1>{/if}{:else}<h1>C</h1>{/if}';
+      const outside = '{#if a && c}<h1>D</h1>{/if}';
+      expect(await page(both + outside)).toEqual(['Heading hierarchy']);
+      expect(await page(`{#if show}${both}{/if}${outside}`)).toEqual(['Heading hierarchy']);
+      expect(await page(`${both}{#if b}<p>x</p>{:else}${outside}{/if}`)).toEqual(['Heading hierarchy']);
+      expect(await page(`${both}{#if a}<h1>D</h1>{/if}`)).toEqual(two);
+    });
+
     it('still counts an <h1> outside it with the arm that renders beside it', async () => {
       expect(await page(`{#if a}<h1>In</h1>{/if}${block('{#if show}', '{/if}', '<h1>A</h1>')}`)).toEqual(two);
       expect(await page(`{#if b}<h1>In</h1>{/if}${block('{#if show}', '{/if}')}`)).toEqual(two);

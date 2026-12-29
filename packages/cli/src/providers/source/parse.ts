@@ -2090,9 +2090,11 @@ function collectHeadings(
     for (const [group, block] of fullWhen) {
       if (p.path.some((s) => s.group === group)) continue;
       if (![...refs(block.arms.flat())].some((r) => own.has(r))) continue;
+      // The blocks around this one whose arm `p` is not in, as written or by a step added here.
+      const outside = block.path.filter((s) => !p.path.some((t) => t.group === s.group && t.branch === s.branch));
       const at = written.get(p)!;
-      const met = commonPrefix(at, block.path).length;
-      if (met < block.path.length && !(noElseFrom(at, met) && noElseFrom(block.path, met))) continue;
+      if (outside.length > 0 && !(noElseFrom(at, commonPrefix(at, block.path).length) && noElseFrom(outside, 0)))
+        continue;
       const fits = block.arms.flatMap((w, branch) => (unsatisfiable([...p.when, ...w]) ? [] : [branch]));
       if (fits.length !== 1) continue;
       const step = { group, branch: fits[0]!, always: true as const };
