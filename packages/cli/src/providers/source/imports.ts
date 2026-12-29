@@ -78,7 +78,8 @@ export function componentName(node: AST.Component | AST.SvelteComponent | AST.Sv
  * The identifiers a component expression can evaluate to (`cond ? A : B`, `a ?? B`), with `'undefined'`
  * standing for a value that renders nothing and `''` for any other one, which is not followed.
  */
-function candidatesOf(expr: Expression): string[] {
+function candidatesOf(raw: Expression): string[] {
+  const expr = unwrapTs(raw);
   if (expr.type === 'Identifier') return [expr.name];
   if (expr.type === 'Literal' && expr.value === null && expr.raw === 'null') return ['undefined'];
   if (expr.type === 'ConditionalExpression') return [...candidatesOf(expr.consequent), ...candidatesOf(expr.alternate)];
@@ -89,7 +90,8 @@ function candidatesOf(expr: Expression): string[] {
   return [''];
 }
 
-function isDerivedCall(init: Expression | null | undefined): boolean {
+function isDerivedCall(raw: Expression | null | undefined): boolean {
+  const init = unwrapTs(raw ?? undefined);
   return init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$derived';
 }
 
@@ -99,7 +101,7 @@ function addBinding(
   isImport: (name: string) => boolean = () => true
 ): void {
   if (decl.id.type !== 'Identifier' || !decl.init) return;
-  const init = decl.init;
+  const init = unwrapTs(decl.init);
   const derived =
     init.type === 'CallExpression' &&
     init.callee.type === 'Identifier' &&

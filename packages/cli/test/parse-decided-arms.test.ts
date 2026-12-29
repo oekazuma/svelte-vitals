@@ -361,6 +361,16 @@ describe('parse: names a layout and a page agree on', () => {
     ]);
   });
 
+  it('shares a $derived of the load data with a type assertion around it', () => {
+    const alias = (init: string) =>
+      parseFile(
+        `<script lang="ts">import { page } from '$app/state'; const user = ${init};</script>{#if user}<main>x</main>{/if}`,
+        'x.svelte'
+      ).a11y.nodes.find((n) => n.kind === 'landmark')!.when;
+    expect(alias('$derived(page.data.user) as User')).toStrictEqual([{ t: 'page.data.user' }]);
+    expect(alias('$derived(page.data!.user)')).toStrictEqual([{ t: 'page.data.user' }]);
+  });
+
   it('shares $page.data from $app/stores', () => {
     const stores = "import { page } from '$app/stores';";
     expect(whenOf(stores, 'x.svelte', '{#if $page.data.user}<main>x</main>{/if}')).toStrictEqual([

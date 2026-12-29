@@ -227,6 +227,17 @@ describe('parse: components that render only in the browser', () => {
     expect(clientOnly(`let ready = false; const xs = [, 1]; ${SET}`)).toBe(true);
   });
 
+  it('reads a flag with a type assertion around its value', () => {
+    const typed = (init: string) =>
+      parseFile(
+        `<script lang="ts">import { onMount } from 'svelte'; import A from './A.svelte'; let ready = ${init}; ${SET}</script>{#if ready}<A />{/if}`,
+        'x.svelte'
+      ).components[0]!.clientOnly;
+    expect(typed('$state(false) as boolean')).toBe(true);
+    expect(typed('$state(false as boolean)')).toBe(true);
+    expect(typed('false as boolean')).toBe(true);
+  });
+
   it('does not read a binding that is not a let declared false', () => {
     expect(clientOnly(`var ready = $state(false); ${SET}`)).toBeUndefined();
     expect(clientOnly(`let ready = foo(false); ${SET}`)).toBeUndefined();
