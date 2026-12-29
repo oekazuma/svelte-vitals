@@ -597,6 +597,66 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     ]);
   });
 
+  describe('an {:else} block inside another block', () => {
+    const two = ['Multiple <h1> (2); a single <h1> is the conventional signal'];
+    const page = async (body: string, files: Record<string, string> = {}) =>
+      singleH1({ 'src/routes/+page.svelte': body, ...files });
+    const block = (open: string, close: string, first = '<p>x</p>') =>
+      `${open}{#if a}${first}{:else}<h1>Out</h1>{/if}${close}`;
+
+    it("reads an <h1> outside it as exclusive with the arm the <h1>'s test rules out", async () => {
+      for (const [open, close] of [
+        ['{#if show}', '{/if}'],
+        ['{#if show}<div>{#if more}', '{/if}</div>{/if}'],
+        ['{#await promise}', '{/await}']
+      ]) {
+        const inner = block(open!, close!);
+        expect(await page(`{#if a}<h1>In</h1>{/if}${inner}`)).toEqual(['Heading hierarchy']);
+        expect(await page(`${inner}{#if a}<h1>In</h1>{/if}`)).toEqual(['Heading hierarchy']);
+        expect(await page(`{#if a}<h1>In</h1>{/if}<div>{#if !a}<h2>No</h2>{/if}</div>${inner}`)).toEqual([
+          'Heading hierarchy'
+        ]);
+      }
+    });
+
+    it('still counts an <h1> outside it with the arm that renders beside it', async () => {
+      expect(await page(`{#if a}<h1>In</h1>{/if}${block('{#if show}', '{/if}', '<h1>A</h1>')}`)).toEqual(two);
+      expect(await page(`{#if b}<h1>In</h1>{/if}${block('{#if show}', '{/if}')}`)).toEqual(two);
+      // `!show || a` holds with `a` false whenever the outer block is closed, so it selects no arm.
+      expect(await page(`{#if !show || a}<h1>In</h1>{/if}${block('{#if show}', '{/if}', '<h1>A</h1>')}`)).toEqual(two);
+    });
+
+    it('keeps its own arms exclusive beside a heading outside it', async () => {
+      const arms = block('{#if show}', '{/if}', '<h1>A</h1>');
+      expect(await page(`{#if a}<h2>In</h2>{/if}${arms}`)).toEqual(['Heading hierarchy']);
+    });
+
+    it('keeps an <h1> outside it on a route that closes the outer block', async () => {
+      const body = '{#if !show || a}<h1>In</h1>{/if}{#if show}{#if a}<p>x</p>{:else}<h1>Out</h1>{/if}{/if}';
+      const card = `<script>let { show = false, a = false } = $props();</script>${body}`;
+      const use = `<script>import Card from '$lib/Card.svelte';</script><Card show={false} a={false} />`;
+      expect(await page(use, { 'src/lib/Card.svelte': card })).toEqual(['Heading hierarchy']);
+      const flags = `<script>import { show, a } from '$lib/flags';</script>${body}`;
+      expect(
+        await page(flags, { 'src/lib/flags.ts': 'export const show = false;\nexport const a = false;\n' })
+      ).toEqual(['Heading hierarchy']);
+    });
+
+    it('does not compare a heading in the arm ruled out with one outside it', async () => {
+      const files = {
+        'src/routes/+page.svelte': `<h1>T</h1><h2>U</h2>{#if a}<h1>In</h1>{/if}{#if show}{#if a}<p>x</p>{:else}<h3>Out</h3>{/if}{/if}`
+      };
+      const { headings } = await collectRoutes(createMemoryRuntime(files), '');
+      const rs = await seoHeadingLevelSkip.check({
+        heads: [],
+        headings,
+        project: defaultProject,
+        config: defaultConfig
+      });
+      expect(rs.map((r) => r.message)).toEqual(['Heading order']);
+    });
+  });
+
   it('reads the headings of a markdown module rendered as a component', async () => {
     const skips = async (files: Record<string, string>) => {
       const { headings } = await collectRoutes(createMemoryRuntime(files), '');

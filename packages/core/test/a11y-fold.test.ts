@@ -29,6 +29,13 @@ describe('foldOccurrences (branch-aware, spec Control-flow semantics)', () => {
     expect(r.get('m')).toHaveLength(2);
   });
 
+  it('finds the shared block of two occurrences below blocks only one of them sits in', () => {
+    const shared = (branch: number) => ({ group: 2, branch });
+    const list = [n('m', [shared(0), { group: 0, branch: 0 }]), n('m', [{ group: 1, branch: 0 }, shared(1)])];
+    expect(foldOccurrences(list).get('m')).toHaveLength(1);
+    expect(foldOccurrences([...list, n('m', [{ group: 1, branch: 0 }, shared(1)])]).get('m')).toHaveLength(2);
+  });
+
   it('drops repeatable occurrences and handles nested groups', () => {
     expect(foldOccurrences([n('x', [], true)]).get('x') ?? []).toHaveLength(0);
     const nested = foldOccurrences([

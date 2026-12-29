@@ -657,9 +657,14 @@ describe('a place beside an {:else} block that its tests decide', () => {
     expect(paths(src)[2]).toEqual([step(0, 1), step(2, 0)]);
   });
 
-  it('leaves a heading in a component beside an {:else} block that holds no component', () => {
+  it("puts a heading in a component's content in the arm its tests leave of a block inside another block", () => {
     const src = '{#if a}{#if open}<h2>x</h2>{:else}<h3>y</h3>{/if}{/if}<C>{#if open}<h1>z</h1>{/if}</C>';
-    expect(paths(src)[2]).toEqual([step(2, HOLE), step(3, 0)]);
+    expect(paths(src)[2]).toEqual([step(1, 0, always), step(2, HOLE), step(3, 0)]);
+  });
+
+  it('does not count a heading its tests put in an arm as that arm always having one', () => {
+    const src = '{#if a}<p>x</p>{:else}<h2>E</h2>{/if}{#if q}<p>y</p>{:else if a}<h2>R</h2>{/if}';
+    expect(paths(src)).toEqual([[step(0, 1)], [step(1, 1), step(0, 0, always)]]);
   });
 
   it('adds no arm for tests that already sit in different arms of one block', () => {
