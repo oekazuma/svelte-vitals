@@ -38,7 +38,7 @@ change adds or removes.
 
 <!-- rule-reliability:start -->
 
-Measured on 655 apps, each pinned to a commit:
+Measured on 654 apps, each pinned to a commit:
 
 - [huntabyte/bits-ui/docs](https://github.com/huntabyte/bits-ui/tree/4ece1256a548a3f23aec3131477cbc4077556dfd/docs) (`4ece125`)
 - [huntabyte/bits-ui/tests](https://github.com/huntabyte/bits-ui/tree/4ece1256a548a3f23aec3131477cbc4077556dfd/tests) (`4ece125`)
@@ -152,7 +152,6 @@ Measured on 655 apps, each pinned to a commit:
 - [MilkWithKnives/FSM](https://github.com/MilkWithKnives/FSM/tree/328309b62ba3b0578f3f92a67ebc2388ba7b5a54) (`328309b`)
 - [nino-chavez/nino-chavez-photography](https://github.com/nino-chavez/nino-chavez-photography/tree/6a26d22dfb6a58ac7e262cf242cdf350b14505af) (`6a26d22`)
 - [barbi1001/eco/eco](https://github.com/barbi1001/eco/tree/4471e56d178e2169afec1f6f9ad937717ad1ac7d/eco) (`4471e56`)
-- [Joshjess/honeylink-website](https://github.com/Joshjess/honeylink-website/tree/0aba2a4986b907f9c4d6becf77442f7e06afa4ec) (`0aba2a4`)
 - [janvier-s/catechismecatholique](https://github.com/janvier-s/catechismecatholique/tree/57e9d0a5c637da9c1b8138adbcefa88f6e72ba31) (`57e9d0a`)
 - [haydenkoch/knowledgebasket.org](https://github.com/haydenkoch/knowledgebasket.org/tree/77162ec2c764439a30cd25e6e57f5dbef21c5172) (`77162ec`)
 - [rricajos/superyayas](https://github.com/rricajos/superyayas/tree/5b5386bbc02a34ae01f625467fc82f1652000a4a) (`5b5386b`)
@@ -696,7 +695,7 @@ Measured on 655 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-243332 of 243357 corpus findings have a verdict.
+243267 of 243292 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -704,7 +703,7 @@ Measured on 655 apps, each pinned to a commit:
 | [`a11y/accessible-name`](../../docs/src/content/docs/rules/a11y/accessible-name.md)                                   | 427             | 87   | 373 / 0 / 54 / 0                      | 100% (373/373)     | 13% (54/427)      |
 | [`a11y/aria-hidden-focus`](../../docs/src/content/docs/rules/a11y/aria-hidden-focus.md)                               | 134             | 31   | 92 / 0 / 42 / 0                       | 100% (92/92)       | 31% (42/134)      |
 | [`a11y/deprecated-aria`](../../docs/src/content/docs/rules/a11y/deprecated-aria.md)                                   | 77              | 50   | 77 / 0 / 0 / 0                        | 100% (77/77)       | 0% (0/77)         |
-| [`a11y/deprecated-attr`](../../docs/src/content/docs/rules/a11y/deprecated-attr.md)                                   | 158             | 66   | 157 / 0 / 1 / 0                       | 100% (157/157)     | 1% (1/158)        |
+| [`a11y/deprecated-attr`](../../docs/src/content/docs/rules/a11y/deprecated-attr.md)                                   | 157             | 65   | 156 / 0 / 1 / 0                       | 100% (156/156)     | 1% (1/157)        |
 | [`a11y/deprecated-element`](../../docs/src/content/docs/rules/a11y/deprecated-element.md)                             | 28              | 5    | 28 / 0 / 0 / 0                        | 100% (28/28)       | 0% (0/28)         |
 | [`a11y/disallowed-aria-props`](../../docs/src/content/docs/rules/a11y/disallowed-aria-props.md)                       | 2055            | 328  | 2008 / 0 / 47 / 0                     | 100% (2008/2008)   | 2% (47/2055)      |
 | [`a11y/disallowed-element`](../../docs/src/content/docs/rules/a11y/disallowed-element.md)                             | 0               | 0    | —                                     | —                  | —                 |
@@ -720,7 +719,7 @@ Measured on 655 apps, each pinned to a commit:
 | [`a11y/no-duplicate-dt`](../../docs/src/content/docs/rules/a11y/no-duplicate-dt.md)                                   | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/no-missing-id-ref`](../../docs/src/content/docs/rules/a11y/no-missing-id-ref.md)                               | 31              | 11   | 31 / 0 / 0 / 0                        | 100% (31/31)       | 0% (0/31)         |
 | [`a11y/pattern-title`](../../docs/src/content/docs/rules/a11y/pattern-title.md)                                       | 128             | 62   | 110 / 0 / 18 / 0                      | 100% (110/110)     | 14% (18/128)      |
-| [`a11y/permitted-contents`](../../docs/src/content/docs/rules/a11y/permitted-contents.md)                             | 8511            | 494  | 8510 / 1 / 0 / 0                      | 100% (8510/8511)   | 0% (0/8511)       |
+| [`a11y/permitted-contents`](../../docs/src/content/docs/rules/a11y/permitted-contents.md)                             | 8510            | 493  | 8509 / 1 / 0 / 0                      | 100% (8509/8510)   | 0% (0/8510)       |
 | [`a11y/placeholder-label-option`](../../docs/src/content/docs/rules/a11y/placeholder-label-option.md)                 | 147             | 37   | 58 / 0 / 89 / 0                       | 100% (58/58)       | 61% (89/147)      |
 | [`a11y/positive-tabindex`](../../docs/src/content/docs/rules/a11y/positive-tabindex.md)                               | 6               | 2    | 6 / 0 / 0 / 0                         | 100% (6/6)         | 0% (0/6)          |
 | [`a11y/require-datetime`](../../docs/src/content/docs/rules/a11y/require-datetime.md)                                 | 21              | 2    | 21 / 0 / 0 / 0                        | 100% (21/21)       | 0% (0/21)         |
@@ -730,11 +729,11 @@ Measured on 655 apps, each pinned to a commit:
 | [`a11y/unknown-aria-attribute`](../../docs/src/content/docs/rules/a11y/unknown-aria-attribute.md)                     | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/unverified-id-ref`](../../docs/src/content/docs/rules/a11y/unverified-id-ref.md)                               | 0               | 0    | —                                     | —                  | —                 |
 | [`a11y/use-list`](../../docs/src/content/docs/rules/a11y/use-list.md)                                                 | 98              | 17   | 92 / 0 / 6 / 0                        | 100% (92/92)       | 6% (6/98)         |
-| [`architecture/component-size`](../../docs/src/content/docs/rules/architecture/component-size.md)                     | 22748           | 636  | 22748 / 0 / 0 / 0                     | 100% (22748/22748) | 0% (0/22748)      |
+| [`architecture/component-size`](../../docs/src/content/docs/rules/architecture/component-size.md)                     | 22747           | 635  | 22747 / 0 / 0 / 0                     | 100% (22747/22747) | 0% (0/22747)      |
 | [`architecture/directory-naming`](../../docs/src/content/docs/rules/architecture/directory-naming.md)                 | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/doc-link-target`](../../docs/src/content/docs/rules/architecture/doc-link-target.md)                   | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/private-scope-import`](../../docs/src/content/docs/rules/architecture/private-scope-import.md)         | 0               | 0    | —                                     | —                  | —                 |
-| [`architecture/prop-count`](../../docs/src/content/docs/rules/architecture/prop-count.md)                             | 9174            | 588  | 9174 / 0 / 0 / 0                      | 100% (9174/9174)   | 0% (0/9174)       |
+| [`architecture/prop-count`](../../docs/src/content/docs/rules/architecture/prop-count.md)                             | 9173            | 587  | 9173 / 0 / 0 / 0                      | 100% (9173/9173)   | 0% (0/9173)       |
 | [`architecture/reserved-directory-names`](../../docs/src/content/docs/rules/architecture/reserved-directory-names.md) | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/reserved-name-placement`](../../docs/src/content/docs/rules/architecture/reserved-name-placement.md)   | 0               | 0    | —                                     | —                  | —                 |
 | [`architecture/route-component-import`](../../docs/src/content/docs/rules/architecture/route-component-import.md)     | 121             | 44   | 4 / 0 / 117 / 0                       | 100% (4/4)         | 97% (117/121)     |
@@ -744,7 +743,7 @@ Measured on 655 apps, each pinned to a commit:
 | [`correctness/base-path-navigation`](../../docs/src/content/docs/rules/correctness/base-path-navigation.md)           | 237             | 36   | 93 / 0 / 144 / 0                      | 100% (93/93)       | 61% (144/237)     |
 | [`correctness/checkable-bind-value`](../../docs/src/content/docs/rules/correctness/checkable-bind-value.md)           | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/each-index-key`](../../docs/src/content/docs/rules/correctness/each-index-key.md)                       | 4842            | 410  | 1952 / 0 / 2890 / 0                   | 100% (1952/1952)   | 60% (2890/4842)   |
-| [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20481           | 420  | 13845 / 1 / 6634 / 1                  | 100% (13845/13846) | 32% (6634/20481)  |
+| [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20449           | 419  | 13845 / 1 / 6602 / 1                  | 100% (13845/13846) | 32% (6602/20449)  |
 | [`correctness/effect-as-derived`](../../docs/src/content/docs/rules/correctness/effect-as-derived.md)                 | 1011            | 284  | 832 / 0 / 179 / 0                     | 100% (832/832)     | 18% (179/1011)    |
 | [`correctness/effect-as-onmount`](../../docs/src/content/docs/rules/correctness/effect-as-onmount.md)                 | 297             | 126  | 214 / 2 / 81 / 0                      | 99% (214/216)      | 27% (81/297)      |
 | [`correctness/effect-browser-guard`](../../docs/src/content/docs/rules/correctness/effect-browser-guard.md)           | 1367            | 251  | 1367 / 0 / 0 / 0                      | 100% (1367/1367)   | 0% (0/1367)       |
@@ -761,17 +760,17 @@ Measured on 655 apps, each pinned to a commit:
 | [`performance/font-preload-crossorigin`](../../docs/src/content/docs/rules/performance/font-preload-crossorigin.md)   | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/heavy-import`](../../docs/src/content/docs/rules/performance/heavy-import.md)                           | 112             | 9    | 112 / 0 / 0 / 0                       | 100% (112/112)     | 0% (0/112)        |
 | [`performance/iframe-loading`](../../docs/src/content/docs/rules/performance/iframe-loading.md)                       | 392             | 182  | 91 / 0 / 296 / 5                      | 100% (91/91)       | 76% (296/392)     |
-| [`performance/image-dimensions`](../../docs/src/content/docs/rules/performance/image-dimensions.md)                   | 3429            | 398  | 1000 / 2 / 2427 / 0                   | 100% (1000/1002)   | 71% (2427/3429)   |
-| [`performance/image-loading-hint`](../../docs/src/content/docs/rules/performance/image-loading-hint.md)               | 3140            | 416  | 1114 / 2 / 2024 / 0                   | 100% (1114/1116)   | 64% (2024/3140)   |
-| [`performance/lcp-image`](../../docs/src/content/docs/rules/performance/lcp-image.md)                                 | 280             | 101  | 119 / 7 / 154 / 0                     | 94% (119/126)      | 55% (154/280)     |
+| [`performance/image-dimensions`](../../docs/src/content/docs/rules/performance/image-dimensions.md)                   | 3420            | 397  | 1000 / 2 / 2418 / 0                   | 100% (1000/1002)   | 71% (2418/3420)   |
+| [`performance/image-loading-hint`](../../docs/src/content/docs/rules/performance/image-loading-hint.md)               | 3138            | 415  | 1114 / 2 / 2022 / 0                   | 100% (1114/1116)   | 64% (2022/3138)   |
+| [`performance/lcp-image`](../../docs/src/content/docs/rules/performance/lcp-image.md)                                 | 273             | 100  | 119 / 7 / 147 / 0                     | 94% (119/126)      | 54% (147/273)     |
 | [`performance/load-waterfall`](../../docs/src/content/docs/rules/performance/load-waterfall.md)                       | 319             | 60   | 157 / 0 / 162 / 0                     | 100% (157/157)     | 51% (162/319)     |
 | [`performance/minify-disabled`](../../docs/src/content/docs/rules/performance/minify-disabled.md)                     | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/namespace-import`](../../docs/src/content/docs/rules/performance/namespace-import.md)                   | 24              | 14   | 11 / 0 / 13 / 0                       | 100% (11/11)       | 54% (13/24)       |
 | [`performance/preconnect`](../../docs/src/content/docs/rules/performance/preconnect.md)                               | 4               | 4    | 4 / 0 / 0 / 0                         | 100% (4/4)         | 0% (0/4)          |
 | [`performance/preload-missing-as`](../../docs/src/content/docs/rules/performance/preload-missing-as.md)               | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/render-blocking-script`](../../docs/src/content/docs/rules/performance/render-blocking-script.md)       | 7               | 5    | 7 / 0 / 0 / 0                         | 100% (7/7)         | 0% (0/7)          |
-| [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3384            | 402  | 2857 / 4 / 523 / 0                    | 100% (2857/2861)   | 15% (523/3384)    |
-| [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3191            | 295  | 1763 / 4 / 1421 / 3                   | 100% (1763/1767)   | 45% (1421/3191)   |
+| [`performance/responsive-image`](../../docs/src/content/docs/rules/performance/responsive-image.md)                   | 3375            | 401  | 2857 / 4 / 514 / 0                    | 100% (2857/2861)   | 15% (514/3375)    |
+| [`performance/sequential-awaits`](../../docs/src/content/docs/rules/performance/sequential-awaits.md)                 | 3190            | 294  | 1762 / 4 / 1421 / 3                   | 100% (1762/1766)   | 45% (1421/3190)   |
 | [`performance/state-raw`](../../docs/src/content/docs/rules/performance/state-raw.md)                                 | 1270            | 300  | 1270 / 0 / 0 / 0                      | 100% (1270/1270)   | 0% (0/1270)       |
 | [`security/csrf-disabled`](../../docs/src/content/docs/rules/security/csrf-disabled.md)                               | 15              | 15   | 9 / 0 / 5 / 1                         | 100% (9/9)         | 33% (5/15)        |
 | [`security/handler-state-write`](../../docs/src/content/docs/rules/security/handler-state-write.md)                   | 31              | 12   | 21 / 0 / 10 / 0                       | 100% (21/21)       | 32% (10/31)       |
@@ -785,7 +784,7 @@ Measured on 655 apps, each pinned to a commit:
 | [`seo/description-presence`](../../docs/src/content/docs/rules/seo/description-presence.md)                           | 12475           | 447  | 1292 / 81 / 11102 / 0                 | 94% (1292/1373)    | 89% (11102/12475) |
 | [`seo/duplicate-description`](../../docs/src/content/docs/rules/seo/duplicate-description.md)                         | 184             | 100  | 114 / 0 / 70 / 0                      | 100% (114/114)     | 38% (70/184)      |
 | [`seo/duplicate-title`](../../docs/src/content/docs/rules/seo/duplicate-title.md)                                     | 413             | 204  | 73 / 3 / 337 / 0                      | 96% (73/76)        | 82% (337/413)     |
-| [`seo/heading-level-skip`](../../docs/src/content/docs/rules/seo/heading-level-skip.md)                               | 1519            | 304  | 1478 / 33 / 8 / 0                     | 98% (1478/1511)    | 1% (8/1519)       |
+| [`seo/heading-level-skip`](../../docs/src/content/docs/rules/seo/heading-level-skip.md)                               | 1518            | 303  | 1477 / 33 / 8 / 0                     | 98% (1477/1510)    | 1% (8/1518)       |
 | [`seo/hreflang`](../../docs/src/content/docs/rules/seo/hreflang.md)                                                   | 0               | 0    | —                                     | —                  | —                 |
 | [`seo/html-lang`](../../docs/src/content/docs/rules/seo/html-lang.md)                                                 | 5               | 5    | 4 / 0 / 1 / 0                         | 100% (4/4)         | 20% (1/5)         |
 | [`seo/image-alt`](../../docs/src/content/docs/rules/seo/image-alt.md)                                                 | 26              | 6    | 26 / 0 / 0 / 0                        | 100% (26/26)       | 0% (0/26)         |
