@@ -1,5 +1,25 @@
 # @svelte-vitals/vite
 
+## 0.64.1
+
+### Patch Changes
+
+- 5c201ff: `security/handler-state-write` and `security/shared-state-import` read through a type assertion around the stored value: `export const seen = new Map() as Map<string, number>` in a server module that a `load` or action writes to, and `export const counter = new Counter() as Counter` in a `.svelte.ts` module, are reported like the same line without the assertion.
+- 06c9411: `seo/single-h1` and `seo/heading-level-skip` no longer count two headings as rendering together when one sits in the `{:else}` of a block that is itself inside another `{#if}`, as in `{#if signedIn}<h1>…{/if}` beside `{#if ready}{#if signedIn}…{:else}<h1>…{/if}{/if}`. The outer block used to hide that the two tests rule each other out.
+- 5c201ff: A `let:` directive that destructures more than one level, or with a rest element (`let:row={{ data: { items }, ...rest }}`), binds every name in it. A use of one of those names inside the tag is no longer read as a use of an import or `$state` variable of the same name.
+- 5c201ff: Two more ways of writing a test that decides an `{#if}` are read, so headings, ids and landmarks in the arm it rules out are no longer counted (`seo/single-h1`, `seo/heading-level-skip`, `a11y/id-duplication`, `a11y/duplicate-landmark`):
+  
+  - a list search whose callback has a body: `PUBLIC.some((r) => { return page.url.pathname.startsWith(r); })`, also with `function (r) {…}`
+  - a prop given a translation or message function imported under another name: `import { t as tr } from '$lib/i18n'` and `<Card title={tr('Details')}>`
+- Updated dependencies [5c201ff]
+- Updated dependencies [c5b8df8]
+- Updated dependencies [06c9411]
+- Updated dependencies [5c201ff]
+- Updated dependencies [a42ac5b]
+- Updated dependencies [5c201ff]
+  - @svelte-vitals/core@0.64.1
+  - svelte-vitals@0.64.1
+
 ## 0.64.0
 
 ### Patch Changes
