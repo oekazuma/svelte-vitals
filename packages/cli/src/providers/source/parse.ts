@@ -687,7 +687,7 @@ type DefaultValue = PropDefault | { length: number };
 // A `Literal` node's value when it is one a gate can compare (not a regex or bigint).
 /** The conventional names of a translation function: `t`, `$t`, `_`, `$_`, `translate`, or one of those on an object (`i18n.t`). */
 const TRANSLATE_CALL = /^(?:[^.]+\.)?(?:\$?t|\$?_|translate)$/;
-/** A message function, whose name is its key: `m.title()`, `m.nav.title({ count })`. `decidedArms` has only the component's imports, not the use's, so `m` is taken by its name. */
+/** A message function, whose name is its key: `m.title()`, `m.nav.title({ count })`. */
 const MESSAGE_CALL = /^m\./;
 
 /** `t`, `$_`, `i18n.t`: the dotted name of a callee, or '' for anything else. */
@@ -703,6 +703,24 @@ function calleeText(n: {
   const object = calleeText(n.object as typeof n);
   const property = calleeText(n.property as typeof n);
   return object && property ? `${object}.${property}` : '';
+}
+
+/**
+ * What a template callee is called where it is imported from: `t` for `tr('Title')` with `import { t as tr }`.
+ * Kept per node, as a component passes the expressions it is given on to other files' components.
+ */
+const importedCallees = new WeakMap<object, string>();
+
+function noteImportedCallees(fragment: AST.Fragment, imports: ImportMap): void {
+  const renamed = new Map([...imports].filter(([local, { imported }]) => ![local, 'default'].includes(imported)));
+  if (renamed.size === 0) return;
+  walkBound(fragment, (n, binders) => {
+    if (n.type !== 'CallExpression') return;
+    const text = calleeText(n.callee);
+    const root = /^\$?([^.]+)/.exec(text)?.[1] ?? '';
+    const imported = binders.has(root) ? undefined : renamed.get(root)?.imported;
+    if (imported) importedCallees.set(n.callee, text.replace(root, imported));
+  });
 }
 
 function literalValue(node: { type: string; value?: unknown; regex?: unknown }): PropDefault {
@@ -890,6 +908,8 @@ export function decidedArms<K = number>(
   const out = new Map<K, boolean>();
   if (gates.size === 0 || attributes.some((a) => a.type === 'SpreadAttribute')) return out;
   type Held = { value: unknown } | { type: string } | { length: number } | 'unknown';
+  const called = (name: RegExp, callee: Parameters<typeof calleeText>[0]): boolean =>
+    name.test(calleeText(callee)) || name.test(importedCallees.get(callee) ?? '');
   // Whether the gate's first arm renders, or undefined when the use does not decide it.
   const decide = (gate: PropGate): boolean | undefined => {
     if (gate.kind === 'opaque') return undefined;
@@ -918,13 +938,13 @@ export function decidedArms<K = number>(
       // A translation call given a non-empty key (`t('Title')`, `$_('Title')`) returns non-empty text.
       if (
         expr.type === 'CallExpression' &&
-        TRANSLATE_CALL.test(calleeText(expr.callee)) &&
+        called(TRANSLATE_CALL, expr.callee) &&
         first?.type === 'Literal' &&
         typeof first.value === 'string' &&
         first.value.trim()
       )
         return { type: 'text' };
-      if (expr.type === 'CallExpression' && MESSAGE_CALL.test(calleeText(expr.callee))) return { type: 'text' };
+      if (expr.type === 'CallExpression' && called(MESSAGE_CALL, expr.callee)) return { type: 'text' };
       return literalValue(expr);
     };
     let held: Held;
@@ -1700,9 +1720,19 @@ function childrenUrlConds(
         return { id: ids };
       // `PUBLIC.some((r) => page.url.pathname.startsWith(r))`
       const fn = n.arguments[0] as Expr;
-      if (name === 'some' && ids && n.arguments.length === 1 && fn.type === 'ArrowFunctionExpression') {
+      if (
+        name === 'some' &&
+        ids &&
+        n.arguments.length === 1 &&
+        (fn.type === 'ArrowFunctionExpression' || fn.type === 'FunctionExpression') &&
+        !fn.async &&
+        !fn.generator
+      ) {
         const param = fn.params.length === 1 && fn.params[0]!.type === 'Identifier' ? fn.params[0]!.name : undefined;
-        const body = fn.body.type === 'BlockStatement' ? undefined : strip(fn.body as Expr);
+        const first = fn.body.type === 'BlockStatement' && fn.body.body.length === 1 ? fn.body.body[0] : undefined;
+        const returned =
+          fn.body.type !== 'BlockStatement' ? fn.body : first?.type === 'ReturnStatement' ? first.argument : undefined;
+        const body = returned ? strip(returned as Expr) : undefined;
         if (
           param &&
           body?.type === 'CallExpression' &&
@@ -2865,6 +2895,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const snippets = renderedSnippets(ast.fragment);
   const imports = collectImports(ast);
+  noteImportedCallees(ast.fragment, imports);
   const urls = childrenUrlConds(ast, source, props, snippets, imports);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);

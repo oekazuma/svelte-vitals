@@ -3551,13 +3551,14 @@ function collectModuleStateDecls(program: Node, source: string): { name: string;
       const decl = unwrapExport(stmt);
       if (decl?.type !== 'VariableDeclaration') continue;
       for (const d of decl.declarations ?? []) {
+        const init = unwrapTs(d?.init);
         if (
-          d?.init?.type === 'NewExpression' &&
-          d.init.callee?.type === 'Identifier' &&
-          statefulClasses.has(d.init.callee.name)
+          init?.type === 'NewExpression' &&
+          init.callee?.type === 'Identifier' &&
+          statefulClasses.has(init.callee.name)
         ) {
           out.push({
-            name: d.id?.type === 'Identifier' ? d.id.name : d.init.callee.name,
+            name: d.id?.type === 'Identifier' ? d.id.name : init.callee.name,
             line: lineOf(source, d.start)
           });
         }

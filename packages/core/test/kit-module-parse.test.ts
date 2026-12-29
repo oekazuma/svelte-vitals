@@ -2578,6 +2578,24 @@ describe('parseInMemoryExports', () => {
       'reg'
     ]);
   });
+
+  it('reads a container through a type assertion around it or a property', () => {
+    const src = [
+      'function get() {}',
+      'export const seen = new Map() as Map<string, number>;',
+      'export const rows = [] satisfies Row[];',
+      'export const byId = {} as unknown as Record<string, Row>;',
+      'export const facadeWithMap = { ...clients, cache: new Map() as Cache };',
+      'export const methods = { get: get as Getter, set: (() => {}) as Setter } as Api;',
+      'export const custom = new Custom() as Map<string, number>;'
+    ].join('\n');
+    expect([...parseInMemoryExports(src, 'src/lib/state.ts')].sort()).toEqual([
+      'byId',
+      'facadeWithMap',
+      'rows',
+      'seen'
+    ]);
+  });
 });
 
 describe('parseFalseExports', () => {
