@@ -86,6 +86,10 @@ describe('parse: a request-path test on an {#if}', () => {
     expect(gates(home, `{#if home}<h1>x</h1>{/if}${loop('home')}`)?.get(0)).toStrictEqual(eq('/a'));
     expect(gates(list, `${listed}${loop('PUBLIC')}`)?.get(0)).toStrictEqual({ id: ['/a', '/b'] });
     expect(gates(list, `{#each xs as PUBLIC}${listed}{/each}`)).toBeUndefined();
+    const suffixed = "import { page as page$ } from '$app/state';";
+    const own = "{#if page$.url.pathname === '/a'}<h1>x</h1>{/if}";
+    expect(gates(suffixed, own)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(suffixed, `{#each xs as page$}${own}{/each}`)).toBeUndefined();
     // The script's own reads are not under the template's binding. The loop is group 0 here.
     const alias = `${home} const isA = $derived(home);`;
     expect(gates(alias, '{#each xs as home}{#if isA}<h1>x</h1>{/if}{/each}')?.get(1)).toStrictEqual(eq('/a'));

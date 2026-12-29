@@ -1622,7 +1622,7 @@ function childrenUrlConds(
     n.type === 'Identifier' && depth < 4 && !hides(n.name, depth) ? derived.get(n.name) : undefined;
   const ofPage = (n: Expr, field: string, depth: number) => {
     const chain = memberText(n);
-    return [...pages].some((root) => chain === `${root}.${field}` && !hides(root.replace('$', ''), depth));
+    return [...pages].some((root) => chain === `${root}.${field}` && !hides(root.replace(/^\$/, ''), depth));
   };
   const literal = (n: Expr) => (n.type === 'Literal' && typeof n.value === 'string' ? n.value : undefined);
   // `set`: the strings of a `new Set([…])` instead of an array literal.
