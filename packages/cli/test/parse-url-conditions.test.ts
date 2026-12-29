@@ -75,6 +75,22 @@ describe('parse: a request-path test on an {#if}', () => {
     ).toBeUndefined();
   });
 
+  it('hides a name only inside the block that binds it', () => {
+    const gates = (script: string, template: string) =>
+      parseFile(`<script lang="ts">${PAGE} ${script}</script>${template}`, 'x.svelte').headingUrlGates;
+    const loop = (name: string) => `{#each xs as ${name}}<p>{${name}}</p>{/each}`;
+    const home = `const home = $derived(${PATH} === '/a');`;
+    const list = "const PUBLIC = ['/a', '/b'];";
+    const listed = '{#if PUBLIC.includes(page.route.id)}<h1>x</h1>{/if}';
+    expect(gates('', `{#if ${PATH} === '/a'}<h1>x</h1>{/if}${loop('page')}`)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(home, `{#if home}<h1>x</h1>{/if}${loop('home')}`)?.get(0)).toStrictEqual(eq('/a'));
+    expect(gates(list, `${listed}${loop('PUBLIC')}`)?.get(0)).toStrictEqual({ id: ['/a', '/b'] });
+    expect(gates(list, `{#each xs as PUBLIC}${listed}{/each}`)).toBeUndefined();
+    // The script's own reads are not under the template's binding. The loop is group 0 here.
+    const alias = `${home} const isA = $derived(home);`;
+    expect(gates(alias, '{#each xs as home}{#if isA}<h1>x</h1>{/if}{/each}')?.get(1)).toStrictEqual(eq('/a'));
+  });
+
   it('reads a $derived with a type assertion around it', () => {
     expect(gateOf('home', `const home = $derived(${PATH} === '/a') as boolean;`)).toStrictEqual(eq('/a'));
     expect(gateOf('home', `const home = $derived(${PATH} === '/a') satisfies boolean;`)).toStrictEqual(eq('/a'));

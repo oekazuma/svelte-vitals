@@ -26,6 +26,7 @@ import {
   isSvgSrc,
   TS_VALUE_NODES,
   unwrapTs,
+  walkBound,
   walkEstree,
   walkEvalScope
 } from '@svelte-vitals/core/internal';
@@ -1584,14 +1585,20 @@ function childrenUrlConds(
   source: string,
   props: ReadonlyMap<string, string>,
   snippets: RenderedSnippets,
-  imports: ImportMap,
-  bound: ReadonlySet<string>
+  imports: ImportMap
 ) {
   const out = new Map<number, UrlCond>();
   // Each `{#if}` whose first test reads the request: decided per route like a flag (`urlGates`).
   const blocks = new Map<number, UrlCond>();
   if (!source.includes('pathname') && !source.includes('route.id')) return { sites: out, blocks };
-  const pages = [...pageRoots(imports)].filter((root) => !bound.has(root.replace('$', '')));
+  const pages = pageRoots(imports);
+  const around = new Map<unknown, ReadonlyMap<string, unknown>>();
+  walkBound(ast.fragment, (n, binders) => {
+    if (n.type === 'IfBlock') around.set(n, binders);
+  });
+  let hidden: ReadonlyMap<string, unknown> | undefined;
+  // Past `depth` 0 a name is read in the script, where the template's bindings do not reach.
+  const hides = (name: string, depth: number) => depth === 0 && hidden?.has(name) === true;
   const derived = new Map<string, Expr>();
   // `const PUBLIC = ['/login', '/setup']` or `new Set([…])`, never changed: a list a test may search.
   const constant = collectComponentConstantLists(ast, { sets: true });
@@ -1599,7 +1606,7 @@ function childrenUrlConds(
   for (const stmt of ast.instance?.content.body ?? []) {
     if (stmt.type !== 'VariableDeclaration') continue;
     for (const d of stmt.declarations) {
-      if (d.id.type !== 'Identifier' || bound.has(d.id.name)) continue;
+      if (d.id.type !== 'Identifier') continue;
       const value = runeArgument(d.init, '$derived');
       if (value) derived.set(d.id.name, value);
       if (d.init && constant.has(d.id.name)) lists.set(d.id.name, d.init as Expr);
@@ -1611,15 +1618,17 @@ function childrenUrlConds(
       cur = cur.expression as typeof cur;
     return cur;
   };
-  const ofPage = (n: Expr, field: string) => {
+  const derivedOf = (n: Expr, depth: number) =>
+    n.type === 'Identifier' && depth < 4 && !hides(n.name, depth) ? derived.get(n.name) : undefined;
+  const ofPage = (n: Expr, field: string, depth: number) => {
     const chain = memberText(n);
-    return chain !== undefined && pages.some((root) => chain === `${root}.${field}`);
+    return [...pages].some((root) => chain === `${root}.${field}` && !hides(root.replace('$', ''), depth));
   };
   const literal = (n: Expr) => (n.type === 'Literal' && typeof n.value === 'string' ? n.value : undefined);
   // `set`: the strings of a `new Set([…])` instead of an array literal.
-  const stringsOf = (raw: Expr, set = false): string[] | undefined => {
+  const stringsOf = (raw: Expr, depth: number, set = false): string[] | undefined => {
     const n = strip(raw);
-    const named = n.type === 'Identifier' ? lists.get(n.name) : n;
+    const named = n.type !== 'Identifier' ? n : hides(n.name, depth) ? undefined : lists.get(n.name);
     let list = named && strip(named);
     if (set) {
       const isSet = list?.type === 'NewExpression' && list.callee.type === 'Identifier' && list.callee.name === 'Set';
@@ -1632,8 +1641,9 @@ function childrenUrlConds(
   };
   const isRouteId = (raw: Expr, depth = 0): boolean => {
     const n = strip(raw);
-    if (n.type === 'MemberExpression') return ofPage(n, 'route.id');
-    if (n.type === 'Identifier') return depth < 4 && derived.has(n.name) && isRouteId(derived.get(n.name)!, depth + 1);
+    if (n.type === 'MemberExpression') return ofPage(n, 'route.id', depth);
+    const value = derivedOf(n, depth);
+    if (value) return isRouteId(value, depth + 1);
     if (n.type === 'LogicalExpression' && n.operator !== '&&')
       return isRouteId(n.left, depth) && literal(n.right) !== undefined;
     return false;
@@ -1641,7 +1651,8 @@ function childrenUrlConds(
   // A template literal as path segments: a literal one, or `null` for one built from an expression.
   const template = (raw: Expr, depth = 0): (string | null)[] | undefined => {
     const n = strip(raw);
-    if (n.type === 'Identifier' && depth < 4 && derived.has(n.name)) return template(derived.get(n.name)!, depth + 1);
+    const value = derivedOf(n, depth);
+    if (value) return template(value, depth + 1);
     if (n.type !== 'TemplateLiteral' || n.expressions.length === 0) return undefined;
     const joined = n.quasis.map((q) => q.value.cooked ?? '').join('\0');
     if (!joined.startsWith('/')) return undefined;
@@ -1651,8 +1662,9 @@ function childrenUrlConds(
   };
   const isPath = (raw: Expr, depth = 0): boolean => {
     const n = strip(raw);
-    if (n.type === 'MemberExpression') return ofPage(n, 'url.pathname');
-    if (n.type === 'Identifier') return depth < 4 && derived.has(n.name) && isPath(derived.get(n.name)!, depth + 1);
+    if (n.type === 'MemberExpression') return ofPage(n, 'url.pathname', depth);
+    const value = derivedOf(n, depth);
+    if (value) return isPath(value, depth + 1);
     if (n.type === 'LogicalExpression' && n.operator !== '&&') return isPath(n.left, depth) && literal(n.right) === '/';
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && /locali[sz]e/i.test(n.callee.name))
       return n.arguments.length === 1 && isPath(n.arguments[0] as Expr, depth);
@@ -1660,7 +1672,8 @@ function childrenUrlConds(
   };
   const cond = (raw: Expr, depth = 0): UrlCond => {
     const n = strip(raw);
-    if (n.type === 'Identifier' && depth < 4 && derived.has(n.name)) return cond(derived.get(n.name)!, depth + 1);
+    const value = derivedOf(n, depth);
+    if (value) return cond(value, depth + 1);
     if (n.type === 'Literal' && typeof n.value === 'boolean') return { k: n.value };
     if (n.type === 'UnaryExpression' && n.operator === '!') return { not: cond(n.argument, depth) };
     // A page always has a route id, so `page.route.id?.startsWith('/a') ?? false` is the test itself.
@@ -1677,7 +1690,7 @@ function childrenUrlConds(
       if (op && v !== undefined && isPath(n.callee.object as Expr, depth)) return { op, v };
       if (op && v !== undefined && isRouteId(n.callee.object as Expr, depth)) return { idOp: op, v };
       // `['/a', '/b'].includes(page.route.id)`, or `.has` on a `new Set([…])` of them
-      const ids = stringsOf(n.callee.object as Expr, name === 'has');
+      const ids = stringsOf(n.callee.object as Expr, depth, name === 'has');
       if (
         (name === 'includes' || name === 'has') &&
         ids &&
@@ -1724,6 +1737,7 @@ function childrenUrlConds(
     if (Array.isArray(node)) return node.forEach((child) => walk(child, stack));
     if (!node) return;
     if (node.type === 'IfBlock') {
+      hidden = around.get(node);
       const tests = ifTests(node).map((t) => cond(t));
       if (tests[0] && JSON.stringify(tests[0]) !== '{"u":true}') blocks.set(node.start, tests[0]);
       ifArms(node).forEach((arm, i) =>
@@ -2843,7 +2857,7 @@ export function parseFile(raw: string, filename: string): ParsedFile {
   if (bound.has(props.get(WHOLE_PROPS) ?? '')) props.delete(WHOLE_PROPS);
   const snippets = renderedSnippets(ast.fragment);
   const imports = collectImports(ast);
-  const urls = childrenUrlConds(ast, source, props, snippets, imports, bound);
+  const urls = childrenUrlConds(ast, source, props, snippets, imports);
   const flags = new Set([...imports.keys()].filter((name) => !bound.has(name)));
   const mounts = mountFlags(ast, bound, imports);
   const headingAcc = collectHeadings(
