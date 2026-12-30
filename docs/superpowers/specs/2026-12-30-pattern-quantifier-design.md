@@ -34,7 +34,8 @@ The rule takes the first.
 ## Measured
 
 On the 654 pinned corpus apps the CLI reports 24 findings in 12 apps, five of them on a component. All 24 were
-read. Eight are in a form with native validation, where the value the field asks for cannot be submitted. The other
-16 block nothing today: four are in a form with `novalidate`, and twelve have no form around them, in their file or
-where the component is used. No finding of another rule changed. The patterns that already write their braces as a
+read. Seven are in a form with native validation, where the value the field asks for cannot be submitted. The other
+17 block nothing today: four are in a form with `novalidate`, twelve have no form around them, in their file or
+where the component is used, and one has a character class that the browser rejects, so it ignores the pattern. No
+finding of another rule changed. The patterns that already write their braces as a
 string stay out.

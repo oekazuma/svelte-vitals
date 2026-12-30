@@ -43,11 +43,27 @@ describe('correctness/pattern-quantifier', () => {
     ]);
   });
 
+  it('shows entities and literals beside the quantifier as the text they render', async () => {
+    expect(await findings(`<input pattern="[A-Z]{2}&#45;[0-9]{2}{'$'}" />`)).toEqual([
+      [
+        1,
+        'The pattern "[A-Z]{2}&#45;[0-9]{2}{\'$\'}" on <input> comes out as "[A-Z]2-[0-9]2$": Svelte reads {2} as an expression'
+      ]
+    ]);
+  });
+
   it('reports a pattern passed to a component', async () => {
     expect(await findings('<Input type="text" pattern="[0-9]{6}" />')).toEqual([
       [1, 'The pattern "[0-9]{6}" on <Input> comes out as "[0-9]6": Svelte reads {6} as an expression']
     ]);
     expect(await count('<Form.Input {...props} pattern="[0-9]{6}" />')).toBe(1);
+  });
+
+  it('tells the props of a component apart by case, and not the attributes of an input', async () => {
+    expect(await count('<Widget Pattern="v{6}" />')).toBe(0);
+    expect(await count('<Input TYPE="number" pattern="[0-9]{6}" />')).toBe(1);
+    expect(await count('<input Pattern="[0-9]{6}" />')).toBe(1);
+    expect(await count('<input TYPE="number" pattern="[0-9]{6}" />')).toBe(0);
   });
 
   it('reads an element inside a block and a snippet', async () => {

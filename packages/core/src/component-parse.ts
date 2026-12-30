@@ -34,6 +34,7 @@ import {
   findAttr,
   attrTextOf,
   attrLiteral,
+  literalValueOf,
   attrText,
   attrValueOf,
   textFromNodes,
@@ -1606,13 +1607,13 @@ function collectCheckableBindValues(node: Node, source: string, acc: CheckableBi
   }
 }
 
-/** What a number in braces, or a sequence of them (`{2,4}`), renders. */
-function renderedNumber(node: Node): string | undefined {
-  if (node.type !== 'ExpressionTag') return undefined;
-  const parts: Node[] = node.expression.type === 'SequenceExpression' ? node.expression.expressions : [node.expression];
-  return parts.every((p) => p.type === 'Literal' && typeof p.value === 'number')
-    ? String(parts.at(-1)!.value)
-    : undefined;
+/** What an expression tag is known to render: a literal, or the last of a sequence of numbers (`{2,4}`). */
+function literalOfTag(node: Node): string | number | undefined {
+  const e = node.expression;
+  if (e.type !== 'SequenceExpression') return literalValueOf(e);
+  const values: unknown[] = e.expressions.map(literalValueOf);
+  const last = values.at(-1);
+  return typeof last === 'number' && values.every((v) => typeof v === 'number') ? last : undefined;
 }
 
 function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuantifierFact[]): void {
@@ -1622,17 +1623,22 @@ function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuant
   }
   if (!node || typeof node !== 'object') return;
   if (node.type === 'Component' || (node.type === 'RegularElement' && node.name === 'input')) {
-    const parts = findAttr(node.attributes, 'pattern')?.value;
+    // The props of a component are case-sensitive, unlike the attributes of an element.
+    const attr = (name: string) =>
+      node.type === 'Component'
+        ? node.attributes.find((a: Node) => a.type === 'Attribute' && a.name === name)
+        : findAttr(node.attributes, name);
+    const parts = attr('pattern')?.value;
     if (Array.isArray(parts) && parts.length > 1) {
       const text = (p: Node) => source.slice(p.start, p.end);
-      const first = parts.find((p) => renderedNumber(p) !== undefined);
+      const first = parts.find((p) => p.type === 'ExpressionTag' && typeof literalOfTag(p) === 'number');
       if (first) {
-        const type = findAttr(node.attributes, 'type');
+        const type = attr('type');
         acc.push({
           tag: node.name,
           ...(type ? { type: { value: attrTextOf(type) } } : {}),
           written: parts.map(text).join(''),
-          rendered: parts.map((p) => renderedNumber(p) ?? text(p)).join(''),
+          rendered: parts.map((p) => (p.type === 'Text' ? p.data : (literalOfTag(p) ?? text(p)))).join(''),
           braces: text(first),
           line: lineOf(source, node.start)
         });

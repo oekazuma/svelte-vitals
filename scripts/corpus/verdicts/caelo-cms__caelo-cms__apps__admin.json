@@ -251,8 +251,8 @@
   },
   {
     "key": "caelo-cms/caelo-cms:apps/admin::correctness/pattern-quantifier::src/lib/components/edit/PlacementSyncToggle.svelte:75::The pattern \"[#-#a-fA-F-]{#}\" on <input> comes out as \"[#-#a-fA-F-]#\": Svelte reads {#} as an expression",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/edit/PlacementSyncToggle.svelte:75 pattern=\"[0-9a-fA-F-]{36}\" compiles to \"[0-9a-fA-F-]36\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+    "verdict": "design",
+    "basis": "read: src/lib/components/edit/PlacementSyncToggle.svelte:75 pattern=\"[0-9a-fA-F-]{36}\" compiles to \"[0-9a-fA-F-]36\"; browsers compile a pattern with the v flag, where the unescaped \"-\" at the end of the class is a syntax error, so the attribute is ignored as rendered and as written"
   },
   {
     "key": "caelo-cms/caelo-cms:apps/admin::correctness/stale-prop-derivation::src/routes/(authed)/content/pages/[id]/seo/+page.svelte:29::\"page\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",

@@ -89,7 +89,7 @@ export function textFromNodes(nodes: TextOrExpr[]): string | undefined {
 const BOOLEAN_ATTRS = new Set(['autofocus', 'autoplay', 'required']);
 
 /** The value of an expression that is one string, number or template literal, else undefined. */
-function literalValueOf(e: AST.ExpressionTag['expression']): string | number | undefined {
+export function literalValueOf(e: AST.ExpressionTag['expression']): string | number | undefined {
   if (e.type === 'TemplateLiteral') return e.expressions.length === 0 ? (e.quasis[0]!.value.cooked ?? '') : undefined;
   if (e.type === 'UnaryExpression' && e.operator === '-' && e.argument.type === 'Literal')
     return typeof e.argument.value === 'number' ? -e.argument.value : undefined;
