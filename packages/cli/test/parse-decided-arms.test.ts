@@ -123,6 +123,19 @@ describe('decidedArms: what a use passes', () => {
     expect(decided('t === 0', '<C count={0} />', kept)).toStrictEqual([true]);
   });
 
+  it('decides nothing for a trimmed combination of props', () => {
+    const own = 'let { title, subtitle } = $props();';
+    const both = `${own} const t = $derived((title || subtitle)?.trim());`;
+    const named = `${own} const a = $derived(title || subtitle); const t = $derived(a?.trim());`;
+    for (const use of ['<C title=" " />', '<C title=" " subtitle="x" />', '<C subtitle=" " />']) {
+      expect(decided('t', use, both), use).toStrictEqual([]);
+      expect(decided('t', use, named), use).toStrictEqual([]);
+    }
+    expect(decided('t', '<C subtitle="x" />', `${own} const t = $derived((title || subtitle) ?? '');`)).toStrictEqual([
+      true
+    ]);
+  });
+
   it('takes the steps of an alias in the order they run', () => {
     const count = (init: string) => `let { count } = $props(); const t = $derived(${init});`;
     expect(decided("t === ''", '<C count={0} />', count("(count || '').trim()"))).toStrictEqual([true]);

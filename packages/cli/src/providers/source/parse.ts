@@ -1174,7 +1174,9 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
         props.set(d.id.name, prop);
         const all = [...((own !== undefined && steps.get(own)) || []), ...through];
         if (all.length > 0) steps.set(d.id.name, all);
-      } else if (inner) tests.set(d.id.name, inner);
+      }
+      // A test says whether its operands are truthy, not whether their combination is still once trimmed.
+      else if (inner && !through.includes('trim')) tests.set(d.id.name, inner);
     }
   }
   derivedTests.set(props, tests);
