@@ -64,6 +64,8 @@ describe('correctness/pattern-quantifier', () => {
     expect(await count('<Input TYPE="number" pattern="[0-9]{6}" />')).toBe(1);
     expect(await count('<input Pattern="[0-9]{6}" />')).toBe(1);
     expect(await count('<input TYPE="number" pattern="[0-9]{6}" />')).toBe(0);
+    expect(await count('<inPUT pattern="[0-9]{6}" />')).toBe(1);
+    expect(await count('<svelte:element this="input" pattern="[0-9]{6}" />')).toBe(0);
   });
 
   it('reads an element inside a block and a snippet', async () => {
@@ -77,6 +79,17 @@ describe('correctness/pattern-quantifier', () => {
     expect(await count(`<input pattern="[A-Za-z0-9]{'{'}0,39}" />`)).toBe(0);
     expect(await count(`<input pattern={'[0-9]{6}'} />`)).toBe(0);
     expect(await count('<input pattern={`[0-9]{6}`} />')).toBe(0);
+  });
+
+  it('leaves out a number between braces written as strings, and still reads the rest of the pattern', async () => {
+    expect(await count(`<input pattern="[0-9]{'{'}{6}{'}'}" />`)).toBe(0);
+    expect(await count(`<input pattern="[0-9]{'{'}{2},{4}{'}'}" />`)).toBe(0);
+    expect(await findings(`<input pattern="[A-Z]{'{'}{2}{'}'}[0-9]{6}" />`)).toEqual([
+      [
+        1,
+        `The pattern "[A-Z]{'{'}{2}{'}'}[0-9]{6}" on <input> comes out as "[A-Z]{2}[0-9]6": Svelte reads {6} as an expression`
+      ]
+    ]);
   });
 
   it('leaves out a computed part, and a value that is one number', async () => {

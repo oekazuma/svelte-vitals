@@ -1622,7 +1622,7 @@ function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuant
     return;
   }
   if (!node || typeof node !== 'object') return;
-  if (node.type === 'Component' || (node.type === 'RegularElement' && node.name === 'input')) {
+  if (node.type === 'Component' || (node.type === 'RegularElement' && node.name.toLowerCase() === 'input')) {
     // The props of a component are case-sensitive, unlike the attributes of an element.
     const attr = (name: string) =>
       node.type === 'Component'
@@ -1631,14 +1631,21 @@ function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuant
     const parts = attr('pattern')?.value;
     if (Array.isArray(parts) && parts.length > 1) {
       const text = (p: Node) => source.slice(p.start, p.end);
-      const first = parts.find((p) => p.type === 'ExpressionTag' && typeof literalOfTag(p) === 'number');
+      const rendered = parts.map((p) => (p.type === 'Text' ? p.data : (literalOfTag(p) ?? text(p))));
+      const first = parts.find(
+        (p, i) =>
+          p.type === 'ExpressionTag' &&
+          typeof literalOfTag(p) === 'number' &&
+          // `{'{'}{6}{'}'}` renders its braces, so the number is where it belongs.
+          !/\{(?:\d+,)?$/.test(rendered.slice(0, i).join(''))
+      );
       if (first) {
         const type = attr('type');
         acc.push({
           tag: node.name,
           ...(type ? { type: { value: attrTextOf(type) } } : {}),
           written: parts.map(text).join(''),
-          rendered: parts.map((p) => (p.type === 'Text' ? p.data : (literalOfTag(p) ?? text(p)))).join(''),
+          rendered: rendered.join(''),
           braces: text(first),
           line: lineOf(source, node.start)
         });
