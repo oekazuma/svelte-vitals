@@ -13,7 +13,7 @@ description: ブラウザは音声付きの自動再生をブロックし、ブ�
 <video autoplay src="/hero.mp4"></video>
 ```
 
-`autoplay` は HTML のブール属性で、存在すること自体が自動再生を意味します。そのためリテラル値なら何であっても対象になります（`autoplay="false"` でも自動再生されます）。値が計算で決まる `autoplay={expr}` は静的に判定できないため検出しません。`muted` はどの形でも合格です: 素の `muted`、`muted={expr}`（式が true になりうる）、`bind:muted`、そして `muted` を供給しうるスプレッド属性。
+`autoplay` は HTML のブール属性で、存在すること自体が自動再生を意味します。そのためリテラル値なら何であっても対象になります（`autoplay="false"` でも自動再生されます）。例外は `autoplay={0}` と `autoplay={''}` です。Svelte はこれをプロパティとして設定し、偽の値なら自動再生は無効になります。値が計算で決まる `autoplay={expr}` は静的に判定できないため検出しません。`muted` はどの形でも合格です: 素の `muted`、`muted={expr}`（式が true になりうる）、`bind:muted`、そして `muted` を供給しうるスプレッド属性。
 
 ## なぜ重要か
 

@@ -13,7 +13,7 @@ Flags a `<video>` element that carries a literal `autoplay` attribute but no `mu
 <video autoplay src="/hero.mp4"></video>
 ```
 
-`autoplay` is an HTML boolean attribute, so its presence is what autoplays and any literal value counts (`autoplay="false"` still autoplays). A computed `autoplay={expr}` is unknowable statically and is not flagged. `muted` in any form passes: a bare `muted`, `muted={expr}` (the expression could be true), `bind:muted`, or a spread attribute that could supply it.
+`autoplay` is an HTML boolean attribute, so its presence is what autoplays and any literal value counts (`autoplay="false"` still autoplays), except `autoplay={0}` and `autoplay={''}`: Svelte sets those as the property, and a falsy value turns it off. A computed `autoplay={expr}` is unknowable statically and is not flagged. `muted` in any form passes: a bare `muted`, `muted={expr}` (the expression could be true), `bind:muted`, or a spread attribute that could supply it.
 
 ## Why it matters
 

@@ -172,7 +172,15 @@ describe('svead Head adapter — per-prop tags', () => {
   });
 
   it('emits the og and twitter tags, all dynamic, alongside a non-empty image', () => {
-    for (const image of ['image="x"', 'image={x}', "image={'x'}", 'image="{x}"', 'image']) {
+    for (const image of [
+      'image="x"',
+      'image={x}',
+      "image={'x'}",
+      'image="{x}"',
+      'image',
+      'image="  "',
+      "image={' '}"
+    ]) {
       expect(resolve(`<Head ${image} />`).tags, image).toStrictEqual([
         { kind: 'meta', property: 'og:title', value: 'dynamic' },
         { kind: 'meta', property: 'og:description', value: 'dynamic' },
@@ -183,8 +191,8 @@ describe('svead Head adapter — per-prop tags', () => {
     }
   });
 
-  it('emits nothing for an image that is an empty or whitespace-only literal', () => {
-    for (const image of ['image=""', 'image="  "', "image={''}"]) {
+  it('emits nothing for an image that is an empty literal', () => {
+    for (const image of ['image=""', "image={''}", 'image={``}']) {
       expect(resolve(`<Head ${image} />`).tags, image).toStrictEqual([]);
     }
   });
