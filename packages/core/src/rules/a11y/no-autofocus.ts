@@ -22,7 +22,7 @@ function inShowTimeContainer(elements: ElementFact[], start: ElementFact): boole
 
 /**
  * a11y/no-autofocus — only a literal `autofocus` counts (a bare boolean attribute parses to
- * `value: ''`); an expression value could be `false` and passes as unknowable. The ancestor walk
+ * `value: ''`); a computed value could be `false` and passes as unknowable. The ancestor walk
  * uses `ElementFact.parent`, which looks through logic blocks but breaks at every non-lexical
  * construct (a component, `{#snippet}` body, `<svelte:element>`, custom element, `{@html}`,
  * `{@render}`, `<slot>`) — past a break the dialog cannot be proven, so the element is reported;

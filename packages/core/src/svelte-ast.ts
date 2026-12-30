@@ -85,12 +85,43 @@ export function textFromNodes(nodes: TextOrExpr[]): string | undefined {
   return text.trim().length > 0 ? text : undefined;
 }
 
+/** Boolean attributes a rule reports for being there. Svelte sets the property, so `0` and `''` turn one off. */
+const BOOLEAN_ATTRS = new Set(['autofocus', 'autoplay', 'required']);
+
+/** The value of an expression that is one string, number or template literal, else undefined. */
+function literalValueOf(e: AST.ExpressionTag['expression']): string | number | undefined {
+  if (e.type === 'TemplateLiteral') return e.expressions.length === 0 ? (e.quasis[0]!.value.cooked ?? '') : undefined;
+  if (e.type === 'UnaryExpression' && e.operator === '-' && e.argument.type === 'Literal')
+    return typeof e.argument.value === 'number' ? -e.argument.value : undefined;
+  return e.type === 'Literal' && (typeof e.value === 'string' || typeof e.value === 'number') ? e.value : undefined;
+}
+
+/**
+ * An attribute's value as nodes: none for a bare attribute, and the text it renders for a value that is
+ * one literal expression (`tabindex={5}`, `alt={''}`, `title="{'x'}"`).
+ */
+export function attrNodes(attr: AST.Attribute): TextOrExpr[] {
+  const value = attr.value;
+  if (value === true) return [];
+  const nodes = Array.isArray(value) ? value : [value];
+  const [node] = nodes;
+  if (nodes.length !== 1 || node?.type !== 'ExpressionTag') return nodes;
+  const literal = literalValueOf(node.expression);
+  if (literal === undefined || (!literal && BOOLEAN_ATTRS.has(attr.name.toLowerCase()))) return nodes;
+  const data = String(literal);
+  return [{ type: 'Text', start: node.start, end: node.end, raw: data, data }];
+}
+
+/** An attribute's literal text, `''` for a bare or empty one, or undefined if dynamic. */
+export function attrLiteral(attr: AST.Attribute): string | undefined {
+  const nodes = attrNodes(attr);
+  return hasExpression(nodes) ? undefined : joinText(nodes);
+}
+
 /** Static string of an attribute (e.g. name="description"), or undefined if dynamic/absent. */
 export function attrText(attributes: AST.Attribute[], name: string): string | undefined {
-  const v = findAttr(attributes, name)?.value;
-  if (v === true) return '';
-  if (!Array.isArray(v) || hasExpression(v)) return undefined; // single ExpressionTag → not a literal
-  return joinText(v);
+  const attr = findAttr(attributes, name);
+  return attr && attrLiteral(attr);
 }
 
 /** Value kind of an attribute's content (e.g. the `content` of a <meta>). */
@@ -143,15 +174,10 @@ export function findAttr(attributes: AST.Attribute[], name: string): AST.Attribu
 
 /** Value kind of a single attribute (e.g. a component prop). */
 export function attrValueOf(attr: AST.Attribute): Value {
-  const v = attr?.value;
-  if (v === true) return 'absent'; // boolean attribute, no content
-  if (Array.isArray(v)) return valueFromNodes(v);
-  if (v && v.type === 'ExpressionTag') return 'dynamic'; // content={expr}
-  return 'absent';
+  return valueFromNodes(attrNodes(attr));
 }
 
 /** Literal static text of a single attribute node (e.g. a component prop), or undefined if dynamic/absent. */
 export function attrTextOf(attr: AST.Attribute): string | undefined {
-  const v = attr?.value;
-  return Array.isArray(v) ? textFromNodes(v) : undefined;
+  return textFromNodes(attrNodes(attr));
 }

@@ -5,6 +5,11 @@
     "basis": "read StageSimulator/Interface.svelte:123-135: pause/play <button onclick={handlePause}> whose only content is CSS-shape <div>s (no text, aria-label or title), so it has no accessible name"
   },
   {
+    "key": "tanch-p/tomimi-dev::a11y/accessible-name::src/routes/[lang=lang]/(app)/recruit/CharaTokens.svelte:45::<button> has no accessible name",
+    "verdict": "tp",
+    "basis": "read CharaTokens.svelte:45: the skill-switching <button> contains only an empty overlay <div> and an <img alt={''}>, with no aria-label/title/text, so it has no name"
+  },
+  {
     "key": "tanch-p/tomimi-dev::a11y/deprecated-aria::src/lib/components/StageSimulator/SeekBar.svelte:169::`aria-disabled` is deprecated on role `generic`",
     "verdict": "tp",
     "basis": "read StageSimulator/SeekBar.svelte:169-176: plain <div class=\"group ...\"> (no role) carrying aria-disabled={isSimulationRunning}; aria-disabled is deprecated on role generic, as reported"

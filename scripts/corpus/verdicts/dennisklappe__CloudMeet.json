@@ -145,6 +145,16 @@
     "basis": "script-verified (svelte/compiler AST, e_pc.mjs): literal <div> at new/+page.svelte:243 has <label> (:229) as its nearest element parent in the same template (only control-flow blocks between, no component/snippet boundary); outside that parent's content model as reported"
   },
   {
+    "key": "dennisklappe/CloudMeet::a11y/placeholder-label-option::src/routes/dashboard/event-types/[id]/+page.svelte:186::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read event-types/[id]/+page.svelte:186: <select bind:value={duration} required> bound to the stored duration (:10); a preselected valid value is intentional (revel/primo precedent)"
+  },
+  {
+    "key": "dennisklappe/CloudMeet::a11y/placeholder-label-option::src/routes/dashboard/event-types/new/+page.svelte:173::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read event-types/new/+page.svelte:173: <select bind:value={duration} required> whose bound value starts at 30 (:10); a preselected valid default is intentional (revel/primo precedent)"
+  },
+  {
     "key": "dennisklappe/CloudMeet::architecture/component-size::src/lib/components/dashboard/CalendarSettings.svelte:1::Component is # lines (over #)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/components/dashboard/CalendarSettings.svelte has 308 physical lines (split on \\n, trailing newline not counted; > 200), matches reported count"

@@ -53,6 +53,13 @@ describe('a11y/positive-tabindex', () => {
     expect(passed).toEqual([]);
   });
 
+  it('flags a positive number written as an expression', async () => {
+    const { penalized } = await check('<div tabindex={5}>a</div>\n<div tabindex={-1}>b</div>');
+    expect(penalized.map((r) => r.message)).toEqual([
+      'tabindex="5" on <div> hijacks the tab order for the whole page — only 0 and -1 are safe values'
+    ]);
+  });
+
   it('emits nothing for a blank or unparsable tabindex — it neither penalizes nor seeds a pass', async () => {
     const { penalized, passed } = await check('<div tabindex="">a</div>\n<div tabindex="x">b</div>');
     expect(penalized).toEqual([]);

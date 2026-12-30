@@ -27,7 +27,7 @@ ARIA 仕様の字面からは意図的に 2 点ずらしています。いずれ
 
 - `aria-hidden="true"`。有効な boolean です。
 - `aria-live="polite"`。有効な token です。
-- 値が動的な属性(実行時の値は静的には分からないため): `aria-hidden={isHidden}`。
+- 値が計算で決まる属性(実行時の値は静的には分からないため): `aria-hidden={isHidden}`。
 - 未知の属性名、例: `aria-bogus="x"`。`a11y/unknown-aria-attribute` の担当です。
 
 ## なぜ重要か

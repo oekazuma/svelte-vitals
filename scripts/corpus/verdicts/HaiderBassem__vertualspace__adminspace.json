@@ -1,5 +1,10 @@
 [
   {
+    "key": "HaiderBassem/vertualspace:adminspace::a11y/pattern-title::src/routes/(app)/admin/+page.svelte:199::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read admin/+page.svelte:199: <input pattern> has no title as reported, but aria-describedby ties it to the visible hint (:210, platform.ts:41) that names the allowed characters and the 100-character limit"
+  },
+  {
     "key": "HaiderBassem/vertualspace:adminspace::a11y/permitted-contents::src/lib/components/rooms/SizeProblemText.svelte:28::`<details>` is not permitted content here — `<span>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "read SizeProblemText.svelte:25-31: <details> inside <span class=block>; span content model is phrasing"

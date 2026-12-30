@@ -30,6 +30,11 @@
     "basis": "read incidents/+page.svelte:337: `<span` with no role-changing spread/use: action; its implicit role does not take a name, so the name is not exposed as reported"
   },
   {
+    "key": "M0okz/cairnops:web::a11y/pattern-title::src/lib/components/Commissioning.svelte:167::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read Commissioning.svelte:167: <input pattern> has no title as reported, but aria-describedby ties it to the InfoHint tooltip (:164, forceMount) whose text names the format (en.ts:1177 \"At least 3 characters: lowercase letters, numbers, dots, hyphens or underscores.\")"
+  },
+  {
     "key": "M0okz/cairnops:web::a11y/permitted-contents::src/lib/components/SoftwareAISettings.svelte:116::`<h#>` is not permitted content here — `<span>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "read SoftwareAISettings.svelte:116: literal `<span><h2>{t(\"updates.aiTitle\")}</h2><small>{t(\"updates.aiHi…` sits (through elements/control-flow blocks only) in the literal <span> named in the message, whose content model excludes it; no component/snippet boundary between, as reported (read in context)"

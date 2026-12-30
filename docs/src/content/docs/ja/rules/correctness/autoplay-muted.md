@@ -13,7 +13,7 @@ description: ブラウザは音声付きの自動再生をブロックし、ブ�
 <video autoplay src="/hero.mp4"></video>
 ```
 
-`autoplay` は HTML のブール属性で、存在すること自体が自動再生を意味します。そのためリテラル値なら何であっても対象になります（`autoplay="false"` でも自動再生されます）。式による `autoplay={expr}` は静的に判定できないため検出しません。`muted` はどの形でも合格です: 素の `muted`、`muted={expr}`（式が true になりうる）、`bind:muted`、そして `muted` を供給しうるスプレッド属性。
+`autoplay` は HTML のブール属性で、存在すること自体が自動再生を意味します。そのためリテラル値なら何であっても対象になります（`autoplay="false"` でも自動再生されます）。例外は `autoplay={0}` と `autoplay={''}` です。Svelte はこれをプロパティとして設定し、偽の値なら自動再生は無効になります。値が計算で決まる `autoplay={expr}` は静的に判定できないため検出しません。`muted` はどの形でも合格です: 素の `muted`、`muted={expr}`（式が true になりうる）、`bind:muted`、そして `muted` を供給しうるスプレッド属性。
 
 ## なぜ重要か
 
@@ -35,7 +35,7 @@ Chrome と Safari は音声付きの自動再生をブロックします。`auto
 
 ## 制限事項
 
-対象になるのはリテラルの `autoplay` を持つネイティブの `<video>` 要素だけです。式による `autoplay` は判定不能のため検出せず、`<svelte:element this="video">` による動的タグは検査しません。`correctness/checkable-bind-value` と同じ RegularElement 限定の方針です。`<audio autoplay>` は対象外です: ミュートした音声の自動再生は無意味で、このルールの推奨が当てはまりません。音声付き `<audio autoplay>` も同様にブロックされますが、必要な修正は別物です(ユーザー操作から再生を開始する)。`muted={expr}` は式を評価せずに合格するため、ハードコードされた `muted={false}` は検出されません。
+対象になるのはリテラルの `autoplay` を持つネイティブの `<video>` 要素だけです。値が計算で決まる `autoplay` は判定不能のため検出せず、`<svelte:element this="video">` による動的タグは検査しません。`correctness/checkable-bind-value` と同じ RegularElement 限定の方針です。`<audio autoplay>` は対象外です: ミュートした音声の自動再生は無意味で、このルールの推奨が当てはまりません。音声付き `<audio autoplay>` も同様にブロックされますが、必要な修正は別物です(ユーザー操作から再生を開始する)。`muted={expr}` は式を評価せずに合格するため、ハードコードされた `muted={false}` は検出されません。
 
 ## モードによる違い
 

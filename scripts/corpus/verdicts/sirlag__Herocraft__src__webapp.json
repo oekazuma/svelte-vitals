@@ -80,6 +80,11 @@
     "basis": "read src/routes/(app)/admin/cards/[herocraftId]/rulings/+page.svelte:96: <label> with no for attribute and no wrapped labelable control (the control is a sibling), no spread or dynamic content; unassociated as reported"
   },
   {
+    "key": "sirlag/Herocraft:src/webapp::a11y/pattern-title::src/routes/(app)/deck/[slug]/+page.svelte:230::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read deck/[slug]/+page.svelte:230: <input pattern={`[0-9]{1,2}`}> has no title as reported, but it is in no <form> (the only one is the search form :161-167) and nothing calls checkValidity/reportValidity, so the pattern is never evaluated"
+  },
+  {
     "key": "sirlag/Herocraft:src/webapp::architecture/component-size::src/lib/components/CardStat.svelte:1::Component is # lines (over #)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/components/CardStat.svelte has 284 physical lines (split on \\n, trailing newline not counted; > 200), matches reported count"

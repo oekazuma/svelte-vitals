@@ -60,6 +60,11 @@ describe('a11y/pattern-title', () => {
     expect(await check('<input type="number" pattern="[0-9]+" />')).toEqual([]);
   });
 
+  it('flags a pattern written as a string in an expression, as one with a quantifier has to be', async () => {
+    expect(await check("<input pattern={'[0-9]{6}'} />")).toHaveLength(1);
+    expect(await check("<input pattern={'[0-9]{6}'} title={'Six digits'} />")).toEqual([]);
+  });
+
   it('skips an expression type or pattern — unknowable', async () => {
     expect(await check('<input type={kind} pattern="[a-z]+" />')).toEqual([]);
     expect(await check('<input pattern={re} />')).toEqual([]);

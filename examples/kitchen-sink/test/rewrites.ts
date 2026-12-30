@@ -8,7 +8,7 @@ interface Node {
   [key: string]: unknown;
 }
 
-type Insertion = [at: number, text: string];
+type Insertion = [at: number, text: string, replaced?: number];
 
 export const ALIAS_SUFFIX = '_alias';
 
@@ -122,12 +122,31 @@ function arrowBlockBody(root: Node, source: string): Insertion[] {
   return insertions;
 }
 
+const hasBinding = (node?: Node) =>
+  Array.isArray(node?.attributes) && node.attributes.some((a) => isNode(a) && a.type === 'BindDirective');
+
+function attributeAsExpression(root: Node, source: string): Insertion[] {
+  const insertions: Insertion[] = [];
+  walk(root.fragment, (node, parent) => {
+    if (node.type !== 'Attribute' || !Array.isArray(node.value) || node.value.length > 1) return;
+    // Svelte takes only plain text here.
+    if (node.name === 'slot' || (node.name === 'type' && hasBinding(parent))) return;
+    const [text]: unknown[] = node.value;
+    // These characters read differently in a template literal.
+    if (!isNode(text) || text.type !== 'Text' || /[&\\`$]/.test(String(text.raw))) return;
+    const quote = /["']/.test(source[text.start - 1]!) ? 1 : 0;
+    insertions.push([text.start - quote, '{`', quote], [text.end, '`}', quote]);
+  });
+  return insertions;
+}
+
 /** Each rewrite keeps what a component does and the line every construct is on. */
 export const rewrites = {
   'import alias': importAlias,
   'cast to any': castToAny,
   '{#if true} wrapper': wrapInIfTrue,
-  'arrow block body': arrowBlockBody
+  'arrow block body': arrowBlockBody,
+  'attribute as an expression': attributeAsExpression
 };
 
 /** `source` rewritten, or unchanged when the compiler rejects it or its rewritten form. */
@@ -139,9 +158,9 @@ export function rewrite(source: string, kind: keyof typeof rewrites): string {
     const root: unknown = parse(text, { modern: true });
     if (!isNode(root)) return source;
     let from = 0;
-    for (const [at, inserted] of rewrites[kind](root, text).sort((a, b) => a[0] - b[0])) {
+    for (const [at, inserted, replaced = 0] of rewrites[kind](root, text).sort((a, b) => a[0] - b[0])) {
       result += text.slice(from, at) + inserted;
-      from = at;
+      from = at + replaced;
     }
     result += text.slice(from);
     compile(result, { generate: false });

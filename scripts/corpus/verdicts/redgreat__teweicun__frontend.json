@@ -400,6 +400,21 @@
     "basis": "script-verified: +layout.svelte:140 <div> sits directly inside literal <button> (line 129) per svelte parse; button content model rejects it, markup renders as written (no component/portal boundary)"
   },
   {
+    "key": "redgreat/teweicun:frontend::a11y/placeholder-label-option::src/routes/(dashboard)/(base-data)/warehouses/+page.svelte:261::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read warehouses/+page.svelte:261: <select required> whose first option is <option value={0} disabled>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none, onConfirm calls the API) and nothing calls checkValidity/reportValidity, so required is never evaluated"
+  },
+  {
+    "key": "redgreat/teweicun:frontend::a11y/placeholder-label-option::src/routes/(dashboard)/(consumption)/production/orders/create/+page.svelte:111::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read production/orders/create/+page.svelte:111: <select required> whose first option is <option value={0}>, no placeholder as reported, but the page has no <form> and nothing calls checkValidity/reportValidity; the handler refuses 0 itself (:49)"
+  },
+  {
+    "key": "redgreat/teweicun:frontend::a11y/placeholder-label-option::src/routes/(dashboard)/(consumption)/production/orders/create/+page.svelte:96::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read production/orders/create/+page.svelte:96: <select required> whose first option is <option value={0}>, no placeholder as reported, but the page has no <form> and nothing calls checkValidity/reportValidity; the handler refuses 0 itself (:48)"
+  },
+  {
     "key": "redgreat/teweicun:frontend::architecture/component-size::src/lib/components/DataGrid.svelte:1::Component is # lines (over #)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/components/DataGrid.svelte has 349 physical lines (newline count, trailing newline not counted) > 200, matches reported count"

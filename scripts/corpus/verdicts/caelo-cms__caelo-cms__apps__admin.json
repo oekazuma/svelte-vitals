@@ -20,6 +20,11 @@
     "basis": "script-verified (svelte/compiler AST, E-work/dap.mjs): <span> at src/routes/(authed)/security/layouts/[id]/+page.svelte:132 carries aria-label with no role, no spread and no use: action, so its role is generic everywhere and the name is prohibited (not exposed) as reported"
   },
   {
+    "key": "caelo-cms/caelo-cms:apps/admin::a11y/pattern-title::src/routes/(authed)/design/themes/+page.svelte:145::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read design/themes/+page.svelte:145: <input required pattern> for the new slug with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format (:142; the placeholder \"new-slug\" does not state it)"
+  },
+  {
     "key": "caelo-cms/caelo-cms:apps/admin::a11y/permitted-contents::src/lib/components/MediaPicker.svelte:165::`<div>` is not permitted content here — `<button>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST, E-work/pc.mjs): literal <div> at src/lib/components/MediaPicker.svelte:165 has literal parent <button> (line 159) with no component/snippet/svelte:element/{@render} boundary between (only control-flow blocks), not inside <svg>; outside <button>'s content model"

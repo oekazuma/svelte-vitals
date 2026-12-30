@@ -8,7 +8,8 @@ import {
   attrValue,
   lineOf,
   findAttr,
-  attrTextOf
+  attrTextOf,
+  attrValueOf
 } from '../src/svelte-ast.js';
 
 /** Test-only builders: fill in the position/expression fields real AST nodes carry but this module never reads. */
@@ -182,5 +183,32 @@ describe('parseSvelte', () => {
     const dataLang = `<p>x</p><style data-lang="scss">.a { color: red; }</style>`;
     const ast = parseSvelte(dataLang, 'src/routes/+page.svelte');
     expect(ast.css?.children.length).toBe(1);
+  });
+});
+
+describe('an attribute whose value is one literal expression', () => {
+  const read = (value: string, name = 'title') => {
+    const node = parseSvelte(`<p ${name}=${value}></p>`, 'x.svelte').fragment.nodes[0] as AST.RegularElement;
+    const attributes = node.attributes as AST.Attribute[];
+    return [attrText(attributes, name), attrTextOf(attributes[0]!), attrValueOf(attributes[0]!)];
+  };
+
+  it('reads as the text it renders', () => {
+    for (const value of ["{'main'}", '{`main`}', `"{'main'}"`]) expect(read(value)).toEqual(['main', 'main', 'static']);
+    expect(read('{5}')).toEqual(['5', '5', 'static']);
+    expect(read('{-1}')).toEqual(['-1', '-1', 'static']);
+    expect(read('{0}')).toEqual(['0', '0', 'static']);
+    expect(read("{''}")).toEqual(['', undefined, 'absent']);
+  });
+
+  it('stays dynamic when it takes more than one literal to know', () => {
+    for (const value of ['{main}', '{`a${b}`}', '{true}', '{null}', "{-'5'}", '{-n}', '{1 + 2}', `"a{'b'}"`])
+      expect(read(value)).toEqual([undefined, undefined, 'dynamic']);
+  });
+
+  it('stays dynamic for a falsy literal on a boolean attribute, which the browser then has off', () => {
+    for (const name of ['autofocus', 'autoplay', 'required', 'Required'])
+      for (const value of ['{0}', "{''}"]) expect(read(value, name)).toEqual([undefined, undefined, 'dynamic']);
+    expect(read('{1}', 'required')).toEqual(['1', '1', 'static']);
   });
 });

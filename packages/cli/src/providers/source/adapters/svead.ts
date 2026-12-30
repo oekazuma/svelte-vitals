@@ -1,7 +1,7 @@
 import type { Expression, Pattern } from 'estree';
 import type { AST } from 'svelte/compiler';
 import type { Value } from '@svelte-vitals/core';
-import { attrTextOf, attrValueOf } from '@svelte-vitals/core/internal';
+import { attrLiteral, attrTextOf, attrValueOf } from '@svelte-vitals/core/internal';
 import type { ImportInfo } from '../imports.js';
 import type { ComponentUse, ParsedTag } from '../parse.js';
 import { exprValue } from './meta-object.js';
@@ -76,10 +76,7 @@ function literalConfig(use: ComponentUse): Map<string, Prop> | undefined {
 
 /** `image=""` or `image={''}`: renders nothing under svead's `{#if image}`. */
 function isEmptyLiteral(a: AST.Attribute): boolean {
-  const v = a.value;
-  if (v === true) return false;
-  if (Array.isArray(v)) return v.every((n) => n.type === 'Text' && n.data.trim() === '');
-  return v.expression.type === 'Literal' && v.expression.value === '';
+  return a.value !== true && attrLiteral(a) === '';
 }
 
 /** The per-prop API before 0.0.10: og:* and twitter:card render only inside `{#if image}`. */

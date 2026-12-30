@@ -72,7 +72,7 @@ function hasRoleIn(attrs: ElementAttr[], set: ReadonlySet<string>): boolean {
 /**
  * Whether `tag` (with these attributes) is an interactive element per the shared a11y
  * element-set spec: `a` with `href`, `button`/`select`/`textarea`/`summary`/`embed`/`iframe`,
- * `input` with no `type` attribute or a literal `type` other than `hidden` (an expression
+ * `input` with no `type` attribute or a literal `type` other than `hidden` (a computed
  * `type` is unknowable — could resolve to `hidden` — so it does not count), `audio`/`video`
  * with `controls`, a literal `tabindex` >= 0, or a literal interactive WAI-ARIA role.
  */
@@ -81,7 +81,7 @@ export function isInteractiveElement(tag: string, attrs: ElementAttr[]): boolean
   if (tag === 'a' && literalOf(attrs, 'href') !== undefined) return true;
   if (tag === 'input') {
     const typeAttr = attrs.find((a) => a.name === 'type');
-    // No type => the default type is 'text' => interactive. An expression type's rendered
+    // No type => the default type is 'text' => interactive. A computed type's rendered
     // value is unknowable (could be 'hidden'), so it is skipped rather than risk a false positive.
     if (!typeAttr) return true;
     if (typeAttr.literal !== undefined) return typeAttr.literal.toLowerCase() !== 'hidden';

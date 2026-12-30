@@ -18,7 +18,7 @@ Not flagged:
 
 - A concrete role: `role="button"`.
 - Any fallback list in which some token is concrete: `role="switch checkbox"`, and equally `role="widget checkbox"` or `role="checkbox some-future-role"`. The list form exists so a value can name a role older user agents do not know.
-- An expression-valued role, since its runtime value is unknown statically: `role={dynamicRole}`.
+- A computed role, since its runtime value is unknown statically: `role={dynamicRole}`.
 
 The role vocabulary comes from a pinned copy of the ARIA data, extended by hand with the roles ARIA 1.3 added after that copy. A role newer than both is reported as unknown until the data is updated.
 

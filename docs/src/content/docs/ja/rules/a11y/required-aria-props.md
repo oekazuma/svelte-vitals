@@ -25,7 +25,7 @@ description: state や property 属性を要求するロールには、ネイテ
 - `<div role="checkbox" aria-checked={checked}>`。必須プロパティが式として存在します。
 - `<input type="checkbox" role="switch">`。`switch` が要求する `aria-checked` は、input のネイティブなチェックボックスのセマンティクスで供給される。
 - どの具体的なロールも指さないフォールバックリスト（`role="bogus alsobogus"`）。要求すべきロールが存在しないためです。解決するリストは、解決先のロールに対してチェックされる（`role="bogus checkbox"` は `checkbox` としてチェックされる）。
-- 式で値が決まるロール（静的には値がわからないため）: `role={dynamicRole}`。
+- 値が計算で決まるロール（静的には値がわからないため）: `role={dynamicRole}`。
 
 ## なぜ重要か
 

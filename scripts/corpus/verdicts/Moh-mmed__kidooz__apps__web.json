@@ -20,6 +20,11 @@
     "basis": "read SearchBar.svelte:98-107: <button> directly inside <li role=\"option\"> of the #search-suggestions listbox; an interactive control nested in an interactive option, as reported"
   },
   {
+    "key": "Moh-mmed/kidooz:apps/web::a11y/pattern-title::src/routes/account/phone/+page.svelte:127::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read account/phone/+page.svelte:127: <input type=\"tel\" pattern> has no title as reported, but its <form> (:122) is novalidate and handleSubmit calls no checkValidity/reportValidity, so the browser never shows a failed-match message"
+  },
+  {
     "key": "Moh-mmed/kidooz:apps/web::a11y/permitted-contents::src/lib/components/catalog/FilterSidebar.svelte:129::`<div>` is not permitted content here — `<label>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "script-verified: lib/components/catalog/FilterSidebar.svelte:129 has a literal <div> whose nearest unclosed ancestor tag is a literal <label> in the same template (no snippet/svelte:element/@html boundary between); <div> is not permitted in <label>'s content model, as reported"

@@ -12,7 +12,7 @@ const NAMING_ATTRS = new Set(['title', 'aria-label', 'aria-labelledby']);
  * channel already carries the SVG-namespace flag (SVG has no iframe; the element never renders)
  * and the spread guard. Hidden or presentational iframes are skipped — `aria-hidden="true"`,
  * `hidden`, `role="presentation"`/`"none"` — the tracking/analytics-frame class where a name
- * helps nobody; an expression value in any of the skip attributes (and `hidden` in any form,
+ * helps nobody; a computed value in any of the skip attributes (and `hidden` in any form,
  * bare included) resolves unknowable → silence, this rule's convention throughout. The skip set
  * is deliberate to this arm only: a hidden focusable button is a different defect.
  */

@@ -18,7 +18,7 @@ Flags an `<iframe>` element with no `loading` attribute:
 Not flagged:
 
 - A literal `loading` attribute of any value, `loading="lazy"` or `loading="eager"`: the author made a choice.
-- An expression-valued `loading={expr}`: the rendered value is unknowable statically.
+- A computed `loading={expr}`: the rendered value is unknowable statically.
 - A spread attribute: it could supply `loading`.
 
 ## Why it matters

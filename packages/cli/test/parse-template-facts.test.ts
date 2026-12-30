@@ -108,6 +108,12 @@ describe('parse: head tags carry only the facts the markup states', () => {
     expect(tags('<link>')).toStrictEqual([{ kind: 'link', value: 'absent' }]);
   });
 
+  it('reads a rel written as a string in an expression', () => {
+    const plain = tags('<link rel="canonical" href="/x">');
+    expect(plain).toMatchObject([{ kind: 'link', rel: 'canonical', value: 'static' }]);
+    expect(tags("<link rel={'canonical'} href={'/x'}>")).toStrictEqual(plain);
+  });
+
   it('ignores an element that is not a meta, link or script even with a src', () => {
     expect(tags('<img src="/x.js">')).toStrictEqual([]);
   });

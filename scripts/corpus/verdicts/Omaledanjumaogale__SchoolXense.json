@@ -10,6 +10,11 @@
     "basis": "script-verified (svelte/compiler AST, e_pc.mjs) + read ui/CommandPalette.svelte:47: literal control nested inside the outer interactive container in the same template (chain: <li role=option>@46 < Each@45 < <ul class role=listbox>@44 < <div class style role=dialog>@38 < <div class style role=presentation>@37); <button> inside <li role=\"option\"> (children-presentational) of the palette listbox"
   },
   {
+    "key": "Omaledanjumaogale/SchoolXense::a11y/pattern-title::src/lib/live/AdminOperations.svelte:16::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read AdminOperations.svelte:16: slug <input required pattern={'[a-z0-9-]{3,50}'}> labelled \"Unique slug\" with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format"
+  },
+  {
     "key": "Omaledanjumaogale/SchoolXense::architecture/prop-count::src/lib/ui/PasswordInput.svelte:1::Component takes # props (over #)",
     "verdict": "tp",
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/ui/PasswordInput.svelte has a single destructured $props() with 9 named props (> 6): id, value, label, autocomplete, inputmode, required, pattern, maxlength, minlength"

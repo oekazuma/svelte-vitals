@@ -7,10 +7,10 @@ const PATTERN_TYPES = new Set(['text', 'search', 'url', 'tel', 'email', 'passwor
 /**
  * a11y/pattern-title — only judged where `pattern` is effective: no `type` (defaults to Text)
  * or a literal type in the applies-to set. A literal type outside it (`type="number"`) makes
- * pattern inert, so requiring a title there would be wrong; an expression type or pattern is
+ * pattern inert, so requiring a title there would be wrong; a computed type or pattern is
  * unknowable and passes. An unknown type keyword (`type="txet"`) falls back to the Text state
  * where pattern does apply — skipping it is a deliberate, conservative false negative (docs
- * Limitations). A blank literal `title=""` describes nothing and is reported; an expression
+ * Limitations). A blank literal `title=""` describes nothing and is reported; a computed
  * title counts as present, the a11y/accessible-name predicate. SVG-namespace inputs never
  * render as form controls and are skipped.
  */

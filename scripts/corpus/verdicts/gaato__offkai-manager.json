@@ -1,5 +1,25 @@
 [
   {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/lib/components/payments/event-payment-fields.svelte:123::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read event-payment-fields.svelte:123: <input pattern={'[0-9]{0,8}'}> rendered in the event create/settings forms (events/new/+page.svelte:136, settings/+page.svelte:204) with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format"
+  },
+  {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/lib/components/payments/event-payment-fields.svelte:98::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read event-payment-fields.svelte:98: <input required pattern={'[0-9]{1,8}'}> rendered in the event create/settings forms (events/new/+page.svelte:136, settings/+page.svelte:204) with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format"
+  },
+  {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/app/events/[eventId]/discord/+page.svelte:125::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read events/[eventId]/discord/+page.svelte:125: server ID <input pattern={'[0-9]{17,20}'}> with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format (:122); the linked help text says who may save it, not the format"
+  },
+  {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/app/events/[eventId]/discord/+page.svelte:195::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read events/[eventId]/discord/+page.svelte:195: ID <input pattern={'[0-9]{17,20}'}> with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format (:122); aria-describedby points only at the error text"
+  },
+  {
     "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/app/events/[eventId]/payments/+page.svelte:171::<input pattern> without a title — a failed match tells the user nothing about the expected format",
     "verdict": "tp",
     "basis": "read payments/+page.svelte:152-180: <input id=collection-amount inputmode=numeric pattern=\"[0-9]+\" required> with no title in <form method=POST use:enhanceCollection> (:152, superforms enhance, no novalidate) with a submit button (:214), so a mismatch shows the browser's generic message"
@@ -8,6 +28,16 @@
     "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/app/events/[eventId]/payments/+page.svelte:447::<input pattern> without a title — a failed match tells the user nothing about the expected format",
     "verdict": "tp",
     "basis": "read payments/+page.svelte:431-458: <input id=collection-amount inputmode=numeric pattern=\"[0-9]+\" required> with no title in <form method=POST action=?/update use:enhanceCollection> (:431, no novalidate) with a submit button (:493); aria-describedby points only at the amount-frozen note, so a mismatch gives no format hint"
+  },
+  {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/app/organizations/[orgId]/team/+page.svelte:136::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read organizations/[orgId]/team/+page.svelte:136: <input pattern> has no title as reported, but aria-describedby ties it to visible help that names the format (en.ts:1026 \"Enter the 17 to 20 digit ID from their Discord account.\")"
+  },
+  {
+    "key": "gaato/offkai-manager::a11y/pattern-title::src/routes/auth/dev/+page.svelte:27::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read auth/dev/+page.svelte:27: <input pattern> has no title as reported, but the route answers 404 unless the development sign-in bypass is on (+page.server.ts:34), so only developers meet it"
   },
   {
     "key": "gaato/offkai-manager::architecture/component-size::src/lib/components/payments/event-payment-fields.svelte:1::Component is # lines (over #)",

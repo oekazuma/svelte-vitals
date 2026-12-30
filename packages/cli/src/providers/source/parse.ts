@@ -10,6 +10,7 @@ import {
   findAttr,
   valueFromNodes,
   textFromNodes,
+  attrNodes,
   attrText,
   attrTextOf,
   attrValue,
@@ -556,8 +557,9 @@ function literalArgs(attributes: AST.Component['attributes']): PropArgs {
   const args = new Map<string, AST.Text[]>();
   if (attributes.some((a) => a.type === 'SpreadAttribute')) return args;
   for (const a of attributes) {
-    if (a.type === 'Attribute' && Array.isArray(a.value) && a.value.every((n) => n.type === 'Text'))
-      args.set(a.name, a.value as AST.Text[]);
+    if (a.type !== 'Attribute' || a.value === true) continue;
+    const nodes = attrNodes(a);
+    if (nodes.every((n) => n.type === 'Text')) args.set(a.name, nodes);
   }
   return args;
 }
@@ -929,12 +931,13 @@ export function decidedArms<K = number>(
     if (passed.length > 1 || passed[0]?.type === 'BindDirective') return undefined;
     const attr = passed[0] as AST.Attribute | undefined;
     type Expr = NonNullable<AST.ExpressionTag['expression']>;
-    // What an expression holds: its literal value, or just its type for an object or template literal.
+    // What an expression holds: its literal value, or just its type for an object or a built string.
     const heldOf = (expr: Expr): Held => {
       const first = expr.type === 'CallExpression' ? expr.arguments[0] : undefined;
       if (expr.type === 'ArrayExpression') return arrayLength(expr) ?? { type: 'object' };
       if (expr.type === 'ObjectExpression') return { type: 'object' };
-      if (expr.type === 'TemplateLiteral') return { type: 'string' };
+      if (expr.type === 'TemplateLiteral')
+        return expr.expressions.length === 0 ? { value: expr.quasis[0]!.value.cooked } : { type: 'string' };
       // A translation call given a non-empty key (`t('Title')`, `$_('Title')`) returns non-empty text.
       if (
         expr.type === 'CallExpression' &&
@@ -1314,26 +1317,20 @@ interface ParsedHeading {
 
 /**
  * Whether an <img> src is known to be an SVG. A mixed value's trailing literal carries the
- * extension (`src="{base}/rss.svg"`), `src={'/rss.svg'}` is a literal, `src={logo}` resolves through a
- * `*.svg` import, and a path helper keeps the file it is given (`src={asset('/rss.svg')}`).
+ * extension (`src="{base}/rss.svg"`), `src={logo}` resolves through a `*.svg` import, and a path helper
+ * keeps the file it is given (`src={asset('/rss.svg')}`).
  */
 function isSvgImage(attrs: AST.Attribute[], imports: ImportMap): boolean {
-  const raw = findAttr(attrs, 'src')?.value;
-  // A quoted lone expression (`src="{logo}"`) is the same value as `src={logo}`.
-  const value = Array.isArray(raw) && raw.length === 1 && raw[0]!.type === 'ExpressionTag' ? raw[0] : raw;
-  if (Array.isArray(value)) {
-    const last = value.at(-1);
-    return last?.type === 'Text' && isSvgSrc(last.data);
-  }
-  if (value && value !== true && value.expression.type === 'Literal') {
-    return typeof value.expression.value === 'string' && isSvgSrc(value.expression.value);
-  }
-  if (value && value !== true && value.expression.type === 'Identifier') {
-    const from = imports.get(value.expression.name)?.source;
+  const src = findAttr(attrs, 'src');
+  const nodes = src ? attrNodes(src) : [];
+  const last = nodes.at(-1);
+  if (last?.type === 'Text') return isSvgSrc(last.data);
+  const expr = nodes.length === 1 ? last?.expression : undefined;
+  if (expr?.type === 'Identifier') {
+    const from = imports.get(expr.name)?.source;
     return from !== undefined && isSvgSrc(from);
   }
-  const arg =
-    value && value !== true && value.expression.type === 'CallExpression' ? value.expression.arguments[0] : undefined;
+  const arg = expr?.type === 'CallExpression' ? expr.arguments[0] : undefined;
   return arg?.type === 'Literal' && typeof arg.value === 'string' && isSvgSrc(arg.value);
 }
 
@@ -2005,9 +2002,7 @@ function collectHeadings(
     if (node.type === 'Component' || node.type === 'SvelteComponent') {
       if (node.type === 'Component' && titles.has(node.name)) {
         const attrs = node.attributes.filter((a): a is AST.Attribute => a.type === 'Attribute');
-        const set = attrs.find((a) => a.name === 'level')?.value;
-        const expr = set && !Array.isArray(set) && set !== true ? set.expression : undefined;
-        const level = Number(expr?.type === 'Literal' ? expr.value : set ? attrText(attrs, 'level') : 2);
+        const level = Number(attrs.some((a) => a.name === 'level') ? attrText(attrs, 'level') : 2);
         push(Number.isInteger(level) && level >= 1 ? level : 0, node, path, at, when, true, true);
       }
       // A component `load` hands over (`<data.post.component />`) is often a markdown module
