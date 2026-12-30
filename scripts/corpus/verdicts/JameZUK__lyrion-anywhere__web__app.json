@@ -305,6 +305,16 @@
     "basis": "read: src/lib/settings/PlaybackSettings.svelte:47 the effect only does newName = deviceName (:48); the other write is bind:value (:91); the writable-$derived override pattern"
   },
   {
+    "key": "JameZUK/lyrion-anywhere:web/app::correctness/pattern-quantifier::src/lib/components/ChangePassword.svelte:76::The pattern \"[#-#]{#}\" on <input> comes out as \"[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/ChangePassword.svelte:76 pattern=\"[0-9]{6}\" compiles to \"[0-9]6\"; the enclosing <form> is novalidate, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "JameZUK/lyrion-anywhere:web/app::correctness/pattern-quantifier::src/lib/components/Login.svelte:52::The pattern \"[#-#]{#}\" on <input> comes out as \"[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/Login.svelte:52 pattern=\"[0-9]{6}\" compiles to \"[0-9]6\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+  },
+  {
     "key": "JameZUK/lyrion-anywhere:web/app::performance/image-dimensions::src/routes/artist/[id]/[[role]]/+page.svelte:143::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; .photo img is width:100% with aspect-ratio:1 inside the fixed-width .photo figure (width clamp(96px,18vw,160px), :221-232) - box reserved by CSS"

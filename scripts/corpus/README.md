@@ -695,7 +695,7 @@ Measured on 654 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-243306 of 243331 corpus findings have a verdict.
+243330 of 243355 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -752,6 +752,7 @@ Measured on 654 apps, each pinned to a commit:
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 43              | 29   | 32 / 0 / 11 / 0                       | 100% (32/32)       | 26% (11/43)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/orphan-lifecycle`](../../docs/src/content/docs/rules/correctness/orphan-lifecycle.md)                   | 0               | 0    | —                                     | —                  | —                 |
+| [`correctness/pattern-quantifier`](../../docs/src/content/docs/rules/correctness/pattern-quantifier.md)               | 24              | 12   | 7 / 0 / 17 / 0                        | 100% (7/7)         | 71% (17/24)       |
 | [`correctness/prop-mutation`](../../docs/src/content/docs/rules/correctness/prop-mutation.md)                         | 1159            | 168  | 481 / 6 / 672 / 0                     | 99% (481/487)      | 58% (672/1159)    |
 | [`correctness/server-browser-global`](../../docs/src/content/docs/rules/correctness/server-browser-global.md)         | 23              | 14   | 1 / 0 / 22 / 0                        | 100% (1/1)         | 96% (22/23)       |
 | [`correctness/stale-prop-derivation`](../../docs/src/content/docs/rules/correctness/stale-prop-derivation.md)         | 311             | 109  | 72 / 0 / 239 / 0                      | 100% (72/72)       | 77% (239/311)     |

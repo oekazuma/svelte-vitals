@@ -4413,5 +4413,30 @@
     "key": "sira313/rapkumer::correctness/swallowed-throw::src/routes/api/nilai-ekstrakurikuler/download-template/+server.ts:33::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "sira313/rapkumer::correctness/pattern-quantifier::src/lib/components/jadwal-bell/pengaturan-modal.svelte:216::The pattern \"[#-#]{#}:[#-#]{#}\" on <input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/jadwal-bell/pengaturan-modal.svelte:216 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "sira313/rapkumer::correctness/pattern-quantifier::src/lib/components/jadwal-bell/simulasi-modal.svelte:263::The pattern \"[#-#]{#}:[#-#]{#}\" on <input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/jadwal-bell/simulasi-modal.svelte:263 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "sira313/rapkumer::correctness/pattern-quantifier::src/lib/components/presensi/presensi-settings-modal.svelte:313::The pattern \"[#-#]{#}:[#-#]{#}\" on <input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/presensi/presensi-settings-modal.svelte:313 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "sira313/rapkumer::correctness/pattern-quantifier::src/lib/components/presensi/presensi-settings-modal.svelte:324::The pattern \"[#-#]{#}:[#-#]{#}\" on <input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/presensi/presensi-settings-modal.svelte:324 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "sira313/rapkumer::correctness/pattern-quantifier::src/routes/(input-nilai)/presensi-murid/+page.svelte:857::The pattern \"[#-#]{#}:[#-#]{#}\" on <input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/(input-nilai)/presensi-murid/+page.svelte:857 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
   }
 ]

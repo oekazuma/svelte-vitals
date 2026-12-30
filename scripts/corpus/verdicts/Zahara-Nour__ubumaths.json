@@ -19508,5 +19508,10 @@
     "key": "Zahara-Nour/ubumaths::a11y/placeholder-label-option::src/lib/components/riddles/RiddleForm.svelte:159::<select required> is missing a placeholder label option",
     "verdict": "design",
     "basis": "read RiddleForm.svelte:159: <select bind:value={difficulty} required> whose bound value starts at 1 or the riddle's own difficulty (:59); a preselected valid default is intentional (revel/primo precedent)"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/pattern-quantifier::src/routes/(protected)/dashboard/admin/schools/[schoolId]/organisation/+page.svelte:1354::The pattern \"\\d{#}-\\d{#}\" on <Input> comes out as \"\\d#-\\d#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/(protected)/dashboard/admin/schools/[schoolId]/organisation/+page.svelte:1354 pattern=\"\\d{4}-\\d{4}\" compiles to \"\\d4-\\d4\"; <Input> spreads the prop onto its <input>, in a <form> without novalidate"
   }
 ]

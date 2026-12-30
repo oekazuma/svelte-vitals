@@ -9363,5 +9363,20 @@
     "key": "NikolasP98/minion_hub::correctness/effect-browser-guard::src/routes/(app)/pos/sell/+page.svelte:276::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/pattern-quantifier::src/routes/(app)/finances/settings/+page.svelte:466::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/(app)/finances/settings/+page.svelte:466 pattern=\"\\d{11}\" compiles to \"\\d11\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/pattern-quantifier::src/routes/(app)/finances/settings/+page.svelte:494::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/(app)/finances/settings/+page.svelte:494 pattern=\"\\d{6}\" compiles to \"\\d6\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/pattern-quantifier::src/routes/(app)/finances/settings/+page.svelte:511::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/(app)/finances/settings/+page.svelte:511 pattern=\"\\d{6}\" compiles to \"\\d6\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
   }
 ]

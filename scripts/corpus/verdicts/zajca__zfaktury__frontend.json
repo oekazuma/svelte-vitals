@@ -480,6 +480,11 @@
     "basis": "condition `helpDrawer.open && browser && drawerEl` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "zajca/zfaktury:frontend::correctness/pattern-quantifier::src/routes/settings/pdf/+page.svelte:169::The pattern \"#[#-#a-fA-F]{#}\" on <input> comes out as \"#[#-#a-fA-F]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/settings/pdf/+page.svelte:169 pattern=\"#[0-9a-fA-F]{6}\" compiles to \"#[0-9a-fA-F]6\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+  },
+  {
     "key": "zajca/zfaktury:frontend::correctness/unmutated-state::src/routes/contacts/+page.svelte:14::$state \"perPage\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (word grep of the name in the file) + read: src/routes/contacts/+page.svelte:14 'let perPage = $state(25);' every other mention is a read (template, condition, or a primitive placed in an API call's argument object / arithmetic); no reassignment, mutation, bind:, getter or directive, so the $state is never written, as claimed"

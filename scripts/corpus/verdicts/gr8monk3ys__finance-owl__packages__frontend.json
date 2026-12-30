@@ -2040,6 +2040,11 @@
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/pattern-quantifier::src/routes/auth/login/+page.svelte:213::The pattern \"[#-#]{#}\" on <input> comes out as \"[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/auth/login/+page.svelte:213 pattern=\"[0-9]{6}\" compiles to \"[0-9]6\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+  },
+  {
     "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/unmutated-state::src/routes/(app)/accounts/+page.svelte:19::$state \"sandboxMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: accounts/+page.svelte:19 sandboxMode = $state(false) is declared and never mentioned again in the file (no write, bind, pass or read), so it is never written, as claimed"

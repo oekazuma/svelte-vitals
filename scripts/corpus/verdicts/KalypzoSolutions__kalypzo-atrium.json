@@ -515,6 +515,16 @@
     "basis": "read: src/routes/(internal)/profile/_components/NotificationsTab.svelte:383 '{#each subgroups(g.items) as sg, si (si)}' keyed by its index; subgroups(g.items), group headings computed from one preference group of the API response (:197-205); positional, read-only grouping"
   },
   {
+    "key": "KalypzoSolutions/kalypzo-atrium::correctness/pattern-quantifier::src/routes/(internal)/admin/backup/AccountFields.svelte:47::The pattern \"[#-#]{#}\" on <Input> comes out as \"[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/(internal)/admin/backup/AccountFields.svelte:47 pattern=\"[0-9]{6}\" compiles to \"[0-9]6\"; <Input> spreads the prop onto its <input>, and the panels that use this component put it in a <form> without novalidate"
+  },
+  {
+    "key": "KalypzoSolutions/kalypzo-atrium::correctness/pattern-quantifier::src/routes/(internal)/admin/reset/+page.svelte:608::The pattern \"[#-#]{#}\" on <Input> comes out as \"[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/(internal)/admin/reset/+page.svelte:608 pattern=\"[0-9]{6}\" compiles to \"[0-9]6\"; <Input> spreads the prop onto its <input>, in a <form> without novalidate"
+  },
+  {
     "key": "KalypzoSolutions/kalypzo-atrium::performance/iframe-loading::src/lib/components/layout/PdfEmbed.svelte:38::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "<iframe> has no loading attribute and no spread; PdfEmbed is only re-exported by the layout barrel for extension modules (layout/index.ts:49) and rendered by no route in this checkout - never rendered here, as the ledger labels such components"

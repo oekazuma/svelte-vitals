@@ -4,6 +4,11 @@ import { componentRule } from '../component-rule.js';
 /** The input types the `pattern` attribute applies to, per the spec's applies-to table. */
 const PATTERN_TYPES = new Set(['text', 'search', 'url', 'tel', 'email', 'password']);
 
+/** Whether `pattern` is known to have an effect beside this `type` attribute; not when `type` is computed. */
+export function patternApplies(type: { value?: string } | undefined): boolean {
+  return type === undefined || (type.value !== undefined && PATTERN_TYPES.has(type.value.trim().toLowerCase()));
+}
+
 /**
  * a11y/pattern-title — only judged where `pattern` is effective: no `type` (defaults to Text)
  * or a literal type in the applies-to set. A literal type outside it (`type="number"`) makes
@@ -19,10 +24,7 @@ function patternInputsMissingTitle(c: ComponentFacts): ElementFact[] {
     if (e.tag !== 'input' || e.inSvg || e.hasSpread) return false;
     const pattern = e.attrs.find((a) => a.name === 'pattern');
     if (pattern === undefined || pattern.value === undefined) return false;
-    const type = e.attrs.find((a) => a.name === 'type');
-    if (type !== undefined && (type.value === undefined || !PATTERN_TYPES.has(type.value.trim().toLowerCase()))) {
-      return false;
-    }
+    if (!patternApplies(e.attrs.find((a) => a.name === 'type'))) return false;
     return !e.attrs.some((a) => a.name === 'title' && (a.value === undefined || a.value.trim() !== ''));
   });
 }

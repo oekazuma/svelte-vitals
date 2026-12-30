@@ -17,6 +17,7 @@ import type {
   AriaHiddenFocusFact,
   OrphanEffectFact,
   OrphanLifecycleCallFact,
+  PatternQuantifierFact,
   SourceSpan,
   SuppressionDirective,
   UnnamedInteractiveFact
@@ -33,6 +34,7 @@ import {
   findAttr,
   attrTextOf,
   attrLiteral,
+  literalValueOf,
   attrText,
   attrValueOf,
   textFromNodes,
@@ -1602,6 +1604,56 @@ function collectCheckableBindValues(node: Node, source: string, acc: CheckableBi
   }
   for (const key of CHILD_NODE_KEYS) {
     if (key in node) collectCheckableBindValues(node[key], source, acc);
+  }
+}
+
+/** What an expression tag is known to render: a literal, or the last of a sequence of numbers (`{2,4}`). */
+function literalOfTag(node: Node): string | number | undefined {
+  const e = node.expression;
+  if (e.type !== 'SequenceExpression') return literalValueOf(e);
+  const values: unknown[] = e.expressions.map(literalValueOf);
+  const last = values.at(-1);
+  return typeof last === 'number' && values.every((v) => typeof v === 'number') ? last : undefined;
+}
+
+function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuantifierFact[]): void {
+  if (Array.isArray(node)) {
+    for (const child of node) collectPatternQuantifiers(child, source, acc);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  if (node.type === 'Component' || (node.type === 'RegularElement' && node.name.toLowerCase() === 'input')) {
+    // The props of a component are case-sensitive, unlike the attributes of an element.
+    const attr = (name: string) =>
+      node.type === 'Component'
+        ? node.attributes.find((a: Node) => a.type === 'Attribute' && a.name === name)
+        : findAttr(node.attributes, name);
+    const parts = attr('pattern')?.value;
+    if (Array.isArray(parts) && parts.length > 1) {
+      const text = (p: Node) => source.slice(p.start, p.end);
+      const rendered = parts.map((p) => (p.type === 'Text' ? p.data : (literalOfTag(p) ?? text(p))));
+      const first = parts.find(
+        (p, i) =>
+          p.type === 'ExpressionTag' &&
+          typeof literalOfTag(p) === 'number' &&
+          // `{'{'}{6}{'}'}` renders its braces, so the number is where it belongs.
+          !/\{(?:\d+,)?$/.test(rendered.slice(0, i).join(''))
+      );
+      if (first) {
+        const type = attr('type');
+        acc.push({
+          tag: node.name,
+          ...(type ? { type: { value: attrTextOf(type) } } : {}),
+          written: parts.map(text).join(''),
+          rendered: rendered.join(''),
+          braces: text(first),
+          line: lineOf(source, node.start)
+        });
+      }
+    }
+  }
+  for (const key of CHILD_NODE_KEYS) {
+    if (key in node) collectPatternQuantifiers(node[key], source, acc);
   }
 }
 
@@ -3887,6 +3939,8 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   collectSecurityFacts(ast.fragment ?? ast, source, htmlTags, javascriptUrls);
   const checkableBindValues: CheckableBindValueFact[] = [];
   collectCheckableBindValues(ast.fragment ?? ast, source, checkableBindValues);
+  const patternQuantifiers: PatternQuantifierFact[] = [];
+  collectPatternQuantifiers(ast.fragment ?? ast, source, patternQuantifiers);
   const ariaElements: AriaElementFact[] = [];
   collectAriaElements(ast.fragment ?? ast, source, ariaElements);
   const elements: ElementFact[] = [];
@@ -4069,6 +4123,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     ...stateFacts,
     mutatedProps,
     checkableBindValues,
+    patternQuantifiers,
     basePathLinks,
     orphanEffects,
     orphanLifecycleCalls,

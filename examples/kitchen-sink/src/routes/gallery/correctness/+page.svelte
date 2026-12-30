@@ -68,6 +68,10 @@
 <!-- correctness/autoplay-muted: audible autoplay is blocked, so this never starts playing. -->
 <video autoplay src="/hero.mp4"></video>
 
+<!-- correctness/pattern-quantifier: the first renders [0-9]6, the second keeps its quantifier. -->
+<label>Code <input name="code" pattern="[0-9]{6}" title="6 digits" /></label>
+<label>Postcode <input name="postcode" pattern={'[0-9]{5}'} title="5 digits" /></label>
+
 <PropMutator {user} />
 <AsyncClock />
 <ConnectionStatus />

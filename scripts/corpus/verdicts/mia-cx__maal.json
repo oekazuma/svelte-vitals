@@ -345,6 +345,16 @@
     "basis": "read: src/routes/legal/[policy]/archive/+page.svelte:26 '{#each data.policy.versions as version}' has no key; static list (data.policy.versions of one bundled legal policy, from import.meta.glob modules in $lib/legal/policies): fixed at build time"
   },
   {
+    "key": "mia-cx/maal::correctness/pattern-quantifier::src/lib/components/dashboard/meal-preview-dialog.svelte:319::The pattern \"[#-#]{#}:[#-#]{#}\" on <Input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/dashboard/meal-preview-dialog.svelte:319 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "mia-cx/maal::correctness/pattern-quantifier::src/lib/components/dashboard/meal-preview-dialog.svelte:333::The pattern \"[#-#]{#}:[#-#]{#}\" on <Input> comes out as \"[#-#]#:[#-#]#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/dashboard/meal-preview-dialog.svelte:333 pattern=\"[0-9]{2}:[0-9]{2}\" compiles to \"[0-9]2:[0-9]2\"; no <form> around the input, in this file or where the component is used, so the rendered pattern blocks nothing today"
+  },
+  {
     "key": "mia-cx/maal::performance/sequential-awaits::src/routes/(app)/subscribe/+page.server.ts:36::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "tp",
     "basis": "read src/routes/(app)/subscribe/+page.server.ts:36: independent D1/Stripe request that names no binding from the preceding non-gate await(s) at :27,30,32 (script-extracted; read for conditional/closure/side-effect coupling — none; an earlier lookup at most gates the exceptional 404/redirect path) — independent requests serialized; Promise.all would work"

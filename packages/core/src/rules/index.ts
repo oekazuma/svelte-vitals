@@ -53,6 +53,7 @@ import { correctnessPropMutation } from './correctness/prop-mutation.js';
 import { correctnessStalePropDerivation } from './correctness/stale-prop-derivation.js';
 import { correctnessNonreactiveBuiltinState } from './correctness/nonreactive-builtin-state.js';
 import { correctnessCheckableBindValue } from './correctness/checkable-bind-value.js';
+import { correctnessPatternQuantifier } from './correctness/pattern-quantifier.js';
 import { correctnessAutoplayMuted } from './correctness/autoplay-muted.js';
 import { correctnessOrphanEffect } from './correctness/orphan-effect.js';
 import { correctnessOrphanLifecycle } from './correctness/orphan-lifecycle.js';
@@ -165,6 +166,7 @@ export const allRules: Rule[] = [
   correctnessStalePropDerivation,
   correctnessNonreactiveBuiltinState,
   correctnessCheckableBindValue,
+  correctnessPatternQuantifier,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,
@@ -278,6 +280,7 @@ export {
   correctnessStalePropDerivation,
   correctnessNonreactiveBuiltinState,
   correctnessCheckableBindValue,
+  correctnessPatternQuantifier,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,

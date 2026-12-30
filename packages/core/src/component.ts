@@ -102,6 +102,21 @@ export interface CheckableBindValueFact {
   line: number;
 }
 
+/** A `pattern` on an `<input>` or a component that has a number in braces next to other text: Svelte reads a
+ *  quantifier like `{6}` as an expression (correctness/pattern-quantifier). */
+export interface PatternQuantifierFact {
+  tag: string;
+  /** The `type` attribute, without a `value` when it is computed. */
+  type?: { value?: string };
+  /** The attribute's value as written, and with each number in braces replaced by the text it renders. */
+  written: string;
+  rendered: string;
+  /** The first number in braces, as written. */
+  braces: string;
+  /** 1-based line of the start tag, or 0 if unknown. */
+  line: number;
+}
+
 /** A root-relative navigation literal — broken when the app is served under `kit.paths.base`
  *  (correctness/base-path-navigation). Shared by the component and Kit-module channels. */
 export interface BasePathLinkFact {
@@ -282,6 +297,8 @@ export interface ComponentFacts {
   /** `<input type="checkbox">` / `<input type="radio">` elements bound with `bind:value`
    * instead of `bind:checked`/`bind:group` (correctness/checkable-bind-value). */
   checkableBindValues: CheckableBindValueFact[];
+  /** `pattern` attributes whose regex quantifier Svelte takes for an expression (correctness/pattern-quantifier). */
+  patternQuantifiers?: PatternQuantifierFact[];
   /** Root-relative `<a href>` and `goto()` literals in this component (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];
   /** `$effect` calls guaranteed to run outside component initialisation — module scope in `.svelte.ts`/`.svelte.js` or `<script module>` (correctness/orphan-effect). */
