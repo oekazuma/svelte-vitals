@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { scratchCopy } from './scratch-copy.js';
 
 // Every disable/suppress surface, exercised against the real gallery: a surface that stops
 // working (the a11y-category inline-directive regression was exactly this class) fails here,
@@ -42,17 +42,6 @@ const issuesOn = (r: JsonReport, routePrefix: string, idPrefix: string) =>
     .filter((rt) => rt.route.startsWith(routePrefix))
     .flatMap((rt) => rt.issues)
     .filter((i) => i.id.startsWith(idPrefix)).length;
-
-/** Scratch copy of the example (node_modules symlinked) so a surface can edit files freely. */
-function scratchCopy(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'kitchen-sink-suppress-'));
-  cpSync(appDir, dir, {
-    recursive: true,
-    filter: (src) => !/[\\/](node_modules|\.svelte-kit|build)([\\/]|$)/.test(src)
-  });
-  symlinkSync(join(appDir, 'node_modules'), join(dir, 'node_modules'), 'dir');
-  return dir;
-}
 
 let baseline: JsonReport;
 const scratch: string[] = [];
