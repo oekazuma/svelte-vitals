@@ -13,7 +13,7 @@ Flags an `<abbr>` with no `title` giving the expansion:
 <p>The <abbr>W3C</abbr> publishes the spec.</p>
 ```
 
-A blank literal `title=""` carries no expansion and is also flagged. An expression-valued `title={expr}` passes, since its rendered value is unknowable and the attribute's presence is assumed to carry one.
+A blank literal `title=""` carries no expansion and is also flagged. A computed `title={expr}` passes, since its rendered value is unknowable and the attribute's presence is assumed to carry one.
 
 Not flagged:
 

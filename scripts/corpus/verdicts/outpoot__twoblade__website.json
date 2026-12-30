@@ -490,6 +490,11 @@
     "basis": "read: app.html:6 literal <title>Twoblade</title> is the only title of the 14 routes other than legal/privacy and legal/terms (no other <title>/document.title in src); they include the public landing /, /login and /signup of twoblade.com, so indexable pages share it as claimed"
   },
   {
+    "key": "outpoot/twoblade:website::seo/heading-level-skip::src/routes/(auth)/signup/+page.svelte:243::Heading level skipped (<h#> to <h#>)",
+    "verdict": "fp",
+    "basis": "read: the only earlier heading is the root +layout.svelte:238 <h1>, inside {#if !isAuthRoute && page.data.user}; page.data.user is locals.user (lib/auth checkAuth), and (auth)/+layout.server.ts redirects to /inbox when locals.user is set, so signup renders only without a user and never below that <h1>"
+  },
+  {
     "key": "outpoot/twoblade:website::seo/heading-level-skip::src/routes/+page.svelte:317::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "script-verified (f_arms.py: block stack of each heading): nearest earlier heading in src/routes/+page.svelte is the <h1> at :268, same arm or enclosing, with no <h2> between it and the flagged <h3> (:317); root +layout.svelte renders only {@render children()} on route id '/' -> h1 to h3"

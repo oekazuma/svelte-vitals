@@ -13,7 +13,7 @@ Flags a `<video>` element that carries a literal `autoplay` attribute but no `mu
 <video autoplay src="/hero.mp4"></video>
 ```
 
-`autoplay` is an HTML boolean attribute, so its presence is what autoplays and any literal value counts (`autoplay="false"` still autoplays). An expression-valued `autoplay={expr}` is unknowable statically and is not flagged. `muted` in any form passes: a bare `muted`, `muted={expr}` (the expression could be true), `bind:muted`, or a spread attribute that could supply it.
+`autoplay` is an HTML boolean attribute, so its presence is what autoplays and any literal value counts (`autoplay="false"` still autoplays). A computed `autoplay={expr}` is unknowable statically and is not flagged. `muted` in any form passes: a bare `muted`, `muted={expr}` (the expression could be true), `bind:muted`, or a spread attribute that could supply it.
 
 ## Why it matters
 
@@ -35,7 +35,7 @@ If the video genuinely needs sound, drop `autoplay` and start playback from a us
 
 ## Limitations
 
-Only native `<video>` elements with a literal `autoplay` are covered. An expression-valued `autoplay` is unknowable and is not flagged, and a dynamic tag via `<svelte:element this="video">` is not inspected, the same RegularElement-only convention as `correctness/checkable-bind-value`. `<audio autoplay>` is out of scope: a muted audio autoplay is meaningless, so the rule's recommendation does not transfer. An audible `<audio autoplay>` is blocked the same way but needs a different fix: start playback from a user gesture. `muted={expr}` passes without evaluating the expression, so a hardcoded `muted={false}` is not flagged.
+Only native `<video>` elements with a literal `autoplay` are covered. A computed `autoplay` is unknowable and is not flagged, and a dynamic tag via `<svelte:element this="video">` is not inspected, the same RegularElement-only convention as `correctness/checkable-bind-value`. `<audio autoplay>` is out of scope: a muted audio autoplay is meaningless, so the rule's recommendation does not transfer. An audible `<audio autoplay>` is blocked the same way but needs a different fix: start playback from a user gesture. `muted={expr}` passes without evaluating the expression, so a hardcoded `muted={false}` is not flagged.
 
 ## Mode differences
 

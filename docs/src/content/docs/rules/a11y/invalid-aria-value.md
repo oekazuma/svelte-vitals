@@ -27,7 +27,7 @@ Not flagged:
 
 - `aria-hidden="true"`, a valid boolean.
 - `aria-live="polite"`, a valid token.
-- An expression-valued attribute, since its runtime value is unknown statically: `aria-hidden={isHidden}`.
+- A computed value, since the runtime value is unknown statically: `aria-hidden={isHidden}`.
 - An unrecognized attribute name, e.g. `aria-bogus="x"`, which `a11y/unknown-aria-attribute` owns.
 
 ## Why it matters

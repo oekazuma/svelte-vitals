@@ -2,11 +2,10 @@ import { componentRule } from '../component-rule.js';
 import { literalTabindexValue } from './interactive.js';
 
 /**
- * Literal values only — an expression-valued `tabindex` is unknowable and passes. The
+ * Literal values only — a computed `tabindex` is unknowable and passes. The
  * Number()-based parse deliberately follows the Svelte compiler's a11y_positive_tabindex
- * check so the scanner and the build agree (the docs page's Overlap section records the two
- * divergences — bare `tabindex` and non-finite values, where this rule sides with the
- * browser and stays silent). SVG elements are judged too, unlike the
+ * check so the scanner and the build agree (the docs page's Overlap section records the
+ * divergences). SVG elements are judged too, unlike the
  * deprecated-* rules' `!inSvg` filter: SVG2 honours `tabindex` with identical focus-order
  * semantics.
  */

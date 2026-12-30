@@ -56,6 +56,8 @@ describe('decidedArms: what a use passes', () => {
     expect(decided('title.length > 0', '<C title={{}} />')).toStrictEqual([]);
     expect(decided('title', '<C title={`a${b}`} />')).toStrictEqual([]);
     expect(decided("title === 'x'", '<C title={`a${b}`} />')).toStrictEqual([]);
+    expect(decided("title === 'x'", '<C title={`x`} />')).toStrictEqual([true]);
+    expect(decided("title === 'x'", '<C title={`y`} />')).toStrictEqual([false]);
   });
 
   it('reads a translation call with a blank key as unknown', () => {

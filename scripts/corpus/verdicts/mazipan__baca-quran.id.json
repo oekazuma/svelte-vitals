@@ -15,6 +15,16 @@
     "basis": "read src/routes/jadwal-sholat/+page.svelte:381: plain <div> with no role, spread or action (aria-label is prohibited on <div> — its role does not take a name); generic role does not support it"
   },
   {
+    "key": "mazipan/baca-quran.id::a11y/id-duplication::src/lib/VerseAudioPlayer.svelte:215::Duplicate id \"audio-player\"",
+    "verdict": "tp",
+    "basis": "read: +layout.svelte:153 renders <VerseAudioPlayer> on every page and its <source id={`audio-player`}> (:215) is outside its only {#if}; tasbih/+page.svelte:186/:190 render two more <source id={`audio-player`}> unconditionally, so /tasbih has the id three times"
+  },
+  {
+    "key": "mazipan/baca-quran.id::a11y/id-duplication::src/routes/tasbih/+page.svelte:190::Duplicate id \"audio-player\"",
+    "verdict": "tp",
+    "basis": "read: tasbih/+page.svelte:186 and :190 each render <source id={`audio-player`}> unconditionally, so the id repeats within the page"
+  },
+  {
     "key": "mazipan/baca-quran.id::a11y/permitted-contents::src/lib/LanguageChanger.svelte:73::`<div>` is not permitted content here — `<button>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "script-verified (svelte parse): src/lib/LanguageChanger.svelte:73 literal <div> whose nearest literal element ancestor is <button> (button; only control-flow blocks between, no component/snippet boundary), outside <button>'s content model"

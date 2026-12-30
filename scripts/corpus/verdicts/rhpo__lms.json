@@ -3338,5 +3338,25 @@
     "key": "rhpo/lms::seo/heading-level-skip::src/routes/(dashboard)/teacher/jury-duties/+page.svelte:261::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "Page.svelte renders <h1>{title}</h1> (:25 or :29, the two arms of {#if description}) in its header before {@render children()}; the flagged <h3> is in the page's children with no <h2> on its arm -> h1 to h3"
+  },
+  {
+    "key": "rhpo/lms::a11y/placeholder-label-option::src/routes/(dashboard)/admin/promotions/+page.svelte:104::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read promotions/+page.svelte:104: <select required> whose first option is <option value={0}>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none) and nothing calls checkValidity/reportValidity; createPromotion refuses 0 itself (:33)"
+  },
+  {
+    "key": "rhpo/lms::a11y/placeholder-label-option::src/routes/(dashboard)/admin/settings/+page.svelte:678::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read settings/+page.svelte:678: <select required> whose first option is <option value={0}>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none) and nothing calls checkValidity/reportValidity, so required is never evaluated"
+  },
+  {
+    "key": "rhpo/lms::a11y/placeholder-label-option::src/routes/(dashboard)/admin/subjects/+page.svelte:320::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read subjects/+page.svelte:320: <select required> whose first option is <option value={0}>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none) and nothing calls checkValidity/reportValidity; the handler refuses 0 itself (:84)"
+  },
+  {
+    "key": "rhpo/lms::a11y/placeholder-label-option::src/routes/(dashboard)/admin/subjects/+page.svelte:329::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read subjects/+page.svelte:329: <select required> whose first option is <option value={0}>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none) and nothing calls checkValidity/reportValidity; the handler refuses 0 itself (:84)"
   }
 ]

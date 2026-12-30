@@ -70,6 +70,21 @@
     "basis": "read: +page.svelte:70 section#latest needs homeView==='latest' or (!homeView && layout==='latest') ({:else if} :69) while :150 sits in the {:else} (:140) of :82's {#if homeView==='categories' || (!homeView && layout!=='latest')} under {#if !homeView && layout==='categories-latest'} (:149), which implies the :82 test and so never renders in that arm; the two never co-render; separate {#if} blocks are counted as co-rendering (documented)"
   },
   {
+    "key": "keithk/atmoBB::a11y/pattern-title::src/lib/components/BoardColorInput.svelte:28::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read BoardColorInput.svelte:28: <input pattern={'#[0-9A-Fa-f]{6}'}> has no title as reported, but both uses (admin/boards/+page.svelte:81, :153) tie it by aria-describedby to visible help text that names the format (\"Choose a six-digit hex color\")"
+  },
+  {
+    "key": "keithk/atmoBB::a11y/pattern-title::src/routes/admin/stamps/+page.svelte:207::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read admin/stamps/+page.svelte:207: <input pattern> has no title as reported, but aria-describedby ties it to the visible hint (:220, hexHint :84) that names the format (\"Enter a six-digit hex color, like #1a73e8.\")"
+  },
+  {
+    "key": "keithk/atmoBB::a11y/pattern-title::src/routes/admin/stamps/+page.svelte:233::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read admin/stamps/+page.svelte:233: <input pattern> has no title as reported, but aria-describedby ties it to the visible hint (:246, hexHint :84) that names the format (\"Enter a six-digit hex color, like #1a73e8.\")"
+  },
+  {
     "key": "keithk/atmoBB::a11y/pattern-title::src/routes/host/+page.svelte:89::<input pattern> without a title — a failed match tells the user nothing about the expected format",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST, ework/ctx.mjs): <input> at src/routes/host/+page.svelte:89 has a literal pattern and a text-type (or no) type but no title attribute and no spread (<input class=\"atm-input\" name=\"subdomain\" required pattern=\"[a-z0-9][a-z0-9-]+[a…)"

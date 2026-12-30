@@ -324,3 +324,28 @@ Vitest per package, fixtures under `test/fixtures/`:
 - Inline suppression directives for route-scoped findings (suppressions file covers them).
 - Svelte compiler warning aggregation; a third-party lint engine as a dependency.
 - WCAG checks needing runtime computation (contrast, focus order).
+
+## Amendment 2026-12-30: a literal in braces is a literal
+
+"Literals only" was applied to how a value is spelled, so `tabindex={5}` and `pattern={'[0-9]{6}'}` counted as
+unknowable although the source fixes what they render. Two of these spellings are the usual ones: a pattern
+with a quantifier can only be written as a string in braces, and `<option value={0}>` is how a numeric value
+is given. A plain attribute and the same value in braces were therefore judged differently.
+
+An attribute whose whole value is one string, number (negated or not) or template literal without expressions
+is now read as the text it renders, in every rule that reads attributes, for elements and component props
+alike. The readers go through `attrNodes` in `packages/core/src/svelte-ast.ts`. The one that decides a
+child's `{#if}` from the props it is given does not: there `{1}` has to stay a number, since `=== 1` and
+`=== '1'` differ.
+
+Still unknowable:
+
+- anything that takes a computation: names, calls, `1 + 2`, a template literal with an expression
+- `true`, `false` and `null`, which decide whether the attribute is there and not what it says
+- `0` and `''` on `autofocus`, `autoplay` and `required`, the boolean attributes a rule reports for being
+  there: Svelte sets the property in the browser, and both turn it off
+- text mixed with a literal, `"a{'b'}"`. Its common form is `pattern="[0-9]{6}"`, where Svelte takes the
+  quantifier for an expression and renders `[0-9]6`. That is a defect of its own, and naming the missing
+  `title` there would hide it.
+
+Text content (`<h1>{'About'}</h1>`) keeps its reading: an expression there is still unknowable.

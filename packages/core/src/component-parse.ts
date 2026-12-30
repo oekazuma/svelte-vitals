@@ -32,6 +32,7 @@ import {
   lineOf,
   findAttr,
   attrTextOf,
+  attrLiteral,
   attrText,
   attrValueOf,
   textFromNodes,
@@ -1604,14 +1605,10 @@ function collectCheckableBindValues(node: Node, source: string, acc: CheckableBi
   }
 }
 
-/** Classify a single Attribute's raw `value`: bare (`true`) is a literal `''`, a single Text
- *  node is its literal text, anything else (an ExpressionTag or a multi-part template) is dynamic. */
-function classifyAttrValue(value: unknown): { literal?: string } | { expression: true } {
-  if (value === true) return { literal: '' };
-  if (Array.isArray(value) && value.length === 1 && value[0]?.type === 'Text') {
-    return { literal: String(value[0].data ?? '') };
-  }
-  return { expression: true };
+/** An attribute's literal text (`''` for a bare one), or that it takes an expression to know. */
+function classifyAttrValue(attr: AST.Attribute): { literal: string } | { expression: true } {
+  const literal = attrLiteral(attr);
+  return literal === undefined ? { expression: true } : { literal };
 }
 
 /**
@@ -1671,10 +1668,8 @@ function collectElements(
       attrs: node.attributes
         .filter((a: Node) => a?.type === 'Attribute' && typeof a.name === 'string')
         .map((a: Node) => {
-          // classifyAttrValue, not attrValueOf: the latter folds a blank literal (`title=""`)
-          // into 'absent', which here would make it indistinguishable from an expression value.
-          const cls = classifyAttrValue(a.value);
-          const value = 'expression' in cls ? undefined : cls.literal;
+          // Not attrTextOf, which leaves out a blank literal (`title=""`) as it does an expression.
+          const value = attrLiteral(a);
           return {
             name: String(a.name).toLowerCase(),
             line: lineOf(source, a.start ?? node.start),
@@ -1792,7 +1787,7 @@ function collectAriaElements(
       acc.push({
         tag,
         line: lineOf(source, node.start),
-        ...(roleAttr ? { role: classifyAttrValue(roleAttr.value) } : {}),
+        ...(roleAttr ? { role: classifyAttrValue(roleAttr) } : {}),
         ...(hasAction ? { hasAction: true as const } : {}),
         ...(inputType !== undefined ? { inputType: inputType.toLowerCase() } : {}),
         ...(hasList ? { hasList: true as const } : {}),
@@ -1802,7 +1797,7 @@ function collectAriaElements(
         aria: ariaAttrs.map((a: Node) => ({
           name: String(a.name).toLowerCase(),
           line: lineOf(source, a.start ?? node.start),
-          ...classifyAttrValue(a.value)
+          ...classifyAttrValue(a)
         }))
       });
     }
@@ -1820,7 +1815,7 @@ function elementAttrs(attributes: Node[]): ElementAttr[] {
       .filter((a: Node) => a?.type === 'Attribute' && typeof a.name === 'string')
       // Lowercased for the same reason `findAttr` matches case-insensitively: `ROLE` and `TABINDEX`
       // are the same attributes as `role` and `tabindex` once the document is parsed.
-      .map((a: Node) => ({ name: String(a.name).toLowerCase(), ...classifyAttrValue(a.value) }))
+      .map((a: Node) => ({ name: String(a.name).toLowerCase(), ...classifyAttrValue(a) }))
   );
 }
 
@@ -1959,8 +1954,8 @@ function collectAriaHiddenFocusables(
 function hasNamingValue(attributes: Node[], name: string): boolean {
   const attr = findAttr(attributes, name);
   if (!attr) return false;
-  const v = classifyAttrValue(attr.value);
-  return 'expression' in v || (v.literal !== undefined && v.literal.trim().length > 0);
+  const v = classifyAttrValue(attr);
+  return 'expression' in v || v.literal.trim().length > 0;
 }
 
 function hasNamingAttr(attributes: Node[]): boolean {
@@ -2506,7 +2501,7 @@ function collectDuplicateDts(node: Node, source: string, acc: { line: number; te
 /**
  * `<video>` with a literal `autoplay` attribute and no `muted` in any form
  * (correctness/autoplay-muted). Presence is what autoplays, so any literal value counts
- * (`autoplay="false"` still autoplays); an expression value is unknowable and is skipped.
+ * (`autoplay="false"` still autoplays); a computed value is unknowable and is skipped.
  * `muted` passes in every form — bare, `bind:muted`, a spread that could supply it, or
  * `muted={expr}`, whose value is deliberately not evaluated (issue #580 scopes the rule to
  * attribute presence). Only `RegularElement` is checked — `<svelte:element this="video">`
@@ -2545,8 +2540,8 @@ function collectVideosAutoplayNoMuted(node: Node, source: string, acc: { line: n
 /**
  * Root-relative `<a href="/…">` literals (correctness/base-path-navigation). Only
  * `RegularElement` anchors with a fully static href are considered, which is what makes the
- * correct forms self-excluding: `href="{base}/x"` and `href={resolve('/x')}` contain an
- * `ExpressionTag`, so `attrTextOf` returns undefined. `<svelte:element this="a">` is a
+ * correct forms self-excluding: `href="{base}/x"` and `href={resolve('/x')}` are more than one
+ * literal, so `attrTextOf` returns undefined. `<svelte:element this="a">` is a
  * different node type and is out of static reach.
  */
 function collectHrefLinks(node: Node, source: string, acc: BasePathLinkFact[]): void {

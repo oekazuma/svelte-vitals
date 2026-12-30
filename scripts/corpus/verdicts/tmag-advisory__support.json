@@ -5,6 +5,11 @@
     "basis": "script-verified (svelte parse): Tabs.svelte:25 <div class=\"absolute inset-x-0 bottom-0 h-0.5 bg-accent\"> is a literal child of <button class=\"relative px-4 py-2.5 text-sm font-medium tran…> at :17 (only {#if}/{#each} between, no component/snippet boundary); <button>'s content model excludes <div>, as reported"
   },
   {
+    "key": "tmag-advisory/support::a11y/placeholder-label-option::src/routes/(app)/technical/countries/+page.svelte:167::<select required> is missing a placeholder label option",
+    "verdict": "tp",
+    "basis": "read technical/countries/+page.svelte:167: <select required> bound to countryId, which starts at 0 (:31), with <option value={0} disabled>Select a country</option> first; 0 is a non-empty value, so the form (:164) submits with no country chosen"
+  },
+  {
     "key": "tmag-advisory/support::architecture/component-size::src/lib/components/layout/Sidebar.svelte:1::Component is # lines (over #)",
     "verdict": "tp",
     "basis": "script-verified: src/lib/components/layout/Sidebar.svelte has 212 physical lines (newline count, trailing newline not counted; 196 non-blank) > 200, matches reported count"

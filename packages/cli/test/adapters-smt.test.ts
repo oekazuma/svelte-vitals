@@ -51,9 +51,11 @@ describe('svelteMetaTagsAdapter', () => {
   });
 
   it('maps a literal title prop to a static title tag with captured text', () => {
-    const r = svelteMetaTagsAdapter.resolve(useOf('<MetaTags title="About" />'));
-    expect(r.broad).toBe(false);
-    expect(r.tags).toContainEqual({ kind: 'title', value: 'static', text: 'About' });
+    for (const title of ['"About"', "{'About'}"]) {
+      const r = svelteMetaTagsAdapter.resolve(useOf(`<MetaTags title=${title} />`));
+      expect(r.broad).toBe(false);
+      expect(r.tags).toContainEqual({ kind: 'title', value: 'static', text: 'About' });
+    }
   });
 
   it('maps an expression title prop to a dynamic title tag (no captured text)', () => {

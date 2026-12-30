@@ -86,6 +86,7 @@ export {
   findAttr,
   valueFromNodes,
   textFromNodes,
+  attrNodes,
   attrText,
   attrValue,
   attrValueOf,

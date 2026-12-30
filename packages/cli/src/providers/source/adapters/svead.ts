@@ -76,10 +76,7 @@ function literalConfig(use: ComponentUse): Map<string, Prop> | undefined {
 
 /** `image=""` or `image={''}`: renders nothing under svead's `{#if image}`. */
 function isEmptyLiteral(a: AST.Attribute): boolean {
-  const v = a.value;
-  if (v === true) return false;
-  if (Array.isArray(v)) return v.every((n) => n.type === 'Text' && n.data.trim() === '');
-  return v.expression.type === 'Literal' && v.expression.value === '';
+  return a.value !== true && attrValueOf(a) === 'absent';
 }
 
 /** The per-prop API before 0.0.10: og:* and twitter:card render only inside `{#if image}`. */

@@ -2536,6 +2536,18 @@ describe('parseComponentFacts — selectsMissingPlaceholder (a11y/placeholder-la
     ].join('\n');
     expect(parseComponentFacts(src, 'C.svelte').selectsMissingPlaceholder ?? []).toEqual([]);
   });
+  it('reads the first option value from a literal expression', () => {
+    const select = (value: string, required = 'required') =>
+      parseComponentFacts(`<select ${required}><option value=${value}>Choose…</option></select>`, 'C.svelte')
+        .selectsMissingPlaceholder ?? [];
+    expect(select('{0}')).toEqual([{ line: 1 }]);
+    expect(select("{'a'}")).toEqual([{ line: 1 }]);
+    expect(select("{''}")).toEqual([]);
+    expect(select('{v}')).toEqual([]);
+    expect(select('{0}', 'required={0}')).toEqual([]);
+    expect(select('{0}', "required={''}")).toEqual([]);
+    expect(select('{0}', 'required={1}')).toEqual([{ line: 1 }]);
+  });
   it('skips a select with a spread attribute — it may supply multiple/size', () => {
     const c = parseComponentFacts('<select required {...attrs}><option value="a">A</option></select>', 'C.svelte');
     expect(c.selectsMissingPlaceholder ?? []).toEqual([]);

@@ -1,6 +1,6 @@
 import { componentRule } from '../component-rule.js';
 
-/** Any literal `loading` value passes (the author made a choice); an expression value is
+/** Any literal `loading` value passes (the author made a choice); a computed value is
  *  unknowable and passes; a spread could supply `loading` and passes. */
 export const performanceIframeLoading = componentRule({
   id: 'performance/iframe-loading',

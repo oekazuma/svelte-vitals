@@ -19503,5 +19503,10 @@
     "key": "Zahara-Nour/ubumaths::correctness/missing-cleanup::src/lib/components/test/TestCourse.svelte:195::Nothing removes this \"scroll\" listener: it stays after the component is gone, and every new mount adds another",
     "verdict": "tp",
     "basis": "script read: `window.addEventListener('scroll', …)` adds `handleScroll`, and the component calls no removeEventListener"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::a11y/placeholder-label-option::src/lib/components/riddles/RiddleForm.svelte:159::<select required> is missing a placeholder label option",
+    "verdict": "design",
+    "basis": "read RiddleForm.svelte:159: <select bind:value={difficulty} required> whose bound value starts at 1 or the riddle's own difficulty (:59); a preselected valid default is intentional (revel/primo precedent)"
   }
 ]

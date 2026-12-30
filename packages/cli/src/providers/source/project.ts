@@ -223,7 +223,7 @@ function detectAppHtmlHeadTags(html: string): ParsedTag[] {
   let tags: ParsedTag[];
   try {
     // Not inside a JSON-LD body, where `%E2%80%99` is percent-encoding, not a placeholder.
-    const expr = head.replace(/(<script\b[\s\S]*?<\/script\s*>)|%[A-Za-z_][\w.-]*%/gi, (m, script) => script ?? '{0}');
+    const expr = head.replace(/(<script\b[\s\S]*?<\/script\s*>)|%[A-Za-z_][\w.-]*%/gi, (m, script) => script ?? '{_}');
     tags = parseHeadTags(`<svelte:head>${expr}</svelte:head>`, 'src/app.html');
   } catch {
     return [];

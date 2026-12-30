@@ -315,6 +315,11 @@
     "basis": "read CustomHarnesses.svelte:296: <input pattern required> with no title inside a <form onsubmit> (no novalidate); the format hint is lib/ui/forms/Field.svelte's <small> in the label column, not linked to the input by aria-describedby, so a failed match shows the generic browser message (sibling-hint precedent)"
   },
   {
+    "key": "BlueprintLabIO/restless-core:web::a11y/pattern-title::src/lib/components/editors/SpendLimitEditor.svelte:103::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "design",
+    "basis": "read SpendLimitEditor.svelte:103: <input pattern> has no title as reported, but none of its uses (CompanyLimits.svelte:362, InlineSpendLimit.svelte:33, InlineSettingProposal.svelte:133) is in a <form> and nothing calls checkValidity/reportValidity, so the pattern is never evaluated"
+  },
+  {
     "key": "BlueprintLabIO/restless-core:web::a11y/permitted-contents::src/lib/components/RoomConversation.svelte:1650::`<p>` is not permitted content here — `<button>`'s content model is phrasing content",
     "verdict": "tp",
     "basis": "script-verified (e_parent.py: nearest non-transparent element ancestor in the template is the named parent) + read lib/components/RoomConversation.svelte:1650: `<p>` is not permitted content here as a literal child of the reported parent in the same template, outside its content model, as reported"

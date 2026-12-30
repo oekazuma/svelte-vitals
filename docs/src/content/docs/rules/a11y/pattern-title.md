@@ -13,12 +13,12 @@ Flags an `<input>` with a literal `pattern` but no `title` describing the expect
 <input pattern="[A-Za-z]+-[0-9]+" />
 ```
 
-Only inputs where `pattern` is actually effective are judged: no `type` (the missing type defaults to Text) or a literal `type` in the spec's applies-to set: `text`, `search`, `url`, `tel`, `email`, `password` (matched case-insensitively). A blank literal `title=""` describes nothing and is flagged; an expression-valued `title={expr}` counts as present.
+Only inputs where `pattern` is actually effective are judged: no `type` (the missing type defaults to Text) or a literal `type` in the spec's applies-to set: `text`, `search`, `url`, `tel`, `email`, `password` (matched case-insensitively). A blank literal `title=""` describes nothing and is flagged; a computed `title={expr}` counts as present.
 
 Not flagged:
 
 - A literal `type` outside the applies-to set (`type="number"`), where `pattern` is inert, so requiring a `title` would be wrong.
-- An expression-valued `type` or `pattern`, which is unknowable statically.
+- A computed `type` or `pattern`, which is unknowable statically.
 - An input with a spread attribute, or one inside `<svg>` (it never renders as a form control there).
 
 ## Why it matters
@@ -37,7 +37,7 @@ Describe the expected format in plain words, and mirror it in visible help text 
 
 An unknown `type` keyword (`type="txet"`) falls back to the Text state per spec, where `pattern` does apply, but this rule skips types outside the known set rather than guess at typos, a deliberate, conservative false negative.
 
-A regex quantifier brace (`{3}`) is parsed as a Svelte expression inside a template attribute, so a pattern using one is typically written as an expression, `pattern={'[A-Za-z]{3}[0-9]{4}'}`, which this rule skips as unknowable. Patterns written as plain literals (no braces) are fully covered.
+Svelte parses a regex quantifier brace (`{3}`) as an expression inside a quoted attribute, so `pattern="[0-9]{3}"` renders as `[0-9]3`. This rule skips that form. Write such a pattern as a string in braces, `pattern={'[A-Za-z]{3}[0-9]{4}'}`, which this rule reads like a plain attribute.
 
 ## Mode differences
 

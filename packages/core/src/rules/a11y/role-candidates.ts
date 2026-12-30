@@ -34,7 +34,7 @@ export interface RoleCandidates {
 
 /**
  * The role(s) an `AriaElementFact` may have. Explicit first: a literal role's first concrete token
- * (`resolveRole`); an expression role, or a spread or `use:` action with no literal role, makes the role unknowable
+ * (`resolveRole`); a computed role, or a spread or `use:` action with no literal role, makes the role unknowable
  * and yields `undefined`. Otherwise the element's implicit role — never one role but the set of
  * candidates the dataset's conditional outcomes leave open, since the selectors that decide between
  * them are not evaluated (design 2026-08-19-aria-role-table-rules, "Which role an element has") —

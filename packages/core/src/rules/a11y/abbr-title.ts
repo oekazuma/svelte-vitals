@@ -5,8 +5,8 @@ import { componentRule } from '../component-rule.js';
  * a11y/abbr-title — a best-practice nudge, not a conformance check: the spec makes `title` on
  * `<abbr>` optional, and an expansion given in the surrounding prose is correct markup this
  * rule cannot see (the known false-positive class; the docs page names the inline-suppression
- * escape hatch for it). A blank literal `title=""` gives no expansion and is reported; an
- * expression value is unknowable and passes, the same predicate as a11y/accessible-name's
+ * escape hatch for it). A blank literal `title=""` gives no expansion and is reported; a
+ * computed value is unknowable and passes, the same predicate as a11y/accessible-name's
  * iframe check. SVG is skipped — `<abbr>` is not an SVG element.
  */
 function untitledAbbrs(c: ComponentFacts): ElementFact[] {

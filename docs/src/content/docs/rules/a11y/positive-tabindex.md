@@ -17,7 +17,7 @@ Not flagged:
 
 - `tabindex="0"`, which joins the element to the natural tab order.
 - `tabindex="-1"`, which makes the element programmatically focusable only.
-- An expression-valued `tabindex={expr}`, whose rendered value is unknowable statically.
+- A computed `tabindex={expr}`, whose rendered value is unknowable statically.
 - A blank `tabindex`, which is invalid HTML and ignored by browsers.
 - A value `Number()` cannot parse, such as `tabindex="1abc"`. Browsers parse a leading integer from it (that element really gets `tabIndex` 1), but the Svelte compiler's own check skips it the same way; see the overlap section below for why the rule follows the compiler.
 
@@ -43,13 +43,13 @@ Use `tabindex="-1"` for elements you focus programmatically (e.g. a skip-link ta
 
 ## Limitations
 
-Only literal `tabindex` values on statically named elements are covered, custom elements included, so `<my-widget tabindex="1">` is flagged. An expression-valued `tabindex`, a spread attribute that supplies one, and a dynamic tag via `<svelte:element>` are out of static reach and are not flagged.
+Only literal `tabindex` values on statically named elements are covered, custom elements included, so `<my-widget tabindex="1">` is flagged. A literal in braces, `tabindex={1}`, is read as its value. A computed `tabindex`, a spread attribute that supplies one, and a dynamic tag via `<svelte:element>` are out of static reach and are not flagged.
 
 ## Overlap with the Svelte compiler
 
 The compiler warns on the same markup as `a11y_positive_tabindex`. That overlap is deliberate: the compiler streams into the build log and does not score, gate, or suppress, while this rule feeds the health score, respects `svelte-vitals-disable-next-line`, and fails CI through `--fail-on`.
 
-The two checks share their value parsing (`Number()`-based), and keeping that alignment is why the rule does not implement HTML's leading-integer parsing. Two deliberate divergences remain, and in both this rule sides with the browser: a bare `<div tabindex>` makes the compiler warn while this rule stays silent (browsers give that element `tabIndex` -1), and a non-finite value like `tabindex="Infinity"` or an overflowing number makes the compiler warn while this rule stays silent (browsers ignore the value).
+The two checks share their value parsing (`Number()`-based), and keeping that alignment is why the rule does not implement HTML's leading-integer parsing. Three deliberate divergences remain, and in each this rule sides with the browser. A literal in braces, `<div tabindex={5}>`, is reported here while the compiler stays silent, since it reads plain text only. A bare `<div tabindex>` makes the compiler warn while this rule stays silent (browsers give that element `tabIndex` -1). A non-finite value like `tabindex="Infinity"` or an overflowing number makes the compiler warn while this rule stays silent (browsers ignore the value).
 
 ## Mode differences
 

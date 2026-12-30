@@ -295,6 +295,11 @@
     "basis": "read lib/PortalShell.svelte:5472: <input pattern=…> with no title and no data-pattern-message; a mismatch shows only the browser's or the app's generic 'Match the requested format.' (form-validation.ts:82), nothing about the expected format"
   },
   {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::a11y/pattern-title::src/lib/PortalShell.svelte:6898::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read PortalShell.svelte:6898: one-time code <input pattern={'[0-9]{6}'} required> with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format (:6896); aria-describedby is set only once the server has returned an error (OTP precedent)"
+  },
+  {
     "key": "Kripta-Studios/ja-automation-platform:apps/portal::a11y/pattern-title::src/lib/portal/sections/ExpenseSection.svelte:2301::<input pattern> without a title — a failed match tells the user nothing about the expected format",
     "verdict": "design",
     "basis": "read lib/portal/sections/ExpenseSection.svelte:2301: <input pattern> has no title as reported, but carries data-pattern-message=\"Amount: enter a number such as 12.34, with no more than two decimal places.\" and its form uses use:operationalFieldValidation (:2037/:2421), which runs formValidation; on patternMismatch form-validation.ts:81-82 shows that message as a visible role=alert error, so a failed match does describe the format"
@@ -328,6 +333,11 @@
     "key": "Kripta-Studios/ja-automation-platform:apps/portal::a11y/pattern-title::src/lib/portal/ui/CorrectionDraftForm.svelte:324::<input pattern> without a title — a failed match tells the user nothing about the expected format",
     "verdict": "tp",
     "basis": "read lib/portal/ui/CorrectionDraftForm.svelte:324: <input pattern=…> with no title and no data-pattern-message; a mismatch shows only the browser's or the app's generic 'Match the requested format.' (form-validation.ts:82), nothing about the expected format"
+  },
+  {
+    "key": "Kripta-Studios/ja-automation-platform:apps/portal::a11y/pattern-title::src/routes/app/mfa-enrollment/+page.svelte:171::<input pattern> without a title — a failed match tells the user nothing about the expected format",
+    "verdict": "tp",
+    "basis": "read mfa-enrollment/+page.svelte:171: one-time code <input pattern={'[0-9]{6}'} required> with no title in a <form> without novalidate, so a failed match shows the browser's generic message with no format (:164); aria-describedby is set only once the server has returned an error (OTP precedent)"
   },
   {
     "key": "Kripta-Studios/ja-automation-platform:apps/portal::a11y/permitted-contents::src/lib/portal/sections/TimeSection.svelte:1089::`<form>` is not permitted content here — `<span>`'s content model is phrasing content",

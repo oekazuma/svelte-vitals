@@ -15,7 +15,7 @@ Flags an element with a literal `autofocus` attribute, bare or string-valued, un
 
 Not flagged:
 
-- An expression-valued `autofocus={expr}`, since the expression could be `false` and the rendered attribute is unknowable statically.
+- A computed `autofocus={expr}`, since its value could be `false` and the rendered attribute is unknowable statically.
 - `autofocus` on a `<dialog>` element or on any descendant of one. The dialog focusing steps run when the dialog is shown, not at page load, and honour an `autofocus` descendant. This is the attribute's correct use.
 - An element carrying the `popover` attribute, or a descendant of one, in any form (bare, literal, or expression). The popover focusing steps behave like the dialog's, and an expression could resolve to a real popover value, so the carve-out stays generous rather than flag the documented pattern.
 - An `autofocus` supplied through a spread attribute, which is out of static reach.
@@ -44,7 +44,7 @@ The compiler warns on similar markup as `a11y_autofocus`, with the same `<dialog
 
 Four deliberate divergences remain:
 
-- An expression-valued `autofocus={expr}` makes the compiler warn while this rule stays silent, since the expression could be `false`.
+- A computed `autofocus={expr}` makes the compiler warn while this rule stays silent, since its value could be `false`.
 - A deep descendant of `<dialog>` (e.g. `<dialog><div><input autofocus /></div></dialog>`) makes the compiler warn, since it only checks the nearest element ancestor, while this rule walks the whole chain and correctly passes it.
 - An ancestor reached through `<svelte:element>` makes the compiler stay silent, while this rule reports on the broken chain: opposite defaults when containment is unknowable.
 - A popover container exempts the attribute for this rule but not for the compiler.

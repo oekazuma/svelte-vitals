@@ -25,7 +25,7 @@ Not flagged:
 - `<div role="checkbox" aria-checked={checked}>`, where the required prop is present as an expression.
 - `<input type="checkbox" role="switch">`, where `aria-checked` (required by `switch`) is supplied by the input's native checkbox semantics.
 - A fallback list naming no concrete role at all (`role="bogus alsobogus"`), where there is no role to require anything of. A list that does resolve is checked against the role it resolves to: `role="bogus checkbox"` is checked as `checkbox`.
-- An expression-valued role, since its runtime value is unknown statically: `role={dynamicRole}`.
+- A computed role, since its runtime value is unknown statically: `role={dynamicRole}`.
 
 ## Why it matters
 

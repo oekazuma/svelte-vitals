@@ -10,6 +10,7 @@ describe('parse: image facts', () => {
 
   it('reads an svg only from a string literal or an svg-named source', () => {
     expect(image("<img src={'/a.svg'} />").svg).toBe(true);
+    expect(image('<img src={`/a.svg`} />').svg).toBe(true);
     expect(image('<img src={5} />').svg).toBeUndefined();
     expect(image('<img src={null} />').svg).toBeUndefined();
     expect(image("<img src={'/a.png'} />").svg).toBeUndefined();
@@ -149,6 +150,18 @@ describe('parse: a component rendered inside <svelte:head>', () => {
       { kind: 'meta', name: 'robots', value: 'static', noindex: true }
     ]);
     expect(tagsInHead(child, new Map())[0]).toStrictEqual({ kind: 'meta', name: 'description', value: 'dynamic' });
+  });
+
+  it('takes a prop passed as one literal expression', () => {
+    const use = parse("<C desc={'Hello'} other={x} bare />").components[0]!;
+    const args = argsOf(parse('<C />'), use, new Map());
+    expect([...args.keys()]).toStrictEqual(['desc']);
+    expect(tagsInHead(child, args)[0]).toStrictEqual({
+      kind: 'meta',
+      name: 'description',
+      value: 'static',
+      text: 'Hello'
+    });
   });
 
   it('reads the same component again with other args', () => {

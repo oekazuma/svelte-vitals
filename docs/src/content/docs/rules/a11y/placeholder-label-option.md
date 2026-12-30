@@ -18,8 +18,8 @@ Not flagged:
 
 - `multiple`, or a display `size` greater than `1`. The browser doesn't force an initial selection, so there's nothing to placeholder.
 - No `required` attribute.
-- An expression-valued `required`, `multiple`, or `size`, whose runtime value is unknown statically.
-- An expression-valued `value` on the first option, or text content containing an `{expression}`, whose effective value is unknowable statically.
+- A computed `required` or `size`, whose runtime value is unknown statically, and `multiple` with any expression.
+- A computed `value` on the first option, or text content containing an `{expression}`, whose effective value is unknowable statically. A literal in braces is read as its value, so `<option value={0}>` is not a placeholder.
 - The select's first child being an `{#each}` block or a component, since what it renders as the first option can't be resolved statically.
 - A spread attribute on the `<select>` (it may supply `multiple` or `size`) or on its first `<option>` (it may supply `value`). Either makes the check's inputs unknowable, so the element is skipped.
 
