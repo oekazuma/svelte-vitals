@@ -17,6 +17,7 @@ import type {
   AriaHiddenFocusFact,
   OrphanEffectFact,
   OrphanLifecycleCallFact,
+  PatternQuantifierFact,
   SourceSpan,
   SuppressionDirective,
   UnnamedInteractiveFact
@@ -1602,6 +1603,44 @@ function collectCheckableBindValues(node: Node, source: string, acc: CheckableBi
   }
   for (const key of CHILD_NODE_KEYS) {
     if (key in node) collectCheckableBindValues(node[key], source, acc);
+  }
+}
+
+/** What a number in braces, or a sequence of them (`{2,4}`), renders. */
+function renderedNumber(node: Node): string | undefined {
+  if (node.type !== 'ExpressionTag') return undefined;
+  const parts: Node[] = node.expression.type === 'SequenceExpression' ? node.expression.expressions : [node.expression];
+  return parts.every((p) => p.type === 'Literal' && typeof p.value === 'number')
+    ? String(parts.at(-1)!.value)
+    : undefined;
+}
+
+function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuantifierFact[]): void {
+  if (Array.isArray(node)) {
+    for (const child of node) collectPatternQuantifiers(child, source, acc);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  if (node.type === 'Component' || (node.type === 'RegularElement' && node.name === 'input')) {
+    const parts = findAttr(node.attributes, 'pattern')?.value;
+    if (Array.isArray(parts) && parts.length > 1) {
+      const text = (p: Node) => source.slice(p.start, p.end);
+      const first = parts.find((p) => renderedNumber(p) !== undefined);
+      if (first) {
+        const type = findAttr(node.attributes, 'type');
+        acc.push({
+          tag: node.name,
+          ...(type ? { type: { value: attrTextOf(type) } } : {}),
+          written: parts.map(text).join(''),
+          rendered: parts.map((p) => renderedNumber(p) ?? text(p)).join(''),
+          braces: text(first),
+          line: lineOf(source, node.start)
+        });
+      }
+    }
+  }
+  for (const key of CHILD_NODE_KEYS) {
+    if (key in node) collectPatternQuantifiers(node[key], source, acc);
   }
 }
 
@@ -3887,6 +3926,8 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   collectSecurityFacts(ast.fragment ?? ast, source, htmlTags, javascriptUrls);
   const checkableBindValues: CheckableBindValueFact[] = [];
   collectCheckableBindValues(ast.fragment ?? ast, source, checkableBindValues);
+  const patternQuantifiers: PatternQuantifierFact[] = [];
+  collectPatternQuantifiers(ast.fragment ?? ast, source, patternQuantifiers);
   const ariaElements: AriaElementFact[] = [];
   collectAriaElements(ast.fragment ?? ast, source, ariaElements);
   const elements: ElementFact[] = [];
@@ -4069,6 +4110,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     ...stateFacts,
     mutatedProps,
     checkableBindValues,
+    patternQuantifiers,
     basePathLinks,
     orphanEffects,
     orphanLifecycleCalls,

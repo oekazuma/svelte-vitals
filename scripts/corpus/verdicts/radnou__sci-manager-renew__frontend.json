@@ -765,6 +765,16 @@
     "basis": "read: pricing/+page.svelte:247 '{#each plan.features as feat}' has no key and is not an exempt shape; features of a PLANS_LIST config entry (lib/config/plans.ts:73); static marketing list fixed at author time"
   },
   {
+    "key": "radnou/sci-manager-renew:frontend::correctness/pattern-quantifier::src/routes/(app)/onboarding/+page.svelte:578::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/(app)/onboarding/+page.svelte:578 pattern=\"\\d{9}\" compiles to \"\\d9\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "radnou/sci-manager-renew:frontend::correctness/pattern-quantifier::src/routes/(app)/scis/[sciId]/settings/+page.svelte:137::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/routes/(app)/scis/[sciId]/settings/+page.svelte:137 pattern=\"\\d{9}\" compiles to \"\\d9\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+  },
+  {
     "key": "radnou/sci-manager-renew:frontend::performance/image-dimensions::src/routes/+page.svelte:172::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: lightbox image with only max-w-full max-h-[80vh] (+page.svelte:175), no width/height or aspect box - the screenshot's natural size decides the box and the caption below it shifts as each image loads (modal-image convention)"

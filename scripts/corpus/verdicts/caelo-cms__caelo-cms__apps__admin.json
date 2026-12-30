@@ -250,6 +250,11 @@
     "basis": "read: themes/[slug]/+page.svelte:39-41 the effect only does editedTokens = data.theme.tokens; the other write is a top-level reassignment (44), passed down as a plain prop (84-135), the writable-$derived override pattern"
   },
   {
+    "key": "caelo-cms/caelo-cms:apps/admin::correctness/pattern-quantifier::src/lib/components/edit/PlacementSyncToggle.svelte:75::The pattern \"[#-#a-fA-F-]{#}\" on <input> comes out as \"[#-#a-fA-F-]#\": Svelte reads {#} as an expression",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/edit/PlacementSyncToggle.svelte:75 pattern=\"[0-9a-fA-F-]{36}\" compiles to \"[0-9a-fA-F-]36\"; the input sits in a <form> without novalidate, so the browser compares the value with the rendered pattern on submit"
+  },
+  {
     "key": "caelo-cms/caelo-cms:apps/admin::correctness/stale-prop-derivation::src/routes/(authed)/content/pages/[id]/seo/+page.svelte:29::\"page\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "tp",
     "basis": "read: pages/[id]/seo/+page.svelte:29 page = data.page at init and rendered; the page sits under [id], so client-side navigation between pages keeps the first page (ledger [id]-route convention)"

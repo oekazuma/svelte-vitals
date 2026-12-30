@@ -365,6 +365,21 @@
     "basis": "read: the effect only does shippingEstimateSanteem = session.shippingEstimateSanteem; a fetch later reassigns it (:35), the writable-$derived override pattern"
   },
   {
+    "key": "Moh-mmed/kidooz:apps/web::correctness/pattern-quantifier::src/lib/components/checkout/AddressSelector.svelte:238::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/lib/components/checkout/AddressSelector.svelte:238 pattern=\"\\d{5}\" compiles to \"\\d5\"; the enclosing <form> is novalidate, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "Moh-mmed/kidooz:apps/web::correctness/pattern-quantifier::src/routes/account/addresses/[id]/+page.svelte:169::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/account/addresses/[id]/+page.svelte:169 pattern=\"\\d{5}\" compiles to \"\\d5\"; the enclosing <form> is novalidate, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "Moh-mmed/kidooz:apps/web::correctness/pattern-quantifier::src/routes/account/addresses/new/+page.svelte:128::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
+    "verdict": "design",
+    "basis": "read: src/routes/account/addresses/new/+page.svelte:128 pattern=\"\\d{5}\" compiles to \"\\d5\"; the enclosing <form> is novalidate, so the rendered pattern blocks nothing today"
+  },
+  {
     "key": "Moh-mmed/kidooz:apps/web::performance/image-dimensions::src/routes/+page.svelte:131::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> has no width/height attributes, no spread; category image styled width/height 100% in an <a> with aspect-ratio: 4/3 in a 4-column grid (+page.svelte:128-131) - box reserved by CSS"

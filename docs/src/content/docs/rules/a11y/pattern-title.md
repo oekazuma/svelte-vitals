@@ -37,7 +37,7 @@ Describe the expected format in plain words, and mirror it in visible help text 
 
 An unknown `type` keyword (`type="txet"`) falls back to the Text state per spec, where `pattern` does apply, but this rule skips types outside the known set rather than guess at typos, a deliberate, conservative false negative.
 
-Svelte parses a regex quantifier brace (`{3}`) as an expression inside a quoted attribute, so `pattern="[0-9]{3}"` renders as `[0-9]3`. This rule skips that form. Write such a pattern as a string in braces, `pattern={'[A-Za-z]{3}[0-9]{4}'}`, which this rule reads like a plain attribute.
+Svelte parses a regex quantifier brace (`{3}`) as an expression inside a quoted attribute, so `pattern="[0-9]{3}"` renders as `[0-9]3`. This rule skips that form, and [`correctness/pattern-quantifier`](/rules/correctness/pattern-quantifier) reports it. Write such a pattern as a string in braces, `pattern={'[A-Za-z]{3}[0-9]{4}'}`, which this rule reads like a plain attribute.
 
 ## Mode differences
 
