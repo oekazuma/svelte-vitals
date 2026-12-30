@@ -573,11 +573,16 @@ export type PropGate = PropTest | { kind: 'and' | 'or'; parts: [PropGate, PropGa
 /** One prop's test: `{#if prop}`, `prop === x`, `typeof prop === 't'`, `prop.length > n` (and the negations). */
 export interface PropTest {
   prop: string;
+  /** What the tested name does to the prop's value, when it is an alias that changes it. */
+  steps?: readonly AliasStep[];
   kind: 'truthy' | 'equals' | 'typeof' | 'length';
   operand?: string | number | boolean | null;
   op?: string;
   negate: boolean;
 }
+
+/** `.trim()`, or a fallback to the empty string by that operator. */
+type AliasStep = 'trim' | '??' | '||';
 
 /** An `{#if FLAG}`/`{#if !FLAG}` on an imported binding, decided where the module exports it as the literal `false`; also `{#if FLAG && …}` and `{#if !FLAG || …}`. */
 export interface FlagGate {
@@ -828,9 +833,11 @@ function propGate(
   if (depth > 4) return undefined;
   if (test.type === 'UnaryExpression' && test.operator === '!' && test.argument.type === 'UnaryExpression')
     if (test.argument.operator === '!') return propGate(test.argument.argument, props, reassigned, depth, partial);
-  const propOf = (n: AST.IfBlock['test'] | { type: 'Super' }): string | undefined => {
-    if (n.type === 'Identifier') return reassigned.has(n.name) ? undefined : props.get(n.name);
-    return wholeMember(n, props);
+  const propOf = (n: AST.IfBlock['test'] | { type: 'Super' }): Pick<PropTest, 'prop' | 'steps'> | undefined => {
+    const name = n.type === 'Identifier' ? n.name : undefined;
+    const prop = name === undefined ? wholeMember(n, props) : reassigned.has(name) ? undefined : props.get(name);
+    const steps = name === undefined ? undefined : aliasSteps.get(props)?.get(name);
+    return prop === undefined ? undefined : { prop, ...(steps ? { steps } : {}) };
   };
   // `{#if embedded}` on `const embedded = $derived(variant === 'embedded')`.
   const derived = test.type === 'Identifier' ? derivedTests.get(props)?.get(test.name) : undefined;
@@ -853,11 +860,11 @@ function propGate(
   }
   if (test.type === 'Identifier' || test.type === 'MemberExpression') {
     const prop = propOf(test);
-    return prop === undefined ? undefined : { prop, kind: 'truthy', negate: false };
+    return prop && { ...prop, kind: 'truthy', negate: false };
   }
   if (test.type === 'UnaryExpression' && test.operator === '!') {
     const prop = propOf(test.argument);
-    return prop === undefined ? undefined : { prop, kind: 'truthy', negate: true };
+    return prop && { ...prop, kind: 'truthy', negate: true };
   }
   if (test.type !== 'BinaryExpression' || test.left.type === 'PrivateIdentifier') return undefined;
   const [side, lit] = test.left.type === 'Literal' ? [test.right, test.left] : [test.left, test.right];
@@ -867,9 +874,7 @@ function propGate(
   // `typeof prop === 'string'`
   if (strict && side.type === 'UnaryExpression' && side.operator === 'typeof' && typeof value.value === 'string') {
     const prop = propOf(side.argument);
-    return prop === undefined
-      ? undefined
-      : { prop, kind: 'typeof', operand: value.value, negate: test.operator === '!==' };
+    return prop && { ...prop, kind: 'typeof', operand: value.value, negate: test.operator === '!==' };
   }
   // `prop.length > 0`, with the literal on the right.
   if (
@@ -882,15 +887,11 @@ function propGate(
     ['>', '>=', '<', '<=', '===', '!=='].includes(test.operator)
   ) {
     const prop = propOf(side.object);
-    return prop === undefined
-      ? undefined
-      : { prop, kind: 'length', op: test.operator, operand: value.value, negate: false };
+    return prop && { ...prop, kind: 'length', op: test.operator, operand: value.value, negate: false };
   }
   if (strict) {
     const prop = propOf(side);
-    return prop === undefined
-      ? undefined
-      : { prop, kind: 'equals', operand: value.value, negate: test.operator === '!==' };
+    return prop && { ...prop, kind: 'equals', operand: value.value, negate: test.operator === '!==' };
   }
   return undefined;
 }
@@ -970,8 +971,20 @@ export function decidedArms<K = number>(
     }
     return judge(gate, held);
   };
-  // Whether the gate's first arm renders for a prop holding `held`, or undefined when that does not decide it.
-  function judge(gate: PropTest, held: Held): boolean | undefined {
+  // What an alias made by `steps` holds for a prop holding `held`.
+  const aliased = (held: Held, steps: readonly AliasStep[] = []): Held =>
+    steps.reduce<Held>((h, step) => {
+      if (h === 'unknown') return h;
+      if (step === 'trim') {
+        if (!('value' in h)) return 'type' in h && h.type !== 'object' ? h : 'unknown';
+        if (typeof h.value === 'string') return { value: h.value.trim() };
+        return h.value === undefined || h.value === null ? { value: undefined } : 'unknown';
+      }
+      return 'value' in h ? { value: step === '??' ? (h.value ?? '') : h.value || '' } : h;
+    }, held);
+  // Whether the gate's first arm renders for a prop holding `passed`, or undefined when that does not decide it.
+  function judge(gate: PropTest, passed: Held): boolean | undefined {
+    const held = aliased(passed, gate.steps);
     if (held === 'unknown') return undefined;
     if ('type' in held && held.type === 'text') return gate.kind === 'truthy' ? !gate.negate : undefined;
     if ('length' in held) {
@@ -995,11 +1008,8 @@ export function decidedArms<K = number>(
       // An object is truthy and equals no literal; a template literal may be empty, so only its type is known.
       if (gate.kind === 'length' || type !== 'object') return undefined;
       holds = gate.kind === 'truthy';
-    } else if (gate.kind === 'truthy') {
-      // A blank string is truthy, but not once a derived alias trims it (`$derived(title?.trim())`).
-      if (typeof held.value === 'string' && held.value && !held.value.trim()) return undefined;
-      holds = Boolean(held.value);
-    } else if (gate.kind === 'equals') holds = held.value === gate.operand;
+    } else if (gate.kind === 'truthy') holds = Boolean(held.value);
+    else if (gate.kind === 'equals') holds = held.value === gate.operand;
     else {
       if (typeof held.value !== 'string') return undefined;
       const n = held.value.length;
@@ -1046,6 +1056,8 @@ export function ruledOutArms(
  * `{#if x}` is decided like an `{#if}` on that expression.
  */
 const derivedTests = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, AST.IfBlock['test']>>();
+/** Per props map, the aliases that change their prop's value, and how, first step first. */
+const aliasSteps = new WeakMap<ReadonlyMap<string, string>, ReadonlyMap<string, readonly AliasStep[]>>();
 
 /** The key `collectProps` stores an undestructured `$props()` binding's name under: never an identifier. */
 const WHOLE_PROPS = '...';
@@ -1129,19 +1141,23 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
   const { bindings, whole } = propBindings(ast, untrusted);
   if (whole !== undefined) props.set(WHOLE_PROPS, whole);
   for (const { local, key } of bindings) if (local !== undefined) props.set(local, key);
-  // `const t = $derived(title?.trim() ?? '')` reads as `title`: it is truthy exactly when the prop
-  // holds a non-blank string.
+  // `const t = $derived(title?.trim() ?? '')` reads as `title`, with the steps a gate has to repeat.
   const tests = new Map<string, Expr>();
-  const unwrap = (raw: Expr | undefined): Expr | undefined => {
+  const steps = new Map<string, readonly AliasStep[]>();
+  const unwrap = (raw: Expr | undefined, through: AliasStep[]): Expr | undefined => {
     if (!raw) return undefined;
     const n = unwrapTs(raw as never) as Expr;
-    if (n.type === 'LogicalExpression' && n.operator !== '&&' && n.right.type === 'Literal' && n.right.value === '')
-      return unwrap(n.left);
-    if (n.type === 'ChainExpression') return unwrap(n.expression as Expr);
-    if (n.type === 'CallExpression' && n.arguments.length === 0 && n.callee.type === 'MemberExpression')
-      return !n.callee.computed && n.callee.property.type === 'Identifier' && n.callee.property.name === 'trim'
-        ? unwrap(n.callee.object as Expr)
-        : undefined;
+    if (n.type === 'LogicalExpression' && n.operator !== '&&' && n.right.type === 'Literal' && n.right.value === '') {
+      through.unshift(n.operator);
+      return unwrap(n.left, through);
+    }
+    if (n.type === 'ChainExpression') return unwrap(n.expression as Expr, through);
+    if (n.type === 'CallExpression' && n.arguments.length === 0 && n.callee.type === 'MemberExpression') {
+      if (n.callee.computed || n.callee.property.type !== 'Identifier' || n.callee.property.name !== 'trim')
+        return undefined;
+      through.unshift('trim');
+      return unwrap(n.callee.object as Expr, through);
+    }
     return n;
   };
   for (const stmt of ast.instance?.content.body ?? []) {
@@ -1149,15 +1165,20 @@ function collectProps(ast: AST.Root, untrusted: ReadonlySet<string>): Map<string
     for (const d of stmt.declarations) {
       const derived = runeArgument(d.init, '$derived');
       if (d.id.type !== 'Identifier' || !derived) continue;
-      const inner = unwrap(derived);
+      const through: AliasStep[] = [];
+      const inner = unwrap(derived, through);
       const own = inner?.type === 'Identifier' ? inner.name : undefined;
       const prop =
         own === undefined ? inner && wholeMember(inner, props) : untrusted.has(own) ? undefined : props.get(own);
-      if (prop !== undefined) props.set(d.id.name, prop);
-      else if (inner) tests.set(d.id.name, inner);
+      if (prop !== undefined) {
+        props.set(d.id.name, prop);
+        const all = [...((own !== undefined && steps.get(own)) || []), ...through];
+        if (all.length > 0) steps.set(d.id.name, all);
+      } else if (inner) tests.set(d.id.name, inner);
     }
   }
   derivedTests.set(props, tests);
+  aliasSteps.set(props, steps);
   return props;
 }
 

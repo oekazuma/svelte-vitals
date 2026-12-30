@@ -749,7 +749,7 @@ describe('collectRoutes: <h1>s in exclusive arms across files', () => {
     expect(a11y.find((a) => a.route === '/c/[slug]/admin')!.ids.shell).toHaveLength(1);
   });
 
-  it('leaves the arm undecided for a blank title or a call that is not a translation call', async () => {
+  it('counts no heading for a title that is blank once trimmed, or given by a call that is not a translation call', async () => {
     const card = `<script>let { title, children } = $props(); const shown = $derived(title?.trim() ?? '');</script>{#if shown}<h2>{shown}</h2>{/if}{@render children?.()}`;
     const skipOf = async (use: string) => {
       const page = `<script>import Card from '$lib/Card.svelte'; import { format } from '$lib/fmt';</script><h1>Crew</h1>${use}`;
