@@ -1,5 +1,17 @@
 # @svelte-vitals/vite
 
+## 0.66.0
+
+### Minor Changes
+
+- d79dcb6: New rule `correctness/pattern-quantifier` (warning): reports a `pattern` such as `[0-9]{6}` on an `<input>` or a component. Svelte reads `{6}` as an expression, so the browser gets `[0-9]6` and rejects the values the field asks for. Write it as a string in braces, `pattern={'[0-9]{6}'}`.
+
+### Patch Changes
+
+- Updated dependencies [d79dcb6]
+  - @svelte-vitals/core@0.66.0
+  - svelte-vitals@0.66.0
+
 ## 0.65.0
 
 ### Minor Changes
