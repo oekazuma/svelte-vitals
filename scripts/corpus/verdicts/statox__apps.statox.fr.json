@@ -305,6 +305,26 @@
     "basis": "read: svelte.config.js sets paths: { relative: false, base } where base is `const base = ''` (svelte.config.js:8, comment 'base remain empty even on prod'), the docs' explicit-'' case that keeps the rule silent; vite.config.ts calls sveltekit() with no paths, so svelte.config.js governs; the analyzer does not resolve the shorthand identifier to its module const and treats it as a computed base, so the gate opens although no environment serves a base and this root-relative literal never leaves the app"
   },
   {
+    "key": "statox/apps.statox.fr::correctness/derived-function::src/lib/components/EmojiSliderPicker/EmojiSliderPicker.svelte:107::sliderGradient is a plain function: $derived does nothing here, and each sliderGradient() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmojiSliderPicker/EmojiSliderPicker.svelte:107 sliderGradient is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/derived-function::src/lib/components/EmojiSliderPicker/EmojiSliderPicker.svelte:90::colors is a plain function: $derived does nothing here, and each colors() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmojiSliderPicker/EmojiSliderPicker.svelte:90 colors is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/derived-function::src/lib/components/NumericSliderPicker/NumericSliderPicker.svelte:31::validationErrors is a plain function: $derived does nothing here, and each validationErrors() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/NumericSliderPicker/NumericSliderPicker.svelte:31 validationErrors is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/derived-function::src/routes/(apps)/personal-tracker/add/[...timestamp]/+page.svelte:71::formattedDate is a plain function: $derived does nothing here, and each formattedDate() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(apps)/personal-tracker/add/[...timestamp]/+page.svelte:71 formattedDate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "statox/apps.statox.fr::correctness/each-key::src/lib/components/AppsList/Main.svelte:21::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/AppsList/Main.svelte:21 '{#each sections as section}' has no key and is not an exempt shape; static list (sections prop: the only caller passes allApps, an exported literal of section constants, lib/components/AppsList/apps.ts:153, routes/(apps)/+page.svelte:11): fixed author-time app links"

@@ -145,6 +145,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/sidebar/sidebar-provider.svelte has a single destructured $props() with 7 named props (> 6) plus a ...rest: ref, open, onOpenChange, controlledOpen, class, style, children"
   },
   {
+    "key": "Ottohesten/fastapi-svelte:frontend::correctness/derived-function::src/routes/game/[game_session_id]/+page.svelte:209::teamsData is a plain function: $derived does nothing here, and each teamsData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/game/[game_session_id]/+page.svelte:209 teamsData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 9 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Ottohesten/fastapi-svelte:frontend::correctness/derived-function::src/routes/game/[game_session_id]/+page.svelte:280::allDrinks is a plain function: $derived does nothing here, and each allDrinks() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/game/[game_session_id]/+page.svelte:280 allDrinks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "Ottohesten/fastapi-svelte:frontend::correctness/each-key::src/lib/components/NutritionEntryEditor.svelte:410::{#each} block has no key",
     "verdict": "design",
     "basis": "read: NutritionEntryEditor.svelte:410 '{#each productUnits as unit}' has no key; productUnits = the few valid unit options of the selected product (['g'] or validProductUnits, :149) as <option>s; static list (enum options)"

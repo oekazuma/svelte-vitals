@@ -970,6 +970,21 @@
     "basis": "read: src/lib/components/chat/CallModal.svelte:105 <video bind:this={remoteVideoEl} autoplay playsinline> has no muted, but it plays the remote peer's WebRTC stream (srcObject = remoteStream, :34-35) in a call the user started or accepted by a gesture, where the audio is intended; ledger WebRTC call-video convention"
   },
   {
+    "key": "ViniZap4/devnook-web::correctness/derived-function::src/lib/components/AdminChart.svelte:37::yTicks is a plain function: $derived does nothing here, and each yTicks() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/AdminChart.svelte:37 yTicks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "ViniZap4/devnook-web::correctness/derived-function::src/lib/components/CommandPalette.svelte:33::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/CommandPalette.svelte:33 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "ViniZap4/devnook-web::correctness/derived-function::src/routes/repos/+page.svelte:19::filteredRepos is a plain function: $derived does nothing here, and each filteredRepos() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/repos/+page.svelte:19 filteredRepos is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "ViniZap4/devnook-web::correctness/each-key::src/lib/components/ActivityFeed.svelte:70::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/ActivityFeed.svelte:70 '{#each items as item}' has no key; list source is runtime data (API records held in $state/$derived/props: repos, issues, labels, branches, comments, notifications, members, etc. fetched from the devnook API and filtered/added/removed at runtime): items can be inserted, removed or reordered"

@@ -455,6 +455,36 @@
     "basis": "script-verified: src/routes/recover/+page.svelte has 227 physical lines at the run's sha (split on \\n, trailing newline not counted; > 200), matches reported count"
   },
   {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/lib/components/RentalRequestDialog.svelte:210::isSelfRental is a plain function: $derived does nothing here, and each isSelfRental() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/RentalRequestDialog.svelte:210 isSelfRental is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/lib/components/RentalRequestDialog.svelte:249::costUsd is a plain function: $derived does nothing here, and each costUsd() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/RentalRequestDialog.svelte:249 costUsd is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/lib/components/RentalRequestDialog.svelte:264::subscriptionIntervalLabel is a plain function: $derived does nothing here, and each subscriptionIntervalLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/RentalRequestDialog.svelte:264 subscriptionIntervalLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/routes/dashboard/marketplace/+page.svelte:128::countries is a plain function: $derived does nothing here, and each countries() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/marketplace/+page.svelte:128 countries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/routes/dashboard/marketplace/+page.svelte:134::cities is a plain function: $derived does nothing here, and each cities() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/marketplace/+page.svelte:134 cities is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/derived-function::src/routes/dashboard/provider/sla/+page.svelte:57::overallUptime is a plain function: $derived does nothing here, and each overallUptime() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/provider/sla/+page.svelte:57 overallUptime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "decent-stuff/decent-cloud:website::correctness/each-key::src/lib/components/AccountOverview.svelte:221::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/AccountOverview.svelte:221 '{#each account.publicKeys as key}' has no key; account.publicKeys of the account prop, keys the user adds/removes (removeAccountKey); runtime records"

@@ -1180,6 +1180,11 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 13 named props (> 6): _agent, data, feed, isReplyExpanded, isSingle, isThread, isMedia, isPinned, column, index, postNumber, badge, children"
   },
   {
+    "key": "spuithori/tokimekibluesky::correctness/derived-function::src/lib/components/report/ReportModal.svelte:130::labelerName is a plain function: $derived does nothing here, and each labelerName() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/report/ReportModal.svelte:130 labelerName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "spuithori/tokimekibluesky::correctness/each-index-key::src/lib/components/deck/DeckSettingsModal.svelte:357::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/deck/DeckSettingsModal.svelte:357 header '{#each activeSearchChips as chip, i (i)}' keyed by its index binding (claim literally true); list source is runtime data (origin: $derived(cond(call:filterChips(call:currentParsed(),store import:tokimeki-i18n:_)|inline-array))), items can be inserted/removed/reordered, so the rule's claim holds"

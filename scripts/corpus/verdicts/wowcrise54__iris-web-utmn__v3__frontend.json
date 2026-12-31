@@ -1530,6 +1530,31 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/(app)/war-rooms/[war_room_id]/timelines/components/timeline-view.svelte has a single destructured $props() with 17 named props (> 6): groups, childrenByParent, folded, selected, selecting, mode, matchedEventIds, currentMatchEventId, searchQuery, onToggleSelect, onToggleFold, onEdit, onAddChild, onFlag, onDuplicate, onDelete, canEdit"
   },
   {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/derived-function::src/lib/components/common/CaseFilters/CaseSavedFiltersBar.svelte:70::selectedPresetName is a plain function: $derived does nothing here, and each selectedPresetName() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/CaseFilters/CaseSavedFiltersBar.svelte:70 selectedPresetName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/derived-function::src/lib/components/common/InvestigationFlow/InvestigationFlowSteps.svelte:99::progressByStep is a plain function: $derived does nothing here, and each progressByStep() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/InvestigationFlow/InvestigationFlowSteps.svelte:99 progressByStep is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/derived-function::src/routes/(app)/[components]/user-current-alerts-table.svelte:20::currentPage is a plain function: $derived does nothing here, and each currentPage() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/[components]/user-current-alerts-table.svelte:20 currentPage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/derived-function::src/routes/(app)/[components]/user-current-cases-table.svelte:20::currentPage is a plain function: $derived does nothing here, and each currentPage() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/[components]/user-current-cases-table.svelte:20 currentPage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/derived-function::src/routes/(app)/alert-clusters/[cluster_id]/AlertClusterInvestigationFlowPanel.svelte:60::progressByStep is a plain function: $derived does nothing here, and each progressByStep() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/alert-clusters/[cluster_id]/AlertClusterInvestigationFlowPanel.svelte:60 progressByStep is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/each-index-key::src/lib/components/common/CaseDetailModal.svelte:251::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/common/CaseDetailModal.svelte:251 '{#each row.tags as tag, i (i)}' keyed by its index binding; the tag badges of one case record; positional list (fields of one record)"

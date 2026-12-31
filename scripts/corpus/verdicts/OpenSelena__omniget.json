@@ -9318,5 +9318,20 @@
     "key": "OpenSelena/omniget::correctness/effect-browser-guard::src/routes/study/watch/+page.svelte:152::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof document === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "OpenSelena/omniget::correctness/derived-function::src/components/omnibox/BilibiliPreviewExtras.svelte:76::codecsForSelectedQn is a plain function: $derived does nothing here, and each codecsForSelectedQn() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/components/omnibox/BilibiliPreviewExtras.svelte:76 codecsForSelectedQn is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "OpenSelena/omniget::correctness/derived-function::src/routes/courses/[platform]/+page.svelte:533::sessionDisplay is a plain function: $derived does nothing here, and each sessionDisplay() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/courses/[platform]/+page.svelte:533 sessionDisplay is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "OpenSelena/omniget::correctness/derived-function::src/routes/courses/[platform]/+page.svelte:95::pageNumbers is a plain function: $derived does nothing here, and each pageNumbers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/courses/[platform]/+page.svelte:95 pageNumbers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

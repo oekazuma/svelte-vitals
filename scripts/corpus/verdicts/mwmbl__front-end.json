@@ -165,6 +165,11 @@
     "basis": "read: src/routes/(nosearch)/membership/MemberView.svelte:88 $effect.pre only does seedSearchOn = data.seedSearchEnabled && !quotaExhausted; its other writes are reassignments (:101, :105) and bind:checked (:170), the writable-$derived override pattern (svelte ^5.37.2)"
   },
   {
+    "key": "mwmbl/front-end::correctness/missing-form-action::src/routes/(nosearch)/account/+page.svelte:423::No action named \"deleteVote\" in +page.server.ts, which has login, register, logout, deleteUser, agreeToTerms, createApiKey, revokeApiKey, updateMarketingConsent, updateDevice: submitting answers #",
+    "verdict": "tp",
+    "basis": "read: src/routes/(nosearch)/account/+page.svelte:423 `<form method=\"post\" action=\"?/deleteVote\">`: No action named \"deleteVote\" in +page.server.ts, which has login, register, logout, deleteUser, agreeToTerms, createApiKey, revokeApiKey, updateMarketingConsent, updateDevice: submitting answers 404"
+  },
+  {
     "key": "mwmbl/front-end::performance/image-dimensions::src/routes/(nosearch)/+layout.svelte:22::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; SVG logo/flag with a fixed-height class (h-6 / h-12, width auto) in the (nosearch) layout header on all 9 routes of the key ((nosearch)/+layout.svelte:22) - fixed-height box, width only varies inside its flex row"

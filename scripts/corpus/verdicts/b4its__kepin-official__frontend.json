@@ -325,6 +325,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/Select.svelte has a single destructured $props() with 9 named props (> 6) plus a ...rest element: value, onchange, placeholder, disabled, required, name, class, error, options"
   },
   {
+    "key": "b4its/kepin-official:frontend::correctness/derived-function::src/routes/(workspace)/app/[tenantSlug]/reports/+page.svelte:171::summaryChart is a plain function: $derived does nothing here, and each summaryChart() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(workspace)/app/[tenantSlug]/reports/+page.svelte:171 summaryChart is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "b4its/kepin-official:frontend::correctness/derived-function::src/routes/(workspace)/app/[tenantSlug]/reports/investor/+page.svelte:34::chart is a plain function: $derived does nothing here, and each chart() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(workspace)/app/[tenantSlug]/reports/investor/+page.svelte:34 chart is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "b4its/kepin-official:frontend::correctness/each-key::src/lib/components/data-display/DataTable.svelte:116::{#each} block has no key",
     "verdict": "design",
     "basis": "read: DataTable.svelte:116 '{#each columns as col}' has no key; columns prop, the column definitions every caller passes as an inline literal (e.g. reconciliation/+page.svelte:288, :306); static list (table header)"

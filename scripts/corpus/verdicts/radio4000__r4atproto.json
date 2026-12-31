@@ -95,6 +95,16 @@
     "basis": "read: settings/sync/+page.svelte:42 goto('/settings/account') from $app/navigation with a root-relative literal; the GitHub Pages deploy builds with R4_BASE='/r4atproto' (package.json build:github), so it navigates outside the base"
   },
   {
+    "key": "radio4000/r4atproto::correctness/derived-function::src/lib/components/Link.svelte:29::computedRel holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/Link.svelte:29 `const computedRel = $derived(() => {` stores the function; line 36 reads the name without a call: `<a href={finalHref} target={target} rel={computedRel} {...restProps}>`"
+  },
+  {
+    "key": "radio4000/r4atproto::correctness/derived-function::src/lib/components/SeoHead.svelte:16::canonical holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/SeoHead.svelte:16 `const canonical = $derived(() => {` stores the function; line 36 reads the name without a call: `{#if canonical}`"
+  },
+  {
     "key": "radio4000/r4atproto::correctness/each-key::src/lib/components/NavBar.svelte:27::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/NavBar.svelte:27 '{#each linksVal as [href, title]}' has no key; static list (linksVal = props.links: [href, title] nav link tuples; NavBar has no importer in the app): fixed navigation"

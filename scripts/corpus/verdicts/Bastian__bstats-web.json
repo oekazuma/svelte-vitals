@@ -340,6 +340,11 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 25 named props (> 6): sitekey, size, theme, hl, autoRender, challengeContainer, rqdata, recaptchacompat, jsapi, endpoint, reportapi, assethost, imghost, sentry, id, class, style, onVerified, onExpired, onChallengeExpired, onOpened, onClosed, onError, token, eKey"
   },
   {
+    "key": "Bastian/bstats-web::correctness/derived-function::src/lib/components/charts/bar-chart.svelte:20::chartHeight is a plain function: $derived does nothing here, and each chartHeight() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/charts/bar-chart.svelte:20 chartHeight is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "Bastian/bstats-web::correctness/effect-browser-guard::src/routes/+layout.svelte:29::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"

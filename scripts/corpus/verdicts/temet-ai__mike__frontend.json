@@ -2575,6 +2575,11 @@
     "basis": "read: src/routes/sessions/[sessionId]/requests/[requestId]/__harness__/SessionRequestRouteHarness.svelte:6 default-imports src/routes/sessions/[sessionId]/requests/[requestId]/+page.svelte and renders it with no props after setContext() of mock stores from its own props; the harness is imported only by the sibling page.stories.svelte (Storybook), never by a route -- a story harness supplying by hand what the page needs, just not named *.stories.svelte (same as the ledger's getzenai/tracewayapp test-harness design entries)"
   },
   {
+    "key": "temet-ai/mike:frontend::correctness/derived-function::src/lib/components/tool-calls/ToolCallCard.svelte:147::resolvedResult is a plain function: $derived does nothing here, and each resolvedResult() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/tool-calls/ToolCallCard.svelte:147 resolvedResult is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "temet-ai/mike:frontend::correctness/each-index-key::src/lib/components/compression/CompressionReviewItem.svelte:59::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: CompressionReviewItem.svelte:59 '(index)' over item.history, the review event log of a queue item that CompressionReviewQueue refetches after every save (onSaved={load}, CompressionReviewQueue.svelte:48); runtime records that grow"

@@ -150,6 +150,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ConfirmModal.svelte has a single destructured $props() with 7 named props (> 6): open, title, message, confirmLabel, cancelLabel, onconfirm, oncancel"
   },
   {
+    "key": "jhoelzl/swing-dance-moves:frontend::correctness/derived-function::src/lib/components/VideoCard.svelte:55::embedUrl is a plain function: $derived does nothing here, and each embedUrl() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/VideoCard.svelte:55 embedUrl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "jhoelzl/swing-dance-moves:frontend::correctness/each-key::src/lib/components/FilterChips.svelte:14::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/FilterChips.svelte:14 '{#each tagGroups as group}' has no key and is not an exempt shape; tag groups/tags loaded from the database (tag filter and form chips): runtime records (fetched/load data, search results or user-edited rows), items inserted/removed/reordered, so the claim holds"

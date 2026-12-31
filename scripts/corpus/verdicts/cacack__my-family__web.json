@@ -560,6 +560,31 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/tooltip/tooltip-content.svelte has a single destructured $props() with 7 named props (> 6) plus ...rest: ref, class, sideOffset, side, children, arrowClasses, portalProps"
   },
   {
+    "key": "cacack/my-family:web::correctness/derived-function::src/lib/components/CitationTemplateForm.svelte:58::templatesByCategory is a plain function: $derived does nothing here, and each templatesByCategory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/CitationTemplateForm.svelte:58 templatesByCategory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "cacack/my-family:web::correctness/derived-function::src/lib/components/QualityScore.svelte:15::dimensions is a plain function: $derived does nothing here, and each dimensions() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/QualityScore.svelte:15 dimensions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "cacack/my-family:web::correctness/derived-function::src/lib/components/QualityScore.svelte:9::color is a plain function: $derived does nothing here, and each color() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/QualityScore.svelte:9 color is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "cacack/my-family:web::correctness/derived-function::src/lib/components/UncertaintyBadge.svelte:12::config is a plain function: $derived does nothing here, and each config() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/UncertaintyBadge.svelte:12 config is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "cacack/my-family:web::correctness/derived-function::src/lib/components/UncertaintyBadge.svelte:45::sizeClass is a plain function: $derived does nothing here, and each sizeClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/UncertaintyBadge.svelte:45 sizeClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "cacack/my-family:web::correctness/each-key::src/lib/components/CemeteryBrowser.svelte:68::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: '{#each filteredEntries as entry}' has no key; list source filteredEntries (let filteredEntries = $derived( :9): runtime records fetched from the API or derived from them, so entries are inserted/removed/reordered at runtime"

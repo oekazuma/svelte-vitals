@@ -4423,5 +4423,15 @@
     "key": "atiohaidar/s2if::correctness/effect-browser-guard::src/lib/components/Sidebar.svelte:248::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/derived-function::src/lib/components/CodeBlock.svelte:24::highlightedCode is a plain function: $derived does nothing here, and each highlightedCode() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/CodeBlock.svelte:24 highlightedCode is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "atiohaidar/s2if::correctness/derived-function::src/lib/components/MathBlock.svelte:12::renderedMath is a plain function: $derived does nothing here, and each renderedMath() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/MathBlock.svelte:12 renderedMath is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

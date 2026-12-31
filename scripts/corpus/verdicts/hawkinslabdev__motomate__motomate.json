@@ -330,6 +330,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/TrackerCard.svelte has a single destructured $props() with 15 named props (> 6): tracker, vehicleUnit, locale, serviceLogs, forecastMode, forecastData, forecastDateEstimate, monthsOfUsage, isLogging, isRecentlyLogged, showHistory, isMenuOpen, onlogclick, onhistoryclick, …"
   },
   {
+    "key": "hawkinslabdev/motomate:motomate::correctness/derived-function::src/lib/components/travels/TravelEntry.svelte:28::endDate is a plain function: $derived does nothing here, and each endDate() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/travels/TravelEntry.svelte:28 endDate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "hawkinslabdev/motomate:motomate::correctness/derived-function::src/routes/(app)/vehicles/[id]/documents/+page.svelte:236::timelineDocs is a plain function: $derived does nothing here, and each timelineDocs() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/vehicles/[id]/documents/+page.svelte:236 timelineDocs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "hawkinslabdev/motomate:motomate::correctness/each-index-key::src/routes/(app)/settings/changelog/+page.svelte:109::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: '{#each block.entries as entry, i (i)}' keyed by its index binding; entries are the lines of one release section parsed from the changelog text (parseChangelog :26), fixed release-note content that never reorders; static list"

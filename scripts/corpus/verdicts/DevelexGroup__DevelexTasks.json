@@ -340,6 +340,31 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/admin/session-sim/components/GazeOverlay.svelte has a single destructured $props() with 14 named props (> 6): width, height, gazeBefore, gazeAfter, fixationsBefore, fixationsAfter, fixationsI2mc, aois, timeWindow, showGaze, showBefore, showAfter, showI2mc, showAois"
   },
   {
+    "key": "DevelexGroup/DevelexTasks::correctness/derived-function::src/lib/components/common/TrackLevel.svelte:57::currentData is a plain function: $derived does nothing here, and each currentData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/TrackLevel.svelte:57 currentData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "DevelexGroup/DevelexTasks::correctness/derived-function::src/lib/components/common/TrackLevel.svelte:58::symbols is a plain function: $derived does nothing here, and each symbols() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/TrackLevel.svelte:58 symbols is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "DevelexGroup/DevelexTasks::correctness/derived-function::src/lib/components/common/TrackLevel.svelte:59::currentState is a plain function: $derived does nothing here, and each currentState() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/TrackLevel.svelte:59 currentState is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "DevelexGroup/DevelexTasks::correctness/derived-function::src/lib/components/common/tracks/SymbolGroup.svelte:26::groupId is a plain function: $derived does nothing here, and each groupId() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/tracks/SymbolGroup.svelte:26 groupId is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "DevelexGroup/DevelexTasks::correctness/derived-function::src/lib/components/common/tracks/SymbolTrack.svelte:33::singleRowSymbols is a plain function: $derived does nothing here, and each singleRowSymbols() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/tracks/SymbolTrack.svelte:33 singleRowSymbols is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "DevelexGroup/DevelexTasks::correctness/each-index-key::src/lib/components/DialogPopup.svelte:36::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: DialogPopup.svelte:36 '{#each $dialog.options as option, i (i)}' keyed by its index binding; the dialog store's option buttons, set wholesale per dialog from the caller's authored config (lib/stores/dialog.ts:46); static list per dialog, never reordered"

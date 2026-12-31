@@ -9378,5 +9378,20 @@
     "key": "NikolasP98/minion_hub::correctness/pattern-quantifier::src/routes/(app)/finances/settings/+page.svelte:511::The pattern \"\\d{#}\" on <input> comes out as \"\\d#\": Svelte reads {#} as an expression",
     "verdict": "design",
     "basis": "read: src/routes/(app)/finances/settings/+page.svelte:511 pattern=\"\\d{6}\" compiles to \"\\d6\"; no <form> around the input in this file, so the rendered pattern blocks nothing today"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/derived-function::src/lib/components/agents/SubagentCard.svelte:33::tokenDisplay is a plain function: $derived does nothing here, and each tokenDisplay() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/agents/SubagentCard.svelte:33 tokenDisplay is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/derived-function::src/lib/components/provision/ProvisionStepper.svelte:13::firstResumable is a plain function: $derived does nothing here, and each firstResumable() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/provision/ProvisionStepper.svelte:13 firstResumable is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NikolasP98/minion_hub::correctness/derived-function::src/routes/(app)/workforce/issues/+page.svelte:47::grouped is a plain function: $derived does nothing here, and each grouped() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/workforce/issues/+page.svelte:47 grouped is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

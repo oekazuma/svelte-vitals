@@ -4373,5 +4373,110 @@
     "key": "NahusenayTadesse/BeautySalon::seo/single-h1::src/routes/dashboard/transactions/ranges/[range]/+page.svelte:35::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /dashboard/transactions/ranges/[range]: first page heading is <h2> at src/routes/dashboard/transactions/ranges/[range]/+page.svelte:35; Loading.svelte (<h1> at :10) is imported via the chain but never placed on this route (<Loading only in other routes); script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components; npm components fetched from jsDelivr at bun.lock versions (bits-ui 2.16.4, svelte-sonner 1.1.0, mode-watcher 1.1.0, @lucide/svelte 0.561.0, paneforge 1.0.2, superforms 2.30.1, @prgm/sveltekit-progress-bar 3.0.2, sveltekit-flash-message 2.4.6) render no <h1>; shadcn Card.Title is a <div> (ui/card/card-title.svelte); the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/lib/components/mobileProp.svelte:100::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/mobileProp.svelte:100 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 9 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/lib/components/mobileProp.svelte:124::counts is a plain function: $derived does nothing here, and each counts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/mobileProp.svelte:124 counts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/customers/mobileProp.svelte:118::totals is a plain function: $derived does nothing here, and each totals() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/customers/mobileProp.svelte:118 totals is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/customers/mobileProp.svelte:98::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/customers/mobileProp.svelte:98 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 10 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/products/mobileComp.svelte:103::lowStockCount is a plain function: $derived does nothing here, and each lowStockCount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/products/mobileComp.svelte:103 lowStockCount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/products/mobileComp.svelte:57::categories is a plain function: $derived does nothing here, and each categories() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/products/mobileComp.svelte:57 categories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/products/mobileComp.svelte:62::suppliers is a plain function: $derived does nothing here, and each suppliers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/products/mobileComp.svelte:62 suppliers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/products/mobileComp.svelte:67::categoryCounts is a plain function: $derived does nothing here, and each categoryCounts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/products/mobileComp.svelte:67 categoryCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/products/mobileComp.svelte:76::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/products/mobileComp.svelte:76 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 8 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/reports/[range]/mobileProp.svelte:71::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/reports/[range]/mobileProp.svelte:71 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 15 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/reports/[range]/mobileProp.svelte:86::totals is a plain function: $derived does nothing here, and each totals() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/reports/[range]/mobileProp.svelte:86 totals is declared with $derived(() => …), returns a value and sets nothing outside itself; its 16 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/services/mobileProp.svelte:58::categories is a plain function: $derived does nothing here, and each categories() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/services/mobileProp.svelte:58 categories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/services/mobileProp.svelte:63::categoryCounts is a plain function: $derived does nothing here, and each categoryCounts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/services/mobileProp.svelte:63 categoryCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/services/mobileProp.svelte:72::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/services/mobileProp.svelte:72 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 9 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/staff/mobileProp.svelte:105::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/staff/mobileProp.svelte:105 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 11 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/staff/mobileProp.svelte:91::positions is a plain function: $derived does nothing here, and each positions() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/staff/mobileProp.svelte:91 positions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/staff/mobileProp.svelte:96::positionCounts is a plain function: $derived does nothing here, and each positionCounts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/staff/mobileProp.svelte:96 positionCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:120::totals is a plain function: $derived does nothing here, and each totals() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:120 totals is declared with $derived(() => …), returns a value and sets nothing outside itself; its 8 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:80::paymentMethods is a plain function: $derived does nothing here, and each paymentMethods() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:80 paymentMethods is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:85::methodCounts is a plain function: $derived does nothing here, and each methodCounts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:85 methodCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:94::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:94 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 12 read(s) are all calls, so $derived keeps nothing"
   }
 ]

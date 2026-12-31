@@ -3633,5 +3633,25 @@
     "key": "getgrav/grav-admin-next::correctness/effect-browser-guard::src/routes/+layout.svelte:455::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/derived-function::src/lib/components/blueprint/fields/PagesField.svelte:72::selectedLabel is a plain function: $derived does nothing here, and each selectedLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/blueprint/fields/PagesField.svelte:72 selectedLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/derived-function::src/lib/components/pages/PageNavigator.svelte:25::parentRoute is a plain function: $derived does nothing here, and each parentRoute() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/pages/PageNavigator.svelte:25 parentRoute is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/derived-function::src/lib/components/tools/BackupsTab.svelte:50::usageLabel is a plain function: $derived does nothing here, and each usageLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/tools/BackupsTab.svelte:50 usageLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "getgrav/grav-admin-next::correctness/derived-function::src/routes/pages/new/+page.svelte:90::parentLabel is a plain function: $derived does nothing here, and each parentLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/pages/new/+page.svelte:90 parentLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

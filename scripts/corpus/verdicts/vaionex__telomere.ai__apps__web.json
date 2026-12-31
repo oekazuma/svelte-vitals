@@ -155,6 +155,21 @@
     "basis": "script-verified: src/routes/snp/[rsid]/+page.svelte has 256 physical lines (newline count, trailing newline not counted; 240 non-blank) > 200, matches reported count"
   },
   {
+    "key": "vaionex/telomere.ai:apps/web::correctness/derived-function::src/lib/components/LiveResults.svelte:37::categoryCounts is a plain function: $derived does nothing here, and each categoryCounts() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/LiveResults.svelte:37 categoryCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "vaionex/telomere.ai:apps/web::correctness/derived-function::src/routes/explore/+page.svelte:22::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/explore/+page.svelte:22 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "vaionex/telomere.ai:apps/web::correctness/derived-function::src/routes/snp/[rsid]/+page.svelte:13::relatedSnps is a plain function: $derived does nothing here, and each relatedSnps() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/snp/[rsid]/+page.svelte:13 relatedSnps is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "vaionex/telomere.ai:apps/web::correctness/each-key::src/lib/components/ChromosomeMap.svelte:8::{#each} block has no key",
     "verdict": "design",
     "basis": "read: ChromosomeMap.svelte:8 '{#each chrList as chr, i}' has no key; chrList = [...Array(22).keys()].map(...).concat(['X','Y']) (:3), the fixed chromosome list built once; static list"
