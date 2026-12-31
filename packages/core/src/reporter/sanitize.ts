@@ -24,16 +24,14 @@ function inlineCode(text: string): string {
  * renderer as unrecognized HTML.
  */
 export function mdEscape(text: string): string {
-  return (
-    text
-      .replace(/\r\n|\r|\n/g, ' ')
-      .replace(/<[^>]+>/g, (tag) => inlineCode(tag))
-      // `[^)]*` stops at the first `)`, so a URL with its own unescaped
-      // parens (rare outside contrived payloads) leaves one stray `)` after the escaped
-      // pair instead of round-tripping cleanly. Still inert either way — `\(` is a literal
-      // paren, not link-opening syntax — so this only affects cosmetics, not safety.
-      .replace(/\[([^\]]*)\]\(([^)]*)\)/g, '[$1]\\($2\\)')
-  );
+  return text
+    .replace(/\r\n|\r|\n/g, ' ')
+    .replace(/<[^>]+>/g, (tag) => inlineCode(tag))
+    // `[^)]*` stops at the first `)`, so a URL with its own unescaped
+    // parens (rare outside contrived payloads) leaves one stray `)` after the escaped
+    // pair instead of round-tripping cleanly. Still inert either way — `\(` is a literal
+    // paren, not link-opening syntax — so this only affects cosmetics, not safety.
+    .replace(/\[([^\]]*)\]\(([^)]*)\)/g, '[$1]\\($2\\)');
 }
 
 /**

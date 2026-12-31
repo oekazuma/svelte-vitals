@@ -2105,13 +2105,11 @@ function collectAriaElements(
 /** This element's `Attribute` nodes (directives/spreads excluded) as `isInteractiveElement`'s
  *  input shape. */
 function elementAttrs(attributes: Node[]): ElementAttr[] {
-  return (
-    attributes
-      .filter((a: Node) => a?.type === 'Attribute' && typeof a.name === 'string')
-      // Lowercased for the same reason `findAttr` matches case-insensitively: `ROLE` and `TABINDEX`
-      // are the same attributes as `role` and `tabindex` once the document is parsed.
-      .map((a: Node) => ({ name: String(a.name).toLowerCase(), ...classifyAttrValue(a) }))
-  );
+  return attributes
+    .filter((a: Node) => a?.type === 'Attribute' && typeof a.name === 'string')
+    // Lowercased for the same reason `findAttr` matches case-insensitively: `ROLE` and `TABINDEX`
+    // are the same attributes as `role` and `tabindex` once the document is parsed.
+    .map((a: Node) => ({ name: String(a.name).toLowerCase(), ...classifyAttrValue(a) }));
 }
 
 /**
