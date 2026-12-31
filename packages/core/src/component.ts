@@ -299,6 +299,13 @@ export interface ComponentFacts {
   checkableBindValues: CheckableBindValueFact[];
   /** `pattern` attributes whose regex quantifier Svelte takes for an expression (correctness/pattern-quantifier). */
   patternQuantifiers?: PatternQuantifierFact[];
+  /**
+   * Top-level names set to `$derived(() => …)`, which holds the function itself (correctness/derived-function).
+   * `valueLine` is the first line that reads one without calling it; without it, every read is a call.
+   */
+  derivedFunctions?: { name: string; line: number; valueLine?: number }[];
+  /** Named actions of its own page that a POST form or a submit button here points at: `create` for `?/create` (correctness/missing-form-action). */
+  formActions?: { name: string; line: number }[];
   /** Root-relative `<a href>` and `goto()` literals in this component (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];
   /** `$effect` calls guaranteed to run outside component initialisation — module scope in `.svelte.ts`/`.svelte.js` or `<script module>` (correctness/orphan-effect). */

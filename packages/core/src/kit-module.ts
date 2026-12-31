@@ -85,6 +85,8 @@ export interface KitModuleFacts {
   loadWaterfalls?: { dependentLines: number[]; independentLines: number[] };
   /** Set when this file takes form submissions: form `actions`, or a `POST`/`PUT`/`PATCH`/`DELETE`/`fallback` endpoint (security/csrf-disabled). */
   acceptsForms?: true;
+  /** The names in a `+page.server` file's `actions`, empty when it exports none; absent when its source does not list them all (correctness/missing-form-action). */
+  formActions?: string[];
   /** Set on a hooks file that reads the request's `Origin`, `Referer` or `Sec-Fetch-Site` header, imports something named after the origin, or names something after CSRF: the app checks cross-site requests itself (security/csrf-disabled). */
   checksRequestOrigin?: true;
   /** Inline `svelte-vitals-disable-next-line` directives in this file. */

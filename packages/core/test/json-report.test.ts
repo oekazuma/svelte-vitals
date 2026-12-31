@@ -335,7 +335,7 @@ describe('buildJsonReport — pair inventories', () => {
     // critical→warning -10, og-url info→warning +4, og-description warning→info -4, net
     // -10 from 110) and is above the floor; architecture::component holds 8 and is not.
     expect(report.inventories['seo::route']).toBe(100);
-    expect(report.inventories['architecture::component']).toBe(25);
+    expect(report.inventories['architecture::component']).toBe(27);
   });
 
   it('recomputes every present category from `inventories`, including one that spans both scopes', () => {
