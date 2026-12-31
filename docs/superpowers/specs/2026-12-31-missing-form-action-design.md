@@ -31,7 +31,8 @@ the type check compares the two names, so a renamed or forgotten action only sho
 
 ## Measured
 
-On the 654 apps of the corpus, 24 forms in 9 apps are reported, and all 24 were read in the source.
+On the 654 apps of the corpus, 24 forms in 9 apps are reported. All 24 were read in the source, and 23 fail when they are
+submitted. The other is an empty form that nothing submits yet, and is judged `design`.
 
 - 19 name an action the page does not have. In 9 of them the page has no actions at all, or no server file.
 - 5 post to `?/default` on pages that do have a default action.

@@ -376,8 +376,8 @@
   },
   {
     "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/missing-form-action::src/routes/(shop)/admin/[product_id]/update-all/+page.svelte:10::No action named \"submit\": this page has no +page.server file, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(shop)/admin/[product_id]/update-all/+page.svelte:10 `<form action=\"?/submit\" method=\"POST\"></form>`: No action named \"submit\": this page has no +page.server file, so submitting answers 405"
+    "verdict": "design",
+    "basis": "read: src/routes/(shop)/admin/[product_id]/update-all/+page.svelte:10 the form names ?/submit and the page has no +page.server file, but the form is empty, so nothing on the page submits it today"
   },
   {
     "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/missing-form-action::src/routes/(shop)/cart/+page.svelte:127::No action named \"addDiscount\" in +page.server.js, which has remove, clear: submitting answers #",
