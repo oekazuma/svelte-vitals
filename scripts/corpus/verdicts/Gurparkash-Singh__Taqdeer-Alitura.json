@@ -375,6 +375,16 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/missing-form-action::src/routes/(shop)/admin/[product_id]/update-all/+page.svelte:10::No action named \"submit\": this page has no +page.server file, so submitting answers #",
+    "verdict": "tp",
+    "basis": "read: src/routes/(shop)/admin/[product_id]/update-all/+page.svelte:10 `<form action=\"?/submit\" method=\"POST\"></form>`: No action named \"submit\": this page has no +page.server file, so submitting answers 405"
+  },
+  {
+    "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/missing-form-action::src/routes/(shop)/cart/+page.svelte:127::No action named \"addDiscount\" in +page.server.js, which has remove, clear: submitting answers #",
+    "verdict": "tp",
+    "basis": "read: src/routes/(shop)/cart/+page.svelte:127 `<form action=\"?/addDiscount\" method=\"POST\">`: No action named \"addDiscount\" in +page.server.js, which has remove, clear: submitting answers 404"
+  },
+  {
     "key": "Gurparkash-Singh/Taqdeer-Alitura::correctness/prop-mutation::src/lib/components/ImageCarousel.svelte:44::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: ImageCarousel.svelte:44 data.images.splice(index, 1) mutates the non-bindable data prop (claim structurally true), but it sits in removeFromImages, which nothing calls (grep: only its declaration :41); dead code"

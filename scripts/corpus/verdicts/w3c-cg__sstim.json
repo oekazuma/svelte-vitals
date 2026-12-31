@@ -255,6 +255,21 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/ui/field/tree/TreeStage.svelte has a single destructured $props() with 11 named props (> 6): tree, mode, viewingMode, theta, zoom, depthScalePx, strokeWidth, showLeaves, showRoots, depthColor, active"
   },
   {
+    "key": "w3c-cg/sstim::correctness/derived-function::src/ui/creator/Knob.svelte:47::bandPath is a plain function: $derived does nothing here, and each bandPath() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/ui/creator/Knob.svelte:47 bandPath is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "w3c-cg/sstim::correctness/derived-function::src/ui/creator/Knob.svelte:55::liveDotXY is a plain function: $derived does nothing here, and each liveDotXY() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/ui/creator/Knob.svelte:55 liveDotXY is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "w3c-cg/sstim::correctness/derived-function::src/ui/creator/Knob.svelte:65::fillPath is a plain function: $derived does nothing here, and each fillPath() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/ui/creator/Knob.svelte:65 fillPath is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "w3c-cg/sstim::correctness/each-key::src/routes/+page.svelte:183::{#each} block has no key",
     "verdict": "design",
     "basis": "read: routes/+page.svelte:183 '{#each door.primary as action}' has no key; door iterates the same-file const doors literal (:31-110, its own each keyed by door.id at :177), so door.primary is a fixed author-time action list: static list, never reorders"

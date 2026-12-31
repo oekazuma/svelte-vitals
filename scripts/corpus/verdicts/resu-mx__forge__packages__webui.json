@@ -595,6 +595,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/resume/ResumeEditor.svelte has a single destructured $props() with 18 named props (> 6): ir, resumeId, format, latexOverride, latexOverrideUpdatedAt, markdownOverride, markdownOverrideUpdatedAt, resumeUpdatedAt, onOverrideChange, onUpdate, onAddEntry, onAddSection, onDeleteSection, onRenameSection, onMoveSection, onRemoveEntry, onRemoveCertification, onUpdateSummary"
   },
   {
+    "key": "resu-mx/forge:packages/webui::correctness/derived-function::src/lib/components/kanban/SourceKanbanCard.svelte:21::dateRange is a plain function: $derived does nothing here, and each dateRange() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/kanban/SourceKanbanCard.svelte:21 dateRange is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "resu-mx/forge:packages/webui::correctness/each-key::src/lib/components/BulletDetailModal.svelte:327::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/BulletDetailModal.svelte:327 allDomains = $state domains fetched from the API (:47); runtime records"

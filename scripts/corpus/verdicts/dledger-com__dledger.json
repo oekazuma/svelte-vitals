@@ -425,6 +425,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/tooltip/tooltip-content.svelte has a single destructured $props() with 7 named props (> 6) plus a ...rest element: ref, class, sideOffset, side, children, arrowClasses, portalProps"
   },
   {
+    "key": "dledger-com/dledger::correctness/derived-function::src/lib/components/DledgerImportDialog.svelte:232::avail is a plain function: $derived does nothing here, and each avail() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/DledgerImportDialog.svelte:232 avail is declared with $derived(() => …), returns a value and sets nothing outside itself; its 32 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "dledger-com/dledger::correctness/derived-function::src/routes/(app)/sources/+page.svelte:185::filteredProtocolInfos is a plain function: $derived does nothing here, and each filteredProtocolInfos() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/sources/+page.svelte:185 filteredProtocolInfos is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "dledger-com/dledger::correctness/each-index-key::src/lib/components/FlowView.svelte:48::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/FlowView.svelte:48 '{#each flows as flow, i (i)}' is keyed by its index binding and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; runtime data (records with their own identity from load/props/$state, or validation/result lists recomputed from input): position-based identity"

@@ -4290,6 +4290,26 @@
     "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
   },
   {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/derived-function::src/lib/components/DailyPlanCalendar.svelte:106::dispatchMap is a plain function: $derived does nothing here, and each dispatchMap() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/DailyPlanCalendar.svelte:106 dispatchMap is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/derived-function::src/lib/components/DailyPlanCalendar.svelte:201::editDateDispatches is a plain function: $derived does nothing here, and each editDateDispatches() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/DailyPlanCalendar.svelte:201 editDateDispatches is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/derived-function::src/lib/components/DailyPlanCalendar.svelte:97::planMap is a plain function: $derived does nothing here, and each planMap() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/DailyPlanCalendar.svelte:97 planMap is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/derived-function::src/routes/fms/vehicles/+page.svelte:148::pageNumbers is a plain function: $derived does nothing here, and each pageNumbers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/fms/vehicles/+page.svelte:148 pageNumbers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/each-key::src/lib/components/CalendarPopover.svelte:359::{#each} block has no key",
     "verdict": "design",
     "basis": "read: lib/components/CalendarPopover.svelte:359 '{#each calendarDays …}' has no key; calendar day cells of the displayed month ($derived); positional list (calendar days)"
@@ -6908,6 +6928,11 @@
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/effect-browser-guard::src/routes/ocs/gerbang-tol/+page.svelte:271::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `activeTab === 'map' && browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "it-bcs-tech/erp-bcs-frontend::correctness/missing-form-action::src/routes/pms/delivery-notes/+page.svelte:258::No action named \"issueDN\": +page.server.ts exports no actions, so submitting answers #",
+    "verdict": "tp",
+    "basis": "read: src/routes/pms/delivery-notes/+page.svelte:258 `<form`: No action named \"issueDN\": +page.server.ts exports no actions, so submitting answers 405"
   },
   {
     "key": "it-bcs-tech/erp-bcs-frontend::correctness/stale-prop-derivation::src/routes/hris/lifecycle/+page.svelte:50::\"masterData\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",

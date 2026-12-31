@@ -120,6 +120,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/button/button.svelte has a single destructured $props() with 8 named props (> 6) plus a ...rest: variant, size, href, type, disabled, class, ref, children"
   },
   {
+    "key": "GDGAAU/online-therapy:front-end::correctness/derived-function::src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:64::therapists is a plain function: $derived does nothing here, and each therapists() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:64 therapists is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "GDGAAU/online-therapy:front-end::correctness/each-key::src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:415::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: front-end/src/routes/(auth_required)/admin-dashboard/appointment-operations/+page.svelte:415 '{#each therapists() as therapist}<option' has no key; therapists (:64-72) collects the unique therapists of the fetched appointments, which change as appointments reload; runtime records"

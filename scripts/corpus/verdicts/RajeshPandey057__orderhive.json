@@ -385,6 +385,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/tooltip/tooltip-content.svelte has a single destructured $props() with 7 named props (> 6) plus a ...rest element: ref, class, sideOffset, side, children, arrowClasses, portalProps"
   },
   {
+    "key": "RajeshPandey057/orderhive::correctness/derived-function::src/routes/(secure)/admin/bulk-import/+page.svelte:248::elapsedLabel is a plain function: $derived does nothing here, and each elapsedLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(secure)/admin/bulk-import/+page.svelte:248 elapsedLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "RajeshPandey057/orderhive::correctness/each-index-key::src/lib/components/add-listing-sheet.svelte:643::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/add-listing-sheet.svelte:643 '{#each createListing.fields.allIssues() as issue, i (i)}' is keyed by its index binding and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; runtime data (records with their own identity from load/props/$state, or validation/result lists recomputed from input): position-based identity"

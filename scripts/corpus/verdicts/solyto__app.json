@@ -545,6 +545,51 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/buttons/TextButton.svelte has a single destructured $props() with 7 named props (> 6): title, onclick, href, type, align, disabled, class; UI-kit component, ledger convention tp"
   },
   {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/dashboard/widgets/TimeTrackingWidget.svelte:41::weekBreakdown is a plain function: $derived does nothing here, and each weekBreakdown() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/widgets/TimeTrackingWidget.svelte:41 weekBreakdown is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/dashboard/widgets/TimeTrackingWidget.svelte:52::weekTotal is a plain function: $derived does nothing here, and each weekTotal() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/widgets/TimeTrackingWidget.svelte:52 weekTotal is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/DashboardView.svelte:43::weekBreakdown is a plain function: $derived does nothing here, and each weekBreakdown() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/DashboardView.svelte:43 weekBreakdown is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/DashboardView.svelte:54::weekTotal is a plain function: $derived does nothing here, and each weekTotal() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/DashboardView.svelte:54 weekTotal is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/DashboardView.svelte:56::todayBreakdown is a plain function: $derived does nothing here, and each todayBreakdown() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/DashboardView.svelte:56 todayBreakdown is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/DashboardView.svelte:65::todayTotal is a plain function: $derived does nothing here, and each todayTotal() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/DashboardView.svelte:65 todayTotal is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/StatisticsView.svelte:30::filteredProjects is a plain function: $derived does nothing here, and each filteredProjects() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/StatisticsView.svelte:30 filteredProjects is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/StatisticsView.svelte:39::filteredTotal is a plain function: $derived does nothing here, and each filteredTotal() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/StatisticsView.svelte:39 filteredTotal is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "solyto/app::correctness/derived-function::src/lib/components/time-tracking/StatisticsView.svelte:51::categoryBreakdown is a plain function: $derived does nothing here, and each categoryBreakdown() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/time-tracking/StatisticsView.svelte:51 categoryBreakdown is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "solyto/app::correctness/each-index-key::src/lib/components/contacts/ContactEdit.svelte:151::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: ContactEdit.svelte:151 '{#each form.phone as phone, index (index)}' keyed by its index binding; editable input rows with mid-list removal form.phone.splice(index, 1) (154) and push (160), so input state follows position as claimed"

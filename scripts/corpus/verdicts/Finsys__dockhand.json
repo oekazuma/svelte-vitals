@@ -1235,6 +1235,131 @@
     "basis": "script-verified (svelte/compiler parse, own walk of instance script): src/routes/terminal/TerminalPanel.svelte has a single destructured $props() with 9 named props (> 6): containerId, containerName, shell, user, mode, visible, envId, fillHeight, onClose"
   },
   {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/BatchOperationModal.svelte:93::progress is a plain function: $derived does nothing here, and each progress() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/BatchOperationModal.svelte:93 progress is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/LogViewer.svelte:220::highlightedLogs is a plain function: $derived does nothing here, and each highlightedLogs() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/LogViewer.svelte:220 highlightedLogs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/LogViewer.svelte:90::terminalFontFamily is a plain function: $derived does nothing here, and each terminalFontFamily() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/LogViewer.svelte:90 terminalFontFamily is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/MultiSelectFilter.svelte:40::singleOption is a plain function: $derived does nothing here, and each singleOption() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/MultiSelectFilter.svelte:40 singleOption is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/MultiSelectFilter.svelte:47::displayLabel is a plain function: $derived does nothing here, and each displayLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/MultiSelectFilter.svelte:47 displayLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/PageHeader.svelte:36::headerTextClass is a plain function: $derived does nothing here, and each headerTextClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/PageHeader.svelte:36 headerTextClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/PageHeader.svelte:48::headerIconClass is a plain function: $derived does nothing here, and each headerIconClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/PageHeader.svelte:48 headerIconClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/PageHeader.svelte:60::countDisplay is a plain function: $derived does nothing here, and each countDisplay() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/PageHeader.svelte:60 countDisplay is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/cron-editor.svelte:166::humanReadable is a plain function: $derived does nothing here, and each humanReadable() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/cron-editor.svelte:166 humanReadable is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/host-info.svelte:24::textSizeClass is a plain function: $derived does nothing here, and each textSizeClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/host-info.svelte:24 textSizeClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/host-info.svelte:275::totalDiskUsage is a plain function: $derived does nothing here, and each totalDiskUsage() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/host-info.svelte:275 totalDiskUsage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/host-info.svelte:35::iconSizeClass is a plain function: $derived does nothing here, and each iconSizeClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/host-info.svelte:35 iconSizeClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/lib/components/host-info.svelte:46::iconSizeLargeClass is a plain function: $derived does nothing here, and each iconSizeLargeClass() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/host-info.svelte:46 iconSizeLargeClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 11 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/containers/FileBrowserPanel.svelte:1007::pathSegments is a plain function: $derived does nothing here, and each pathSegments() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/containers/FileBrowserPanel.svelte:1007 pathSegments is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/containers/FileBrowserPanel.svelte:354::displayEntries is a plain function: $derived does nothing here, and each displayEntries() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/containers/FileBrowserPanel.svelte:354 displayEntries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/images/PushToRegistryModal.svelte:61::targetImageName is a plain function: $derived does nothing here, and each targetImageName() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/images/PushToRegistryModal.svelte:61 targetImageName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/logs/+page.svelte:595::filteredContainers is a plain function: $derived does nothing here, and each filteredContainers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/logs/+page.svelte:595 filteredContainers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 9 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/logs/+page.svelte:606::favoriteContainers is a plain function: $derived does nothing here, and each favoriteContainers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/logs/+page.svelte:606 favoriteContainers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 5 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/logs/+page.svelte:615::nonFavoriteContainers is a plain function: $derived does nothing here, and each nonFavoriteContainers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/logs/+page.svelte:615 nonFavoriteContainers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/logs/LogsPanel.svelte:118::terminalFontFamily is a plain function: $derived does nothing here, and each terminalFontFamily() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/logs/LogsPanel.svelte:118 terminalFontFamily is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/profile/ApiTokenModal.svelte:120::minDate is a plain function: $derived does nothing here, and each minDate() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/routes/profile/ApiTokenModal.svelte:120 minDate is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/registry/+page.svelte:129::supportsBrowsing is a plain function: $derived does nothing here, and each supportsBrowsing() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/registry/+page.svelte:129 supportsBrowsing is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/registry/CopyToRegistryModal.svelte:100::targetImageName is a plain function: $derived does nothing here, and each targetImageName() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/registry/CopyToRegistryModal.svelte:100 targetImageName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/registry/CopyToRegistryModal.svelte:80::fullSourceImageName is a plain function: $derived does nothing here, and each fullSourceImageName() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/registry/CopyToRegistryModal.svelte:80 fullSourceImageName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "Finsys/dockhand::correctness/derived-function::src/routes/terminal/+page.svelte:93::filteredContainers is a plain function: $derived does nothing here, and each filteredContainers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/terminal/+page.svelte:93 filteredContainers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "Finsys/dockhand::correctness/each-index-key::src/lib/components/ChangelogText.svelte:73::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: ChangelogText.svelte:73 keyed by its index binding; groups = $derived.by over parseChangelogTokens(text) (ChangelogText.svelte:9-60), the text/ref runs of one changelog line; positional list (text segments)"

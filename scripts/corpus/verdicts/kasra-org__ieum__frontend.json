@@ -295,6 +295,41 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/TableSearch.svelte has a single destructured $props() with 11 named props plus ...rest (> 6): inputValue, field, fields, placeholder, hoverable, striped, divClass, innerDivClass, inputClass, class, children"
   },
   {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/lib/components/TablePagination.svelte:12::visiblePages is a plain function: $derived does nothing here, and each visiblePages() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/TablePagination.svelte:12 visiblePages is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/lib/components/YearSelector.svelte:19::displayYears is a plain function: $derived does nothing here, and each displayYears() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/YearSelector.svelte:19 displayYears is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/routes/(event)/event/[slug]/(after_login)/register/+page.svelte:430::formattedRegistrationFee is a plain function: $derived does nothing here, and each formattedRegistrationFee() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(event)/event/[slug]/(after_login)/register/+page.svelte:430 formattedRegistrationFee is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/routes/(nonevent)/privacy-policy/+page.svelte:12::content is a plain function: $derived does nothing here, and each content() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(nonevent)/privacy-policy/+page.svelte:12 content is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/routes/(nonevent)/registration/+page.svelte:25::privacyContent is a plain function: $derived does nothing here, and each privacyContent() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(nonevent)/registration/+page.svelte:25 privacyContent is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/routes/(nonevent)/registration/+page.svelte:37::termsContent is a plain function: $derived does nothing here, and each termsContent() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(nonevent)/registration/+page.svelte:37 termsContent is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "kasra-org/ieum:frontend::correctness/derived-function::src/routes/(nonevent)/terms-of-service/+page.svelte:12::content is a plain function: $derived does nothing here, and each content() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(nonevent)/terms-of-service/+page.svelte:12 content is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "kasra-org/ieum:frontend::correctness/each-index-key::src/lib/components/event_admin/EventAdminForm.svelte:209::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: EventAdminForm.svelte:209 '{#each categories as category, index (index)}' keyed by its index binding; categories is an editable $state list of registration-category rows with inputs, appended (:56), removed mid-list (:60) and reordered by moveCategory (:65-68): runtime user-edited list (ledger editable add/remove rows)"

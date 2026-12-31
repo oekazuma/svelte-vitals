@@ -4108,5 +4108,20 @@
     "key": "triskel-labs/localsnow-legacy::correctness/swallowed-throw::src/routes/api/bookings/[id]/status/+server.ts:28::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/derived-function::src/features/Dashboard/components/AppSidebar.svelte:136::navItems is a plain function: $derived does nothing here, and each navItems() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/features/Dashboard/components/AppSidebar.svelte:136 navItems is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/derived-function::src/routes/dashboard/+page.svelte:17::getWelcomeMessage is a plain function: $derived does nothing here, and each getWelcomeMessage() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/+page.svelte:17 getWelcomeMessage is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/derived-function::src/routes/dashboard/my-bookings/+page.svelte:16::filteredBookings is a plain function: $derived does nothing here, and each filteredBookings() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/my-bookings/+page.svelte:16 filteredBookings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

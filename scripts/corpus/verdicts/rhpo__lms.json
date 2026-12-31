@@ -3358,5 +3358,10 @@
     "key": "rhpo/lms::a11y/placeholder-label-option::src/routes/(dashboard)/admin/subjects/+page.svelte:329::<select required> is missing a placeholder label option",
     "verdict": "design",
     "basis": "read subjects/+page.svelte:329: <select required> whose first option is <option value={0}>, no placeholder as reported, but it is in no <form> (Modal.svelte renders none) and nothing calls checkValidity/reportValidity; the handler refuses 0 itself (:84)"
+  },
+  {
+    "key": "rhpo/lms::correctness/derived-function::src/routes/(dashboard)/admin/subjects/+page.svelte:32::filteredSubjects is a plain function: $derived does nothing here, and each filteredSubjects() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(dashboard)/admin/subjects/+page.svelte:32 filteredSubjects is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

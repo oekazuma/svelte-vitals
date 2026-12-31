@@ -525,6 +525,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/OptimizedImage.svelte has a single destructured $props() with 9 named props (> 6): src, alt, width, height, class, loading, sizes, fetchpriority, aspectRatio"
   },
   {
+    "key": "rricajos/superyayas::correctness/derived-function::src/lib/components/bookings/CancellationPolicy.svelte:24::hoursUntilStart is a plain function: $derived does nothing here, and each hoursUntilStart() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/bookings/CancellationPolicy.svelte:24 hoursUntilStart is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `Date.now(`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "rricajos/superyayas::correctness/derived-function::src/lib/components/bookings/CancellationPolicy.svelte:29::activeTier is a plain function: $derived does nothing here, and each activeTier() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/bookings/CancellationPolicy.svelte:29 activeTier is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "rricajos/superyayas::correctness/each-key::src/lib/components/admin/Chart.svelte:37::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/admin/Chart.svelte:37 '{#each data as ...}' has no key; data is the chart's series of points (admin chart callers pass data.charts.*); positional list (chart samples), items have no identity beyond position"

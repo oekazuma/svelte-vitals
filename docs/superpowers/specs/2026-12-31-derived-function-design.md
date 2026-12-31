@@ -50,5 +50,5 @@ On the 654 apps of the corpus, 748 names in 145 apps are reported.
   disabled, a warning that never shows, a class that is never set, a list that stays empty.
 - 708 are only called. A script sorted them by how they are called, and none is only run for its effect. The start of 30
   picked at random was read, and each computes a value.
-- About 25 of them read the clock or the page, such as `Date.now()`. `$derived.by` keeps the first result until some state
+- 23 of the 708 read the clock or the page, such as `Date.now()`, and are judged `design`. `$derived.by` keeps the first result until some state
   changes. The recommendation says to remove `$derived` when the function should run again at every call.

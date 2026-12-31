@@ -170,6 +170,11 @@
     "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
   },
   {
+    "key": "dispbd/NerdDen:SudokuManiac::correctness/derived-function::src/routes/crossword/[id]/+page.svelte:252::timerLabel is a plain function: $derived does nothing here, and each timerLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/crossword/[id]/+page.svelte:252 timerLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "dispbd/NerdDen:SudokuManiac::correctness/each-index-key::src/lib/components/nonogram/NonogramThumb.svelte:39::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/nonogram/NonogramThumb.svelte:39 '{#each cells as filled, i (i)}' keyed by its index binding; cells = Array.from({ length: size * size }, ...) (:25), the cells of one nonogram grid; positional grid cells"

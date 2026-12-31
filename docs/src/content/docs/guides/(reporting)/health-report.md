@@ -18,10 +18,10 @@ Health is computed in two stages:
 For every category present in the results, svelte-vitals computes an independent score:
 
 - Each route scores the share of that category's checks it was measured against, weighted by severity,
-  that passed. No failures scores **100**. A route is never scored against less than 25 points of severity
+  that passed. No failures scores **100**. A route is never scored against less than 27 points of severity
   weight, the _inventory floor_; see the [Reporters guide](/guides/reporters) for the full rule. The floor
   only helps a thin inventory. It stops one or two findings from zeroing out a route that checks very little.
-  Once that inventory reaches 25 on its own, the floor changes nothing, and a route failing every applicable
+  Once that inventory reaches 27 on its own, the floor changes nothing, and a route failing every applicable
   check still scores **0**.
 - Severity sets the weight a failing check carries: `critical` weighs 15, `warning` weighs 5, `info` weighs 1.
 - A failing check counts once per (route, rule) pair. Duplicates take the maximum severity, not a sum.

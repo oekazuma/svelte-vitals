@@ -155,6 +155,41 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/todo/Todo.svelte has a single destructured $props() with 7 named props (> 6): id, title, done, category, categories, deleteTodo, todoChecked"
   },
   {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:52::getFolderAmount is a plain function: $derived does nothing here, and each getFolderAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:52 getFolderAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:57::getLinksAmount is a plain function: $derived does nothing here, and each getLinksAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:57 getLinksAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:65::getJokesAmount is a plain function: $derived does nothing here, and each getJokesAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:65 getJokesAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:70::getDuplicateFoldersAmount is a plain function: $derived does nothing here, and each getDuplicateFoldersAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:70 getDuplicateFoldersAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:79::getDuplicateLinksAmount is a plain function: $derived does nothing here, and each getDuplicateLinksAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:79 getDuplicateLinksAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+layout.svelte:89::getDuplicateJokesAmount is a plain function: $derived does nothing here, and each getDuplicateJokesAmount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+layout.svelte:89 getDuplicateJokesAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tilloh-dev/tilloh.dev:frontend::correctness/derived-function::src/routes/admin/+page.svelte:11::getLatestActivities is a plain function: $derived does nothing here, and each getLatestActivities() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+page.svelte:11 getLatestActivities is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "tilloh-dev/tilloh.dev:frontend::correctness/each-key::src/lib/components/admin/Activities.svelte:50::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/admin/Activities.svelte:50 '{#each activities as activity}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; runtime list (activities prop fed getLatestActivities() built from admin stores, Activities.svelte:38 / routes/admin/+page.svelte:42)"

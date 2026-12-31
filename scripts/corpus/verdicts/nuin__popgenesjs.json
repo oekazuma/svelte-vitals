@@ -105,6 +105,41 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/SimLayout.svelte has a single destructured $props() with 9 named props (> 6): title, controls, onrun, onreset, chart, helpKey, moduleKey, currentParams, currentData"
   },
   {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/drift/bottleneck/+page.svelte:54::currentStats is a plain function: $derived does nothing here, and each currentStats() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/drift/bottleneck/+page.svelte:54 currentStats is declared with $derived(() => …), returns a value and sets nothing outside itself; its 8 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/gene-flow/+page.svelte:15::trajectory is a plain function: $derived does nothing here, and each trajectory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/gene-flow/+page.svelte:15 trajectory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/linkage/+page.svelte:14::trajectory is a plain function: $derived does nothing here, and each trajectory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/linkage/+page.svelte:14 trajectory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/mating/+page.svelte:14::trajectory is a plain function: $derived does nothing here, and each trajectory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/mating/+page.svelte:14 trajectory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/mutation/+page.svelte:17::trajectory is a plain function: $derived does nothing here, and each trajectory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/mutation/+page.svelte:17 trajectory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/selection/+page.svelte:19::deltaPCurve is a plain function: $derived does nothing here, and each deltaPCurve() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/selection/+page.svelte:19 deltaPCurve is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "nuin/popgenesjs::correctness/derived-function::src/routes/theory/selection/+page.svelte:31::equilibrium is a plain function: $derived does nothing here, and each equilibrium() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/theory/selection/+page.svelte:31 equilibrium is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "nuin/popgenesjs::correctness/each-key::src/lib/components/HelpPanel.svelte:51::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/HelpPanel.svelte:51-83 '{#each content.formulas/parameters/insights/references …}' has no key; content is helpData = helpContent[helpKey] (SimLayout.svelte:6, 34), the authored help text modules in src/lib/help/; static list fixed at author time"

@@ -95,6 +95,16 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/button/button.svelte has a single destructured $props() with 7 named props (> 6): class, variant, size, ref, href, type, children (plus rest element ...restProps)"
   },
   {
+    "key": "AxelDeneu/aden.solutions::correctness/derived-function::src/lib/components/resume/ProjectsResume.svelte:13::featuredProjects holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/resume/ProjectsResume.svelte:13 `const featuredProjects = $derived(() => {` stores the function; line 31 reads the name without a call: `{#each featuredProjects as project, index}`"
+  },
+  {
+    "key": "AxelDeneu/aden.solutions::correctness/derived-function::src/routes/[[locale]]/+page.svelte:21::testimonialStructuredData is a plain function: $derived does nothing here, and each testimonialStructuredData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/[[locale]]/+page.svelte:21 testimonialStructuredData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "AxelDeneu/aden.solutions::correctness/each-key::src/lib/components/hosting/HostingComparisonTable.svelte:58::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/hosting/HostingComparisonTable.svelte:58 '{#each rows …}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; static list: the site is prerendered (src/routes/+layout.ts:12 prerender = true) and the list is build-time content (resume/projects/skills/hosting/testimonials data from $lib/static modules, markdown blog post metadata, hreflang alternates, JSON-LD blocks, filter option lists derived from that data): never reorders/inserts, a key cannot help (ledger prerendered-site convention)"

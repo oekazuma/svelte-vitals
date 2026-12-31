@@ -33,6 +33,10 @@
     tags.add(tag);
   }
 
+  // correctness/derived-function: {first} prints the source of the function, {last()} is right but runs at every read.
+  const first = $derived(() => listItems[0]);
+  const last = $derived(() => listItems[listItems.length - 1]);
+
   // correctness/checkable-bind-value
   let subscribed = $state(false);
 
@@ -56,6 +60,7 @@
 
 <p>Total: {total}</p>
 <p>{untouchedState}</p>
+<p>From {first} to {last()}</p>
 
 <button onclick={() => addTag('c')}>Add tag</button>
 <p>{[...tags].join(', ')}</p>

@@ -155,6 +155,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/Input.svelte has a single destructured $props() with 9 named props (> 6): type, placeholder, value, label, error, disabled, name, required, oninput"
   },
   {
+    "key": "furkanalp41/VulnArena:web::correctness/derived-function::src/lib/components/dashboard/SkillRadar.svelte:31::dataPath is a plain function: $derived does nothing here, and each dataPath() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/SkillRadar.svelte:31 dataPath is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "furkanalp41/VulnArena:web::correctness/each-key::src/lib/components/dashboard/AchievementShowcase.svelte:55::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/dashboard/AchievementShowcase.svelte:55 '{#each safeAll as achievement}' has no key; safeAll = $derived(all ?? []) of the achievements prop fetched from the API; runtime records"
