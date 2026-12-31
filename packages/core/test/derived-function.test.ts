@@ -67,6 +67,8 @@ describe('correctness/derived-function', () => {
     ['a template literal', '<Card size={`${total}px`} />'],
     ['a member', '<Card size={total.length} />'],
     ['a method of the value', '{#each total.filter(Boolean) as x}{x}{/each}'],
+    ['a computed key', '{labels[total]}'],
+    ['a list whose items take its name', '{#each total as total}{total}{/each}'],
     ['a spread', '<Card items={[...total]} />']
   ])('reads %s as a use of the value', async (_, markup) => {
     expect(await severities(`${total}\nlet other = $state(0);`, markup)).toEqual(['warning']);
@@ -120,7 +122,13 @@ describe('correctness/derived-function', () => {
     ['a name', 'errors = { name: 1 };'],
     ['a member', 'errors.name = 1;'],
     ['a counter', 'runs++;'],
-    ['a destructured name', '[errors] = [1];']
+    ['a destructured name', '[errors] = [1];'],
+    ['a member counter', 'errors.count++;'],
+    ['a deleted member', 'delete errors.name;'],
+    ['a destructured member', '[errors.name] = [1];'],
+    ['a member of a local alias', 'const mine = errors; mine.count++;'],
+    ['a member of an alias of a member', 'const all = errors.all; const first = all[0]; first.n = 1;'],
+    ['a member of a destructured alias', 'const { all } = errors; all.n = 1;']
   ])('leaves a function that also sets something outside itself alone: %s', async (_, write) => {
     const script = `const valid = $derived(() => { ${write} return name.length > 0; });`;
     expect(await severities(script, '{#if valid()}<b />{/if}{valid}')).toEqual([]);
@@ -132,10 +140,18 @@ describe('correctness/derived-function', () => {
     expect(await severities(script, '{total()}')).toEqual(['info']);
   });
 
+  it('reports a function that sets members of values it made', async () => {
+    const script =
+      'const total = $derived(() => { const by = {}; for (const x of xs) { by[x.k] ??= {}; const g = by[x.k]; g.n = 1; } return by; });';
+    expect(await severities(script, '{total()}')).toEqual(['info']);
+  });
+
   it.each([
     ['an event handler', '<button onclick={next}>Next</button>'],
     ['a legacy event handler', '<button on:click={next}>Next</button>'],
     ['a call inside an event handler', '<button onclick={() => next()}>Next</button>'],
+    ['a call an event handler returns', '<button onclick={() => { return next(); }}>Next</button>'],
+    ['a call a function expression returns', '<button onclick={function () { return next(); }}>Next</button>'],
     ['a component prop', '<List onNext={next} />'],
     ['a shorthand component prop', '<List {next} />'],
     ['a property of a custom element', '<my-list next={next}></my-list>'],
@@ -156,6 +172,9 @@ describe('correctness/derived-function', () => {
 
   it('counts a call whose result is used, also when others are not', async () => {
     expect(await severities(`${total}\nfunction log() { total(); console.log(total()); }`)).toEqual(['info']);
+    expect(await severities(total, '<button onclick={() => { return save(total()); }}>Save</button>')).toEqual([
+      'info'
+    ]);
   });
 
   it('does not take another binding of the same name for the derived one', async () => {

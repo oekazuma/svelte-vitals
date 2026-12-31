@@ -446,10 +446,8 @@ function listFormActions(program: Node): string[] | undefined {
     const locals = new Set([...bindings].filter(([, v]) => resolveTopLevel(v, bindings) === value).map(([k]) => k));
     let added = false;
     walkEstree(program, (n) => {
-      if (n.type === 'AssignmentExpression' && unwrapTs(n.left).type === 'MemberExpression')
-        added ||= locals.has(rootObjectName(n.left) ?? '');
-      if (n.type === 'CallExpression')
-        added ||= n.arguments.some((a: Node) => a.type === 'Identifier' && locals.has(a.name));
+      added ||= writtenMembers(n).some((m) => locals.has(rootObjectName(m) ?? ''));
+      if (n.type === 'CallExpression') added ||= n.arguments.some((a: Node) => locals.has((unwrapTs(a) as Node).name));
     });
     if (!added) names = value.properties.map((p: Node) => p.key.name ?? String(p.key.value));
     return true;
@@ -1156,7 +1154,7 @@ export function collectFalseExports(program: Node): Set<string> {
 }
 
 /** The member expressions `n` writes: an assignment or `for…of`/`for…in` target, or what `++` or `delete` acts on. */
-function writtenMembers(n: Node): Node[] {
+export function writtenMembers(n: Node): Node[] {
   const out: Node[] = [];
   const scan = (target: Node): void => {
     const t: Node = unwrapTs(target);

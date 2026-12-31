@@ -16,8 +16,9 @@ function failure(name: string, file: string, ctx: RuleContext): string | undefin
   const module = ctx.kitModules?.find((m) => m.formActions && servers.includes(m.file));
   if (!module || module.formActions!.includes(name)) return undefined;
   const base = module.file.slice(dir.length);
+  if (!module.acceptsForms) return `No action named "${name}": ${base} exports no actions, so submitting answers 405`;
   return module.formActions!.length === 0
-    ? `No action named "${name}": ${base} exports no actions, so submitting answers 405`
+    ? `No action named "${name}": the actions of ${base} are empty, so submitting answers 404`
     : `No action named "${name}" in ${base}, which has ${module.formActions!.join(', ')}: submitting answers 404`;
 }
 
