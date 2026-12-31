@@ -38,8 +38,8 @@ describe('console report layout', () => {
       [
         'Svelte Vitals  ·  static mode',
         '',
-        'Health: 78/100',
-        'SEO Score: 78/100   (route avg 83 · site −5)',
+        'Health: 79/100',
+        'SEO Score: 79/100   (route avg 84 · site −5 · capped at 79: critical present)',
         '',
         'Critical (1)',
         RULE,
@@ -91,26 +91,26 @@ describe('console report layout', () => {
         '',
         'By route',
         RULE,
-        '/r08                         76',
+        '/r08                         77',
         '    ✗ seo/info-a  seo/info-a failed',
         '    ✗ seo/info-b  seo/info-b failed',
         '    ✗ seo/info-c  seo/info-c failed',
         '    ✗ seo/info-d  seo/info-d failed',
         '    ✗ seo/info-e  seo/info-e failed',
         '    ✗ seo/info-f  seo/info-f failed',
-        '/r00                         80',
+        '/r00                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
-        '/r01                         80',
+        '/r01                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
-        '/r02                         80',
+        '/r02                         81',
         '    ✗ seo/a-rule  seo/a-rule failed',
-        '/r03                         80',
+        '/r03                         81',
         '    ✗ seo/c-rule  seo/c-rule failed',
-        '/r04                         80',
+        '/r04                         81',
         '    ✗ seo/d-rule  seo/d-rule failed',
-        '/r05                         80',
+        '/r05                         81',
         '    ✗ seo/e-rule  seo/e-rule failed',
-        '/r06                         80',
+        '/r06                         81',
         '    ✗ seo/f-rule  seo/f-rule failed',
         '/r07                         85',
         '    ✗ seo/title-presence  seo/title-presence failed',
@@ -123,7 +123,7 @@ describe('console report layout', () => {
 
   it('names the site penalty and the critical cap in the score line', () => {
     const out = formatConsoleReport([...core, ...routes.map(pass)], config, { byRoute: true });
-    expect(out.split('\n')[3]).toBe('SEO Score: 79/100   (route avg 85 · site −5 · capped at 79: critical present)');
+    expect(out.split('\n')[3]).toBe('SEO Score: 79/100   (route avg 86 · site −5 · capped at 79: critical present)');
   });
 
   it('lists every route under verbose', () => {
@@ -179,8 +179,8 @@ describe('console report layout', () => {
       [
         'Svelte Vitals  ·  build mode',
         '',
-        'Health: 80/100',
-        'SEO Score: 80/100   (route avg 80)',
+        'Health: 81/100',
+        'SEO Score: 81/100   (route avg 81)',
         '',
         'Warnings (2)',
         RULE,
@@ -194,9 +194,9 @@ describe('console report layout', () => {
         '',
         'By route',
         RULE,
-        '/r00                         80',
+        '/r00                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
-        '/r01                         80',
+        '/r01                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
         ''
       ].join('\n')
@@ -205,8 +205,8 @@ describe('console report layout', () => {
       [
         'Svelte Vitals  ·  build mode',
         '',
-        'Health: 80/100',
-        'SEO Score: 80/100   (route avg 80)',
+        'Health: 81/100',
+        'SEO Score: 81/100   (route avg 81)',
         '',
         'Warnings (2)',
         RULE,
@@ -224,9 +224,9 @@ describe('console report layout', () => {
         '',
         'By route',
         RULE,
-        '/r00                         80',
+        '/r00                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
-        '/r01                         80',
+        '/r01                         81',
         '    ✗ seo/b-rule  seo/b-rule failed',
         '',
         '↯ = set dynamically (verified at runtime).'

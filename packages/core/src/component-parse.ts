@@ -35,6 +35,7 @@ import {
   attrTextOf,
   attrLiteral,
   literalValueOf,
+  attrNodes,
   attrText,
   attrValueOf,
   textFromNodes,
@@ -1655,6 +1656,209 @@ function collectPatternQuantifiers(node: Node, source: string, acc: PatternQuant
   for (const key of CHILD_NODE_KEYS) {
     if (key in node) collectPatternQuantifiers(node[key], source, acc);
   }
+}
+
+const ENHANCE_NAMES = new Set(['enhance']);
+/** `create` of `?/create` and `?/create&id={id}`. */
+const NAMED_ACTION = /^\?\/([\w$-]+)(?=&|$)/;
+
+/** The page action an `action` or `formaction` names, or undefined for another address or a computed name. */
+function namedAction(attributes: AST.Attribute[], name: string): string | undefined {
+  const attr = findAttr(attributes, name);
+  const [first, ...rest] = attr ? attrNodes(attr) : [];
+  if (first?.type !== 'Text') return undefined;
+  const match = NAMED_ACTION.exec(first.data);
+  return match && (rest.length === 0 || match[0].length < first.data.length) ? match[1] : undefined;
+}
+
+/** Whether an `enhance` callback calls `cancel()` whatever happens, or cannot be read: the form may then be sent elsewhere. */
+function mayReplaceSubmit(callback: Node, programs: Node[]): boolean {
+  if (!callback) return false;
+  let fn: Node = unwrapTs(callback);
+  if (fn.type === 'Identifier') {
+    const { name } = fn;
+    fn = programs
+      .flatMap((p) => p.body)
+      .flatMap((s: Node) => (s.type === 'VariableDeclaration' ? s.declarations : [s]))
+      .find((d: Node) => d.id?.name === name);
+    fn = unwrapTs(fn?.init) ?? fn;
+  }
+  if (!isFunctionNode(fn)) return true;
+  const statements: Node[] = fn.body.type === 'BlockStatement' ? fn.body.body : [{ expression: fn.body }];
+  return statements.some(({ expression: call }) => {
+    const callee = call?.type === 'CallExpression' ? (call.callee.property ?? call.callee) : undefined;
+    return callee?.name === 'cancel';
+  });
+}
+
+/**
+ * The page actions POST forms and submit buttons point at (correctness/missing-form-action). A form whose submit
+ * event other code can take over is left out: a handler, an attachment, or any action except SvelteKit's `enhance`.
+ */
+function collectFormActions(fragment: Node, programs: Node[], source: string): { name: string; line: number }[] {
+  const acc: { name: string; line: number }[] = [];
+  if (!source.includes('?/')) return acc;
+  const enhance = new Set(programs.flatMap((p) => [...collectNamedImportAliases(p, '$app/forms', ENHANCE_NAMES)]));
+  const posts = (form: Node): boolean =>
+    attrText(form.attributes, 'method')?.toLowerCase() === 'post' &&
+    !form.attributes.some(
+      (a: Node) =>
+        a.type === 'SpreadAttribute' ||
+        a.type === 'AttachTag' ||
+        (isHandler(a) && /submit$/i.test(a.name)) ||
+        (a.type === 'UseDirective' && (!enhance.has(a.name) || mayReplaceSubmit(a.expression, programs)))
+    );
+  const add = (el: Node, attribute: string) => {
+    const name = namedAction(el.attributes, attribute);
+    if (name !== undefined) acc.push({ name, line: lineOf(source, el.start) });
+  };
+  walkEstree(fragment, (n) => {
+    if (n.type !== 'RegularElement' || n.name !== 'form' || !posts(n)) return;
+    add(n, 'action');
+    walkEstree(n.fragment, (b) => {
+      if (b.type === 'RegularElement' && ['button', 'input'].includes(b.name)) add(b, 'formaction');
+    });
+  });
+  return acc;
+}
+
+/** The nodes an expression can evaluate to: both arms of a conditional, the right side of `&&`, `||` and `??`. */
+function resultsOf(expr: Node): Node[] {
+  const e: Node = unwrapTs(expr);
+  if (e?.type === 'ConditionalExpression') return [...resultsOf(e.consequent), ...resultsOf(e.alternate)];
+  if (e?.type === 'LogicalExpression') return resultsOf(e.right);
+  return e ? [e] : [];
+}
+
+/** The expressions in a template attribute's or directive's value. */
+function valueExpressions(value: Node): Node[] {
+  return [value].flat().flatMap((v: Node) => (v?.type === 'ExpressionTag' ? [v.expression] : []));
+}
+
+const isHandler = (a: Node): boolean => a.type === 'OnDirective' || (a.type === 'Attribute' && /^on/i.test(a.name));
+
+/** What `node` reads as a value of its own: something tested, compared, iterated, joined to text or rendered. */
+function valuesReadBy(node: Node): Node[] {
+  switch (node.type) {
+    case 'UnaryExpression':
+      return ['typeof', 'void', 'delete'].includes(node.operator) ? [] : [node.argument];
+    case 'BinaryExpression':
+      return [node.left, node.right];
+    case 'LogicalExpression':
+      return [node.left];
+    case 'ConditionalExpression':
+    case 'IfStatement':
+    case 'WhileStatement':
+    case 'DoWhileStatement':
+    case 'ForStatement':
+    case 'IfBlock':
+      return [node.test];
+    case 'TemplateLiteral':
+      return node.expressions;
+    case 'MemberExpression':
+      return ['call', 'apply', 'bind'].includes(node.property.name) ? [] : [node.object];
+    case 'SpreadElement':
+      return [node.argument];
+    case 'ForOfStatement':
+    case 'ForInStatement':
+      return [node.right];
+    case 'SwitchStatement':
+      return [node.discriminant];
+    case 'EachBlock':
+    case 'KeyBlock':
+    case 'HtmlTag':
+    case 'ClassDirective':
+      return [node.expression];
+    case 'StyleDirective':
+      return valueExpressions(node.value);
+    case 'Fragment':
+      return valueExpressions(node.nodes);
+  }
+  if (!Array.isArray(node.attributes)) return [];
+  // A component and a custom element can take a function as a property; text around it makes it a string.
+  const takesFunctions = node.type !== 'SvelteElement' && (node.type !== 'RegularElement' || isCustomElement(node));
+  return node.attributes.flatMap((a: Node) =>
+    a.type !== 'Attribute' || isHandler(a) || (takesFunctions && !(a.value.length > 1)) ? [] : valueExpressions(a.value)
+  );
+}
+
+/**
+ * Whether `arg` is a function written to compute a value: it takes nothing, returns something that is not a function,
+ * and sets nothing outside itself, which `$derived.by` would refuse.
+ */
+function computesValue(arg: Node): boolean {
+  const fn: Node = unwrapTs(arg);
+  if (!isFunctionNode(fn) || fn.params.length > 0 || fn.async || fn.generator) return false;
+  const results: Node[] = [];
+  if (fn.body.type !== 'BlockStatement') results.push(...resultsOf(fn.body));
+  else
+    walkEvalScope(fn.body, (n) => {
+      if (n.type === 'ReturnStatement' && n.argument) results.push(...resultsOf(n.argument));
+      return undefined;
+    });
+  let setsOutside = false;
+  walkScoped(fn.body, (n, shadowed) => {
+    const written = new Set<string>();
+    addReassigned(n, written);
+    const root = n.type === 'AssignmentExpression' ? rootObjectName(n.left) : undefined;
+    if (root) written.add(root);
+    setsOutside ||= [...written].some((name) => !shadowed.has(name));
+  });
+  return !setsOutside && results.some((n) => n.operator !== 'void') && !results.some(isFunctionNode);
+}
+
+/**
+ * Top-level `const x = $derived(() => …)` whose result the component uses (correctness/derived-function). One that
+ * is only handed on, or only run for its effect, was meant as a function and is left out.
+ */
+function collectDerivedFunctions(
+  program: Node,
+  fragment: Node,
+  source: string
+): NonNullable<ComponentFacts['derivedFunctions']> {
+  const declared = new Map<string, number>();
+  for (const stmt of program.body) {
+    if (stmt.type !== 'VariableDeclaration') continue;
+    for (const d of stmt.declarations) {
+      const init = unwrapTs(d.init);
+      if (d.id.type !== 'Identifier' || init?.type !== 'CallExpression') continue;
+      if (init.callee.type !== 'Identifier' || init.callee.name !== '$derived') continue;
+      if (computesValue(init.arguments[0])) declared.set(d.id.name, d.start);
+    }
+  }
+  if (declared.size === 0) return [];
+  const called = new Set<string>();
+  const readAt = new Map<string, number>();
+  const assigned = new Set<string>();
+  const dropped = new Set<Node>();
+  /** The call a statement or an event handler makes without looking at what it returns. */
+  const drop = (expr: Node): void => {
+    for (const e of resultsOf(expr))
+      if (['AwaitExpression', 'UnaryExpression', 'ChainExpression'].includes(e.type)) drop(e.argument ?? e.expression);
+      else dropped.add(e);
+  };
+  for (const root of [program, fragment])
+    walkScoped(root, (n, shadowed) => {
+      const ours = (e: Node): string | undefined =>
+        e?.type === 'Identifier' && declared.has(e.name) && !shadowed.has(e.name) ? e.name : undefined;
+      if (n.type === 'ExpressionStatement') drop(n.expression);
+      else if (isHandler(n))
+        for (const e of n.type === 'OnDirective' ? [n.expression] : valueExpressions(n.value))
+          if (e?.type === 'ArrowFunctionExpression') drop(e.body);
+      if (n.type === 'CallExpression' && !dropped.has(n)) called.add(ours(unwrapTs(n.callee)) ?? '');
+      for (const e of valuesReadBy(n).flatMap(resultsOf)) {
+        const name = ours(e);
+        if (name) readAt.set(name, Math.min(e.start, readAt.get(name) ?? Infinity));
+      }
+      const targets = new Set<string>();
+      addReassigned(n, targets);
+      for (const t of targets) if (!shadowed.has(t)) assigned.add(t);
+    });
+  return [...declared].flatMap(([name, start]) => {
+    const at = readAt.get(name);
+    if (assigned.has(name) || (at === undefined && !called.has(name))) return [];
+    return [{ name, line: lineOf(source, start), ...(at === undefined ? {} : { valueLine: lineOf(source, at) }) }];
+  });
 }
 
 /** An attribute's literal text (`''` for a bare one), or that it takes an expression to know. */
@@ -3941,6 +4145,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
   collectCheckableBindValues(ast.fragment ?? ast, source, checkableBindValues);
   const patternQuantifiers: PatternQuantifierFact[] = [];
   collectPatternQuantifiers(ast.fragment ?? ast, source, patternQuantifiers);
+  const formActions = collectFormActions(ast.fragment, scriptPrograms, source);
   const ariaElements: AriaElementFact[] = [];
   collectAriaElements(ast.fragment ?? ast, source, ariaElements);
   const elements: ElementFact[] = [];
@@ -4030,6 +4235,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
         line: lineOf(source, at)
       }))
     : [];
+  const derivedFunctions = program ? collectDerivedFunctions(program, ast.fragment, source) : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
@@ -4124,6 +4330,8 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     mutatedProps,
     checkableBindValues,
     patternQuantifiers,
+    ...(derivedFunctions.length > 0 ? { derivedFunctions } : {}),
+    ...(formActions.length > 0 ? { formActions } : {}),
     basePathLinks,
     orphanEffects,
     orphanLifecycleCalls,

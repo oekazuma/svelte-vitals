@@ -434,6 +434,29 @@ function exportsName(program: Node, name: string): boolean {
   });
 }
 
+/** The names in the exported `actions`, or undefined when the file does not list them all. */
+function listFormActions(program: Node): string[] | undefined {
+  if (program.body.some((s: Node) => s.type === 'ExportAllDeclaration' && s.exportKind !== 'type')) return undefined;
+  if (!exportsName(program, 'actions')) return [];
+  let names: string[] | undefined;
+  forEachResolvedExport(program, (name, value, bindings) => {
+    if (name !== 'actions') return undefined;
+    if (value?.type !== 'ObjectExpression') return true;
+    if (value.properties.some((p: Node) => p.type !== 'Property' || p.computed)) return true;
+    const locals = new Set([...bindings].filter(([, v]) => resolveTopLevel(v, bindings) === value).map(([k]) => k));
+    let added = false;
+    walkEstree(program, (n) => {
+      if (n.type === 'AssignmentExpression' && unwrapTs(n.left).type === 'MemberExpression')
+        added ||= locals.has(rootObjectName(n.left) ?? '');
+      if (n.type === 'CallExpression')
+        added ||= n.arguments.some((a: Node) => a.type === 'Identifier' && locals.has(a.name));
+    });
+    if (!added) names = value.properties.map((p: Node) => p.key.name ?? String(p.key.value));
+    return true;
+  });
+  return names;
+}
+
 /** The exports through which a `+server` file takes the form submissions SvelteKit's cross-site check covers. */
 const MUTATING_HANDLERS = ['POST', 'PUT', 'PATCH', 'DELETE', 'fallback'];
 
@@ -2195,11 +2218,9 @@ export function parseKitModuleFacts(
   const neverRenders = loadNeverRenders(program, exitLocals);
   const building = collectKitEnvImports(program, BUILDING_NAMES);
   const hooks = /(^|\/)hooks\.server\.(ts|js)$/.test(filename);
-  const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename)
-    ? MUTATING_HANDLERS
-    : /(^|\/)\+page\.server\.(ts|js)$/.test(filename)
-      ? ['actions']
-      : [];
+  const pageServer = /(^|\/)\+page\.server\.(ts|js)$/.test(filename);
+  const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename) ? MUTATING_HANDLERS : pageServer ? ['actions'] : [];
+  const formActions = pageServer ? listFormActions(program) : undefined;
   const answered = hooks ? handleAnsweredPaths(program, exitLocals) : [];
   const chunkTokens = hooks ? pageChunkTokens(program) : [];
   const flagGuard = leadingFlagGuard(program, exitLocals, (local) => {
@@ -2241,6 +2262,7 @@ export function parseKitModuleFacts(
     ...(factory ? { pendingLoadFactory: factory } : {}),
     ...(loadGatesOnLocals(program) ? { loadGated: true as const } : {}),
     ...(formExports.some((name) => exportsName(program, name)) ? { acceptsForms: true as const } : {}),
+    ...(formActions ? { formActions } : {}),
     ...(hooks && checksRequestOrigin(program) ? { checksRequestOrigin: true as const } : {}),
     ...(waterfalls.dependentLines.length > 0 || waterfalls.independentLines.length > 0
       ? { loadWaterfalls: waterfalls }

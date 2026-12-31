@@ -695,7 +695,7 @@ Measured on 654 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-243330 of 243355 corpus findings have a verdict.
+243330 of 244127 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -742,6 +742,7 @@ Measured on 654 apps, each pinned to a commit:
 | [`correctness/autoplay-muted`](../../docs/src/content/docs/rules/correctness/autoplay-muted.md)                       | 23              | 19   | 15 / 0 / 8 / 0                        | 100% (15/15)       | 35% (8/23)        |
 | [`correctness/base-path-navigation`](../../docs/src/content/docs/rules/correctness/base-path-navigation.md)           | 239             | 36   | 93 / 0 / 146 / 0                      | 100% (93/93)       | 61% (146/239)     |
 | [`correctness/checkable-bind-value`](../../docs/src/content/docs/rules/correctness/checkable-bind-value.md)           | 0               | 0    | —                                     | —                  | —                 |
+| [`correctness/derived-function`](../../docs/src/content/docs/rules/correctness/derived-function.md)                   | 748             | 145  | not yet reviewed                      | —                  | —                 |
 | [`correctness/each-index-key`](../../docs/src/content/docs/rules/correctness/each-index-key.md)                       | 4842            | 410  | 1952 / 0 / 2890 / 0                   | 100% (1952/1952)   | 60% (2890/4842)   |
 | [`correctness/each-key`](../../docs/src/content/docs/rules/correctness/each-key.md)                                   | 20449           | 419  | 13845 / 1 / 6602 / 1                  | 100% (13845/13846) | 32% (6602/20449)  |
 | [`correctness/effect-as-derived`](../../docs/src/content/docs/rules/correctness/effect-as-derived.md)                 | 1011            | 284  | 832 / 0 / 179 / 0                     | 100% (832/832)     | 18% (179/1011)    |
@@ -749,6 +750,7 @@ Measured on 654 apps, each pinned to a commit:
 | [`correctness/effect-browser-guard`](../../docs/src/content/docs/rules/correctness/effect-browser-guard.md)           | 1367            | 251  | 1367 / 0 / 0 / 0                      | 100% (1367/1367)   | 0% (0/1367)       |
 | [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 92              | 51   | 7 / 0 / 85 / 0                        | 100% (7/7)         | 92% (85/92)       |
 | [`correctness/missing-cleanup`](../../docs/src/content/docs/rules/correctness/missing-cleanup.md)                     | 172             | 55   | 172 / 0 / 0 / 0                       | 100% (172/172)     | 0% (0/172)        |
+| [`correctness/missing-form-action`](../../docs/src/content/docs/rules/correctness/missing-form-action.md)             | 24              | 9    | not yet reviewed                      | —                  | —                 |
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 43              | 29   | 32 / 0 / 11 / 0                       | 100% (32/32)       | 26% (11/43)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/orphan-lifecycle`](../../docs/src/content/docs/rules/correctness/orphan-lifecycle.md)                   | 0               | 0    | —                                     | —                  | —                 |
