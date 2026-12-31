@@ -85,9 +85,78 @@ describe('decidedArms: what a use passes', () => {
     expect(decided('title', '<C title={null} />')).toStrictEqual([false]);
   });
 
-  it('reads a blank string as undecided for a truthy test', () => {
-    expect(decided('title', '<C title=" " />')).toStrictEqual([]);
-    expect(decided('!title', '<C title=" " />')).toStrictEqual([]);
+  it('reads a blank string as truthy, and as falsy once an alias trims it', () => {
+    const trimmed = 'let { title } = $props(); const t = $derived(title?.trim());';
+    expect(decided('title', '<C title=" " />')).toStrictEqual([true]);
+    expect(decided('!title', '<C title=" " />')).toStrictEqual([false]);
+    expect(decided('t', '<C title=" " />', trimmed)).toStrictEqual([false]);
+    expect(decided('t', '<C title=" x " />', trimmed)).toStrictEqual([true]);
+  });
+
+  it('compares and measures a trimmed alias by the trimmed value', () => {
+    const trimmed = 'let { title } = $props(); const t = $derived(title.trim());';
+    expect(decided("t === 'x'", '<C title=" x " />', trimmed)).toStrictEqual([true]);
+    expect(decided("t === 'x'", '<C title="x" />', trimmed)).toStrictEqual([true]);
+    expect(decided("t === 'x'", '<C title="y" />', trimmed)).toStrictEqual([false]);
+    expect(decided("t === ''", '<C title="  " />', trimmed)).toStrictEqual([true]);
+    expect(decided('t.length > 0', '<C title="  " />', trimmed)).toStrictEqual([false]);
+    expect(decided('t.length === 1', '<C title=" x " />', trimmed)).toStrictEqual([true]);
+  });
+
+  it('decides nothing for a trimmed alias of a value that is not a string', () => {
+    const trimmed = 'let { title } = $props(); const t = $derived(title.trim());';
+    for (const value of ['{3}', '{[1]}', '{{ a: 1 }}']) {
+      expect(decided('t', `<C title=${value} />`, trimmed), value).toStrictEqual([]);
+      expect(decided("typeof t === 'object'", `<C title=${value} />`, trimmed), value).toStrictEqual([]);
+    }
+  });
+
+  it('reads an alias that falls back to an empty string as that string', () => {
+    const nullish = "let { title } = $props(); const t = $derived(title?.trim() ?? '');";
+    expect(decided("t === ''", '<C />', nullish)).toStrictEqual([true]);
+    expect(decided("typeof t === 'string'", '<C />', nullish)).toStrictEqual([true]);
+    expect(decided('t.length > 0', '<C title={null} />', nullish)).toStrictEqual([false]);
+    const falsy = "let { count } = $props(); const t = $derived(count || '');";
+    expect(decided('t === 0', '<C count={0} />', falsy)).toStrictEqual([false]);
+    expect(decided('t === 2', '<C count={2} />', falsy)).toStrictEqual([true]);
+    const kept = "let { count } = $props(); const t = $derived(count ?? '');";
+    expect(decided('t === 0', '<C count={0} />', kept)).toStrictEqual([true]);
+  });
+
+  it('decides nothing for a trimmed combination of props', () => {
+    const own = 'let { title, subtitle } = $props();';
+    const both = `${own} const t = $derived((title || subtitle)?.trim());`;
+    const named = `${own} const a = $derived(title || subtitle); const t = $derived(a?.trim());`;
+    for (const use of ['<C title=" " />', '<C title=" " subtitle="x" />', '<C subtitle=" " />']) {
+      expect(decided('t', use, both), use).toStrictEqual([]);
+      expect(decided('t', use, named), use).toStrictEqual([]);
+    }
+    expect(decided('t', '<C subtitle="x" />', `${own} const t = $derived((title || subtitle) ?? '');`)).toStrictEqual([
+      true
+    ]);
+  });
+
+  it('takes the steps of an alias in the order they run', () => {
+    const count = (init: string) => `let { count } = $props(); const t = $derived(${init});`;
+    expect(decided("t === ''", '<C count={0} />', count("(count || '').trim()"))).toStrictEqual([true]);
+    expect(decided("t === ''", '<C count={0} />', count("count.trim() || ''"))).toStrictEqual([]);
+  });
+
+  it('follows a trimmed alias through another alias, a member of the whole props and a derived test', () => {
+    const use = '<C title=" x " />';
+    const own = 'let { title } = $props(); const a = $derived(title.trim());';
+    expect(decided("t === 'x'", use, `${own} const t = $derived(a);`)).toStrictEqual([true]);
+    expect(decided("t === 'x'", use, 'const p = $props(); const t = $derived(p.title.trim());')).toStrictEqual([true]);
+    expect(decided('t', use, `${own} const t = $derived(a === 'x');`)).toStrictEqual([true]);
+    expect(decided('t', use, `${own} const t = $derived(a !== 'x');`)).toStrictEqual([false]);
+    expect(decided("t === ' x '", use, 'let { title } = $props(); const t = $derived(title);')).toStrictEqual([true]);
+    expect(
+      decided(
+        "t === ''",
+        '<C />',
+        `let { title } = $props(); const a = $derived(title?.trim()); const t = $derived(a ?? '');`
+      )
+    ).toStrictEqual([true]);
   });
 
   it('reads a conditional expression only when both branches decide alike', () => {
