@@ -1,5 +1,20 @@
 # svelte-vitals
 
+## 0.67.0
+
+### Minor Changes
+
+- 838c659: New rule `correctness/derived-function` (warning): reports a function passed to `$derived`, as in `const valid = $derived(() => name.length > 0)`. `$derived` takes an expression, so `valid` is the function: `{#if valid}` is always true and `{valid}` prints its source. When every read calls it (`valid()`), the value is right but `$derived` keeps nothing, and the finding is `info`. Pass the function to `$derived.by` and read the name without calling it.
+- 838c659: New rule `correctness/missing-form-action` (warning): reports a form, or a button with `formaction`, that posts to an action its page does not have, as in `<form method="POST" action="?/create">` next to a `+page.server.ts` without `create`. Submitting it answers 404, or 405 when the page has no actions. It also reports `?/default`, which SvelteKit refuses even when the page has a default action.
+- 838c659: The same findings now score a little higher in categories that check little. The least severity weight a route or a component is scored against goes from 25 to 27, so one `warning` there scores 81 instead of 80. The two new correctness rules require it: this floor keeps an `info` in a small category from costing more than a `warning` in a large one.
+
+### Patch Changes
+
+- Updated dependencies [838c659]
+- Updated dependencies [838c659]
+- Updated dependencies [838c659]
+  - @svelte-vitals/core@0.67.0
+
 ## 0.66.1
 
 ### Patch Changes
