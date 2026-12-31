@@ -4708,10 +4708,5 @@
     "key": "BjornKennethHolmstrom/website::correctness/effect-browser-guard::src/routes/blog/[slug]/+page.svelte:66::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `browser && currentSlug` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "BjornKennethHolmstrom/website::correctness/derived-function::src/routes/books/redrawing-the-lines/+page.svelte:157::sectionHtml is a plain function: $derived does nothing here, and each sectionHtml() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/books/redrawing-the-lines/+page.svelte:157 sectionHtml is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

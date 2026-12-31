@@ -3283,25 +3283,5 @@
     "key": "joeldesante/TurfBuilder::correctness/effect-browser-guard::src/stories/pages/o/s/universe/buckets/lists/turfs/TurfDetailPage.svelte:148::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser || !mapContainer` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "joeldesante/TurfBuilder::correctness/derived-function::src/stories/components/data-display/adaptive-datagrid/AdaptiveDataGrid.svelte:240::totalWidth is a plain function: $derived does nothing here, and each totalWidth() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/stories/components/data-display/adaptive-datagrid/AdaptiveDataGrid.svelte:240 totalWidth is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "joeldesante/TurfBuilder::correctness/derived-function::src/stories/components/data-display/charts/PieChart/PieChart.svelte:46::arcs is a plain function: $derived does nothing here, and each arcs() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/stories/components/data-display/charts/PieChart/PieChart.svelte:46 arcs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "joeldesante/TurfBuilder::correctness/derived-function::src/stories/components/data-display/entity-browser/EntityBrowserRow.svelte:13::formattedDate is a plain function: $derived does nothing here, and each formattedDate() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/stories/components/data-display/entity-browser/EntityBrowserRow.svelte:13 formattedDate is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "joeldesante/TurfBuilder::correctness/derived-function::src/stories/components/universe/bucket-entity-filter-editor/BucketEntityFilterEditor.svelte:102::summary is a plain function: $derived does nothing here, and each summary() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/stories/components/universe/bucket-entity-filter-editor/BucketEntityFilterEditor.svelte:102 summary is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

@@ -305,16 +305,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/searchable-select/searchable-select-content.svelte has a single destructured $props() with 7 named props (> 6) plus ...rest: ref, class, sideOffset, portalProps, children, preventScroll, searchPlaceholder"
   },
   {
-    "key": "Dwi-Wahyu/minmat-puskomlekad::correctness/derived-function::src/routes/(app)/[org_slug]/alat/[type]/batch-create/+page.svelte:287::subUnitLabel is a plain function: $derived does nothing here, and each subUnitLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/[org_slug]/alat/[type]/batch-create/+page.svelte:287 subUnitLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Dwi-Wahyu/minmat-puskomlekad::correctness/derived-function::src/routes/(app)/[org_slug]/konversi-unit/+page.svelte:111::selectedItemName is a plain function: $derived does nothing here, and each selectedItemName() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/[org_slug]/konversi-unit/+page.svelte:111 selectedItemName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Dwi-Wahyu/minmat-puskomlekad::correctness/each-index-key::src/lib/components/ui/range-calendar/range-calendar.svelte:82::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/ui/range-calendar/range-calendar.svelte:82 '{#each weekdays as weekday, i (i)}' keyed by its index binding; weekdays header of a bits-ui range calendar (range-calendar.svelte:82); positional list (calendar weekday header)"

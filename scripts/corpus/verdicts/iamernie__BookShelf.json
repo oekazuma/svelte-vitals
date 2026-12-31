@@ -1790,41 +1790,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/IconPicker.svelte has a single destructured $props() with 7 named props (> 6): selectedIcon, onSelect, onClose, icons, value, name, placeholder"
   },
   {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/lib/components/audiobook/AudioPlayer.svelte:117::currentChapter is a plain function: $derived does nothing here, and each currentChapter() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/audiobook/AudioPlayer.svelte:117 currentChapter is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/lib/components/audiobook/AudioPlayer.svelte:128::currentChapterIndex is a plain function: $derived does nothing here, and each currentChapterIndex() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/audiobook/AudioPlayer.svelte:128 currentChapterIndex is declared with $derived(() => …), returns a value and sets nothing outside itself; its 5 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/lib/components/search/GlobalSearch.svelte:23::flatResults is a plain function: $derived does nothing here, and each flatResults() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/search/GlobalSearch.svelte:23 flatResults is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/lib/components/tag/QuickTagPicker.svelte:87::dropdownStyle is a plain function: $derived does nothing here, and each dropdownStyle() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/tag/QuickTagPicker.svelte:87 dropdownStyle is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/lib/components/ui/LucideIcon.svelte:32::IconComponent is a plain function: $derived does nothing here, and each IconComponent() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/LucideIcon.svelte:32 IconComponent is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/routes/books/+page.svelte:110::booksBySeries is a plain function: $derived does nothing here, and each booksBySeries() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/books/+page.svelte:110 booksBySeries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "iamernie/BookShelf::correctness/derived-function::src/routes/search/+page.svelte:124::activeFilterCount is a plain function: $derived does nothing here, and each activeFilterCount() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/search/+page.svelte:124 activeFilterCount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "iamernie/BookShelf::correctness/each-index-key::src/lib/components/bulk/BulkDeleteModal.svelte:113::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: BulkDeleteModal.svelte:113 '{#each bookTitles.slice(0, 10) as title, i (i)}' keyed by its index binding; bookTitles prop = titles of the user's current selection of library books: runtime records"

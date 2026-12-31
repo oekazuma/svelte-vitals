@@ -2833,25 +2833,5 @@
     "key": "jbndrf/ueberblick::correctness/swallowed-throw::src/routes/admin/projects/[projectId]/marker-categories/[categoryId]/+page.server.ts:32::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(404, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
-  },
-  {
-    "key": "jbndrf/ueberblick::correctness/derived-function::src/routes/admin/projects/[projectId]/settings/sections/MapDefaultsSection.svelte:39::effectiveDefaults is a plain function: $derived does nothing here, and each effectiveDefaults() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/projects/[projectId]/settings/sections/MapDefaultsSection.svelte:39 effectiveDefaults is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "jbndrf/ueberblick::correctness/derived-function::src/routes/admin/projects/[projectId]/settings/sections/OfflinePacksSection.svelte:61::regionStats is a plain function: $derived does nothing here, and each regionStats() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/projects/[projectId]/settings/sections/OfflinePacksSection.svelte:61 regionStats is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "jbndrf/ueberblick::correctness/derived-function::src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/form-editor/EntitySelectorConfig.svelte:89::isConfigured is a plain function: $derived does nothing here, and each isConfigured() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/form-editor/EntitySelectorConfig.svelte:89 isConfigured is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "jbndrf/ueberblick::correctness/derived-function::src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/properties/shared/FieldList.svelte:30::stageGroups is a plain function: $derived does nothing here, and each stageGroups() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/properties/shared/FieldList.svelte:30 stageGroups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

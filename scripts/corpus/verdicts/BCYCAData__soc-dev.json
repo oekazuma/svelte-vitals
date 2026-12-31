@@ -530,11 +530,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/map/MapView.svelte has a single destructured $props() with 8 named props (> 6): profile, view, layers, onReady, editable, addressSearch, class, children"
   },
   {
-    "key": "BCYCAData/soc-dev::correctness/derived-function::src/components/form/panels/AllUsersPanel.svelte:17::haveMessage holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/components/form/panels/AllUsersPanel.svelte:17 `let haveMessage = $derived(() => {` stores the function; line 94 reads the name without a call: `disabled={isSending || !haveMessage}`"
-  },
-  {
     "key": "BCYCAData/soc-dev::correctness/each-index-key::src/components/form/ProgressBar.svelte:61::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/components/form/ProgressBar.svelte:61 '{#each steps as step, i (i)}' keyed by its index binding; steps are the fixed form steps from the page's load (personal-profile-form/+page.svelte:48, :193), circles addressed by position (currentActive); positional list"
@@ -543,26 +538,6 @@
     "key": "BCYCAData/soc-dev::correctness/each-index-key::src/routes/(protected)/admin/site/data/spatial/+page.svelte:295::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/routes/(protected)/admin/site/data/spatial/+page.svelte:295 '{#each templateFields as field, index (index)}' keyed by its index binding; templateFields $state (:31) with per-row inputs, append (:65) and remove-by-index (:72 filter((_, i) => i !== index)): editable runtime list"
-  },
-  {
-    "key": "BCYCAData/soc-dev::correctness/missing-form-action::src/routes/(protected)/admin/community/bcyca/events/+page.svelte:187::No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(protected)/admin/community/bcyca/events/+page.svelte:187 `<form method=\"POST\" action=\"?/sendToAllUsers\" use:enhance={handleSubmit}>`: No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers 405"
-  },
-  {
-    "key": "BCYCAData/soc-dev::correctness/missing-form-action::src/routes/(protected)/admin/community/external/events/+page.svelte:187::No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(protected)/admin/community/external/events/+page.svelte:187 `<form method=\"POST\" action=\"?/sendToAllUsers\" use:enhance={handleSubmit}>`: No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers 405"
-  },
-  {
-    "key": "BCYCAData/soc-dev::correctness/missing-form-action::src/routes/(protected)/admin/community/mondrook/events/+page.svelte:187::No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(protected)/admin/community/mondrook/events/+page.svelte:187 `<form method=\"POST\" action=\"?/sendToAllUsers\" use:enhance={handleSubmit}>`: No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers 405"
-  },
-  {
-    "key": "BCYCAData/soc-dev::correctness/missing-form-action::src/routes/(protected)/admin/community/tinonee/events/+page.svelte:187::No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(protected)/admin/community/tinonee/events/+page.svelte:187 `<form method=\"POST\" action=\"?/sendToAllUsers\" use:enhance={handleSubmit}>`: No action named \"sendToAllUsers\": +page.server.ts exports no actions, so submitting answers 405"
   },
   {
     "key": "BCYCAData/soc-dev::correctness/nonreactive-builtin-state::src/components/form/personal-emergency-profile/Step5.svelte:25::\"selectedStaticSources\" is a plain Set in $state — its mutations are not tracked, so the UI silently stops updating when it changes. Use SvelteSet from 'svelte/reactivity'.",

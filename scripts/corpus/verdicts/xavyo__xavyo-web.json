@@ -13688,20 +13688,5 @@
     "key": "xavyo/xavyo-web::correctness/swallowed-throw::src/routes/(auth)/passwordless/magic-link/verify/+page.server.ts:32::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
     "verdict": "tp",
     "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
-  },
-  {
-    "key": "xavyo/xavyo-web::correctness/derived-function::src/lib/components/dedup/confidence-badge.svelte:9::badgeClass is a plain function: $derived does nothing here, and each badgeClass() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/dedup/confidence-badge.svelte:9 badgeClass is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "xavyo/xavyo-web::correctness/derived-function::src/routes/(app)/connectors/reconciliation/+page.svelte:23::connectorOptions is a plain function: $derived does nothing here, and each connectorOptions() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/connectors/reconciliation/+page.svelte:23 connectorOptions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "xavyo/xavyo-web::correctness/derived-function::src/routes/(app)/settings/totp-setup-wizard.svelte:37::manualSecret is a plain function: $derived does nothing here, and each manualSecret() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/settings/totp-setup-wizard.svelte:37 manualSecret is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

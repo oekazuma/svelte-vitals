@@ -1010,11 +1010,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script, style blanked): src/lib/components/supplements/WaterTrackerCard.svelte has a single destructured $props() with 11 named props (> 6): logs, goalMl, onlogged, ondeleted, embedded, tileMode, expanded, focusMode, onfocus, oncollapse, anchorId"
   },
   {
-    "key": "peterthepeter/groly::correctness/derived-function::src/routes/tracker/verwalten/+page.svelte:363::addToListItemName is a plain function: $derived does nothing here, and each addToListItemName() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/tracker/verwalten/+page.svelte:363 addToListItemName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "peterthepeter/groly::correctness/each-index-key::src/lib/components/supplements/MealEditSheet.svelte:372::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/supplements/MealEditSheet.svelte:372 '{#each components as c, i (i)}' $state list the user adds/edits/removes (components.filter/[...components, c] lines 182-190); user-edited form rows"

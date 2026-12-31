@@ -2380,11 +2380,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/tools/gear-advisor/WeaponConfigPanel.svelte has a single destructured $props() with 8 named props (> 6): config, entities, markupData, limitedOnly, removable, compact, onremove, label"
   },
   {
-    "key": "mdragosv/Entropia-Nexus:nexus::correctness/derived-function::src/routes/account/settings/promos/bookings/new/+page.svelte:56::endDateDisplay is a plain function: $derived does nothing here, and each endDateDisplay() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/account/settings/promos/bookings/new/+page.svelte:56 endDateDisplay is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "mdragosv/Entropia-Nexus:nexus::correctness/each-index-key::src/lib/components/itemsets/ItemSetDialog.svelte:339::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: '{#each items as item, index (index)}' keyed by its index binding; items = $state (:49) of an editable item set, appended (:112) and reset from the loaded set (:64); runtime list"

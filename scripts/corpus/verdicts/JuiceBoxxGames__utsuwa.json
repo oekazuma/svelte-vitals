@@ -370,21 +370,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 9 named props (> 6): value, options, onchange, label, id, placeholder, disabled, class, style"
   },
   {
-    "key": "JuiceBoxxGames/utsuwa::correctness/derived-function::src/lib/components/chat/SpeechBubble.svelte:27::bubbleStyle is a plain function: $derived does nothing here, and each bubbleStyle() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/chat/SpeechBubble.svelte:27 bubbleStyle is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/derived-function::src/lib/components/chat/ThinkingImages.svelte:15::style is a plain function: $derived does nothing here, and each style() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/chat/ThinkingImages.svelte:15 style is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "JuiceBoxxGames/utsuwa::correctness/derived-function::src/lib/components/ui/FloatingStatIndicators.svelte:10::indicatorStyle is a plain function: $derived does nothing here, and each indicatorStyle() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/FloatingStatIndicators.svelte:10 indicatorStyle is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "JuiceBoxxGames/utsuwa::correctness/each-index-key::src/lib/components/ui/StreamingText.svelte:54::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/ui/StreamingText.svelte:54 header '{#each segments as segment, i (i)}' keyed by its index binding; positional list (word/whitespace segments of streamed text): items have no identity beyond position"

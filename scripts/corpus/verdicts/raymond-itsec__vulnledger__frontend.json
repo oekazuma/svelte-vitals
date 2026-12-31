@@ -155,11 +155,6 @@
     "basis": "read: alias route under the /app shell (root +layout.svelte navItems link APP_BASE_PATH/{sub}); src/routes/app/templates/+page.svelte:1-5 only default-imports src/routes/templates/+page.svelte and renders <Page /> with no props; the imported page has no load file, declares no $props()/data, fetches its own data in onMount -- deliberate wrapper route, same shape as the ledger's teranode/exceptionless design entries; reported as documented, not a defect"
   },
   {
-    "key": "raymond-itsec/vulnledger:frontend::correctness/derived-function::src/routes/templates/+page.svelte:50::grouped is a plain function: $derived does nothing here, and each grouped() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/templates/+page.svelte:50 grouped is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "raymond-itsec/vulnledger:frontend::correctness/each-key::src/lib/components/AppSidebar.svelte:118::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/components/AppSidebar.svelte:118 '{#each items …}'; items prop = visibleNav (+layout.svelte:195), the authored navItems literal (+layout.svelte:43) filtered by role; static nav list"

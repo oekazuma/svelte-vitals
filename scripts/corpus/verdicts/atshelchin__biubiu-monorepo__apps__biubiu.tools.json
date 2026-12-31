@@ -705,11 +705,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() in src/lib/widgets/NetworkPicker.svelte with 21 named props (> 6): searchQuery, searching, loadingChain, chainError, searchResults, selectedChain, rpcUrl, rpcOptions, rpcLatency, usingCustomRpc, ..."
   },
   {
-    "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/derived-function::src/lib/auth/SendModal.svelte:40::isValidAmount is a plain function: $derived does nothing here, and each isValidAmount() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/auth/SendModal.svelte:40 isValidAmount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "atshelchin/biubiu-monorepo:apps/biubiu.tools::correctness/each-index-key::src/lib/e2e-chat/ui/MessageBubble.svelte:22::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "script-classified + read: src/lib/e2e-chat/ui/MessageBubble.svelte:22 header '{#each parts as part, i (i)}' keyed by its index binding; positional list (linkify(text) text/link segments of one message): items have no identity beyond position"

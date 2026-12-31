@@ -5650,66 +5650,6 @@
     "basis": "callback read: async, passed to onMount from svelte, and the return hands over a function that does cleanup work"
   },
   {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/prPr/tasks/Myacts.svelte:103::groupedActs is a plain function: $derived does nothing here, and each groupedActs() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/prPr/tasks/Myacts.svelte:103 groupedActs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/prPr/tasks/Myacts.svelte:50::projects is a plain function: $derived does nothing here, and each projects() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/prPr/tasks/Myacts.svelte:50 projects is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/prPr/tasks/Myacts.svelte:64::filteredActs is a plain function: $derived does nothing here, and each filteredActs() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/prPr/tasks/Myacts.svelte:64 filteredActs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/prPr/tasks/taskModal.svelte:47::stage is a plain function: $derived does nothing here, and each stage() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/prPr/tasks/taskModal.svelte:47 stage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 11 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/MissionChainRow.svelte:106::asksArray is a plain function: $derived does nothing here, and each asksArray() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/MissionChainRow.svelte:106 asksArray is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/MissionChainRow.svelte:154::visibleSegments is a plain function: $derived does nothing here, and each visibleSegments() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/MissionChainRow.svelte:154 visibleSegments is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/MissionChainRow.svelte:184::miniStages is a plain function: $derived does nothing here, and each miniStages() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/MissionChainRow.svelte:184 miniStages is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/MissionChainRow.svelte:198::currentStage is a plain function: $derived does nothing here, and each currentStage() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/MissionChainRow.svelte:198 currentStage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/MissionChainRow.svelte:78::bethaUser is a plain function: $derived does nothing here, and each bethaUser() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/MissionChainRow.svelte:78 bethaUser is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/ResourceChainRow.svelte:106::currentStage is a plain function: $derived does nothing here, and each currentStage() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/ResourceChainRow.svelte:106 currentStage is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/ResourceChainRow.svelte:70::visibleSegments is a plain function: $derived does nothing here, and each visibleSegments() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/ResourceChainRow.svelte:70 visibleSegments is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Avi-ADAM/1.0::correctness/derived-function::src/lib/components/process/chain/ResourceChainRow.svelte:96::miniStages is a plain function: $derived does nothing here, and each miniStages() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/process/chain/ResourceChainRow.svelte:96 miniStages is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Avi-ADAM/1.0::correctness/each-index-key::src/lib/components/bot/Bot.svelte:293::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/bot/Bot.svelte:293 '{#each messages as message, i (i)}' keyed by its index binding; list source is runtime data ($state chat/bot messages, hints, editable drafts/windows/mission lists with add/remove, version/event/supporter props from load data), items can be inserted/removed/reordered"

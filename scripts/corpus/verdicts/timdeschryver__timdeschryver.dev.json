@@ -55,46 +55,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 16 named props (> 6): title, description, canonical, image, imageWidth, imageHeight, imageType, type, markdown, author, published, modified, tags, section, items, standardDocument"
   },
   {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/+page.svelte:63::rawQueryParts is a plain function: $derived does nothing here, and each rawQueryParts() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/+page.svelte:63 rawQueryParts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/+page.svelte:70::queryParts is a plain function: $derived does nothing here, and each queryParts() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/+page.svelte:70 queryParts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/+page.svelte:71::normalizedQuery is a plain function: $derived does nothing here, and each normalizedQuery() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/+page.svelte:71 normalizedQuery is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/+page.svelte:73::filteredPosts is a plain function: $derived does nothing here, and each filteredPosts() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/+page.svelte:73 filteredPosts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/[slug]/+page.svelte:114::headings is a plain function: $derived does nothing here, and each headings() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/[slug]/+page.svelte:114 headings is declared with $derived(() => …) and its 4 read(s) are all calls; the function reads `document`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/[slug]/+page.svelte:135::pres is a plain function: $derived does nothing here, and each pres() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/[slug]/+page.svelte:135 pres is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `document`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/[slug]/+page.svelte:28::showTldr is a plain function: $derived does nothing here, and each showTldr() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/[slug]/+page.svelte:28 showTldr is declared with $derived(() => …), returns a value and sets nothing outside itself; its 8 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "timdeschryver/timdeschryver.dev::correctness/derived-function::src/routes/blog/[slug]/+page.svelte:75::sideNavsVisible is a plain function: $derived does nothing here, and each sideNavsVisible() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/blog/[slug]/+page.svelte:75 sideNavsVisible is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "timdeschryver/timdeschryver.dev::correctness/effect-browser-guard::src/routes/+layout.svelte:183::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof document !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"

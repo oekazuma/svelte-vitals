@@ -70,11 +70,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/(console)/share/ShareSetup.svelte has a single destructured $props() with 8 named props (> 6): name, trustedPeers, nearbySessions, onstart, onjoin, onstartdirected, onforget, isJoining"
   },
   {
-    "key": "dxlbnl/website::correctness/derived-function::src/routes/(console)/share/ShareSetup.svelte:40::mergedPeers is a plain function: $derived does nothing here, and each mergedPeers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(console)/share/ShareSetup.svelte:40 mergedPeers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "dxlbnl/website::correctness/each-key::src/lib/ui/MiniBarChart.svelte:9::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/lib/ui/MiniBarChart.svelte:9 '{#each data as d, i}' has no key and is not an exempt shape; positional list (data prop drawn as mini chart bars, MiniBarChart.svelte:9): chart geometry, items have no identity beyond position"

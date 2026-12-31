@@ -500,16 +500,6 @@
     "basis": "read: src/routes/style-guide/+page.svelte:1585 <a href=\"/.agent-os/DESIGN_SYSTEM.md\"> under kit.paths.base = '/photography' (svelte.config.js); root-relative, points outside the base, and nothing serves that path (.agent-os is a repo folder, not in static/), so the link 404s as the rule says"
   },
   {
-    "key": "nino-chavez/nino-chavez-photography::correctness/derived-function::src/lib/components/ui/OptimizedImage.svelte:44::optimizedSrc is a plain function: $derived does nothing here, and each optimizedSrc() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/OptimizedImage.svelte:44 optimizedSrc is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "nino-chavez/nino-chavez-photography::correctness/derived-function::src/lib/components/ui/OptimizedImage.svelte:55::computedHeight is a plain function: $derived does nothing here, and each computedHeight() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/OptimizedImage.svelte:55 computedHeight is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "nino-chavez/nino-chavez-photography::correctness/each-key::src/lib/components/ai/ChatWidget.svelte:228::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/ai/ChatWidget.svelte:228 '{#each messages as message}' has no key; messages is $state appended to (ChatWidget.svelte:64/96) and rebuilt (131) as the chat runs; runtime list"

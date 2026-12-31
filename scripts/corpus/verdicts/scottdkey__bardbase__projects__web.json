@@ -125,11 +125,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/IconButton.svelte has a single destructured $props() with 7 named props: onclick, label, size, title, variant, opacity, children (> 6)"
   },
   {
-    "key": "scottdkey/bardbase:projects/web::correctness/derived-function::src/routes/text/[workId]/[act]/[scene]/+page.svelte:485::tocByAct is a plain function: $derived does nothing here, and each tocByAct() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/text/[workId]/[act]/[scene]/+page.svelte:485 tocByAct is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "scottdkey/bardbase:projects/web::correctness/each-index-key::src/lib/components/EntryModal.svelte:308::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/EntryModal.svelte:308 '{#each refs as ref, refIdx (refIdx)}' is keyed by its index binding; refs, the reference-work citations of one lexicon entry (read-only scholarly corpus, grouped by source at :304); positional list (citations of a fixed text)"

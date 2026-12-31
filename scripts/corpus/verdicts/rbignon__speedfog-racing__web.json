@@ -520,16 +520,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/replay/ReplayDag.svelte has a single destructured $props() with 13 named props (> 6): currentIgt, replayElapsedMs, maxIgt, replayParticipants, skullEvents, nodePositions, nodeInfo, leaderId, previousLeader, onleaderchange, ghostIds, highlightIds, showLeader"
   },
   {
-    "key": "rbignon/speedfog-racing:web::correctness/derived-function::src/lib/components/PlayStyle.svelte:72::sortedTraits is a plain function: $derived does nothing here, and each sortedTraits() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/PlayStyle.svelte:72 sortedTraits is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rbignon/speedfog-racing:web::correctness/derived-function::src/lib/components/PlayStyle.svelte:80::maxScore is a plain function: $derived does nothing here, and each maxScore() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/PlayStyle.svelte:80 maxScore is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "rbignon/speedfog-racing:web::correctness/each-index-key::src/lib/components/UserStatsCards.svelte:118::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: UserStatsCards.svelte:118 '{#each cat.series as v, i (i)}' keyed by its index binding; sparkline values of one stats category; positional chart data (one bar per point)"

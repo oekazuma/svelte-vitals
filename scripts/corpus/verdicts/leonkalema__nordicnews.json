@@ -80,11 +80,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/article/ArticleMetaHead.svelte has a single destructured $props() with 8 named props (> 6): slug, title, excerpt, featuredImageUrl, featuredImageCaption, meta, ogLocale, structuredData"
   },
   {
-    "key": "leonkalema/nordicnews::correctness/derived-function::src/lib/components/article/ArticleBody.svelte:34::isBeautyContent is a plain function: $derived does nothing here, and each isBeautyContent() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/article/ArticleBody.svelte:34 isBeautyContent is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "leonkalema/nordicnews::correctness/each-key::src/lib/components/AcrossTheNordics.svelte:33::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/AcrossTheNordics.svelte:33 '{#each articlesByCountry as countryData}' has no key; articles grouped by country from load; runtime records from the API/load, items can be inserted, removed or reordered, so the claim holds"

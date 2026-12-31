@@ -60,11 +60,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/admin/import/UploadForm.svelte has a single destructured $props() with 7 named props (> 6): label, description, accept, maxMb, hasOptions, setPhase, onFileChosen"
   },
   {
-    "key": "tierdom/tierdom-app::correctness/derived-function::src/routes/admin/items/+page.svelte:28::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/items/+page.svelte:28 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "tierdom/tierdom-app::correctness/each-index-key::src/lib/components/admin/import/ResultPanel.svelte:71::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/admin/import/ResultPanel.svelte:71 '{#each result.errors.slice(0, 20) as err, i (i)}' is keyed by its index binding and is not an exempt shape; runtime data: error records of an import result"

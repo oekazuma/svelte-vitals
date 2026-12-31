@@ -185,26 +185,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script, style blocks blanked): src/lib/components/shared/ErrorPage.svelte has a single destructured $props() with 8 named props (> 6): status, message, variant, showLogo, showFaq, showSupport, homeLink, homeLabel"
   },
   {
-    "key": "lequan81/buddy-wallet:apps/web::correctness/derived-function::src/routes/(admin)/admin/users/+page.svelte:54::filteredUsers is a plain function: $derived does nothing here, and each filteredUsers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(admin)/admin/users/+page.svelte:54 filteredUsers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "lequan81/buddy-wallet:apps/web::correctness/derived-function::src/routes/(admin)/admin/users/[id]/+page.svelte:26::debtStats is a plain function: $derived does nothing here, and each debtStats() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(admin)/admin/users/[id]/+page.svelte:26 debtStats is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "lequan81/buddy-wallet:apps/web::correctness/derived-function::src/routes/(auth)/account-locked/+page.svelte:17::formattedUnlockTime is a plain function: $derived does nothing here, and each formattedUnlockTime() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/account-locked/+page.svelte:17 formattedUnlockTime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "lequan81/buddy-wallet:apps/web::correctness/derived-function::src/routes/(auth)/account-locked/+page.svelte:22::timeRemaining is a plain function: $derived does nothing here, and each timeRemaining() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/account-locked/+page.svelte:22 timeRemaining is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `Date.now(`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
     "key": "lequan81/buddy-wallet:apps/web::correctness/each-index-key::src/lib/components/dashboard/DebtsTablePagination.svelte:65::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/dashboard/DebtsTablePagination.svelte:65 '{#each pageItems as item, index (index)}' keyed by index; pageItems: Array<number | 'ellipsis'> (:14), pagination buttons; positional list (pagination items)"

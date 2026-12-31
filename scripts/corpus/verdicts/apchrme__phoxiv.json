@@ -653,10 +653,5 @@
     "key": "apchrme/phoxiv::seo/heading-level-skip::src/routes/(reg)/olympiads/+page.svelte:112::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "PageHeader.svelte:63 unconditional <h1> (olympiads/+page.svelte), then SearchBar/ToggleGroup and per-olympiad card <h3> (:112); no heading between -> h1 to h3"
-  },
-  {
-    "key": "apchrme/phoxiv::correctness/derived-function::src/routes/(reg)/olympiads/+page.svelte:36::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(reg)/olympiads/+page.svelte:36 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

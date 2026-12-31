@@ -1548,10 +1548,5 @@
     "key": "LemonTV-win/LemonTV::a11y/id-duplication::src/routes/(user)/admin/matches/[eventId]/GameVodEdit.svelte:559::Duplicate id \"vodTeamId\"",
     "verdict": "design",
     "basis": "same id pair as the earlier key at GameVodEdit.svelte:389, now reported at the other copy: read (user)/admin/matches/[eventId]/GameVodEdit.svelte:389: the id sits in GameVodEdit's {#if mode === 'edit' && gameId} arm (:260), its {:else} arm repeats it; GameEdit.svelte:642-666 renders one GameVodEdit under {#if !data.game} (mode=\"create\") and the other under the separate {#if data.game}, so only one instance and one arm ever render; reported because separate {#if a}/{#if !a} blocks are counted as both rendering, which the docs describe (NewArtistDialog precedent)"
-  },
-  {
-    "key": "LemonTV-win/LemonTV::correctness/derived-function::src/routes/(user)/admin/EditHistory.svelte:29::groupedHistory is a plain function: $derived does nothing here, and each groupedHistory() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(user)/admin/EditHistory.svelte:29 groupedHistory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
   }
 ]

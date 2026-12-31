@@ -1220,26 +1220,6 @@
     "basis": "script-verified (svelte/compiler parse, own walk of instance script): src/lib/components/SyncStatsCard.svelte has a single destructured $props() with 8 named props (> 6): total, matches, conflicts, newRecords, toCreate, toUpdate, warnings, errors"
   },
   {
-    "key": "Ak-sara/sso::correctness/derived-function::src/lib/components/DataTable.svelte:107::filteredData is a plain function: $derived does nothing here, and each filteredData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DataTable.svelte:107 filteredData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/derived-function::src/lib/components/DataTable.svelte:138::paginatedData is a plain function: $derived does nothing here, and each paginatedData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DataTable.svelte:138 paginatedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/derived-function::src/routes/(app)/settings/+page.svelte:100::settingsByCategory is a plain function: $derived does nothing here, and each settingsByCategory() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/settings/+page.svelte:100 settingsByCategory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/derived-function::src/routes/(app)/settings/data-masking/+page.svelte:96::previewMasked is a plain function: $derived does nothing here, and each previewMasked() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/settings/data-masking/+page.svelte:96 previewMasked is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Ak-sara/sso::correctness/each-index-key::src/lib/components/DataTable.svelte:345::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: DataTable.svelte:345 keyed by its index binding; paginatedData() is the generic DataTable's sorted/filtered/paged slice of the runtime rows callers pass (DataTable.svelte:138), with onRowClick and per-row actionColumn snippets, so rows move on sort/filter/page; runtime records"
@@ -1588,26 +1568,6 @@
     "key": "Ak-sara/sso::correctness/effect-as-derived::src/lib/components/DataTable.svelte:209::$effect only assigns state — use $derived instead",
     "verdict": "tp",
     "basis": "read: DataTable.svelte:209 $effect(() => { currentPage = page; }) / currentPageSize = pageSize only copies a prop into state that the pager handlers reassign and bind:value={currentPageSize} (DataTable.svelte:417) writes; the writable-$derived override pattern (svelte 5.34.1 in bun.lock)"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/missing-form-action::src/routes/(app)/entraid-sync/+page.svelte:123::No action named \"importFromEntra\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/entraid-sync/+page.svelte:123 `<form`: No action named \"importFromEntra\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers 404"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/missing-form-action::src/routes/(app)/entraid-sync/+page.svelte:143::No action named \"exportToEntra\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/entraid-sync/+page.svelte:143 `<form`: No action named \"exportToEntra\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers 404"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/missing-form-action::src/routes/(app)/entraid-sync/+page.svelte:163::No action named \"syncBidirectional\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/entraid-sync/+page.svelte:163 `<form`: No action named \"syncBidirectional\" in +page.server.ts, which has testConnection, saveConfig, updateFieldMapping, syncNow: submitting answers 404"
-  },
-  {
-    "key": "Ak-sara/sso::correctness/missing-form-action::src/routes/(app)/org-structure/[id]/+page.svelte:410::No action named \"submitApproval\" in +page.server.ts, which has updateSK, publish, resumePublish, createSKPenempatan, generateDefaultConfig: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/org-structure/[id]/+page.svelte:410 `<form method=\"POST\" action=\"?/submitApproval\" class=\"flex justify-end space-x-3\">`: No action named \"submitApproval\" in +page.server.ts, which has updateSK, publish, resumePublish, createSKPenempatan, generateDefaultConfig: submitting answers 404"
   },
   {
     "key": "Ak-sara/sso::correctness/stale-prop-derivation::src/routes/(app)/+page.svelte:4::\"stats\" is computed from a prop once, at initialization — it will not update when the prop changes. Prefix the assignment with $: to make it a reactive statement.",

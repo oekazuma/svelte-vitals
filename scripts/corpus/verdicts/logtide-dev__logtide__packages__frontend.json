@@ -815,41 +815,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() with 7 named props (> 6) plus ...rest: class, variant, size, ref, href, type, children"
   },
   {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/lib/components/onboarding/steps/OrganizationStep.svelte:45::emailDomain is a plain function: $derived does nothing here, and each emailDomain() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/onboarding/steps/OrganizationStep.svelte:45 emailDomain is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/lib/components/onboarding/steps/OrganizationStep.svelte:50::suggestions is a plain function: $derived does nothing here, and each suggestions() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/onboarding/steps/OrganizationStep.svelte:50 suggestions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/lib/components/siem/dashboard/StatsBar.svelte:21::severityCounts is a plain function: $derived does nothing here, and each severityCounts() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/siem/dashboard/StatsBar.svelte:21 severityCounts is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/routes/dashboard/projects/+page.svelte:83::filteredActive is a plain function: $derived does nothing here, and each filteredActive() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/projects/+page.svelte:83 filteredActive is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/routes/dashboard/projects/+page.svelte:93::filteredDeleted is a plain function: $derived does nothing here, and each filteredDeleted() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/projects/+page.svelte:93 filteredDeleted is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/routes/dashboard/search/+page.svelte:711::displayedServices is a plain function: $derived does nothing here, and each displayedServices() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/search/+page.svelte:711 displayedServices is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "logtide-dev/logtide:packages/frontend::correctness/derived-function::src/routes/dashboard/search/+page.svelte:717::displayedHostnames is a plain function: $derived does nothing here, and each displayedHostnames() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/search/+page.svelte:717 displayedHostnames is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "logtide-dev/logtide:packages/frontend::correctness/each-index-key::src/lib/components/alerts/MetadataFilterBuilder.svelte:70::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/alerts/MetadataFilterBuilder.svelte:70 header '{#each filters as f, i (i)}' keyed by its index binding; list source is runtime data (prop: filters), items can be inserted/removed/reordered, so the rule's claim holds"

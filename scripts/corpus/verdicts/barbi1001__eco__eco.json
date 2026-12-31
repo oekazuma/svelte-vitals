@@ -470,61 +470,6 @@
     "basis": "read: src/routes/tachshit-ishi/+page.svelte:651 root-relative literal, but svelte.config.js:12 sets kit.paths.base = process.env.TAURI_PLATFORM ? './' : ''; @sveltejs/kit@2.46.4 (lockfile) src/core/config/options.js:166-173 throws unless base is '' or starts with '/' and does not end with '/', so the Tauri branch fails config load and the Vercel build has base '' — the app is never served under a base, so it resolves inside the app and does not 404; the analyzer counts './' as a base (svelte-config-parse.ts:27/:47)"
   },
   {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BeadOverflowPrevention.svelte:40::totalUsedSpace holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BeadOverflowPrevention.svelte:40 `let totalUsedSpace = $derived(() => {` stores the function; line 45 reads the name without a call: `return Math.max(0, calculationResult.availableBeadSpace - totalUsedSpace);`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BeadOverflowPrevention.svelte:44::remainingSpace holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BeadOverflowPrevention.svelte:44 `let remainingSpace = $derived(() => {` stores the function; line 225 reads the name without a call: `נותרו רק {remainingSpace.toFixed(1)}ס\"מ זמינים בצמיד.`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BeadOverflowPrevention.svelte:48::isOverCapacity holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BeadOverflowPrevention.svelte:48 `let isOverCapacity = $derived(() => {` stores the function; line 67 reads the name without a call: `if (!isOverCapacity && !isNearCapacity) return [];`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BeadOverflowPrevention.svelte:52::isNearCapacity holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BeadOverflowPrevention.svelte:52 `let isNearCapacity = $derived(() => {` stores the function; line 67 reads the name without a call: `if (!isOverCapacity && !isNearCapacity) return [];`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BeadOverflowPrevention.svelte:57::capacityWarningLevel holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BeadOverflowPrevention.svelte:57 `let capacityWarningLevel = $derived(() => {` stores the function; line 212 reads the name without a call: `{#if capacityWarningLevel !== 'low'}`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:46::totalSelectedBeadSpace holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:46 `let totalSelectedBeadSpace = $derived(() => {` stores the function; line 55 reads the name without a call: `const usagePercentage = totalSelectedBeadSpace / calculationResult.availableBeadSpace;`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:50::beadsFitInSpace holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:50 `let beadsFitInSpace = $derived(() => {` stores the function; line 60 reads the name without a call: `return !beadsFitInSpace;`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:54::isApproachingCapacity holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:54 `let isApproachingCapacity = $derived(() => {` stores the function; line 92 reads the name without a call: `if (isApproachingCapacity) return 'text-amber-600';`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:59::isOverCapacity holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:59 `let isOverCapacity = $derived(() => {` stores the function; line 91 reads the name without a call: `if (isOverCapacity) return 'text-red-600';`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:63::capacityPercentage holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:63 `let capacityPercentage = $derived(() => {` stores the function; line 138 reads the name without a call: `{capacityPercentage.toFixed(1)}%`"
-  },
-  {
-    "key": "barbi1001/eco:eco::correctness/derived-function::src/lib/components/jewelry/BraceletCalculator.svelte:68::remainingSpace holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/jewelry/BraceletCalculator.svelte:68 `let remainingSpace = $derived(() => {` stores the function; line 73 reads the name without a call: `Math.floor(remainingSpace / averageBeadDiameter(selectedBeads))`"
-  },
-  {
     "key": "barbi1001/eco:eco::correctness/each-key::src/lib/comonents/carta.svelte:41::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/comonents/carta.svelte:41 '{#each $cart as item}' has no key and is not an exempt shape; list source is runtime data (cart items the shopper adds/removes (stores/cart.js))"

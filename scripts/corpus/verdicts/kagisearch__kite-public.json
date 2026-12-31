@@ -760,11 +760,6 @@
     "basis": "read: deliberate wrapper route that re-renders the root page; root +page.svelte documents this (\"re-rendered as <Page /> by wrapper routes\"), takes an optional data prop and each wrapper passes its own server-load data or relies on the client DataLoader path"
   },
   {
-    "key": "kagisearch/kite-public::correctness/derived-function::src/lib/components/story/StoryImage.svelte:41::imageSrc is a plain function: $derived does nothing here, and each imageSrc() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/story/StoryImage.svelte:41 imageSrc is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "kagisearch/kite-public::correctness/each-key::src/lib/components/KeyboardShortcutsHelp.svelte:68::{#each} block has no key",
     "verdict": "design",
     "basis": "read: header '{#each helpSections as section}' has no key; not an exempt shape; static list ($derived literal help sections): never reorders/inserts, a key cannot help"

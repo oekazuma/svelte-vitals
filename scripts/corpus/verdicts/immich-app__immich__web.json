@@ -735,11 +735,6 @@
     "basis": "read ManagePeopleVisibility.test-wrapper.svelte:4: imports ./+page.svelte and passes data by hand for ManagePeopleVisibility.spec.ts -- a test satellite, which the docs describe as legitimate, but the .test-wrapper.svelte name is outside the deliberately narrow default exemptImporters (docs: configuring is an expected step); reported as documented, not a defect"
   },
   {
-    "key": "immich-app/immich:web::correctness/derived-function::src/lib/components/admin-settings/StorageTemplateSettings.svelte:137::parsedCustomTemplate is a plain function: $derived does nothing here, and each parsedCustomTemplate() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/admin-settings/StorageTemplateSettings.svelte:137 parsedCustomTemplate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "immich-app/immich:web::correctness/each-index-key::src/lib/components/BreadcrumbActionPage.svelte:40::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "script-verified: header '{#each enabledActions as action, i (i)}' keyed by its index binding; list source resolves to runtime data (derived: enabledActions), not shown static; sheet-read"

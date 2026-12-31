@@ -480,16 +480,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script, style blanked): src/lib/components/SheetCanvas.svelte has a single destructured $props() with 15 named props (> 6): sheetId, sheet, translations, baseTranslations, primaryLanguage, images, language, editable, onchange, globalLabels, hiddenElements, salesPrices, youtubeUrl, onvideoclick, awardBadges"
   },
   {
-    "key": "glen-spilbraet/portal::correctness/derived-function::src/lib/components/SheetCanvas.svelte:50::salesPrice is a plain function: $derived does nothing here, and each salesPrice() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/SheetCanvas.svelte:50 salesPrice is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "glen-spilbraet/portal::correctness/derived-function::src/routes/orders/+page.svelte:17::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/orders/+page.svelte:17 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "glen-spilbraet/portal::correctness/each-index-key::src/routes/awards/+page.svelte:277::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/routes/awards/+page.svelte:277 keyed by its index binding; list source is runtime data (form.additional_skus editable SKU rows with add/remove)"

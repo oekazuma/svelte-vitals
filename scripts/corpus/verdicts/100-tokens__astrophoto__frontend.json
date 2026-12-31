@@ -390,11 +390,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/verify-form/TextField.svelte has a single destructured $props() with 15 named props (> 6): name, label, value, placeholder, mono, detected, source, hint, suffix, full, span, numeric, step, disabled, onInput"
   },
   {
-    "key": "100-tokens/astrophoto:frontend::correctness/derived-function::src/lib/components/verify-form/FooterActions.svelte:28::label is a plain function: $derived does nothing here, and each label() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/verify-form/FooterActions.svelte:28 label is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "100-tokens/astrophoto:frontend::correctness/each-index-key::src/lib/components/equipment/FilterChipInput.svelte:406::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/equipment/FilterChipInput.svelte:406 '{#each orphans as tok, i (i)}' keyed by its index binding; orphans prop = legacy text filter tokens shown read-only (:32,406); positional list (text tokens of one record)"

@@ -2533,35 +2533,5 @@
     "key": "rajnandan1/kener::correctness/effect-browser-guard::src/routes/(kener)/[page_path]/+page.svelte:84::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser || !tags.length` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:103::latencyEmbedCode is a plain function: $derived does nothing here, and each latencyEmbedCode() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:103 latencyEmbedCode is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:65::monitorEmbedUrl is a plain function: $derived does nothing here, and each monitorEmbedUrl() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:65 monitorEmbedUrl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:71::monitorPreviewUrl is a plain function: $derived does nothing here, and each monitorPreviewUrl() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:71 monitorPreviewUrl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:78::monitorEmbedCode is a plain function: $derived does nothing here, and each monitorEmbedCode() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:78 monitorEmbedCode is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:90::latencyEmbedUrl is a plain function: $derived does nothing here, and each latencyEmbedUrl() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:90 latencyEmbedUrl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "rajnandan1/kener::correctness/derived-function::src/lib/components/EmbedMenu.svelte:96::latencyPreviewUrl is a plain function: $derived does nothing here, and each latencyPreviewUrl() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmbedMenu.svelte:96 latencyPreviewUrl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

@@ -630,11 +630,6 @@
     "basis": "read: src/lib/components/AttachmentViewer.svelte:267-272 multi-line <video src=\"/api/attachments/{id}\" controls autoplay class=...> has no muted attribute or spread and no .play() call; user-uploaded test attachments (audio unknown)"
   },
   {
-    "key": "QAStudio-Dev/studio::correctness/derived-function::src/routes/projects/[projectId]/healing/+page.svelte:75::categoryData is a plain function: $derived does nothing here, and each categoryData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/projects/[projectId]/healing/+page.svelte:75 categoryData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "QAStudio-Dev/studio::correctness/each-key::src/lib/components/AttachmentViewer.svelte:166::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/AttachmentViewer.svelte:166 header '{#each attachments as attachment}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; list source is runtime data (origin: $props()), items can be inserted/removed/reordered, so the rule's claim holds"

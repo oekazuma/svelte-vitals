@@ -70,46 +70,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/tooltip/tooltip-content.svelte has a single destructured $props() with 7 named props (> 6) beside a ...rest: ref, class, sideOffset, side, children, arrowClasses, portalProps"
   },
   {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/+layout.svelte:27::pageTitle is a plain function: $derived does nothing here, and each pageTitle() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/+layout.svelte:27 pageTitle is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/admin/audit-log/+page.svelte:31::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/admin/audit-log/+page.svelte:31 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/dashboard/+page.svelte:26::uniqueCurrencies is a plain function: $derived does nothing here, and each uniqueCurrencies() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/dashboard/+page.svelte:26 uniqueCurrencies is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/dashboard/+page.svelte:50::currencyBalances is a plain function: $derived does nothing here, and each currencyBalances() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/dashboard/+page.svelte:50 currencyBalances is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/dashboard/+page.svelte:63::currencyIncomeExpense is a plain function: $derived does nothing here, and each currencyIncomeExpense() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/dashboard/+page.svelte:63 currencyIncomeExpense is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/transactions/+page.svelte:109::paginated is a plain function: $derived does nothing here, and each paginated() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/transactions/+page.svelte:109 paginated is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/transactions/+page.svelte:113::showingText is a plain function: $derived does nothing here, and each showingText() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/transactions/+page.svelte:113 showingText is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "ajianaz/gofin-full:web::correctness/derived-function::src/routes/(app)/transactions/+page.svelte:92::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/transactions/+page.svelte:92 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "ajianaz/gofin-full:web::correctness/each-index-key::src/lib/components/ui/field/field-error.svelte:50::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/ui/field/field-error.svelte:50 '{#each errors ?? [] as error, index (index)}' keyed by its index binding; validation errors recomputed as the user edits (ledger form/field-error convention): runtime list (shadcn field-error errors prop)"

@@ -225,41 +225,6 @@
     "basis": "script-verified (svelte/compiler parse, own walk of instance script): src/lib/components/SocietyMap.svelte has a single destructured $props() with 15 named props (> 6): societies, hubAssociations, locations, viewType, onMapClick, measureLine, hiddenCategories, roadNodes, roadEdges, graphMode, highlightPath, onAddNode, onAddEdge, onDeleteNode, onDeleteEdge"
   },
   {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/encyclopedia/+page.svelte:14::grouped is a plain function: $derived does nothing here, and each grouped() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/encyclopedia/+page.svelte:14 grouped is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/locations/print/+page.svelte:9::byCategory is a plain function: $derived does nothing here, and each byCategory() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/locations/print/+page.svelte:9 byCategory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/treasury/PositionPayrollPanel.svelte:36::totalPayroll is a plain function: $derived does nothing here, and each totalPayroll() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/treasury/PositionPayrollPanel.svelte:36 totalPayroll is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/treasury/PositionPayrollPanel.svelte:42::filledCount is a plain function: $derived does nothing here, and each filledCount() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/treasury/PositionPayrollPanel.svelte:42 filledCount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/treasury/UniversalAllowancesPanel.svelte:23::preview is a plain function: $derived does nothing here, and each preview() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/treasury/UniversalAllowancesPanel.svelte:23 preview is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/treasury/inflow/+page.svelte:14::demurragePreview is a plain function: $derived does nothing here, and each demurragePreview() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/treasury/inflow/+page.svelte:14 demurragePreview is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "cirodam/resolute-society::correctness/derived-function::src/routes/dashboard/treasury/peg/+page.svelte:11::impliedRate is a plain function: $derived does nothing here, and each impliedRate() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/treasury/peg/+page.svelte:11 impliedRate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "cirodam/resolute-society::correctness/each-key::src/lib/components/Subnav.svelte:22::{#each} block has no key",
     "verdict": "design",
     "basis": "read: Subnav.svelte:22 '{#each tabs as tab}' renders the nav tabs each caller passes (author-written tab configs such as governanceTabs from $lib/client/navigation, or an inline inbox/sent literal), stateless links/buttons; static nav list"

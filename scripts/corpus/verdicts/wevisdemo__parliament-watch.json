@@ -210,31 +210,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/components/bills/Progress.svelte has a single destructured $props() with 9 named props (> 6): type, title, description, date, links, mergeDetail, voting, currentBillId, innerWidth"
   },
   {
-    "key": "wevisdemo/parliament-watch::correctness/derived-function::src/components/Assemblies/SummaryTotal.svelte:126::getSeatCarbinet is a plain function: $derived does nothing here, and each getSeatCarbinet() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/components/Assemblies/SummaryTotal.svelte:126 getSeatCarbinet is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "wevisdemo/parliament-watch::correctness/derived-function::src/components/Assemblies/SummaryTotal.svelte:52::getLowerHouseTotalPartie is a plain function: $derived does nothing here, and each getLowerHouseTotalPartie() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/components/Assemblies/SummaryTotal.svelte:52 getLowerHouseTotalPartie is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "wevisdemo/parliament-watch::correctness/derived-function::src/components/Assemblies/SummaryTotal.svelte:65::getUpperHouseTotalPartie is a plain function: $derived does nothing here, and each getUpperHouseTotalPartie() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/components/Assemblies/SummaryTotal.svelte:65 getUpperHouseTotalPartie is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "wevisdemo/parliament-watch::correctness/derived-function::src/routes/bills/explore/+page.svelte:54::getProposerName is a plain function: $derived does nothing here, and each getProposerName() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/bills/explore/+page.svelte:54 getProposerName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "wevisdemo/parliament-watch::correctness/derived-function::src/routes/bills/explore/+page.svelte:75::getPartyName is a plain function: $derived does nothing here, and each getPartyName() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/bills/explore/+page.svelte:75 getPartyName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "wevisdemo/parliament-watch::correctness/each-index-key::src/components/Assemblies/HalfDonut.story.svelte:30::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: '{#each halfDonuts as halfDonut, i (i)}' keyed by its index binding; halfDonuts is a literal sample list in a story file (let halfDonuts = [ ... ] :7, never reassigned); static demo list"

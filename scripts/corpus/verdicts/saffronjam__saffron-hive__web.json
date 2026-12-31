@@ -665,11 +665,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/vibe-raster.svelte has a single destructured $props() with 7 named props (> 6): preview, movement, cycleSeconds, seed, maximumTemporalFrequency, scale, class"
   },
   {
-    "key": "saffronjam/saffron-hive:web::correctness/derived-function::src/lib/components/light-color-picker.svelte:75::brightnessPct is a plain function: $derived does nothing here, and each brightnessPct() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/light-color-picker.svelte:75 brightnessPct is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "saffronjam/saffron-hive:web::correctness/each-index-key::src/lib/components/flags-setting.svelte:51::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/flags-setting.svelte:51 '{#each flags as flag, index (index)}' flags are 'Flag names in bit order' (:9) and each button toggles bit index (setFlag(value, index, ...)), so the index is the item's identity; positional list (bits of one mask)"

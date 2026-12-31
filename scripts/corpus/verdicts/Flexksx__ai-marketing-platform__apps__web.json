@@ -150,26 +150,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/sidebar/sidebar-menu-button.svelte has a single destructured $props() with 9 named props (> 6) plus a ...rest element: ref, class, children, child, variant, size, isActive, tooltipContent, tooltipContentProps"
   },
   {
-    "key": "Flexksx/ai-marketing-platform:apps/web::correctness/derived-function::src/lib/components/ColorBox.svelte:84::variationSwatches holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
-    "verdict": "tp",
-    "basis": "read: src/lib/components/ColorBox.svelte:84 `const variationSwatches = $derived(() =>` stores the function; line 145 reads the name without a call: `{#each variationSwatches as swatch}`"
-  },
-  {
-    "key": "Flexksx/ai-marketing-platform:apps/web::correctness/derived-function::src/lib/components/campaign/CampaignCreationPhases.svelte:57::statusVariant is a plain function: $derived does nothing here, and each statusVariant() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/campaign/CampaignCreationPhases.svelte:57 statusVariant is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Flexksx/ai-marketing-platform:apps/web::correctness/derived-function::src/routes/(app)/brands/[id]/posts_calendar/MonthlyContentCalendar.svelte:58::contentByDateMap is a plain function: $derived does nothing here, and each contentByDateMap() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/brands/[id]/posts_calendar/MonthlyContentCalendar.svelte:58 contentByDateMap is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Flexksx/ai-marketing-platform:apps/web::correctness/derived-function::src/routes/(app)/brands/[id]/posts_calendar/WeeklyContentCalendar.svelte:39::contentByDateMap is a plain function: $derived does nothing here, and each contentByDateMap() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/brands/[id]/posts_calendar/WeeklyContentCalendar.svelte:39 contentByDateMap is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Flexksx/ai-marketing-platform:apps/web::correctness/each-index-key::src/lib/components/brand_settings/AudienceSettingsSection.svelte:70::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: AudienceSettingsSection.svelte:70 '{#each data.audiences as audience, index (index)}' keyed by its index binding; editable audience cards (bind:audience={data.audiences[index]}, :73), appended (:34-38) and removed mid-list by index (:45); the documented failure"

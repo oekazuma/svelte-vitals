@@ -345,16 +345,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/[[lang]]/admin/support/thread-list.svelte has a single destructured $props() with 13 named props (> 6): filterMode, statusFilter, searchQuery, threads, selectedThreadId, isLoading, isDone, cachedCount, onFilterChange, onStatusChange, ..."
   },
   {
-    "key": "Mbehbahani/JobPilot::correctness/derived-function::src/lib/components/SEOHead.svelte:22::pathWithoutLang is a plain function: $derived does nothing here, and each pathWithoutLang() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/SEOHead.svelte:22 pathWithoutLang is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Mbehbahani/JobPilot::correctness/derived-function::src/routes/[[lang]]/app/my-job-search/+page.svelte:374::sortedJobs is a plain function: $derived does nothing here, and each sortedJobs() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/[[lang]]/app/my-job-search/+page.svelte:374 sortedJobs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Mbehbahani/JobPilot::correctness/each-index-key::src/lib/components/customer-support/threads-overview.svelte:237::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/customer-support/threads-overview.svelte:237 '{#each displayAvatars as avatar, i (i)}' keyed by its index binding; list source is runtime data (displayAvatars = $derived participants of the support threads): runtime records"

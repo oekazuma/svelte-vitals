@@ -230,51 +230,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/registration/RegistrationActionButton.svelte has a single destructured $props() with 8 named props (> 6): loggedIn, registrationOpen, isOrganizer, hasOpenSpot, hasRegistrations, registrationHref, loginHref, testId"
   },
   {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/lib/components/manage_registrations/RegistrationRow.svelte:38::isOnCooldown is a plain function: $derived does nothing here, and each isOnCooldown() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/manage_registrations/RegistrationRow.svelte:38 isOnCooldown is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `Date.now(`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:356::totalNewSignups is a plain function: $derived does nothing here, and each totalNewSignups() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:356 totalNewSignups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:366::allPartiesComplete is a plain function: $derived does nothing here, and each allPartiesComplete() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:366 allPartiesComplete is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:378::allPartiesSubmittable is a plain function: $derived does nothing here, and each allPartiesSubmittable() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:378 allPartiesSubmittable is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:390::shouldShowPaymentWarning is a plain function: $derived does nothing here, and each shouldShowPaymentWarning() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:390 shouldShowPaymentWarning is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:401::waitlistedPaidCategories is a plain function: $derived does nothing here, and each waitlistedPaidCategories() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:401 waitlistedPaidCategories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:430::paymentFeeBreakdown is a plain function: $derived does nothing here, and each paymentFeeBreakdown() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:430 paymentFeeBreakdown is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:461::hasClaimedPricedTag is a plain function: $derived does nothing here, and each hasClaimedPricedTag() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:461 hasClaimedPricedTag is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "andreucv/puzzle_league::correctness/derived-function::src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:477::signupSummary is a plain function: $derived does nothing here, and each signupSummary() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(internal)/competitions/competition_details/[id=integer]/registration/+page.svelte:477 signupSummary is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "andreucv/puzzle_league::correctness/each-index-key::src/lib/components/bits_ui/CustomTimeInputField.svelte:30::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: CustomTimeInputField.svelte:30 '{#each segments as { part, value }, i (i)}' keyed by its index binding; the bits-ui TimeField segments of one time value (hour/minute/…); positional list (input segments of one field)"

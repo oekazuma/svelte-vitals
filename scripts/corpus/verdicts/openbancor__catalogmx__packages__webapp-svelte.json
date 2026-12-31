@@ -485,41 +485,6 @@
     "basis": "read: src/routes/mexico/[estado]/+page.svelte:162 literal <a href=\"/\"> with svelte.config.js kit.paths.base = DEPLOY_TARGET === 'github-pages' ? '/catalogmx' : '' (.github/workflows/webapp-pages.yml sets github-pages); sibling links in the same file use {base}/..., and there is no hooks file or <base> in app.html, so under /catalogmx this link lands on the domain root"
   },
   {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/lib/components/DatosBancarios.svelte:65::plazaOptions is a plain function: $derived does nothing here, and each plazaOptions() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DatosBancarios.svelte:65 plazaOptions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/lib/components/DatosBancarios.svelte:95::currentPlazaLocalidades is a plain function: $derived does nothing here, and each currentPlazaLocalidades() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DatosBancarios.svelte:95 currentPlazaLocalidades is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/routes/calculadoras/resico/+page.svelte:38::currentBrackets is a plain function: $derived does nothing here, and each currentBrackets() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/calculadoras/resico/+page.svelte:38 currentBrackets is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/routes/catalogos/banxico/monedas/+page.svelte:52::filteredData is a plain function: $derived does nothing here, and each filteredData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/catalogos/banxico/monedas/+page.svelte:52 filteredData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:19::filteredZonas is a plain function: $derived does nothing here, and each filteredZonas() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:19 filteredZonas is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:37::tipos is a plain function: $derived does nothing here, and each tipos() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:37 tipos is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/derived-function::src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:42::stats is a plain function: $derived does nothing here, and each stats() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/catalogos/conapo/zonas-metropolitanas/+page.svelte:42 stats is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "openbancor/catalogmx:packages/webapp-svelte::correctness/each-key::src/lib/components/DataTable.svelte:126::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/DataTable.svelte:126 '{#each table.getRowModel().rows as row}' has no key; TanStack table row model of the data prop with user sorting, global filter and pagination state, so rows are inserted/removed/reordered as claimed"

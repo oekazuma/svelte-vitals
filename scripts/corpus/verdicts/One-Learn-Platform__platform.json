@@ -2558,10 +2558,5 @@
     "key": "One-Learn-Platform/platform::correctness/swallowed-throw::src/routes/admin/subject-type/[slug]/+page.server.ts:134::redirect() works by throwing, and the catch around it takes that throw, so this redirect does not happen",
     "verdict": "tp",
     "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
-  },
-  {
-    "key": "One-Learn-Platform/platform::correctness/missing-form-action::src/routes/(app)/subject/[subjectCode]/[chapter]/material/[id]/edit/+page.svelte:291::No action named \"deleteAttachment\" in +page.server.ts, which has edit, delete: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/subject/[subjectCode]/[chapter]/material/[id]/edit/+page.svelte:291 `<form action=\"?/deleteAttachment\" method=\"POST\" class=\"contents\" use:svelteEnhance>`: No action named \"deleteAttachment\" in +page.server.ts, which has edit, delete: submitting answers 404"
   }
 ]

@@ -2673,10 +2673,5 @@
     "key": "forewit/daggerheart-daggerbrain::seo/single-h1::/homebrew/[type]/[uid]::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> in any rendering: the only <h1>s on the (app)/homebrew chain are the section +layout.svelte's marketing <h1> inside <Show when=\"signed-in\">'s fallback under {#if isMarketingRoute} (pathname === '/homebrew', so it cannot render on /homebrew/[type]/[uid]; the analyzer leaves it out correctly) — signed-out visitors get RedirectToSignIn, signed-in ones the page; the page and its layouts (homebrew/[type]/[uid]/+layout.svelte) have no <h1>, app-shell/navbar/footer have none, and no svelte:element/role=heading or npm (svelte-clerk/bits-ui) component adds one (script-verified: grep of src/ for <h1 lists only marketing layouts, articles, privacy/terms/faq/posts/roadmap/changelog/subscribe/join/maintenance); the env-gated MAINTENANCE_MODE redirect in hooks.server.ts:14-20 is runtime config, not on every path"
-  },
-  {
-    "key": "forewit/daggerheart-daggerbrain::correctness/derived-function::src/routes/(app)/contact/+page.svelte:13::mailtoLink is a plain function: $derived does nothing here, and each mailtoLink() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/contact/+page.svelte:13 mailtoLink is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

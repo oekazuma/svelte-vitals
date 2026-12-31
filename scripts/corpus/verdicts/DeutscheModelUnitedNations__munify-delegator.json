@@ -840,41 +840,6 @@
     "basis": "read: src/lib/components/Scanner/BarcodeScanner.svelte:264 <video bind:this={videoElem} autoplay playsinline> is fed by videoElem.srcObject from getUserMedia({ video: videoConstraints }) (line 72, no audio track, the docs' own exception) and started with an explicit videoElem.play() (74); the 'never starts' claim does not hold, reported per the literal-attribute check (same as the ledger's camera-feed design entry)"
   },
   {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:35::largestApplication is a plain function: $derived does nothing here, and each largestApplication() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:35 largestApplication is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:39::largestNation is a plain function: $derived does nothing here, and each largestNation() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:39 largestNation is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:40::largestNSA is a plain function: $derived does nothing here, and each largestNSA() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:40 largestNSA is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:41::largestNationOrNSA is a plain function: $derived does nothing here, and each largestNationOrNSA() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/assignment/+page.svelte:41 largestNationOrNSA is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:29::getRejections is a plain function: $derived does nothing here, and each getRejections() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:29 getRejections is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:35::getSplittings is a plain function: $derived does nothing here, and each getSplittings() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:35 getSplittings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "DeutscheModelUnitedNations/munify-delegator::correctness/derived-function::src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:44::getMerges is a plain function: $derived does nothing here, and each getMerges() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(authenticated)/assignment-assistant/[projectId]/summary/+page.svelte:44 getMerges is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "DeutscheModelUnitedNations/munify-delegator::correctness/each-index-key::src/routes/(authenticated)/management/[conferenceId]/delegations/DelegationDrawer.svelte:288::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "script-classified + read: src/routes/(authenticated)/management/[conferenceId]/delegations/DelegationDrawer.svelte:288 header '{#each members ?? [] as member, i (i)}' keyed by its index binding; list source is runtime data (members/supervisors $derived from the delegation/individual GraphQL query records), items can be inserted/removed/reordered, so the rule's claim holds"

@@ -145,16 +145,6 @@
     "basis": "script-verified: src/routes/correct/month/[monthKey]/+page.svelte has 299 physical lines (newline count, trailing newline not counted; 286 non-blank) > 200, matches reported count"
   },
   {
-    "key": "gvorwaller/madonnahist::correctness/derived-function::src/routes/admin/capture/+page.svelte:116::completedByYear is a plain function: $derived does nothing here, and each completedByYear() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/capture/+page.svelte:116 completedByYear is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "gvorwaller/madonnahist::correctness/derived-function::src/routes/admin/grid-align/+page.svelte:7::pagesByYear is a plain function: $derived does nothing here, and each pagesByYear() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/grid-align/+page.svelte:7 pagesByYear is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "gvorwaller/madonnahist::correctness/each-index-key::src/lib/components/MonthGrid.svelte:106::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/MonthGrid.svelte:106 '{#each cells as cell, i (i)}' keyed by its index binding; cells = $derived.by (:68), the leading blanks plus one cell per day of the month: positional list (calendar cells)"

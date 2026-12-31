@@ -35,11 +35,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ProjectCard.svelte has a single destructured $props() with 7 named props (> 6): slug, title, date, authors, repo, link, tags"
   },
   {
-    "key": "ICOM-DOC-EP-WG/blog::correctness/derived-function::src/lib/components/ZoteroReference.svelte:32::fallbackCitation is a plain function: $derived does nothing here, and each fallbackCitation() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ZoteroReference.svelte:32 fallbackCitation is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "ICOM-DOC-EP-WG/blog::correctness/each-key::src/routes/mapping/+page.svelte:323::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/routes/mapping/+page.svelte:323 '{#each allCountries as country}' has no key; allCountries is derived (:174) from projects, a $state filled at run time by loadProjects() fetching Wikidata from an $effect and a Retry button (:81, 114-166, 281); runtime data"

@@ -6178,50 +6178,5 @@
     "key": "haydenkoch/knowledgebasket.org::correctness/effect-browser-guard::src/routes/v/+page.svelte:129::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/derived-function::src/lib/components/organisms/admin/CandidateComparisonTable.svelte:32::rows is a plain function: $derived does nothing here, and each rows() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/organisms/admin/CandidateComparisonTable.svelte:32 rows is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/derived-function::src/lib/components/organisms/admin/CollapsibleDebug.svelte:10::formatted is a plain function: $derived does nothing here, and each formatted() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/organisms/admin/CollapsibleDebug.svelte:10 formatted is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/derived-function::src/routes/funding/[slug]/+page.svelte:111::cycleLabel is a plain function: $derived does nothing here, and each cycleLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/funding/[slug]/+page.svelte:111 cycleLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/derived-function::src/routes/jobs/[slug]/+page.svelte:95::compensationLabel is a plain function: $derived does nothing here, and each compensationLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/jobs/[slug]/+page.svelte:95 compensationLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/missing-form-action::src/routes/events/submit/+page.svelte:294::\"?/default\" is refused: SvelteKit reserves that name, and a form without an action attribute posts to the default action",
-    "verdict": "tp",
-    "basis": "read: src/routes/events/submit/+page.svelte:294 `<form`: ?/default is a reserved name, SvelteKit refuses it"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/missing-form-action::src/routes/funding/submit/+page.svelte:91::\"?/default\" is refused: SvelteKit reserves that name, and a form without an action attribute posts to the default action",
-    "verdict": "tp",
-    "basis": "read: src/routes/funding/submit/+page.svelte:91 `<form`: ?/default is a reserved name, SvelteKit refuses it"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/missing-form-action::src/routes/jobs/submit/+page.svelte:90::\"?/default\" is refused: SvelteKit reserves that name, and a form without an action attribute posts to the default action",
-    "verdict": "tp",
-    "basis": "read: src/routes/jobs/submit/+page.svelte:90 `<form`: ?/default is a reserved name, SvelteKit refuses it"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/missing-form-action::src/routes/red-pages/submit/+page.svelte:85::\"?/default\" is refused: SvelteKit reserves that name, and a form without an action attribute posts to the default action",
-    "verdict": "tp",
-    "basis": "read: src/routes/red-pages/submit/+page.svelte:85 `<form`: ?/default is a reserved name, SvelteKit refuses it"
-  },
-  {
-    "key": "haydenkoch/knowledgebasket.org::correctness/missing-form-action::src/routes/toolbox/submit/+page.svelte:87::\"?/default\" is refused: SvelteKit reserves that name, and a form without an action attribute posts to the default action",
-    "verdict": "tp",
-    "basis": "read: src/routes/toolbox/submit/+page.svelte:87 `<form`: ?/default is a reserved name, SvelteKit refuses it"
   }
 ]

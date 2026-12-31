@@ -785,56 +785,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/(auth)/vaults/[vaultId]/statistics/FilterChipsDrawer.svelte has a single destructured $props() with 8 named props (> 6): open, filterOptions, selectedName, allExpensesCount, filterType, onOpenChange, onSelectAll, onSelectOption"
   },
   {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/category-combobox/category-combobox.svelte:59::filteredGroups is a plain function: $derived does nothing here, and each filteredGroups() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/category-combobox/category-combobox.svelte:59 filteredGroups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/category-multi-picker/category-multi-picker.svelte:68::groupedCategories is a plain function: $derived does nothing here, and each groupedCategories() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/category-multi-picker/category-multi-picker.svelte:68 groupedCategories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/category-picker/category-picker.svelte:55::groupedCategories is a plain function: $derived does nothing here, and each groupedCategories() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/category-picker/category-picker.svelte:55 groupedCategories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/icon-combobox/icon-combobox.svelte:57::groupedIcons is a plain function: $derived does nothing here, and each groupedIcons() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/icon-combobox/icon-combobox.svelte:57 groupedIcons is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/member-combobox/member-combobox.svelte:48::selectedMemberName is a plain function: $derived does nothing here, and each selectedMemberName() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/member-combobox/member-combobox.svelte:48 selectedMemberName is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/member-combobox/member-combobox.svelte:56::filteredMembers is a plain function: $derived does nothing here, and each filteredMembers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/member-combobox/member-combobox.svelte:56 filteredMembers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/lib/components/ui/tag-picker/tag-picker.svelte:56::filteredTags is a plain function: $derived does nothing here, and each filteredTags() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/tag-picker/tag-picker.svelte:56 filteredTags is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/routes/(auth)/vaults/[vaultId]/ExpenseList.svelte:35::filterTitle is a plain function: $derived does nothing here, and each filterTitle() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/vaults/[vaultId]/ExpenseList.svelte:35 filterTitle is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/routes/(auth)/vaults/[vaultId]/income/+page.svelte:102::memberNameById is a plain function: $derived does nothing here, and each memberNameById() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/vaults/[vaultId]/income/+page.svelte:102 memberNameById is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "firdausng/duitgee::correctness/derived-function::src/routes/(auth)/vaults/[vaultId]/reimbursements/+page.svelte:76::byFund is a plain function: $derived does nothing here, and each byFund() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/vaults/[vaultId]/reimbursements/+page.svelte:76 byFund is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "firdausng/duitgee::correctness/each-index-key::src/lib/components/expense-form/ScanScreenshotModal.svelte:223::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/expense-form/ScanScreenshotModal.svelte:223 '{#each items as item, i (i)}' is keyed by its index binding and is not an exempt shape; runtime data: scanned expense item records the user toggles"

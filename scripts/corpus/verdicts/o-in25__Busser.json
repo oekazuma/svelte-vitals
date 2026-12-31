@@ -470,41 +470,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/slider/slider.svelte has a single destructured $props() with 7 named props (> 6) beside a ...rest element: class, value, min, max, step, disabled, onchange"
   },
   {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/CategoryForm.svelte:51::selectedParentLabel is a plain function: $derived does nothing here, and each selectedParentLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/CategoryForm.svelte:51 selectedParentLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/CategoryForm.svelte:58::selectedGroupLabel is a plain function: $derived does nothing here, and each selectedGroupLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/CategoryForm.svelte:58 selectedGroupLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/CocktailMetrics.svelte:30::abv is a plain function: $derived does nothing here, and each abv() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/CocktailMetrics.svelte:30 abv is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/CocktailMetrics.svelte:60::dilutionOz is a plain function: $derived does nothing here, and each dilutionOz() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/CocktailMetrics.svelte:60 dilutionOz is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/InventoryForm.svelte:130::pricePerOunce is a plain function: $derived does nothing here, and each pricePerOunce() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/InventoryForm.svelte:130 pricePerOunce is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/InventoryForm.svelte:137::abvPercent is a plain function: $derived does nothing here, and each abvPercent() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/InventoryForm.svelte:137 abvPercent is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "o-in25/Busser::correctness/derived-function::src/lib/components/InventoryForm.svelte:143::pricePerMl is a plain function: $derived does nothing here, and each pricePerMl() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/InventoryForm.svelte:143 pricePerMl is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "o-in25/Busser::correctness/each-index-key::src/lib/components/form/FormStepper.svelte:30::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/form/FormStepper.svelte:30 '{#each steps as s, i (i)}' keyed by its index binding and is not an exempt shape; static list (steps prop: both callers pass a same-file const literal formSteps, e.g. CatalogForm.svelte:323): fixed wizard steps, index key is a stable identity"

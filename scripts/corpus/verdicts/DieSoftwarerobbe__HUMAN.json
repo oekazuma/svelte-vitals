@@ -1070,31 +1070,6 @@
     "basis": "read: +page.svelte:58 '{#each data.tickets as ticket}' has no key and is not an exempt shape; list source is runtime data from the app's Supabase records (load data, props fed from it, or values derived from them: users, vehicles, duties, assignments, transactions, inventory), items inserted/removed/reordered"
   },
   {
-    "key": "DieSoftwarerobbe/HUMAN::correctness/missing-form-action::src/routes/(app)/admin/finance/templates/+page.svelte:56::No action named \"addAccount\" in +page.server.ts, which has saveTemplate: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/admin/finance/templates/+page.svelte:56 `<form method=\"POST\" action=\"?/addAccount\" use:enhance class=\"flex gap-4\">`: No action named \"addAccount\" in +page.server.ts, which has saveTemplate: submitting answers 404"
-  },
-  {
-    "key": "DieSoftwarerobbe/HUMAN::correctness/missing-form-action::src/routes/(app)/admin/finance/templates/+page.svelte:68::No action named \"addCostCenter\" in +page.server.ts, which has saveTemplate: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/admin/finance/templates/+page.svelte:68 `<form method=\"POST\" action=\"?/addCostCenter\" use:enhance class=\"flex gap-4\">`: No action named \"addCostCenter\" in +page.server.ts, which has saveTemplate: submitting answers 404"
-  },
-  {
-    "key": "DieSoftwarerobbe/HUMAN::correctness/missing-form-action::src/routes/(app)/admin/finance/templates/+page.svelte:92::No action named \"addTransaction\" in +page.server.ts, which has saveTemplate: submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/admin/finance/templates/+page.svelte:92 `<form method=\"POST\" action=\"?/addTransaction\" use:enhance={() => { saving = true; return async ({ }) => { await update(); saving = false; s…`: No action named \"addTransaction\" in +page.server.ts, which has saveTemplate: submitting answers 404"
-  },
-  {
-    "key": "DieSoftwarerobbe/HUMAN::correctness/missing-form-action::src/routes/(app)/inventory/requirements/+page.svelte:226::No action named \"addOrUpdate\": this page has no +page.server file, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/inventory/requirements/+page.svelte:226 `<form method=\"POST\" action=\"?/addOrUpdate\" use:enhance class=\"flex flex-col sm:flex-row gap-3\">`: No action named \"addOrUpdate\": this page has no +page.server file, so submitting answers 405"
-  },
-  {
-    "key": "DieSoftwarerobbe/HUMAN::correctness/missing-form-action::src/routes/(app)/inventory/requirements/+page.svelte:278::No action named \"delete\": this page has no +page.server file, so submitting answers #",
-    "verdict": "tp",
-    "basis": "read: src/routes/(app)/inventory/requirements/+page.svelte:278 `<form method=\"POST\" action=\"?/delete\" use:enhance class=\"inline-block\">`: No action named \"delete\": this page has no +page.server file, so submitting answers 405"
-  },
-  {
     "key": "DieSoftwarerobbe/HUMAN::correctness/prop-mutation::src/routes/register/+page.svelte:28::Prop \"form\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: register/+page.svelte:28 (form as any).error = undefined writes into the page's form prop (not $bindable), which SvelteKit hands the page as a plain object, so error = $derived(form?.error) (24) never clears: the documented silent no-op"

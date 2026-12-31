@@ -1030,11 +1030,6 @@
     "basis": "script-verified (svelte parse, own walk): src/lib/pages/worker-deployment-version-edit.svelte has a single destructured $props() with 7 named props (> 6): namespace, deployment, buildId, computeProviders, gcpRegions, terraformTemplate, cloudRunTerraformTemplate"
   },
   {
-    "key": "temporalio/ui::correctness/derived-function::src/lib/components/saved-query-views/view-modal.svelte:87::nameError is a plain function: $derived does nothing here, and each nameError() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/saved-query-views/view-modal.svelte:87 nameError is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "temporalio/ui::correctness/each-index-key::src/lib/components/lines-and-dots/timeline-graph/timeline-graph-row.svelte:279::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/lines-and-dots/timeline-graph/timeline-graph-row.svelte:279 header '{#each points as pointX, index (index)}' keyed by its index binding; positional list (points: x positions of chart points computed for one timeline row): items have no identity beyond position"

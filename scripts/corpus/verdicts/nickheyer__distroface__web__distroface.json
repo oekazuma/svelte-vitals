@@ -280,11 +280,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/webhook-form-panel.svelte has a single destructured $props() with 12 named props (> 6): open, title, description, formMode, idPrefix, url, secret, events, payloadTemplate, active, footer, onOpenChange"
   },
   {
-    "key": "nickheyer/distroface:web/distroface::correctness/derived-function::src/routes/admin/roles/+page.svelte:78::scopedResourceActions is a plain function: $derived does nothing here, and each scopedResourceActions() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/roles/+page.svelte:78 scopedResourceActions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "nickheyer/distroface:web/distroface::correctness/each-index-key::src/lib/components/descriptor-panel.svelte:132::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: descriptor-panel.svelte:132 '{#each cfg.history as entry, i (i)}' keyed by its index binding; the build-history entries of one image config, read-only and numbered by position ({i} :134); positional list (parts of one record)"

@@ -725,41 +725,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/utils/VirtualScroller.svelte has a single destructured $props() with 13 named props (> 6): items, itemHeight, overscan, height, onLoadPrevious, onLoadNext, loadThreshold, hasPrevious, hasNext, isLoading, virtualOffset, getItemKey, children"
   },
   {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/card/agent/AgentPlaygroundContent.svelte:143::isAuthConfigured is a plain function: $derived does nothing here, and each isAuthConfigured() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/card/agent/AgentPlaygroundContent.svelte:143 isAuthConfigured is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/card/agent/AgentPlaygroundContent.svelte:151::canStream is a plain function: $derived does nothing here, and each canStream() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/card/agent/AgentPlaygroundContent.svelte:151 canStream is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/card/agent/AgentPlaygroundContent.svelte:156::statusBadge is a plain function: $derived does nothing here, and each statusBadge() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/card/agent/AgentPlaygroundContent.svelte:156 statusBadge is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/scouter/agent/task/AgentTaskAccordion.svelte:25::breakdownLabel is a plain function: $derived does nothing here, and each breakdownLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/scouter/agent/task/AgentTaskAccordion.svelte:25 breakdownLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/scouter/dashboard/VizBody.svelte:75::yLabel is a plain function: $derived does nothing here, and each yLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/scouter/dashboard/VizBody.svelte:75 yLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/trace/TraceDetailContent.svelte:42::slowestSpan is a plain function: $derived does nothing here, and each slowestSpan() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/trace/TraceDetailContent.svelte:42 slowestSpan is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/derived-function::src/lib/components/trace/graph/SpanNode.svelte:22::nodeClasses is a plain function: $derived does nothing here, and each nodeClasses() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/trace/graph/SpanNode.svelte:22 nodeClasses is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "demml/opsml:crates/opsml_server/opsml_ui::correctness/each-index-key::src/lib/components/trace/genai/MessageList.svelte:9::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/trace/genai/MessageList.svelte:9 '{#each messages as message, i (i)}' keyed by its index binding and is not an exempt shape; positional list (messages prop = parsed input/output messages of one span, SpanGenAiPanel.svelte:104/127; author comment 'list is render-once'): items have no identity beyond position, so the index key is a stable identity"

@@ -270,21 +270,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() in src/lib/components/shared/ScenarioLegend.svelte with 8 named props (> 6): scenarios, metadata, showDifferences, unit, placement, onHover, onClick, class"
   },
   {
-    "key": "aidotse/behovskartan:explorer::correctness/derived-function::src/lib/components/inline/Change.svelte:55::output is a plain function: $derived does nothing here, and each output() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/inline/Change.svelte:55 output is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "aidotse/behovskartan:explorer::correctness/derived-function::src/lib/components/navigation/ParameterSlider.svelte:37::indexToPosition is a plain function: $derived does nothing here, and each indexToPosition() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/navigation/ParameterSlider.svelte:37 indexToPosition is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "aidotse/behovskartan:explorer::correctness/derived-function::src/lib/components/report/MetricCard.svelte:36::formattedValue is a plain function: $derived does nothing here, and each formattedValue() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/report/MetricCard.svelte:36 formattedValue is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "aidotse/behovskartan:explorer::correctness/each-key::src/lib/components/AreaChart.svelte:406::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/AreaChart.svelte:406 '{#each normalizedScenarios as scenario}' has no key and is not an exempt shape; list source is runtime data (comparison scenarios, user-toggled active segments/series, or API chart entries ranked by value and their deltas/slices), items are inserted/removed/reordered as scenarios, segments and data change"

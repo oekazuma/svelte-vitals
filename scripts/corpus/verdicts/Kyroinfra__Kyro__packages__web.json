@@ -115,16 +115,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/Input.svelte has a single destructured $props() with 10 named props: name, label, type, placeholder, value, error, disabled, required, oninput, onchange (> 6)"
   },
   {
-    "key": "Kyroinfra/Kyro:packages/web::correctness/derived-function::src/routes/(app)/dashboard/keys/+page.svelte:49::availableScopes is a plain function: $derived does nothing here, and each availableScopes() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/dashboard/keys/+page.svelte:49 availableScopes is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Kyroinfra/Kyro:packages/web::correctness/derived-function::src/routes/(app)/dashboard/keys/+page.svelte:56::filteredKeys is a plain function: $derived does nothing here, and each filteredKeys() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/dashboard/keys/+page.svelte:56 filteredKeys is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Kyroinfra/Kyro:packages/web::correctness/each-key::src/routes/(app)/+layout.svelte:147::{#each} block has no key",
     "verdict": "design",
     "basis": "read: src/routes/(app)/+layout.svelte:147 '{#each allNavItems as item}' has no key and is not an exempt shape; allNavItems = navSections.flatMap(s => s.items) of the same-file const navSections literal ((app)/+layout.svelte:30-55); static nav list"

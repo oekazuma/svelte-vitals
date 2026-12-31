@@ -755,31 +755,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/vms/VmStep1Form.svelte has a single destructured $props() with 15 named props (> 6): name, imageId, networkId, vcpu, memoryMb, volumeSizeGb, nameError, images, networks, loadingData, advancedOpen, hvOverrides, submitting, onNameBlur, onImageLinkClick"
   },
   {
-    "key": "kubedoio/chv:ui::correctness/derived-function::src/lib/components/primitives/Select.svelte:39::stateClasses is a plain function: $derived does nothing here, and each stateClasses() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/primitives/Select.svelte:39 stateClasses is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "kubedoio/chv:ui::correctness/derived-function::src/lib/components/primitives/TextInput.svelte:30::stateClasses is a plain function: $derived does nothing here, and each stateClasses() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/primitives/TextInput.svelte:30 stateClasses is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "kubedoio/chv:ui::correctness/derived-function::src/lib/components/shared/charts/Sparkline.svelte:43::pathD is a plain function: $derived does nothing here, and each pathD() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/shared/charts/Sparkline.svelte:43 pathD is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "kubedoio/chv:ui::correctness/derived-function::src/lib/components/shared/charts/Sparkline.svelte:71::fillPathD is a plain function: $derived does nothing here, and each fillPathD() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/shared/charts/Sparkline.svelte:71 fillPathD is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "kubedoio/chv:ui::correctness/derived-function::src/lib/components/vms/CreateVMModal.svelte:212::overrideSummary is a plain function: $derived does nothing here, and each overrideSummary() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/vms/CreateVMModal.svelte:212 overrideSummary is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "kubedoio/chv:ui::correctness/each-index-key::src/lib/components/architectures/dashboard/PlanReviewPanel.svelte:163::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/architectures/dashboard/PlanReviewPanel.svelte:163 '{#each planResult.warnings as warning, i (i)}' keyed by its index binding; planResult.warnings of an architecture plan API result (PlanReviewPanel.svelte:163); runtime result list (ledger error-list convention)"

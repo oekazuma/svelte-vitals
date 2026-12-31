@@ -220,31 +220,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/booking/TimeSlotList.svelte has a single destructured $props() with 8 named props (> 6): selectedDate, availableSlots, selectedSlot, loading, brandColor, formatTime, onSelectSlot, onConfirm"
   },
   {
-    "key": "dennisklappe/CloudMeet::correctness/derived-function::src/lib/components/TimezoneSelector.svelte:17::filteredGroups is a plain function: $derived does nothing here, and each filteredGroups() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/TimezoneSelector.svelte:17 filteredGroups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "dennisklappe/CloudMeet::correctness/derived-function::src/lib/components/booking/BookingCalendar.svelte:30::calendarDays is a plain function: $derived does nothing here, and each calendarDays() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/booking/BookingCalendar.svelte:30 calendarDays is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "dennisklappe/CloudMeet::correctness/derived-function::src/lib/components/dashboard/BookingsList.svelte:32::sortedBookings is a plain function: $derived does nothing here, and each sortedBookings() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/BookingsList.svelte:32 sortedBookings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "dennisklappe/CloudMeet::correctness/derived-function::src/lib/components/dashboard/HostRescheduleModal.svelte:39::calendarDays is a plain function: $derived does nothing here, and each calendarDays() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/HostRescheduleModal.svelte:39 calendarDays is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
-    "key": "dennisklappe/CloudMeet::correctness/derived-function::src/routes/[slug]/+page.svelte:97::calendarDays is a plain function: $derived does nothing here, and each calendarDays() runs it again; use $derived.by",
-    "verdict": "design",
-    "basis": "script-verified (svelte/compiler AST): src/routes/[slug]/+page.svelte:97 calendarDays is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
-  },
-  {
     "key": "dennisklappe/CloudMeet::correctness/each-key::src/lib/components/TimezoneSelector.svelte:93::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/TimezoneSelector.svelte:93 '{#each Object.entries(filteredGroups()) as [group, zones]}' has no key; TIMEZONE_GROUPS filtered by the typed searchQuery (:17-30), groups removed mid-list as the user types; runtime-filtered list"

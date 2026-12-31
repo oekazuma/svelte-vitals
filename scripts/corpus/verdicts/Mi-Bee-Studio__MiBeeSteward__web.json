@@ -320,16 +320,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/Modal.svelte has a single destructured $props() with 9 named props (> 6): open, title, maxWidth, onClose, closable, confirmDiscard, discardTitle, discardMessage, children"
   },
   {
-    "key": "Mi-Bee-Studio/MiBeeSteward:web::correctness/derived-function::src/lib/components/DataTable.svelte:121::filteredRows is a plain function: $derived does nothing here, and each filteredRows() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DataTable.svelte:121 filteredRows is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Mi-Bee-Studio/MiBeeSteward:web::correctness/derived-function::src/lib/components/DataTable.svelte:136::sortedRows is a plain function: $derived does nothing here, and each sortedRows() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/DataTable.svelte:136 sortedRows is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Mi-Bee-Studio/MiBeeSteward:web::correctness/each-index-key::src/lib/components/Skeleton.svelte:22::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/Skeleton.svelte:22 '{#each items as _item, i (i)}' keyed by its index binding and is not an exempt shape; static list (items = $derived(Array.from({ length: count })) named length-only skeleton list, Skeleton.svelte:19): the length-only exemption covers the inline shape, so it is reported per the docs; placeholders never reorder"

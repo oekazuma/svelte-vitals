@@ -5058,40 +5058,5 @@
     "key": "Django-CRM/Django-CRM:frontend::correctness/effect-browser-guard::src/lib/components/layout/AppSidebar.svelte:89::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/dashboard/TaskList.svelte:69::filteredTasks is a plain function: $derived does nothing here, and each filteredTasks() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/TaskList.svelte:69 filteredTasks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/comment-section/CommentSection.svelte:200::mentionMatches is a plain function: $derived does nothing here, and each mentionMatches() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/comment-section/CommentSection.svelte:200 mentionMatches is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/comment-section/MentionBody.svelte:22::lookup is a plain function: $derived does nothing here, and each lookup() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/comment-section/MentionBody.svelte:22 lookup is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/comment-section/MentionTextarea.svelte:37::matches is a plain function: $derived does nothing here, and each matches() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/comment-section/MentionTextarea.svelte:37 matches is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/lead-kanban/LeadKanban.svelte:37::transformedData is a plain function: $derived does nothing here, and each transformedData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/lead-kanban/LeadKanban.svelte:37 transformedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/task-kanban/TaskKanban.svelte:38::transformedData is a plain function: $derived does nothing here, and each transformedData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/task-kanban/TaskKanban.svelte:38 transformedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Django-CRM/Django-CRM:frontend::correctness/derived-function::src/lib/components/ui/ticket-kanban/TicketKanban.svelte:37::transformedData is a plain function: $derived does nothing here, and each transformedData() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/ticket-kanban/TicketKanban.svelte:37 transformedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

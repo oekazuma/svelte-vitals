@@ -575,11 +575,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/workflows/[id]/WorkflowNodeDialog.svelte has a single destructured $props() with 19 named props (> 6): open, nodeId, initialConfig, service, integrationAction, isSentinel, isIntegrationAction, isSubflow, isTransform, isMcpCall, integrationList, integrationActions, mcpServerList, mcpTools, upstreamNodeIds, hasDeviceContext, hasInputContext, onNodeApply, onServiceRefresh"
   },
   {
-    "key": "Isaza-Labs/flow-weaver:frontend::correctness/derived-function::src/lib/components/TransformPlayground.svelte:202::groupedExamples is a plain function: $derived does nothing here, and each groupedExamples() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/TransformPlayground.svelte:202 groupedExamples is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Isaza-Labs/flow-weaver:frontend::correctness/each-index-key::src/lib/components/ChatToolCalls.svelte:180::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/ChatToolCalls.svelte:180 '{#each calls as tc, i (i)}' keyed by its index binding; tool calls of a streamed assistant message (runtime records with status updates): runtime records (fetched/load data, search results or user-edited rows), items inserted/removed/reordered, so the claim holds"

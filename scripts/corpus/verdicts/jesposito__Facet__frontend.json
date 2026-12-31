@@ -5373,10 +5373,5 @@
     "key": "jesposito/Facet:frontend::correctness/effect-browser-guard::src/routes/+layout.svelte:98::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "jesposito/Facet:frontend::correctness/derived-function::src/components/public/CustomContentSection.svelte:15::mediaRefs is a plain function: $derived does nothing here, and each mediaRefs() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/components/public/CustomContentSection.svelte:15 mediaRefs is declared with $derived(() => …), returns a value and sets nothing outside itself; its 7 read(s) are all calls, so $derived keeps nothing"
   }
 ]

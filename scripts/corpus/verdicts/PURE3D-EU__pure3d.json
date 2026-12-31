@@ -730,11 +730,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/workflow/ReviewWorkspace.svelte has a single destructured $props() with 7 named props (> 6): edition, stage, reviewerId, credits, collectionPubNum, editionPubNum, onsubmitted"
   },
   {
-    "key": "PURE3D-EU/pure3d::correctness/derived-function::src/lib/components/admin/MemberManager.svelte:82::availableUsers is a plain function: $derived does nothing here, and each availableUsers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/admin/MemberManager.svelte:82 availableUsers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "PURE3D-EU/pure3d::correctness/each-index-key::src/lib/components/editions/EditionView.svelte:1322::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/editions/EditionView.svelte:1322/1339 '{#each descriptionSegments as segment, index (index)}' keyed by its index binding; descriptionSegments = $derived(parseDescription(edition.description)) (:201); positional list (text segments of one description)"

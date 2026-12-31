@@ -460,26 +460,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/modules/public-booking/sections/services-section.svelte has a single destructured $props() with 7 named props (> 6): serviceGroups, currency, showPrices, showDuration, label, accordionView, onSelectService"
   },
   {
-    "key": "Pikslots/pikslots:packages/ui::correctness/derived-function::src/modules/public-booking/dialogs/contact-us-dialog.svelte:20::hasContactDetails is a plain function: $derived does nothing here, and each hasContactDetails() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/modules/public-booking/dialogs/contact-us-dialog.svelte:20 hasContactDetails is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Pikslots/pikslots:packages/ui::correctness/derived-function::src/modules/public-booking/sidebar/business-info-card.svelte:26::hasContactDetails is a plain function: $derived does nothing here, and each hasContactDetails() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/modules/public-booking/sidebar/business-info-card.svelte:26 hasContactDetails is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Pikslots/pikslots:packages/ui::correctness/derived-function::src/modules/services/services.svelte:198::visibleServices is a plain function: $derived does nothing here, and each visibleServices() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/modules/services/services.svelte:198 visibleServices is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Pikslots/pikslots:packages/ui::correctness/derived-function::src/modules/services/services.svelte:219::visibleClasses is a plain function: $derived does nothing here, and each visibleClasses() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/modules/services/services.svelte:219 visibleClasses is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Pikslots/pikslots:packages/ui::correctness/each-index-key::src/lib/components/ui/calendar/calendar.svelte:85::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/ui/calendar/calendar.svelte:85 '{#each weekdays …}'; weekdays header of the bits-ui calendar; positional list (weekday headers), ledger calendar convention"

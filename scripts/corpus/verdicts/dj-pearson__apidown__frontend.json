@@ -245,11 +245,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/SEO.svelte has a single destructured $props() with 8 named props (> 6): title, description, canonical, type, ogImage, schema, noindex, alternates"
   },
   {
-    "key": "dj-pearson/apidown:frontend::correctness/derived-function::src/routes/leaderboard/+page.svelte:16::displayApis is a plain function: $derived does nothing here, and each displayApis() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/leaderboard/+page.svelte:16 displayApis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "dj-pearson/apidown:frontend::correctness/each-index-key::src/lib/components/ReportFeed.svelte:141::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/ReportFeed.svelte:141 '{#each trend …}'; trend = 24 hourly report buckets (ReportFeed.svelte:32,78); positional list (time buckets)"

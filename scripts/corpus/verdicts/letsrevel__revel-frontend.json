@@ -9423,30 +9423,5 @@
     "key": "letsrevel/revel-frontend::correctness/effect-browser-guard::src/routes/(auth)/org/[slug]/admin/event-series/[series_id]/+page.svelte:192::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
-  },
-  {
-    "key": "letsrevel/revel-frontend::correctness/derived-function::src/lib/components/events/admin/EventQuestionnaireAssignmentModal.svelte:168::hasChanges is a plain function: $derived does nothing here, and each hasChanges() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/events/admin/EventQuestionnaireAssignmentModal.svelte:168 hasChanges is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "letsrevel/revel-frontend::correctness/derived-function::src/lib/components/tickets/MyTicket.svelte:70::canResumePayment is a plain function: $derived does nothing here, and each canResumePayment() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/tickets/MyTicket.svelte:70 canResumePayment is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "letsrevel/revel-frontend::correctness/derived-function::src/routes/(auth)/dashboard/+page.svelte:254::canOrganizeEvents is a plain function: $derived does nothing here, and each canOrganizeEvents() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/dashboard/+page.svelte:254 canOrganizeEvents is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "letsrevel/revel-frontend::correctness/derived-function::src/routes/(auth)/org/[slug]/admin/questionnaires/[id]/summary/+page.svelte:106::selectedSeriesLabel is a plain function: $derived does nothing here, and each selectedSeriesLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/org/[slug]/admin/questionnaires/[id]/summary/+page.svelte:106 selectedSeriesLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "letsrevel/revel-frontend::correctness/derived-function::src/routes/(auth)/org/[slug]/admin/questionnaires/[id]/summary/+page.svelte:98::selectedEventLabel is a plain function: $derived does nothing here, and each selectedEventLabel() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(auth)/org/[slug]/admin/questionnaires/[id]/summary/+page.svelte:98 selectedEventLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

@@ -990,31 +990,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/StreetPicker.svelte has a single destructured $props() with 8 named props (> 6): id, city, value, placeholder, withHouseNumber, onValueChange, onResolvedChange, onStreetListChange"
   },
   {
-    "key": "gofreeil/community:my_new_project::correctness/derived-function::src/lib/components/JerusalemMap.svelte:740::searchResults is a plain function: $derived does nothing here, and each searchResults() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/JerusalemMap.svelte:740 searchResults is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "gofreeil/community:my_new_project::correctness/derived-function::src/routes/admin/+page.svelte:356::filteredUsers is a plain function: $derived does nothing here, and each filteredUsers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+page.svelte:356 filteredUsers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "gofreeil/community:my_new_project::correctness/derived-function::src/routes/admin/+page.svelte:371::coordinatorUsers is a plain function: $derived does nothing here, and each coordinatorUsers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+page.svelte:371 coordinatorUsers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "gofreeil/community:my_new_project::correctness/derived-function::src/routes/admin/+page.svelte:380::filteredItems is a plain function: $derived does nothing here, and each filteredItems() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/admin/+page.svelte:380 filteredItems is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "gofreeil/community:my_new_project::correctness/derived-function::src/routes/profile/+page.svelte:2051::statusOptions is a plain function: $derived does nothing here, and each statusOptions() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/profile/+page.svelte:2051 statusOptions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 5 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "gofreeil/community:my_new_project::correctness/each-index-key::src/lib/components/ExtraContactsField.svelte:85::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/ExtraContactsField.svelte:85 '{#each rows as row, i (i)}' keyed by its index binding; user-editable extra-contact rows with inputs (add/remove): input state follows position"

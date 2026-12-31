@@ -2820,11 +2820,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/routing/DnsRoutesTab.svelte has a single destructured $props() with 7 named props (> 6): dnsRoutes, routingTunnels, editRuleId, editRuleCounter, isOS5, hasDnsEngine, bodyLoading"
   },
   {
-    "key": "hoaxisr/awg-manager:frontend::correctness/derived-function::src/lib/components/clientroute/ClientRouteCreateModal.svelte:57::isManualIP is a plain function: $derived does nothing here, and each isManualIP() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/clientroute/ClientRouteCreateModal.svelte:57 isManualIP is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "hoaxisr/awg-manager:frontend::correctness/each-index-key::src/lib/components/diagnostics/AwgAnalyzerResult.svelte:113::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/diagnostics/AwgAnalyzerResult.svelte:113 keyed by its index binding; fixes are recommendations rebuilt from each analysis run (AwgConfigAnalyzer.svelte:41, 102 buildFixes(r.checks)); runtime results whose items differ between runs"

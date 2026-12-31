@@ -90,11 +90,6 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/buttons/Button.svelte has a single destructured $props() with 9 named props (> 6) beside a ...rest element: type, variant, size, disabled, loading, fullWidth, children, onclick, class"
   },
   {
-    "key": "derrickshema/recipe-manager:frontend::correctness/derived-function::src/routes/(system)/users/+page.svelte:39::filteredUsers is a plain function: $derived does nothing here, and each filteredUsers() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/(system)/users/+page.svelte:39 filteredUsers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "derrickshema/recipe-manager:frontend::correctness/each-key::src/routes/(customer)/orders/+page.svelte:220::{#each} block has no key",
     "verdict": "design",
     "basis": "read: (customer)/orders/+page.svelte:220 '{#each order.items as item}' has no key; line items of one fetched order record (the order is replaced whole on a websocket update, :32), display-only rows; read-only parts of one record"

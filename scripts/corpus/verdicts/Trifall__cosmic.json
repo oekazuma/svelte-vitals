@@ -175,26 +175,6 @@
     "basis": "script-verified (svelte parse, own walk): single destructured $props() in src/lib/components/ui/tooltip/tooltip-content.svelte with 7 named props (> 6) plus a ...rest element: ref, class, sideOffset, side, children, arrowClasses, portalProps"
   },
   {
-    "key": "Trifall/cosmic::correctness/derived-function::src/lib/components/side-panel/expires-at-warning.svelte:8::formattedExpiresAt is a plain function: $derived does nothing here, and each formattedExpiresAt() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/lib/components/side-panel/expires-at-warning.svelte:8 formattedExpiresAt is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Trifall/cosmic::correctness/derived-function::src/routes/setup/+page.svelte:31::clientPasswordMismatch is a plain function: $derived does nothing here, and each clientPasswordMismatch() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/setup/+page.svelte:31 clientPasswordMismatch is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Trifall/cosmic::correctness/derived-function::src/routes/setup/+page.svelte:39::isFormValid is a plain function: $derived does nothing here, and each isFormValid() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/setup/+page.svelte:39 isFormValid is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
-    "key": "Trifall/cosmic::correctness/derived-function::src/routes/setup/+page.svelte:44::envVarGroups is a plain function: $derived does nothing here, and each envVarGroups() runs it again; use $derived.by",
-    "verdict": "tp",
-    "basis": "script-verified (svelte/compiler AST): src/routes/setup/+page.svelte:44 envVarGroups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 12 read(s) are all calls, so $derived keeps nothing"
-  },
-  {
     "key": "Trifall/cosmic::correctness/each-index-key::src/lib/components/ui/json-viewer/JsonViewer.svelte:104::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/ui/json-viewer/JsonViewer.svelte:104 '{#each data as item, index (index)}' keyed by its index binding; positional list (elements of a JSON array rendered as '{index}: value' in a JSON viewer): the index is the element's only identity"
