@@ -770,6 +770,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script, style blanked): src/routes/dev/_harness/Case.svelte has a single destructured $props() with 9 named props (> 6): name, note, frame, width, pad, background, relative, minHeight, children"
   },
   {
+    "key": "disnet/skyreader:frontend::correctness/derived-function::src/lib/components/Sidebar.svelte:107::currentFilter is a plain function: $derived does nothing here, and each currentFilter() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/Sidebar.svelte:107 currentFilter is declared with $derived(() => …), returns a value and sets nothing outside itself; its 14 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "disnet/skyreader:frontend::correctness/each-index-key::src/lib/components/ArticleCardView.svelte:302::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/ArticleCardView.svelte:302 keyed by its index binding; list source is runtime data (followSharers.avatars: the followed accounts sharing this article, from the feed data)"

@@ -95,6 +95,41 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ToolPage.svelte has a single destructured $props() with 8 named props (> 6): title, description, domainName, isLoading, error, eyebrow, children, actions"
   },
   {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/BIMIAnalyzer.svelte:101::bimiAnalysis is a plain function: $derived does nothing here, and each bimiAnalysis() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/BIMIAnalyzer.svelte:101 bimiAnalysis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 10 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/DMARCAnalyzer.svelte:228::dmarcAnalysis is a plain function: $derived does nothing here, and each dmarcAnalysis() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/DMARCAnalyzer.svelte:228 dmarcAnalysis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 10 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/EmailProviderDetector.svelte:150::providerAnalysis is a plain function: $derived does nothing here, and each providerAnalysis() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/EmailProviderDetector.svelte:150 providerAnalysis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 10 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/MTASTSAnalyzer.svelte:86::mtaStsAnalysis is a plain function: $derived does nothing here, and each mtaStsAnalysis() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/MTASTSAnalyzer.svelte:86 mtaStsAnalysis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 10 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/SPFAnalyzer.svelte:14::spfRecords is a plain function: $derived does nothing here, and each spfRecords() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/SPFAnalyzer.svelte:14 spfRecords is declared with $derived(() => …), returns a value and sets nothing outside itself; its 5 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/lib/components/SPFAnalyzer.svelte:434::spfAnalysis is a plain function: $derived does nothing here, and each spfAnalysis() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/SPFAnalyzer.svelte:434 spfAnalysis is declared with $derived(() => …), returns a value and sets nothing outside itself; its 13 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jmorf/ldns:ldns2::correctness/derived-function::src/routes/(tools)/[domain=validdomain]/email/+page.svelte:58::emailSummary is a plain function: $derived does nothing here, and each emailSummary() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(tools)/[domain=validdomain]/email/+page.svelte:58 emailSummary is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "jmorf/ldns:ldns2::correctness/each-key::src/lib/components/BIMIAnalyzer.svelte:214::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/BIMIAnalyzer.svelte:214 bimiAnalysis().issues: results looked up for the domain the user enters, replaced per lookup; runtime records"

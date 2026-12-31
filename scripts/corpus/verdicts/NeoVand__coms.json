@@ -370,6 +370,11 @@
     "basis": "read: <video {@attach bindStream(session.remoteStream)} autoplay playsinline> (:287-292) has no muted, but it is the remote peer's stream inside a WebRTC call the user started with getUserMedia({ audio: true, video }) (live/webrtc.svelte.ts:251); browsers allow audible autoplay while the page captures the microphone, the same call-tile shape the ledger labels design"
   },
   {
+    "key": "NeoVand/coms::correctness/derived-function::src/routes/p/[id]/+page.svelte:20::titleText is a plain function: $derived does nothing here, and each titleText() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/p/[id]/+page.svelte:20 titleText is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "NeoVand/coms::correctness/each-index-key::src/lib/components/comparison/ComparisonCard.svelte:138::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: '{#each useLeftWhen as bullet, i (i)}' keyed by its index binding; useLeftWhen (:29) is the bullet list of a comparison pair from the bundled comparison data; static authored content, never reorders; NeoVand/coms is a static educational site whose lists are bundled authored content, so the index is a stable identity"

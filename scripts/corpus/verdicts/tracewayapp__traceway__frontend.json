@@ -605,6 +605,201 @@
     "basis": "read: src/test/span-trace-page.svelte:3,9 imports ../routes/spans/[traceId]/+page.svelte and renders <SpanTracePage {data} /> with data passed by hand, used only by src/routes/spans/span-trace.test.ts -- a test satellite outside the narrow default exemptImporters (same as the ledger immich .test-wrapper design entry); reported as documented, not a defect"
   },
   {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:103::yMax is a plain function: $derived does nothing here, and each yMax() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:103 yMax is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:119::yTicks is a plain function: $derived does nothing here, and each yTicks() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:119 yTicks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:128::yAxisUnit is a plain function: $derived does nothing here, and each yAxisUnit() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:128 yAxisUnit is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:130::yTickItems is a plain function: $derived does nothing here, and each yTickItems() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:130 yTickItems is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:310::calculatedTime is a plain function: $derived does nothing here, and each calculatedTime() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:310 calculatedTime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:316::calculatedValue is a plain function: $derived does nothing here, and each calculatedValue() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:316 calculatedValue is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:323::calculatedServerValues is a plain function: $derived does nothing here, and each calculatedServerValues() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:323 calculatedServerValues is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:348::shadowLineX is a plain function: $derived does nothing here, and each shadowLineX() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:348 shadowLineX is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:365::selectionRight is a plain function: $derived does nothing here, and each selectionRight() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:365 selectionRight is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:369::selectionStartTime is a plain function: $derived does nothing here, and each selectionStartTime() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:369 selectionStartTime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:370::selectionEndTime is a plain function: $derived does nothing here, and each selectionEndTime() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:370 selectionEndTime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-line-chart.svelte:98::yMin is a plain function: $derived does nothing here, and each yMin() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-line-chart.svelte:98 yMin is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:115::xMin is a plain function: $derived does nothing here, and each xMin() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:115 xMin is declared with $derived(() => …) and its 4 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:121::xMax is a plain function: $derived does nothing here, and each xMax() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:121 xMax is declared with $derived(() => …) and its 2 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:134::yMax is a plain function: $derived does nothing here, and each yMax() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:134 yMax is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:158::yTicks is a plain function: $derived does nothing here, and each yTicks() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:158 yTicks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:167::yAxisUnit is a plain function: $derived does nothing here, and each yAxisUnit() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:167 yAxisUnit is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:180::stackedAreas is a plain function: $derived does nothing here, and each stackedAreas() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:180 stackedAreas is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:244::calculatedTime is a plain function: $derived does nothing here, and each calculatedTime() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:244 calculatedTime is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:250::calculatedData is a plain function: $derived does nothing here, and each calculatedData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:250 calculatedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/d3-stacked-area-chart.svelte:88::stackedData is a plain function: $derived does nothing here, and each stackedData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/d3-stacked-area-chart.svelte:88 stackedData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/metric-card.svelte:30::xDomainValue is a plain function: $derived does nothing here, and each xDomainValue() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/metric-card.svelte:30 xDomainValue is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/metric-card.svelte:45::chartSeries is a plain function: $derived does nothing here, and each chartSeries() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/metric-card.svelte:45 chartSeries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/metric-card.svelte:62::hasData is a plain function: $derived does nothing here, and each hasData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/metric-card.svelte:62 hasData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/server-filter.svelte:40::displayServers is a plain function: $derived does nothing here, and each displayServers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/server-filter.svelte:40 displayServers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/dashboard/widget-table.svelte:16::stats is a plain function: $derived does nothing here, and each stats() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/dashboard/widget-table.svelte:16 stats is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/issue-trend-chart.svelte:24::hourlyData is a plain function: $derived does nothing here, and each hourlyData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/issue-trend-chart.svelte:24 hourlyData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/issue-trend-chart.svelte:51::actualMax is a plain function: $derived does nothing here, and each actualMax() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/issue-trend-chart.svelte:51 actualMax is declared with $derived(() => …), returns a value and sets nothing outside itself; its 8 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/issue-trend-chart.svelte:56::scaleMax is a plain function: $derived does nothing here, and each scaleMax() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/issue-trend-chart.svelte:56 scaleMax is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/issue-trend-chart.svelte:61::linePositionPct is a plain function: $derived does nothing here, and each linePositionPct() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/issue-trend-chart.svelte:61 linePositionPct is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/attributes-grid/attributes-grid.svelte:20::entries is a plain function: $derived does nothing here, and each entries() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/attributes-grid/attributes-grid.svelte:20 entries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/attributes-grid/attributes-grid.svelte:28::visibleEntries is a plain function: $derived does nothing here, and each visibleEntries() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/attributes-grid/attributes-grid.svelte:28 visibleEntries is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/attributes-grid/attributes-grid.svelte:34::hiddenCount is a plain function: $derived does nothing here, and each hiddenCount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/attributes-grid/attributes-grid.svelte:34 hiddenCount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/attributes-grid/attributes-view.svelte:45::parsedJson is a plain function: $derived does nothing here, and each parsedJson() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/attributes-grid/attributes-view.svelte:45 parsedJson is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/datetime-picker/datetime-calendar.svelte:180::calendarValue is a plain function: $derived does nothing here, and each calendarValue() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/datetime-picker/datetime-calendar.svelte:180 calendarValue is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/datetime-picker/datetime-calendar.svelte:41::hour# is a plain function: $derived does nothing here, and each hour#() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/datetime-picker/datetime-calendar.svelte:41 hour24 is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/impact-badge/impact-badge.svelte:24::config is a plain function: $derived does nothing here, and each config() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/impact-badge/impact-badge.svelte:24 config is declared with $derived(() => …), returns a value and sets nothing outside itself; its 5 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/severity-badge/severity-badge.svelte:45::config is a plain function: $derived does nothing here, and each config() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/severity-badge/severity-badge.svelte:45 config is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "tracewayapp/traceway:frontend::correctness/derived-function::src/lib/components/ui/time-range-picker/time-range-picker.svelte:230::displayLabel is a plain function: $derived does nothing here, and each displayLabel() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/ui/time-range-picker/time-range-picker.svelte:230 displayLabel is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "tracewayapp/traceway:frontend::correctness/each-index-key::src/lib/components/ai/conversation-messages.svelte:35::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: src/lib/components/ai/conversation-messages.svelte:35 '{#each visibleMessages as msg, __index (__index)}' $derived filter over $props messages (AI conversation from API); runtime list"

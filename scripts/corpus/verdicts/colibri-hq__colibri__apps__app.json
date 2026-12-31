@@ -160,6 +160,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/Pagination/PaginationButton.svelte has a single destructured $props() with 8 named props (> 6) plus ...rest: label, active, disabled, children, onclick, onkeydown, onkeypress, onkeyup"
   },
   {
+    "key": "colibri-hq/colibri:apps/app::correctness/derived-function::src/lib/components/Auth/Digits/DigitInput.svelte:46::className holds the function passed to $derived, not its result, and line # uses it as a value; use $derived.by",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/Auth/Digits/DigitInput.svelte:46 `const className = $derived(() => twMerge('flex flex-col', classList));` stores the function; line 160 reads the name without a call: `<section class={className}>`"
+  },
+  {
     "key": "colibri-hq/colibri:apps/app::correctness/each-index-key::src/lib/components/Auth/Digits/DigitInput.svelte:163::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/Auth/Digits/DigitInput.svelte:163 digits: fixed-length one-time-code cells, addressed by position; positional list"

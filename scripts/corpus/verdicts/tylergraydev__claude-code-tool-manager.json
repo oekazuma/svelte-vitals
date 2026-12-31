@@ -1255,6 +1255,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/statusline/StatusLineBuilder.svelte has a single destructured $props() with 7 named props (> 6): initialSegments, initialName, initialDescription, initialPadding, initialTheme, onSave, onActivate"
   },
   {
+    "key": "tylergraydev/claude-code-tool-manager::correctness/derived-function::src/lib/components/env-vars/KnownEnvVarPicker.svelte:15::filteredVars is a plain function: $derived does nothing here, and each filteredVars() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/env-vars/KnownEnvVarPicker.svelte:15 filteredVars is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "tylergraydev/claude-code-tool-manager::correctness/each-key::src/lib/components/admin-settings/ManagedSettingsViewer.svelte:154::{#each} block has no key",
     "verdict": "tp",
     "basis": "read: src/lib/components/admin-settings/ManagedSettingsViewer.svelte:154 '{#each val as item}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; runtime list (managed-settings array value `val` of a runtime-read settings file (info prop), ManagedSettingsViewer.svelte:124)"

@@ -1095,6 +1095,26 @@
     "basis": "read: StoryViewer.svelte:291-301 <video bind:this={videoEl} src=... autoplay playsinline> has no muted; the only videoEl.play() (108) is in resume() after a pause, so the first start relies on audible autoplay"
   },
   {
+    "key": "qfiber/hybridsocial:frontend::correctness/derived-function::src/lib/components/post/PostActions.svelte:226::isOwnPost is a plain function: $derived does nothing here, and each isOwnPost() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/post/PostActions.svelte:226 isOwnPost is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/derived-function::src/lib/components/post/PostActions.svelte:237::canManagePost is a plain function: $derived does nothing here, and each canManagePost() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/post/PostActions.svelte:237 canManagePost is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/derived-function::src/lib/components/post/PostActions.svelte:239::isRemotePost is a plain function: $derived does nothing here, and each isRemotePost() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/post/PostActions.svelte:239 isRemotePost is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "qfiber/hybridsocial:frontend::correctness/derived-function::src/lib/components/post/PostActions.svelte:247::postDomain is a plain function: $derived does nothing here, and each postDomain() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/post/PostActions.svelte:247 postDomain is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "qfiber/hybridsocial:frontend::correctness/each-index-key::src/lib/components/post/PostCard.svelte:1137::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/post/PostCard.svelte:1137 '{#each wavePaths as d, i (i)}' is keyed by its index binding and is not an exempt shape; positional list (items have no identity beyond position): generateWavePaths(post.id) decorative SVG paths"

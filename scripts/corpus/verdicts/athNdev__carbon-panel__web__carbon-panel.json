@@ -550,6 +550,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/sidebar/sidebar-menu-button.svelte has a single destructured $props() with 9 named props (> 6) plus a ...rest: ref, class, children, child, variant, size, isActive, tooltipContent, tooltipContentProps"
   },
   {
+    "key": "athNdev/carbon-panel:web/carbon-panel::correctness/derived-function::src/lib/components/docker-overrides-editor.svelte:31::activeCount is a plain function: $derived does nothing here, and each activeCount() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/docker-overrides-editor.svelte:31 activeCount is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "athNdev/carbon-panel:web/carbon-panel::correctness/each-index-key::src/lib/components/additional-ports-editor.svelte:116::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "tp",
     "basis": "read: additional-ports-editor.svelte:116 '{#each ports as port, index (index)}' keyed by its index; ports $bindable appended (:29) and filtered by index (:34); runtime data: items can be inserted, removed or reordered"

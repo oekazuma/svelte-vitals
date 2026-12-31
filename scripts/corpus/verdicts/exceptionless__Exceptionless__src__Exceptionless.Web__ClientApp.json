@@ -4108,5 +4108,20 @@
     "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/effect-browser-guard::src/routes/(auth)/oauth/authorize/+page.svelte:91::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser || accessToken.current` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/derived-function::src/lib/features/stacks/components/stack-card.svelte:115::chartData is a plain function: $derived does nothing here, and each chartData() runs it again; use $derived.by",
+    "verdict": "design",
+    "basis": "script-verified (svelte/compiler AST): src/lib/features/stacks/components/stack-card.svelte:115 chartData is declared with $derived(() => …) and its 1 read(s) are all calls; the function reads `new Date()`, so running it at every call may be wanted and $derived.by would keep the first answer"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/derived-function::src/routes/(app)/event/+page.svelte:911::chartData is a plain function: $derived does nothing here, and each chartData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/event/+page.svelte:911 chartData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "exceptionless/Exceptionless:src/Exceptionless.Web/ClientApp::correctness/derived-function::src/routes/(app)/stack/+page.svelte:810::chartData is a plain function: $derived does nothing here, and each chartData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/stack/+page.svelte:810 chartData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]

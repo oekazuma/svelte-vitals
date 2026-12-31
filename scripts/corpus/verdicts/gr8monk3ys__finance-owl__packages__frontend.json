@@ -815,6 +815,76 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/ui/Input.svelte has a single destructured $props() with 10 named props (> 6) plus a ...rest element: label, error, hint, id, value, maxlength, showCount, prefix, suffix, class"
   },
   {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/banking/+page.svelte:36::bestSavingsRate is a plain function: $derived does nothing here, and each bestSavingsRate() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/banking/+page.svelte:36 bestSavingsRate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/banking/+page.svelte:41::bestCheckingRate is a plain function: $derived does nothing here, and each bestCheckingRate() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/banking/+page.svelte:41 bestCheckingRate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/budgets/adaptive/+page.svelte:120::seasonalChartData is a plain function: $derived does nothing here, and each seasonalChartData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/budgets/adaptive/+page.svelte:120 seasonalChartData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/budgets/adaptive/+page.svelte:139::predictionsChartData is a plain function: $derived does nothing here, and each predictionsChartData() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/budgets/adaptive/+page.svelte:139 predictionsChartData is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/crypto/+page.svelte:308::lastPriceUpdate is a plain function: $derived does nothing here, and each lastPriceUpdate() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/crypto/+page.svelte:308 lastPriceUpdate is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/crypto/+page.svelte:66::sortedHoldings is a plain function: $derived does nothing here, and each sortedHoldings() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/crypto/+page.svelte:66 sortedHoldings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/discover/+page.svelte:94::productTypes is a plain function: $derived does nothing here, and each productTypes() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/discover/+page.svelte:94 productTypes is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/forecast/+page.svelte:40::balanceTrend is a plain function: $derived does nothing here, and each balanceTrend() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/forecast/+page.svelte:40 balanceTrend is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/investments/+page.svelte:76::dayChange is a plain function: $derived does nothing here, and each dayChange() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/investments/+page.svelte:76 dayChange is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/investments/performance/+page.svelte:34::allHoldings is a plain function: $derived does nothing here, and each allHoldings() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/investments/performance/+page.svelte:34 allHoldings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 6 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/investments/performance/+page.svelte:45::benchmarks is a plain function: $derived does nothing here, and each benchmarks() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/investments/performance/+page.svelte:45 benchmarks is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/investments/performance/+page.svelte:87::topPerformers is a plain function: $derived does nothing here, and each topPerformers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/investments/performance/+page.svelte:87 topPerformers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/investments/performance/+page.svelte:92::worstPerformers is a plain function: $derived does nothing here, and each worstPerformers() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/investments/performance/+page.svelte:92 worstPerformers is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/derived-function::src/routes/(app)/smart-savings/+page.svelte:38::savingsHistoryByMonth is a plain function: $derived does nothing here, and each savingsHistoryByMonth() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/(app)/smart-savings/+page.svelte:38 savingsHistoryByMonth is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "gr8monk3ys/finance-owl:packages/frontend::correctness/each-key::src/lib/components/bills/BillCalendar.svelte:190::{#each} block has no key",
     "verdict": "design",
     "basis": "read: BillCalendar.svelte:190 calendarDays = $derived.by calendar grid cells of the shown month (:50); positional list (calendar cells)"

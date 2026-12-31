@@ -155,6 +155,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/lib/components/edit/StageDeployButton.svelte has a single destructured $props() with 9 named props (> 6): pendingChanges, branchChangeCount, csrfToken, chatSessionId, activePageId, sessionPublished, sessionLastStagedAt, lastStaged, productionMatchesStaging"
   },
   {
+    "key": "caelo-cms/caelo-cms:apps/admin::correctness/derived-function::src/lib/components/edit/DiffPanel.svelte:50::rightSrc is a plain function: $derived does nothing here, and each rightSrc() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/edit/DiffPanel.svelte:50 rightSrc is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
     "key": "caelo-cms/caelo-cms:apps/admin::correctness/each-index-key::src/lib/components/chat/ChatPanel.svelte:2412::{#each} is keyed by its index — identity follows position, exactly like an unkeyed block, but the key makes it look safe.",
     "verdict": "design",
     "basis": "read: src/lib/components/chat/ChatPanel.svelte:2412 '<pre class=\"m-0 whitespace-pre-wrap\">{#each lineDiff(d.before, d.after) as ln, i (i)}<span' is keyed by its index binding and is not an exempt shape; positional list (items have no identity beyond position): lineDiff(before, after) diff lines"

@@ -1493,5 +1493,40 @@
     "key": "SkillsCat/skillscat:apps/web::correctness/effect-browser-guard::src/routes/user/skills/+page.svelte:82::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:143::visibleQueryHistory is a plain function: $derived does nothing here, and each visibleQueryHistory() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:143 visibleQueryHistory is declared with $derived(() => …), returns a value and sets nothing outside itself; its 4 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:219::categorySuggestions is a plain function: $derived does nothing here, and each categorySuggestions() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:219 categorySuggestions is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:232::hasSuggestionItems is a plain function: $derived does nothing here, and each hasSuggestionItems() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:232 hasSuggestionItems is declared with $derived(() => …), returns a value and sets nothing outside itself; its 3 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:238::showSuggestionLoading is a plain function: $derived does nothing here, and each showSuggestionLoading() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:238 showSuggestionLoading is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:246::hasDropdownItems is a plain function: $derived does nothing here, and each hasDropdownItems() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:246 hasDropdownItems is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/lib/components/common/SearchBox.svelte:250::showInputLoading is a plain function: $derived does nothing here, and each showInputLoading() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/lib/components/common/SearchBox.svelte:250 showInputLoading is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "SkillsCat/skillscat:apps/web::correctness/derived-function::src/routes/categories/+page.svelte:175::groupedCategories is a plain function: $derived does nothing here, and each groupedCategories() runs it again; use $derived.by",
+    "verdict": "tp",
+    "basis": "script-verified (svelte/compiler AST): src/routes/categories/+page.svelte:175 groupedCategories is declared with $derived(() => …), returns a value and sets nothing outside itself; its 1 read(s) are all calls, so $derived keeps nothing"
   }
 ]
