@@ -48,7 +48,7 @@ import {
   type ElementAttr
 } from './rules/a11y/interactive.js';
 import { splitTokens } from './a11y.js';
-import { classifyAwaits } from './kit-module-parse.js';
+import { classifyAwaits, writtenMembers } from './kit-module-parse.js';
 import { resolveRole } from './rules/a11y/aria-data.js';
 import {
   addBoundNames,
@@ -1684,11 +1684,28 @@ function mayReplaceSubmit(callback: Node, programs: Node[]): boolean {
     fn = unwrapTs(fn?.init) ?? fn;
   }
   if (!isFunctionNode(fn)) return true;
+  const cancels = new Set(['cancel']);
+  for (const p of fn.params[0]?.properties ?? []) if (p.key?.name === 'cancel') addBoundNames(p.value, cancels);
   const statements: Node[] = fn.body.type === 'BlockStatement' ? fn.body.body : [{ expression: fn.body }];
-  return statements.some(({ expression: call }) => {
+  return statements.some(({ expression, argument }) => {
+    const call = expression ?? argument;
     const callee = call?.type === 'CallExpression' ? (call.callee.property ?? call.callee) : undefined;
-    return callee?.name === 'cancel';
+    return cancels.has(callee?.name);
   });
+}
+
+/** Whether a control inside a POST form sends that form, and as POST, as far as its attributes tell. */
+function postsItsForm(control: Node): boolean {
+  // `?` for a computed value, which matches none of the names below.
+  const value = (name: string): string | undefined =>
+    findAttr(control.attributes, name) && (attrText(control.attributes, name)?.toLowerCase() ?? '?');
+  const type = value('type') ?? '';
+  return (
+    !control.attributes.some((a: Node) => a.type === 'SpreadAttribute') &&
+    value('form') === undefined &&
+    (value('formmethod') ?? 'post') === 'post' &&
+    (control.name === 'button' ? !['button', 'reset', '?'].includes(type) : ['submit', 'image'].includes(type))
+  );
 }
 
 /**
@@ -1699,24 +1716,25 @@ function collectFormActions(fragment: Node, programs: Node[], source: string): {
   const acc: { name: string; line: number }[] = [];
   if (!source.includes('?/')) return acc;
   const enhance = new Set(programs.flatMap((p) => [...collectNamedImportAliases(p, '$app/forms', ENHANCE_NAMES)]));
-  const posts = (form: Node): boolean =>
+  const posts = (form: Node, shadowed: Set<string>): boolean =>
     attrText(form.attributes, 'method')?.toLowerCase() === 'post' &&
     !form.attributes.some(
       (a: Node) =>
         a.type === 'SpreadAttribute' ||
         a.type === 'AttachTag' ||
         (isHandler(a) && /submit$/i.test(a.name)) ||
-        (a.type === 'UseDirective' && (!enhance.has(a.name) || mayReplaceSubmit(a.expression, programs)))
+        (a.type === 'UseDirective' &&
+          (!enhance.has(a.name) || shadowed.has(a.name) || mayReplaceSubmit(a.expression, programs)))
     );
   const add = (el: Node, attribute: string) => {
     const name = namedAction(el.attributes, attribute);
     if (name !== undefined) acc.push({ name, line: lineOf(source, el.start) });
   };
-  walkEstree(fragment, (n) => {
-    if (n.type !== 'RegularElement' || n.name !== 'form' || !posts(n)) return;
+  walkScoped(fragment, (n, shadowed) => {
+    if (n.type !== 'RegularElement' || n.name !== 'form' || !posts(n, shadowed)) return;
     add(n, 'action');
     walkEstree(n.fragment, (b) => {
-      if (b.type === 'RegularElement' && ['button', 'input'].includes(b.name)) add(b, 'formaction');
+      if (b.type === 'RegularElement' && ['button', 'input'].includes(b.name) && postsItsForm(b)) add(b, 'formaction');
     });
   });
   return acc;
@@ -1756,6 +1774,7 @@ function valuesReadBy(node: Node): Node[] {
     case 'TemplateLiteral':
       return node.expressions;
     case 'MemberExpression':
+      if (node.computed) return [node.object, node.property];
       return ['call', 'apply', 'bind'].includes(node.property.name) ? [] : [node.object];
     case 'SpreadElement':
       return [node.argument];
@@ -1782,6 +1801,17 @@ function valuesReadBy(node: Node): Node[] {
   );
 }
 
+/** The nodes a function's own `return`s, or its expression body, can evaluate to. */
+function returnedBy(fn: Node): Node[] {
+  if (fn.body.type !== 'BlockStatement') return resultsOf(fn.body);
+  const results: Node[] = [];
+  walkEvalScope(fn.body, (n) => {
+    if (n.type === 'ReturnStatement' && n.argument) results.push(...resultsOf(n.argument));
+    return undefined;
+  });
+  return results;
+}
+
 /**
  * Whether `arg` is a function written to compute a value: it takes nothing, returns something that is not a function,
  * and sets nothing outside itself, which `$derived.by` would refuse.
@@ -1789,19 +1819,26 @@ function valuesReadBy(node: Node): Node[] {
 function computesValue(arg: Node): boolean {
   const fn: Node = unwrapTs(arg);
   if (!isFunctionNode(fn) || fn.params.length > 0 || fn.async || fn.generator) return false;
-  const results: Node[] = [];
-  if (fn.body.type !== 'BlockStatement') results.push(...resultsOf(fn.body));
-  else
-    walkEvalScope(fn.body, (n) => {
-      if (n.type === 'ReturnStatement' && n.argument) results.push(...resultsOf(n.argument));
-      return undefined;
-    });
+  const results = returnedBy(fn);
+  // What each local was read from, so that a write through an alias counts as one to the original.
+  const readFrom = new Map<string, string>();
+  walkEstree(fn.body, (n) => {
+    const from = n.type === 'VariableDeclarator' ? rootObjectName(n.init) : undefined;
+    if (!from) return;
+    const names = new Set<string>();
+    addBoundNames(n.id, names);
+    for (const name of names) readFrom.set(name, from);
+  });
+  const original = (name: string): string => {
+    for (let i = readFrom.size; i > 0; i--) name = readFrom.get(name) ?? name;
+    return name;
+  };
   let setsOutside = false;
   walkScoped(fn.body, (n, shadowed) => {
     const written = new Set<string>();
     addReassigned(n, written);
-    const root = n.type === 'AssignmentExpression' ? rootObjectName(n.left) : undefined;
-    if (root) written.add(root);
+    for (const m of writtenMembers(n)) written.add(original(rootObjectName(m) ?? ''));
+    written.delete('');
     setsOutside ||= [...written].some((name) => !shadowed.has(name));
   });
   return !setsOutside && results.some((n) => n.operator !== 'void') && !results.some(isFunctionNode);
@@ -1838,13 +1875,15 @@ function collectDerivedFunctions(
       else dropped.add(e);
   };
   for (const root of [program, fragment])
-    walkScoped(root, (n, shadowed) => {
+    walkBound(root, (n, shadowed, outer) => {
+      // The list of an `{#each}` is read outside the block, where the names of its items are not bound yet.
+      const hidden = n.type === 'EachBlock' ? outer : shadowed;
       const ours = (e: Node): string | undefined =>
-        e?.type === 'Identifier' && declared.has(e.name) && !shadowed.has(e.name) ? e.name : undefined;
+        e?.type === 'Identifier' && declared.has(e.name) && !hidden.has(e.name) ? e.name : undefined;
       if (n.type === 'ExpressionStatement') drop(n.expression);
       else if (isHandler(n))
         for (const e of n.type === 'OnDirective' ? [n.expression] : valueExpressions(n.value))
-          if (e?.type === 'ArrowFunctionExpression') drop(e.body);
+          if (isFunctionNode(e)) for (const r of returnedBy(e)) drop(r);
       if (n.type === 'CallExpression' && !dropped.has(n)) called.add(ours(unwrapTs(n.callee)) ?? '');
       for (const e of valuesReadBy(n).flatMap(resultsOf)) {
         const name = ours(e);

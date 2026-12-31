@@ -40,6 +40,12 @@ describe('correctness/missing-form-action', () => {
     ]);
   });
 
+  it('says 404 for a page whose actions are empty', async () => {
+    expect(await findings(form, only(''))).toEqual([
+      [1, 'No action named "create": the actions of +page.server.ts are empty, so submitting answers 404']
+    ]);
+  });
+
   it('reports a form on a page without a server file', async () => {
     expect(await findings(form)).toEqual([
       [1, 'No action named "create": this page has no +page.server file, so submitting answers 405']
@@ -63,6 +69,35 @@ describe('correctness/missing-form-action', () => {
     expect(await count('<form method="POST"><button formaction="?/save">Save</button></form>', server)).toBe(0);
     expect(await count('<form><button formaction="?/drop">Drop</button></form>', server)).toBe(0);
     expect(await count('<button form="f" formaction="?/drop">Drop</button>', server)).toBe(0);
+  });
+
+  it.each([
+    ['formmethod="post"', 1],
+    ['type="submit"', 1],
+    ['formmethod="GET"', 0],
+    ['formmethod={how}', 0],
+    ['type="button"', 0],
+    ['type="reset"', 0],
+    ['type={kind}', 0],
+    ['form="other"', 0],
+    ['{...rest}', 0]
+  ])('judges a formaction only where the button posts its form: %s', async (attribute, found) => {
+    const page = `<form method="POST"><button ${attribute} formaction="?/drop">Drop</button></form>`;
+    expect(await count(page, only('save: async () => {}'))).toBe(found);
+  });
+
+  it.each([
+    ['type="image"', 1],
+    ['type="text"', 0],
+    ['', 0]
+  ])('judges a formaction of an input that submits: %s', async (attribute, found) => {
+    const page = `<form method="POST"><input ${attribute} formaction="?/drop" /></form>`;
+    expect(await count(page, only('save: async () => {}'))).toBe(found);
+  });
+
+  it('does not take a template binding named enhance for the one of SvelteKit', async () => {
+    const page = `<script>\nimport { enhance } from '$app/forms';\n</script>\n{#each adapters as enhance}${form.replace('action=', 'use:enhance action=')}{/each}`;
+    expect(await count(page, only('update: async () => {}'))).toBe(0);
   });
 
   it.each([
@@ -103,6 +138,16 @@ describe('correctness/missing-form-action', () => {
       'a callback that always cancels through its argument',
       "import { enhance } from '$app/forms';",
       'use:enhance={(input) => { input.cancel(); save(); }}'
+    ],
+    [
+      'a callback that returns the cancellation',
+      "import { enhance } from '$app/forms';",
+      'use:enhance={({ cancel }) => { save(); return cancel(); }}'
+    ],
+    [
+      'a callback that cancels through another name',
+      "import { enhance } from '$app/forms';",
+      'use:enhance={({ cancel: stop }) => { stop(); save(); }}'
     ],
     [
       'an imported callback',
@@ -148,6 +193,9 @@ describe('correctness/missing-form-action', () => {
     ['a member assigned later', 'export const actions = {};\nactions.create = async () => {};'],
     ['a computed member assigned later', "export const actions = {};\nactions['create'] = async () => {};"],
     ['Object.assign', 'export const actions = {};\nObject.assign(actions, shared);'],
+    ['Object.assign on an assertion', 'export const actions = {};\nObject.assign(actions as Actions, shared);'],
+    ['Object.assign on a non-null assertion', 'export const actions = {};\nObject.assign(actions!, shared);'],
+    ['a destructured member', 'export const actions = {};\n({ create: actions.create } = shared);'],
     ['a new value later', 'export let actions = {};\nactions = shared;']
   ])('stays silent when the actions cannot be listed: %s', async (_, server) => {
     expect(await count(form, server)).toBe(0);
