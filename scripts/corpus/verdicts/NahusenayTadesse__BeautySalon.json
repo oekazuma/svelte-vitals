@@ -4478,5 +4478,30 @@
     "key": "NahusenayTadesse/BeautySalon::correctness/derived-function::src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:94::filtered is a plain function: $derived does nothing here, and each filtered() runs it again; use $derived.by",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/transactions/ranges/[range]/mobileProp.svelte:94 filtered is declared with $derived(() => …), returns a value and sets nothing outside itself; its 12 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/[date]/+page.svelte:24::$state \"urlDate\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/dashboard/appointments/[date]/+page.svelte:24 urlDate (:24) is never reassigned, bound or passed; it is only read (urlDate.split() :25)"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/add-appointment/+page.svelte:82::$state \"date\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/dashboard/appointments/add-appointment/+page.svelte:82 date (:82) is never reassigned, bound or passed; it is only read (date.toString() :86)"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/add-appointment/+page.svelte:83::$state \"date#\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/dashboard/appointments/add-appointment/+page.svelte:83 date2 (:83) is never reassigned, bound or passed; it is only read (date2.toString() :87)"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/all-appointments/+page.svelte:22::$state \"urlDate\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/dashboard/appointments/all-appointments/+page.svelte:22 urlDate (:22) is never reassigned, bound or passed; it is only read (urlDate.split() :23)"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/all-appointments/[range]/+page.svelte:25::$state \"urlDate\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/dashboard/appointments/all-appointments/[range]/+page.svelte:25 urlDate (:25) is never reassigned, bound or passed; it is only read (urlDate.split() :26)"
   }
 ]

@@ -2955,6 +2955,11 @@
     "basis": "script-verified (grep of the name in the file): audiobooks/+page.svelte:17 showFilters = $state(false) is declared and never mentioned again; never written"
   },
   {
+    "key": "iamernie/BookShelf::correctness/unmutated-state::src/routes/books/[id]/edit/+page.svelte:76::$state \"edition\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/books/[id]/edit/+page.svelte:76 edition (:76) is never reassigned, bound or passed; it is only read (edition.trim() :664)"
+  },
+  {
     "key": "iamernie/BookShelf::correctness/unmutated-state::src/routes/books/[id]/edit/+page.svelte:84::$state \"lookupIsbn\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/books/[id]/edit/+page.svelte:84 lookupIsbn = $state('') (:84) is never reassigned, bound or passed; it is only trimmed (:299, :302), a method of a primitive"

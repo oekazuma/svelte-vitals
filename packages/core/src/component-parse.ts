@@ -570,7 +570,7 @@ function isDerivedDeclaration(node: Node): boolean {
 
 /**
  * Add state names that are WRITTEN or ESCAPED (correctness/unmutated-state rules 1–4): reassignment,
- * update, member/element assignment, method call on the state, or the state passed
+ * update, member/element assignment, method call on the state (unmutated-state leaves out `VALUE_METHODS`), or the state passed
  * as a call argument. Run over the instance program AND the template fragment
  * (inline handlers mutate state in the template). Scope-aware (issue #140): a local
  * that shadows a state's name (a function param, block-scoped let/const, {#each}
@@ -586,6 +586,32 @@ const OBJECT_TYPES = new Set(['TSArrayType', 'TSTupleType', 'TSTypeLiteral']);
 // A named type is read only when it is a built-in object type: an app's own name may alias a primitive.
 const OBJECT_TYPE_NAMES = new Set(['Array', 'ReadonlyArray', 'Record', 'Map', 'Set', 'WeakMap', 'WeakSet', 'Date']);
 const OBJECT_VALUES = new Set(['ObjectExpression', 'ArrayExpression', 'NewExpression']);
+// Methods that change nothing and return no part of what they are called on. `find`, `at`, `get`, `filter`
+// and `slice` are left out: they return elements, and the code can write the state through those.
+const VALUE_METHODS = new Set([
+  'endsWith',
+  'getDate',
+  'getDay',
+  'getFullYear',
+  'getHours',
+  'getMinutes',
+  'getMonth',
+  'getTime',
+  'has',
+  'includes',
+  'indexOf',
+  'lastIndexOf',
+  'split',
+  'startsWith',
+  'toFixed',
+  'toISOString',
+  'toLowerCase',
+  'toString',
+  'toUpperCase',
+  'trim',
+  'trimEnd',
+  'trimStart'
+]);
 const LOOPS = new Set(['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement']);
 
 /** A `$state` call whose initial value or type argument is an object, array or class instance. */
@@ -635,7 +661,8 @@ function collectStateWrites(
   acc: Set<string>,
   kinds?: Map<string, Set<WriteKind>>,
   localStates = false,
-  script?: ScriptStates
+  script?: ScriptStates,
+  skipReads = localStates
 ): ScriptStates {
   const record = (name: string, kind: WriteKind): void => {
     acc.add(name);
@@ -851,7 +878,8 @@ function collectStateWrites(
     } else if (n?.type === 'CallExpression') {
       // x.push(), x.foo(). A primitive's methods cannot change it (`n.toFixed(2)`).
       const state = n.callee?.type === 'MemberExpression' ? held(rootObjectName(n.callee)) : undefined;
-      if (state && !primitiveStates.has(state)) record(state, 'mutate');
+      const reads = skipReads && !n.callee.computed && VALUE_METHODS.has(n.callee.property?.name);
+      if (state && !reads && !primitiveStates.has(state)) record(state, 'mutate');
       for (const a of n.arguments ?? []) {
         // Unwrap a spread argument (`f(...x)`, `f(...x.items)`) to its expression.
         const arg = a?.type === 'SpreadElement' ? a.argument : a;
@@ -1142,9 +1170,9 @@ function collectFragmentAliasRefs(fragment: Node, names: Set<string>, acc: Set<s
  * disqualifies the candidate over the candidate or a member path of it
  * (`{#each obj.items as item}`): item-level edits stop being reactive under $state.raw.
  * Pure reassignments of the context name are ignored (they don't touch the list's contents).
- * `includeIndex: false` ignores the index binding, a number that cannot carry a write back to the list.
+ * `forRaw: false` ignores what cannot write the list: the index binding, a number, and calls of `VALUE_METHODS`.
  */
-function collectEachContextTaint(fragment: Node, names: Set<string>, acc: Set<string>, includeIndex = true): void {
+function collectEachContextTaint(fragment: Node, names: Set<string>, acc: Set<string>, forRaw = true): void {
   const lists = new Map<Node, Node>();
   walkScoped(fragment, (n, shadowed) => {
     if (n.type === 'EachBlock') lists.set(n.expression, n);
@@ -1156,11 +1184,11 @@ function collectEachContextTaint(fragment: Node, names: Set<string>, acc: Set<st
     if (target === undefined || !names.has(target) || shadowed.has(target)) return;
     const ctxNames = new Set<string>();
     addBoundNames(each.context, ctxNames);
-    if (includeIndex && typeof each.index === 'string') ctxNames.add(each.index);
+    if (forRaw && typeof each.index === 'string') ctxNames.add(each.index);
     if (ctxNames.size === 0) return;
     const union = new Set<string>();
     const kinds = new Map<string, Set<WriteKind>>();
-    collectStateWrites(each.body, ctxNames, union, kinds);
+    collectStateWrites(each.body, ctxNames, union, kinds, false, undefined, !forRaw);
     collectTemplateEscapes(each.body, ctxNames, union, kinds);
     const dirty = [...union].some((name) => {
       const k = kinds.get(name);

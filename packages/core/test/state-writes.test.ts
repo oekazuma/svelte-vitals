@@ -608,6 +608,33 @@ describe('state writes', () => {
     expect(marked('let n = $state(0);', '<button onclick={() => n.toFixed(2)}>x</button>')).toEqual(['n']);
   });
 
+  it('keeps a $state whose only calls are to methods that return a plain value, directly, on a part of it, through a local or in the template', () => {
+    expect(constable('let ids = $state([...given]);\nids.includes(1);')).toEqual(['ids']);
+    expect(constable('let ids = $state(new Set());\nids.has(1);')).toEqual(['ids']);
+    expect(constable('let path = $state(page.url.pathname);\npath.split("/").pop();')).toEqual(['path']);
+    expect(constable('let user = $state(data.user);\nuser.roles?.includes("admin");')).toEqual(['user']);
+    expect(constable('let time = $state(new Date());\nconst t = time;\nt.getHours();')).toEqual(['time']);
+    expect(marked('let ids = $state([...given]);', '{#if ids.includes(1)}a{/if}')).toEqual(['ids']);
+    expect(marked('let rows = $state(load());', '{#each rows as r}{r.name.trim()}{/each}')).toEqual(['rows']);
+  });
+
+  it('drops a $state whose called method may write it, hand out a part of it, or is not known', () => {
+    for (const call of [
+      'x.push(1)',
+      'x.at(-1).done = true',
+      'x.find((r) => r.id === 1)',
+      'x.slice(1)',
+      'x.get(1)',
+      'x.run()',
+      'x["includes"](1)',
+      'x[name](1)'
+    ])
+      expect(constable(`let x = $state(load());\n${call};`), call).toEqual([]);
+    expect(constable('let x = $state(load());\nx.includes(1);\nx.push(1);')).toEqual([]);
+    expect(marked('let x = $state(load());', '{#each x as r}{r.tags.at(0)}{/each}')).toEqual([]);
+    expect(constable('let x = $state(load());\nlet y = $state(load());\nx.includes(y);')).toEqual(['x']);
+  });
+
   it('drops a $state holding a primitive once it is reassigned, or when a same-named $state holds an object', () => {
     expect(constable('let s = $state(null);\ns = [];\ns.push(1);')).toEqual([]);
     expect(constable('let s = $state(0);\nfunction f() {\n  let s = $state([]);\n}\ns.push(1);')).toEqual([]);

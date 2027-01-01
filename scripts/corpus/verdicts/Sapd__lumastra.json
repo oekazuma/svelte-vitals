@@ -5215,6 +5215,11 @@
     "basis": "read: ProgramGuide.svelte:90 windowStartMs only read after $state(initialStartMs); never written"
   },
   {
+    "key": "Sapd/lumastra::correctness/unmutated-state::src/routes/+page.svelte:522::$state \"userHiddenWidgets\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/+page.svelte:522 userHiddenWidgets (:522) is never reassigned, bound or passed; it is only read (userHiddenWidgets.includes() :575, userHiddenWidgets.includes() :602)"
+  },
+  {
     "key": "Sapd/lumastra::performance/iframe-loading::src/lib/components/RequestModal.svelte:258::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: RequestModal.svelte:258 trailer iframe sits at the top of an opened request modal ({#if showTrailer && videoId}), visible content when created"

@@ -695,7 +695,7 @@ Measured on 654 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-244102 of 244127 corpus findings have a verdict.
+244121 of 244146 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -759,7 +759,7 @@ Measured on 654 apps, each pinned to a commit:
 | [`correctness/server-browser-global`](../../docs/src/content/docs/rules/correctness/server-browser-global.md)         | 23              | 14   | 1 / 0 / 22 / 0                        | 100% (1/1)         | 96% (22/23)       |
 | [`correctness/stale-prop-derivation`](../../docs/src/content/docs/rules/correctness/stale-prop-derivation.md)         | 311             | 109  | 72 / 0 / 239 / 0                      | 100% (72/72)       | 77% (239/311)     |
 | [`correctness/swallowed-throw`](../../docs/src/content/docs/rules/correctness/swallowed-throw.md)                     | 134             | 37   | 130 / 0 / 4 / 0                       | 100% (130/130)     | 3% (4/134)        |
-| [`correctness/unmutated-state`](../../docs/src/content/docs/rules/correctness/unmutated-state.md)                     | 700             | 205  | 698 / 2 / 0 / 0                       | 100% (698/700)     | 0% (0/700)        |
+| [`correctness/unmutated-state`](../../docs/src/content/docs/rules/correctness/unmutated-state.md)                     | 719             | 208  | 717 / 2 / 0 / 0                       | 100% (717/719)     | 0% (0/719)        |
 | [`performance/font-preload-crossorigin`](../../docs/src/content/docs/rules/performance/font-preload-crossorigin.md)   | 0               | 0    | —                                     | —                  | —                 |
 | [`performance/heavy-import`](../../docs/src/content/docs/rules/performance/heavy-import.md)                           | 112             | 9    | 112 / 0 / 0 / 0                       | 100% (112/112)     | 0% (0/112)        |
 | [`performance/iframe-loading`](../../docs/src/content/docs/rules/performance/iframe-loading.md)                       | 392             | 182  | 91 / 0 / 296 / 5                      | 100% (91/91)       | 76% (296/392)     |
