@@ -25,13 +25,14 @@ The rule takes the second, as a `warning`.
 
 ## Decisions
 
-- **Dropped**: the call is a whole statement, an arm of a conditional, or the right side of `&&`, `||` or `??`.
-- **Thrown**: anywhere in the file, except inside a `try` that has a `catch`, since the `catch` may return the value.
-  A helper that throws it into an action's own `try` is not followed. The corpus has none.
-- **Returned from `load`**: only by `load` itself. A function inside it returns to its caller.
-- **Where an action can run** is a `+page.server` file outside `load`. In every other place the message points to
-  `error()`.
-- **`fail` of Superforms counts too**, since it returns SvelteKit's own value.
+- **A dropped call** is a whole statement, an arm of a conditional, or the right side of `&&`, `||` or `??`.
+- **A thrown call** counts anywhere in the file, except inside a `try` that has a `catch`, since the `catch` may return
+  the value. A helper that throws it into an action's own `try` is not followed. The corpus has none.
+- **A returned call** counts only in `load` itself. A function inside it returns to its caller. A `load` built by
+  another function is not resolved, so what it returns is not read.
+- **The message names `error()` alone where no action can run**, which is inside `load` and in every file but
+  `+page.server`. In the rest of a `+page.server` file it names both ways out, since a helper may serve `load` too.
+- **`fail` of `sveltekit-superforms` counts too.** It returns what SvelteKit's own `fail()` builds.
 - **Only SvelteKit's route and hooks files are read.** A plain server module is left out, as in the other rules on
   these files.
 

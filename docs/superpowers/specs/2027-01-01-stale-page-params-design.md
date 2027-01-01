@@ -28,16 +28,22 @@ The prototype takes the first.
   function runs later and is not reported.
 - **A name that is set again is left out**, through an assignment or `bind:`, and so is one declared with a rune. Its first
   value may be wanted.
-- **A parameter that `$derived`, `$effect` or `$:` also reads is left out.** The component already follows it, and the
-  other name keeps the first value on purpose.
+- **A parameter that `$derived`, `$effect`, `$:` or a navigation hook such as `afterNavigate` also reads is left out.**
+  The component already follows it, and the other name usually keeps the first value on purpose. A name that was only
+  forgotten is missed.
 - **A parameter named after a token is left out.** Nobody navigates from one reset link to another.
-- **A page below a layout that renders its children in a `{#key}` is left out**, since it is created again.
+- **A page below a layout that renders its children in a `{#key}` is left out**, since it is created
+  again. The key is not read, so a layout keyed by the language hides its pages too, and so does a layout that a
+  `+page@.svelte` skips.
 - **Only `+page.svelte` and `+layout.svelte` are judged.** What mounts a shared component is not known.
 
 ## Measured
 
-On the 653 apps of the corpus, 156 values in 52 apps are reported.
+On the 653 apps of the corpus, 153 values in 52 apps are reported.
 
-- 26 pages were read together with the links that lead to them from the same page or a layout. About 20 of them are
-  broken today: a switcher in the sidebar, a search dialog, a notification.
-- For the others no such link was found. 26 pages picked at random were read, and each does compute the value once.
+- For 26 of them, a link that changes the parameter was found on the same page or in a layout. A first reading puts about
+  20 of these as broken today, through a switcher in the sidebar, a search dialog or a notification.
+- For the others no such link was found. They are right about the code and harmless today, so most verdicts would be
+  `design`.
+- The files of a first run were searched for other ways to refresh. Three pages load again in `afterNavigate`, which led to
+  that exemption.

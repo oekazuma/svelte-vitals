@@ -32,7 +32,7 @@ describe('correctness/misused-fail', () => {
         }
       };`);
     expect(found.map(([line]) => line)).toEqual([4, 6]);
-    expect(found[0]![1]).toContain('without return');
+    expect(found[0]![1]).toContain('return it from the action');
   });
 
   it('reads both arms of a conditional and the right side of a logical expression', async () => {
@@ -43,7 +43,7 @@ describe('correctness/misused-fail', () => {
   it('reports a thrown fail()', async () => {
     const [found] = await inAction('throw fail(400);');
     expect(found![1]).toContain('500');
-    expect(found![1]).toContain('return it');
+    expect(found![1]).toContain('return it from the action');
   });
 
   it('leaves a fail() thrown inside a try to its catch', async () => {
@@ -81,6 +81,15 @@ describe('correctness/misused-fail', () => {
   it('leaves out a fail() of another module and a name declared nearer', async () => {
     expect(await findings("import { fail } from './test'; fail('no');")).toEqual([]);
     expect(await inAction("const fail = (m) => console.error(m); fail('no');")).toEqual([]);
+  });
+
+  it('offers error() too where a load it cannot resolve may be running', async () => {
+    const wrapped = `${KIT} export const load = guard(async () => { if (!ok()) fail(404); return {}; });`;
+    const helper = `${KIT} async function item(id) { if (!id) throw fail(404); } export const load = ({ params }) => item(params.id);`;
+    for (const source of [wrapped, helper]) {
+      const [found] = await findings(source);
+      expect(found![1]).toContain('or use error()');
+    }
   });
 
   it('reads the fail() that Superforms wraps', async () => {

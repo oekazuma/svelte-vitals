@@ -9,8 +9,8 @@ function messageFor({ use, outsideAction }: Misuse): string {
       ? 'fail() has no effect here, so the code below still runs; only a form action can return it, so use error()'
       : `only a form action can return fail(), so the request ends in a 500 error when it is ${use} here; use error()`;
   return use === 'dropped'
-    ? 'fail() only builds the answer, so without return the action carries on and the form is not told it failed'
-    : 'SvelteKit answers a thrown fail() with a 500 error, not with the failed form; return it';
+    ? 'fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()'
+    : 'SvelteKit answers a thrown fail() with a 500 error, not with the failed form; return it from the action, or use error()';
 }
 
 const FIX = 'In a form action, write `return fail(…)`. In load, an endpoint or a hook, call `error(status, message)`.';

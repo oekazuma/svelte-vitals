@@ -1924,10 +1924,11 @@ function collectDerivedFunctions(
 
 const PAGE_NAMES = new Set(['page']);
 const PAGE_KEYS = new Set(['params']);
+const NAVIGATION_HOOKS = new Set(['afterNavigate', 'beforeNavigate', 'onNavigate']);
 
 /**
  * Top-level names computed from `page.params` once (correctness/stale-page-params). One the component sets again, or
- * whose parameter it also reads in `$derived`, `$effect` or `$:`, keeps its first value on purpose. Nobody navigates
+ * whose parameter it also reads in `$derived`, `$effect`, `$:` or a navigation hook, keeps its first value on purpose. Nobody navigates
  * from one token to another, so a parameter named after one is left out.
  */
 function collectPageParamReads(
@@ -1967,10 +1968,18 @@ function collectPageParamReads(
   };
   const followed = new Set<string | undefined>();
   const assigned = new Set<string>();
+  const hooks = collectNamedImportAliases(program, '$app/navigation', NAVIGATION_HOOKS);
+  const runsAgain = (n: Node): boolean =>
+    isDerivedDeclaration(n) ||
+    isEffectCall(n) ||
+    (n.type === 'LabeledStatement' && n.label.name === '$') ||
+    (n.type === 'CallExpression' && hooks.has(n.callee.name));
   for (const root of [program, fragment].filter(Boolean))
     walkScoped(root, (n, shadow) => {
-      if (isDerivedDeclaration(n) || isEffectCall(n) || (n.type === 'LabeledStatement' && n.label.name === '$'))
-        for (const param of paramsIn(n, true)) followed.add(param);
+      if (runsAgain(n)) for (const param of paramsIn(n, true)) followed.add(param);
+      // `page.subscribe(…)` hands the page to its callback under another name.
+      const store = n.type === 'CallExpression' && n.callee.property?.name === 'subscribe' && n.callee.object;
+      if (store && store.type === 'Identifier' && pages.has(`$${store.name}`)) followed.add(undefined);
       const targets = new Set<string>();
       addReassigned(n, targets);
       if (n.type === 'BindDirective') targets.add(rootObjectName(n.expression) ?? '');

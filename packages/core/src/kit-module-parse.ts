@@ -527,7 +527,7 @@ const EXIT_NAMES = new Set(['redirect', 'error']);
 const ERROR_NAMES = new Set(['error']);
 const FAIL_NAMES = new Set(['fail']);
 // Superforms exports a wrapper that returns SvelteKit's own `fail()`.
-const FAIL_SOURCES = ['@sveltejs/kit', 'sveltekit-superforms', 'sveltekit-superforms/server'];
+const FAIL_SOURCES = ['@sveltejs/kit', 'sveltekit-superforms'];
 
 /**
  * Root-relative `redirect(status, '/…')` targets (correctness/base-path-navigation). Argument 1

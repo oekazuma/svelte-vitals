@@ -45,6 +45,22 @@ describe('correctness/stale-page-params', () => {
     ).toEqual([]);
   });
 
+  it('accepts a value the page loads again after navigation', async () => {
+    const again = 'const q = query(page.params.id);';
+    expect(
+      await inPage(
+        `import { afterNavigate } from '$app/navigation';\n${again}\nafterNavigate(() => q.reexecute(page.params.id));`
+      )
+    ).toEqual([]);
+    expect(await inPage(`${again}\nfunction save() { q.reexecute(page.params.id); }`)).toHaveLength(1);
+    expect(
+      await findings({
+        [PAGE]:
+          "<script>import { page } from '$app/stores'; const q = query($page.params.id); page.subscribe((p) => q.reexecute(p.params.id));</script>"
+      })
+    ).toEqual([]);
+  });
+
   it('accepts a first value kept on purpose', async () => {
     expect(await inPage('let id = $state(page.params.id);')).toEqual([]);
     expect(await inPage('let id = page.params.id; function pick(next) { id = next; }')).toEqual([]);
