@@ -290,12 +290,12 @@
     "basis": "read src/routes/admin/groups/[groupId]/settings/+page.server.ts:103: fail() stands as a statement, so its value is dropped and the function goes on"
   },
   {
-    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:48::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:48::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/login/+page.server.ts:48: fail() is returned from load, which fails when SvelteKit serializes the data"
   },
   {
-    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:54::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:54::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/login/+page.server.ts:54: fail() is returned from load, which fails when SvelteKit serializes the data"
   },

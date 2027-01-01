@@ -5,9 +5,14 @@ type Misuse = NonNullable<KitModuleFacts['misusedFails']>[number];
 
 function messageFor({ use, outsideAction }: Misuse): string {
   if (outsideAction)
-    return use === 'dropped'
-      ? 'fail() has no effect here, so the code below still runs; only a form action can return it, so use error()'
-      : `only a form action can return fail(), so the request ends in a 500 error when it is ${use} here; use error()`;
+    return {
+      dropped:
+        'fail() has no effect here, so the code below still runs; only a form action can return it, so use error()',
+      thrown:
+        'only a form action can return fail(), so the request ends in a 500 error when it is thrown here; use error()',
+      returned:
+        'only a form action can return fail(); returned from load, it does not answer with this status; use error()'
+    }[use];
   return use === 'dropped'
     ? 'fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()'
     : 'SvelteKit answers a thrown fail() with a 500 error, not with the failed form; return it from the action, or use error()';
@@ -27,7 +32,7 @@ export const correctnessMisusedFail = fileRule<KitModuleFacts>({
   label: 'fail() calls',
   recommendation: FIX,
   rationale:
-    'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from load, the request ends in a 500 error.',
+    'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from a server load, the request ends in a 500 error.',
   fix: {
     description: FIX,
     snippet: "if (!locals.user) return fail(403, { message: 'Sign in first' });",

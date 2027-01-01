@@ -6,8 +6,8 @@ const ROUTE_FILE_RE = /^(src\/routes(?:\/.*)?)\/\+(page|layout)(?:@[^/]*)?\.svel
 /** Whether a layout above `file` puts its children in a `{#key}`, which creates the page again on navigation. */
 function createdAgain(file: string, components: readonly ComponentFacts[]): boolean {
   return components.some((c) => {
-    const dir = c.keysChildren && c.file !== file ? ROUTE_FILE_RE.exec(c.file)?.[1] : undefined;
-    return dir !== undefined && file.startsWith(`${dir}/`);
+    const [, dir, kind] = (c.keysChildren && c.file !== file && ROUTE_FILE_RE.exec(c.file)) || [];
+    return kind === 'layout' && file.startsWith(`${dir}/`);
   });
 }
 

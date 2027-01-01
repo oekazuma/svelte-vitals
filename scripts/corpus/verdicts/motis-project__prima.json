@@ -485,12 +485,12 @@
     "basis": "read src/routes/(customer)/bookings/[slug]/+page.server.ts:73: fail() stands as a statement, so its value is dropped and the function goes on"
   },
   {
-    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:14::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:14::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:14: fail() is returned from load, which fails when SvelteKit serializes the data"
   },
   {
-    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:17::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:17::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:17: fail() is returned from load, which fails when SvelteKit serializes the data"
   },

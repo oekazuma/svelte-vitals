@@ -2180,7 +2180,7 @@
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
-    "key": "thowerapp/thower-app::correctness/misused-fail::src/routes/admin/users/[id]/+page.server.ts:143::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "thowerapp/thower-app::correctness/misused-fail::src/routes/admin/users/[id]/+page.server.ts:143::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/admin/users/[id]/+page.server.ts:143: fail() is returned from load, which fails when SvelteKit serializes the data"
   }

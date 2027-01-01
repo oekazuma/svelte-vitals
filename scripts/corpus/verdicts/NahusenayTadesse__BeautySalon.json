@@ -4505,7 +4505,7 @@
     "basis": "read: src/routes/dashboard/appointments/all-appointments/[range]/+page.svelte:25 urlDate (:25) is never reassigned, bound or passed; it is only read (urlDate.split() :26)"
   },
   {
-    "key": "NahusenayTadesse/BeautySalon::correctness/misused-fail::src/routes/dashboard/users/[id]/+page.server.ts:34::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "NahusenayTadesse/BeautySalon::correctness/misused-fail::src/routes/dashboard/users/[id]/+page.server.ts:34::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/dashboard/users/[id]/+page.server.ts:34: fail() is returned from load, which fails when SvelteKit serializes the data"
   }

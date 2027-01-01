@@ -330,7 +330,7 @@
     "basis": "read: src/routes/(admin)/settings/notifications/+page.svelte:31 the effect copies data.preferences into emailEnabled/pushEnabled; later writes are bind:checked (:115) and reassignment (:152), the writable-$derived override pattern (svelte >= 5.25 in this app)"
   },
   {
-    "key": "lequan81/buddy-wallet:apps/web::correctness/misused-fail::src/routes/(admin)/settings/banks/+page.server.ts:9::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "lequan81/buddy-wallet:apps/web::correctness/misused-fail::src/routes/(admin)/settings/banks/+page.server.ts:9::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/(admin)/settings/banks/+page.server.ts:9: fail() is returned from load, which fails when SvelteKit serializes the data"
   },

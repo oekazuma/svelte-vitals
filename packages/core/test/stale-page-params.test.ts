@@ -92,6 +92,14 @@ describe('correctness/stale-page-params', () => {
     ).toHaveLength(1);
   });
 
+  it('reports a layout whose own page renders in a {#key}, which does not create the layout again', async () => {
+    const layout = "<script>import { page } from '$app/state'; const id = page.params.id;</script>";
+    const dir = PAGE.replace('+page.svelte', '');
+    expect(
+      await findings({ [`${dir}+layout.svelte`]: layout, [PAGE]: '{#key a}{@render children()}{/key}' })
+    ).toHaveLength(1);
+  });
+
   it('leaves out another page object', async () => {
     expect(
       await findings({ [PAGE]: "<script>import { page } from './pdf'; const id = page.params.id;</script>" })

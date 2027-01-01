@@ -59,6 +59,13 @@ describe('correctness/misused-fail', () => {
     expect(await findings(`${KIT} export const load = () => fail(404);`)).toHaveLength(1);
   });
 
+  it('does not promise a 500 error for a fail() returned from load, since a universal one only loses the status', async () => {
+    for (const file of ['src/routes/+page.ts', 'src/routes/+page.server.ts']) {
+      const [found] = await findings(`${KIT} export const load = () => fail(404);`, file);
+      expect(found![1]).toContain('it does not answer with this status');
+    }
+  });
+
   it('points to error() outside a form action', async () => {
     const del = `${KIT} export async function DELETE({ locals }) { if (!locals.user) fail(403); return new Response(); }`;
     const messages = [

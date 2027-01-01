@@ -1720,7 +1720,7 @@
     "basis": "script-verified: header '{#each worldSubregions as subregion}' has no key and is not an inline literal/length-only/itemless shape; list source resolves to runtime data (let-reassigned: worldSubregions), not shown static; sheet-read"
   },
   {
-    "key": "seanmorley15/AdventureLog:frontend::correctness/misused-fail::src/routes/login/+page.server.ts:19::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "key": "seanmorley15/AdventureLog:frontend::correctness/misused-fail::src/routes/login/+page.server.ts:19::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
     "verdict": "tp",
     "basis": "read src/routes/login/+page.server.ts:19: fail() is returned from load, which fails when SvelteKit serializes the data"
   },
