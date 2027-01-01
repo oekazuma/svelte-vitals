@@ -22,9 +22,10 @@ the type check compares the two keys.
   whether it is in a route file or in another module.
 - **Another module can supply the key.** A route file may re-export a `load` from elsewhere, or hand the event or the key
   to a helper. So before a key is reported, the app's `.ts` and `.js` modules are searched for it. Any string with that
-  key counts, except one passed to `invalidate()` and one in a test file. This is a search of the text, not a parse.
-- **The modules are read only when a key is unmatched.** An app without such a key pays nothing. Reading took 5 to 17 ms
-  in six of the seven corpus apps where it happened, and 165 ms in the seventh, which has 2,055 modules.
+  key counts, except one passed to `invalidate()` and one in a test file. This is a search of the text. Only a module
+  with the word `depends` in it is parsed, and its `depends()` calls are read as those of a route file are.
+- **The modules are read only when a key is unmatched.** An app without such a key pays nothing. Reading took 5 to 22 ms
+  in six of the seven corpus apps where it happened, and about 200 ms in the seventh, which has 2,055 modules.
 - **Only components and `.svelte.ts` / `.svelte.js` modules are judged**, because plain modules have no facts today. 13
   more calls in 2 corpus apps sit in plain modules. Reporting them means reading every module of every app.
 - **The severity is `warning`.** A `critical` would fail the CI of a project that passes today.

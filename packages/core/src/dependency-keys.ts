@@ -1,6 +1,6 @@
 import type { ComponentFacts } from './component.js';
 import type { KitModuleFacts } from './kit-module.js';
-import { unwrapTs } from './module-ast.js';
+import { parseModuleProgram, unwrapTs, walkEstree } from './module-ast.js';
 import type { Runtime } from './runtime.js';
 
 /* oxlint-disable @typescript-eslint/no-explicit-any */
@@ -16,6 +16,22 @@ export function dependencyKey(node: Node): string {
   if (n?.type === 'TemplateLiteral') return n.quasis.map((q: Node) => q.value.cooked).join(HOLE);
   if (n?.type === 'BinaryExpression' && n.operator === '+') return dependencyKey(n.left) + dependencyKey(n.right);
   return HOLE;
+}
+
+/** The key of every `depends()` call, under any receiver. Renamed out of the event, `depends` may take any key. */
+export function collectDependsKeys(program: Node): string[] {
+  const keys: string[] = [];
+  walkEstree(program, (n) => {
+    if (n.type === 'CallExpression') {
+      const callee = unwrapTs(n.callee) as Node;
+      const name = callee?.type === 'MemberExpression' && !callee.computed ? callee.property.name : callee?.name;
+      if (name === 'depends') keys.push(...n.arguments.map(dependencyKey));
+    } else if (n.type === 'ObjectPattern') {
+      for (const p of n.properties)
+        if (p.key?.name === 'depends' && (p.value.left ?? p.value).name !== 'depends') keys.push(HOLE);
+    }
+  });
+  return keys;
 }
 
 /** Whether `key` is one only `depends()` can answer: SvelteKit matches a path or an http URL against what `load` fetched. */
@@ -42,15 +58,13 @@ export const isDependedOn = (key: string, kitModules: readonly KitModuleFacts[])
 const INVALIDATE_ARG_RE = /\binvalidate\(\s*(['"`])(?:(?!\1).)*\1/g;
 const QUOTED_KEY_RE = /(['"`])([a-z][a-z\d+.-]*:(?:(?!\1)[^\\\n])*)\1/gi;
 
-/** A `depends()` call whose argument is more than one string. `depends(...)` is how comments name the function. */
-const COMPUTED_DEPENDS_RE = /\bdepends(?:\?\.)?\((?!\s*(?:(['"`])(?:(?!\1).)*\1\s*[,)]|(?:\.{3}\s*)?\)))/;
-
-/** Every string in `source` that could be a key, apart from the ones it hands to `invalidate()`. */
-function mentionedKeys(source: string): string[] {
-  if (COMPUTED_DEPENDS_RE.test(source)) return [HOLE];
-  return [...source.replace(INVALIDATE_ARG_RE, '').matchAll(QUOTED_KEY_RE)].map((m) =>
-    m[2]!.replace(/\$\{[^}]*\}/g, HOLE)
-  );
+/** What `source` passes to `depends()`, and every other string in it that could be a key but for `invalidate()`'s. */
+function mentionedKeys(source: string, file: string): string[] {
+  const quoted = [...source.replace(INVALIDATE_ARG_RE, '').matchAll(QUOTED_KEY_RE)];
+  return [
+    ...(/\bdepends\b/.test(source) ? collectDependsKeys(parseModuleProgram(source, file).program) : []),
+    ...quoted.map((m) => m[2]!.replace(/\$\{[^}]*\}/g, HOLE))
+  ];
 }
 
 /**
@@ -70,8 +84,13 @@ export async function dropMentionedInvalidations(
   const files = sourceFiles.filter((f) => /\.(ts|js)$/.test(f) && !/\.(test|spec|d)\.(ts|js)$/.test(f));
   const mentioned = (
     await Promise.all(
-      // A module that cannot be read may name any key.
-      files.map((f) => rt.readFile(rt.join(cwd, f)).then(mentionedKeys, () => [HOLE]))
+      // A module that cannot be read or parsed may name any key.
+      files.map((f) =>
+        rt
+          .readFile(rt.join(cwd, f))
+          .then((source) => mentionedKeys(source, f))
+          .catch(() => [HOLE])
+      )
     )
   ).flat();
   return components.map((c) =>

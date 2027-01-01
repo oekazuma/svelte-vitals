@@ -112,9 +112,10 @@ describe('correctness/unmatched-invalidate', () => {
   it('stays silent when a load outside the route files depends on a key that is not in the source', async () => {
     const inHelper = (body: string) =>
       count(call("'app:data'"), { [LOAD]: "export { load } from '$lib/load';", 'src/lib/load.ts': load(body) });
-    for (const arg of ['event.locals.key', '...keys', "'app:' + name", 'keyOf(name)'])
+    for (const arg of ['event.locals.key', '...keys', "'app:' + name", 'keyOf(name)', "'app:other', event.locals.key"])
       expect(await inHelper(`depends(${arg});`), arg).toBe(0);
-    for (const body of ["depends('app:other');", 'depends(\n    `app:item-${id}`\n  );', '// what depends(...) takes'])
+    expect(await inHelper('const { depends: track } = event; track(event.locals.key);')).toBe(0);
+    for (const body of ["depends('app:other');", "depends('app:it\\'s');", '// what depends(...) takes'])
       expect(await inHelper(body), body).toBe(1);
   });
 
