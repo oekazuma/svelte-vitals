@@ -20,7 +20,7 @@ shows, saves or deletes the wrong item. The Svelte compiler gives no warning.
    an address from the server.
 3. **`warning` with such a link, `info` without.** It needs the same work as the second.
 
-The prototype takes the first.
+The rule takes the first.
 
 ## Decisions
 
