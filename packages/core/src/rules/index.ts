@@ -57,6 +57,7 @@ import { correctnessDerivedFunction } from './correctness/derived-function.js';
 import { correctnessMissingFormAction } from './correctness/missing-form-action.js';
 import { correctnessUnmatchedInvalidate } from './correctness/unmatched-invalidate.js';
 import { correctnessMisusedFail } from './correctness/misused-fail.js';
+import { correctnessStalePageParams } from './correctness/stale-page-params.js';
 import { correctnessPatternQuantifier } from './correctness/pattern-quantifier.js';
 import { correctnessAutoplayMuted } from './correctness/autoplay-muted.js';
 import { correctnessOrphanEffect } from './correctness/orphan-effect.js';
@@ -175,6 +176,7 @@ export const allRules: Rule[] = [
   correctnessMissingFormAction,
   correctnessUnmatchedInvalidate,
   correctnessMisusedFail,
+  correctnessStalePageParams,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,
@@ -293,6 +295,7 @@ export {
   correctnessMissingFormAction,
   correctnessUnmatchedInvalidate,
   correctnessMisusedFail,
+  correctnessStalePageParams,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,

@@ -304,6 +304,10 @@ export interface ComponentFacts {
    * `valueLine` is the first line that reads one without calling it; without it, every read is a call.
    */
   derivedFunctions?: { name: string; line: number; valueLine?: number }[];
+  /** Top-level names computed from `page.params` outside `$derived`, never set again; `param` when a single one is read (correctness/stale-page-params). */
+  pageParamReads?: { name: string; param?: string; line: number }[];
+  /** Set when the component renders its children inside a `{#key}` (correctness/stale-page-params). */
+  keysChildren?: true;
   /** Named actions of its own page that a POST form or a submit button here points at: `create` for `?/create` (correctness/missing-form-action). */
   formActions?: { name: string; line: number }[];
   /** Custom keys handed to `invalidate()` from `$app/navigation`, `${…}` standing for each part only known at run time (correctness/unmatched-invalidate). */

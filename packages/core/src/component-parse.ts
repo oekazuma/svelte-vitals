@@ -1922,6 +1922,98 @@ function collectDerivedFunctions(
   });
 }
 
+const PAGE_NAMES = new Set(['page']);
+const PAGE_KEYS = new Set(['params']);
+
+/**
+ * Top-level names computed from `page.params` once (correctness/stale-page-params). One the component sets again, or
+ * whose parameter it also reads in `$derived`, `$effect` or `$:`, keeps its first value on purpose. Nobody navigates
+ * from one token to another, so a parameter named after one is left out.
+ */
+function collectPageParamReads(
+  program: Node,
+  scripts: Node[],
+  fragment: Node,
+  source: string
+): NonNullable<ComponentFacts['pageParamReads']> {
+  const pages = new Set<string>();
+  for (const script of scripts) {
+    for (const name of collectNamedImportAliases(script, '$app/state', PAGE_NAMES)) pages.add(name);
+    for (const name of collectNamedImportAliases(script, '$app/stores', PAGE_NAMES)) pages.add(`$${name}`);
+  }
+  if (pages.size === 0) return [];
+  const isPage = (n: Node, shadow: Set<string>): boolean => {
+    const e: Node = unwrapTs(n);
+    return e?.type === 'Identifier' && pages.has(e.name) && !shadow.has(e.name);
+  };
+  const isParams = (n: Node, shadow: Set<string>): boolean => {
+    const e: Node = unwrapTs(n);
+    return e?.type === 'MemberExpression' && !e.computed && PAGE_KEYS.has(e.property.name) && isPage(e.object, shadow);
+  };
+  /** The parameters `root` reads, `undefined` standing for all of them; without `deep`, only those read as it is evaluated. */
+  const paramsIn = (root: Node, deep: boolean): Set<string | undefined> => {
+    const read = new Set<string | undefined>();
+    const named = new Set<Node>();
+    const visit = (n: Node, shadow: Set<string>) => {
+      if (n.type === 'MemberExpression' && !n.computed && isParams(n.object, shadow)) {
+        read.add(n.property.name);
+        named.add(unwrapTs(n.object));
+      } else if (isParams(n, shadow) && !named.has(n)) read.add(undefined);
+      return undefined;
+    };
+    if (deep) walkScoped(root, visit);
+    else walkEvalScope(root, visit);
+    return read;
+  };
+  const followed = new Set<string | undefined>();
+  const assigned = new Set<string>();
+  for (const root of [program, fragment].filter(Boolean))
+    walkScoped(root, (n, shadow) => {
+      if (isDerivedDeclaration(n) || isEffectCall(n) || (n.type === 'LabeledStatement' && n.label.name === '$'))
+        for (const param of paramsIn(n, true)) followed.add(param);
+      const targets = new Set<string>();
+      addReassigned(n, targets);
+      if (n.type === 'BindDirective') targets.add(rootObjectName(n.expression) ?? '');
+      for (const name of targets) if (!shadow.has(name)) assigned.add(name);
+    });
+  const out: NonNullable<ComponentFacts['pageParamReads']> = [];
+  for (const stmt of program.body) {
+    if (stmt.type !== 'VariableDeclaration') continue;
+    for (const d of stmt.declarations) {
+      const init: Node = unwrapTs(d.init);
+      if (!init || (init.type === 'CallExpression' && RUNE_NAMES.has(rootObjectName(init.callee) ?? ''))) continue;
+      const params = paramsIn(init, false);
+      if (isPage(init, new Set()) && d.id.type === 'ObjectPattern')
+        for (const p of d.id.properties) if (PAGE_KEYS.has(p.key?.name)) params.add(undefined);
+      if (isParams(init, new Set()) && d.id.type === 'ObjectPattern') {
+        params.delete(undefined);
+        for (const p of d.id.properties) params.add(p.type === 'Property' && !p.computed ? p.key.name : undefined);
+      }
+      const stale = [...params].filter((p) => !followed.has(p) && !followed.has(undefined) && !/token/i.test(p ?? ''));
+      const names = new Set<string>();
+      addBoundNames(d.id, names);
+      if (stale.length === 0 || [...names].some((name) => assigned.has(name))) continue;
+      const param = stale.length === 1 ? stale[0] : undefined;
+      out.push({ name: [...names].join(', '), ...(param ? { param } : {}), line: lineOf(source, d.start) });
+    }
+  }
+  return out;
+}
+
+/** Whether `fragment` renders the component's children inside a `{#key}`. */
+function rendersChildrenInKey(fragment: Node): boolean {
+  let found = false;
+  walkEstree(fragment, (n) => {
+    if (n.type !== 'KeyBlock') return;
+    walkEstree(n.fragment, (inner) => {
+      const callee: Node =
+        inner.type === 'RenderTag' ? (inner.expression.expression ?? inner.expression).callee : undefined;
+      found ||= inner.type === 'SlotElement' || (callee?.property ?? callee)?.name === 'children';
+    });
+  });
+  return found;
+}
+
 /** An attribute's literal text (`''` for a bare one), or that it takes an expression to know. */
 function classifyAttrValue(attr: AST.Attribute): { literal: string } | { expression: true } {
   const literal = attrLiteral(attr);
@@ -4318,6 +4410,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
       }))
     : [];
   const derivedFunctions = program ? collectDerivedFunctions(program, ast.fragment, source) : [];
+  const pageParamReads = program ? collectPageParamReads(program, scriptPrograms, ast.fragment, source) : [];
   if (program) {
     collectImportSources(program, source, importSpans);
     collectNamespaceImports(program, source, namespaceImports, usageRoots);
@@ -4413,6 +4506,8 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     checkableBindValues,
     patternQuantifiers,
     ...(derivedFunctions.length > 0 ? { derivedFunctions } : {}),
+    ...(pageParamReads.length > 0 ? { pageParamReads } : {}),
+    ...(rendersChildrenInKey(ast.fragment) ? { keysChildren: true as const } : {}),
     ...(formActions.length > 0 ? { formActions } : {}),
     ...(invalidations.length > 0 ? { invalidations } : {}),
     basePathLinks,
