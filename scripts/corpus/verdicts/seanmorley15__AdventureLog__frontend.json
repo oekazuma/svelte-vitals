@@ -1720,6 +1720,11 @@
     "basis": "script-verified: header '{#each worldSubregions as subregion}' has no key and is not an inline literal/length-only/itemless shape; list source resolves to runtime data (let-reassigned: worldSubregions), not shown static; sheet-read"
   },
   {
+    "key": "seanmorley15/AdventureLog:frontend::correctness/misused-fail::src/routes/login/+page.server.ts:19::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/login/+page.server.ts:19: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
     "key": "seanmorley15/AdventureLog:frontend::correctness/stale-prop-derivation::src/lib/components/ChecklistModal.svelte:31::\"initialName\" is computed from a prop once, at initialization — it will not update when the prop changes. Prefix the assignment with $: to make it a reactive statement.",
     "verdict": "design",
     "basis": "named initialName: deliberate snapshot of the name shown while editing; modal is mounted per-open under {#if} and parents never change props while open (CollectionItineraryPlanner/collections/[id] read)"

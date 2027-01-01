@@ -375,6 +375,16 @@
     "basis": "read: src/routes/(main)/user/[username]/+page.svelte:19; the effect only does perms = permissionLevels(data.permissionLevel) and perms is never written elsewhere (only read at 72-74), so a $derived is equivalent (svelte ^5.56.9)"
   },
   {
+    "key": "tp-link-extender/MercuryCore:Site::correctness/misused-fail::src/routes/(main)/admin/asset/+page.server.ts:86::fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(main)/admin/asset/+page.server.ts:86: fail() stands as a statement, so its value is dropped and the function goes on"
+  },
+  {
+    "key": "tp-link-extender/MercuryCore:Site::correctness/misused-fail::src/routes/(main)/groups/[group=strid]/+page.server.ts:36::fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(main)/groups/[group=strid]/+page.server.ts:36: fail() stands as a statement, so its value is dropped and the function goes on"
+  },
+  {
     "key": "tp-link-extender/MercuryCore:Site::correctness/prop-mutation::src/routes/(main)/user/[username]/+page.svelte:276::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: src/routes/(main)/user/[username]/+page.svelte:276; data.comments.sort(...) inside the {#each} expression: the sorted return value is what renders, so the UI is correct; the in-place sort of the prop is real but not the stale-UI failure the message claims (ledger convention for sort-in-each)"

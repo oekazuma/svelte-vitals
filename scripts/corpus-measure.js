@@ -42,6 +42,8 @@ const CLONE_TIMEOUT_MS = 300_000;
 const FETCH_ATTEMPTS = 2;
 const STDOUT_CAP_MB = 64;
 const LIST_CAP = 20;
+/** Counted but not located in the report, since a finding can be an open defect in a live app. */
+const COUNT_ONLY = new Set(['correctness/misused-fail']);
 
 const root = join(import.meta.dirname, '..');
 const corpusDir = join(root, 'scripts/corpus');
@@ -350,6 +352,10 @@ function listFindings(title, byRule, verdicts, tagUnlabeled) {
   const lines = [];
   for (const [rule, findings] of byRule) {
     lines.push(`**\`${rule}\`** (${findings.length})`, '');
+    if (COUNT_ONLY.has(rule)) {
+      lines.push('- Places are not listed for this rule.', '');
+      continue;
+    }
     for (const f of findings.slice(0, LIST_CAP)) {
       const [app, , locus] = f.key.split('::');
       const verdict = verdicts.get(f.key)?.verdict;

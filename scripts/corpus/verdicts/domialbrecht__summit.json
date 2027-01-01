@@ -235,6 +235,11 @@
     "basis": "read: sync/+page.svelte:27 '{#each Object.entries(attempts) …}' has no key; attempts = Object.groupBy(data.attempts) of synced DB summit attempts (:14): runtime records"
   },
   {
+    "key": "domialbrecht/summit::correctness/misused-fail::src/routes/(app)/report/+page.server.ts:36::SvelteKit answers a thrown fail() with a # error, not with the failed form; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(app)/report/+page.server.ts:36: fail() is thrown, which SvelteKit answers with a 500"
+  },
+  {
     "key": "domialbrecht/summit::correctness/prop-mutation::src/routes/leaderboard/season/[season]/lb_table.svelte:33::Prop \"leaderboard\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: lb_table.svelte:33 leaderboard.attempts.sort(...) inside $derived.by sorts the leaderboard prop's array in place; the sorted return value is what renders, so the UI is correct (ledger: sort inside a derived/each expression of a non-data prop is design)"

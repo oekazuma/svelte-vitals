@@ -220,6 +220,11 @@
     "basis": "condition `typeof window === \"undefined\"` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "stuy-arista/arista-web::correctness/misused-fail::src/routes/(protected)/events/+layout.server.ts:26::only a form action can return fail(), so the request ends in a # error when it is thrown here; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(protected)/events/+layout.server.ts:26: fail() is thrown, which SvelteKit answers with a 500"
+  },
+  {
     "key": "stuy-arista/arista-web::performance/iframe-loading::src/lib/components/DocumentViewer.svelte:23::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the PDF viewer frame directly under the page header of the document pages (annual-report, tutoring/guide) - the page's main content, where eager is right per docs"

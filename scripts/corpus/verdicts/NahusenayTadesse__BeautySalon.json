@@ -4503,5 +4503,10 @@
     "key": "NahusenayTadesse/BeautySalon::correctness/unmutated-state::src/routes/dashboard/appointments/all-appointments/[range]/+page.svelte:25::$state \"urlDate\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/dashboard/appointments/all-appointments/[range]/+page.svelte:25 urlDate (:25) is never reassigned, bound or passed; it is only read (urlDate.split() :26)"
+  },
+  {
+    "key": "NahusenayTadesse/BeautySalon::correctness/misused-fail::src/routes/dashboard/users/[id]/+page.server.ts:34::only a form action can return fail(), so the request ends in a # error when it is returned here; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/dashboard/users/[id]/+page.server.ts:34: fail() is returned from load, which fails when SvelteKit serializes the data"
   }
 ]
