@@ -526,6 +526,8 @@ const REDIRECT_NAMES = new Set(['redirect']);
 const EXIT_NAMES = new Set(['redirect', 'error']);
 const ERROR_NAMES = new Set(['error']);
 const FAIL_NAMES = new Set(['fail']);
+// Superforms exports a wrapper that returns SvelteKit's own `fail()`.
+const FAIL_SOURCES = ['@sveltejs/kit', 'sveltekit-superforms', 'sveltekit-superforms/server'];
 
 /**
  * Root-relative `redirect(status, '/…')` targets (correctness/base-path-navigation). Argument 1
@@ -2256,7 +2258,7 @@ export function parseKitModuleFacts(
   const neverRenders = loadNeverRenders(program, exitLocals);
   const misusedFails = collectMisusedFails(
     program,
-    collectNamedImportAliases(program, '@sveltejs/kit', FAIL_NAMES),
+    new Set(FAIL_SOURCES.flatMap((source) => [...collectNamedImportAliases(program, source, FAIL_NAMES)])),
     /(^|\/)\+page\.server\.(ts|js)$/.test(filename)
   ).map(({ start, ...use }) => ({ ...use, line: line(start) }));
   const building = collectKitEnvImports(program, BUILDING_NAMES);

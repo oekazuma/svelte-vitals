@@ -7,10 +7,10 @@ function messageFor({ use, outsideAction }: Misuse): string {
   if (outsideAction)
     return use === 'dropped'
       ? 'fail() has no effect here, so the code below still runs; only a form action can return it, so use error()'
-      : `only a form action can return fail(), so the visitor gets a 500 page when it is ${use} here; use error()`;
+      : `only a form action can return fail(), so the request ends in a 500 error when it is ${use} here; use error()`;
   return use === 'dropped'
     ? 'fail() only builds the answer, so without return the action carries on and the form is not told it failed'
-    : 'SvelteKit answers a thrown fail() with a 500 page, not with the failed form; return it';
+    : 'SvelteKit answers a thrown fail() with a 500 error, not with the failed form; return it';
 }
 
 const FIX = 'In a form action, write `return fail(…)`. In load, an endpoint or a hook, call `error(status, message)`.';
@@ -27,7 +27,7 @@ export const correctnessMisusedFail = fileRule<KitModuleFacts>({
   label: 'fail() calls',
   recommendation: FIX,
   rationale:
-    'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from load, it ends in a 500 page.',
+    'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from load, the request ends in a 500 error.',
   fix: {
     description: FIX,
     snippet: "if (!locals.user) return fail(403, { message: 'Sign in first' });",

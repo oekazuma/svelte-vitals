@@ -15,7 +15,7 @@ const CRITICAL_CAP = 79;
  * denominator provably non-zero, which is why the division below needs no zero-guard of its own —
  * a floor lowered below 1 would bring that guard back.
  */
-export const INVENTORY_FLOOR = 28;
+export const INVENTORY_FLOOR = 29;
 
 export interface ScoreModel {
   routeAverage: number;

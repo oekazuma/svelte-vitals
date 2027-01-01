@@ -83,6 +83,12 @@ describe('correctness/misused-fail', () => {
     expect(await inAction("const fail = (m) => console.error(m); fail('no');")).toEqual([]);
   });
 
+  it('reads the fail() that Superforms wraps', async () => {
+    expect(
+      await findings(`import { fail } from 'sveltekit-superforms'; export const load = () => { return fail(404); };`)
+    ).toHaveLength(1);
+  });
+
   it('follows an import under another name', async () => {
     expect(
       await findings(`import { fail as no } from '@sveltejs/kit'; export const actions = { a: () => { no(400); } };`)

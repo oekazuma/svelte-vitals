@@ -91,7 +91,7 @@ describe('console report layout', () => {
         '',
         'By route',
         RULE,
-        '/r08                         78',
+        '/r08                         79',
         '    ✗ seo/info-a  seo/info-a failed',
         '    ✗ seo/info-b  seo/info-b failed',
         '    ✗ seo/info-c  seo/info-c failed',
