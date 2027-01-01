@@ -32,15 +32,15 @@ describe('rune detection', () => {
     ).toEqual(['frozen', 'raw']);
   });
 
-  it('takes $derived.by as reactive in an effect, and no other call', () => {
+  it('takes $derived.by and $derived.deep.by as reactive in an effect, and no other call', () => {
     const script = [
       'let x = compute();',
       'let d = $derived.by(() => 1);',
       'let y = foo.by(() => 1);',
-      'let z = $derived.other(() => 1);',
+      'let z = $derived.deep.by(() => 1);',
       ...['x', 'd', 'y', 'z'].map((v) => `$effect(() => {\n  console.log(${v}.value);\n});`)
     ];
-    expect(facts(script).effects.map((e) => e.mountOnly)).toEqual([true, false, true, true]);
+    expect(facts(script).effects.map((e) => e.mountOnly)).toEqual([true, false, true, false]);
   });
 
   it('reads props from a single destructured $props() call, with only $bindable defaults exempt', () => {

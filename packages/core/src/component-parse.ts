@@ -560,14 +560,9 @@ function bodyOnlyAssignsState(fn: Node, stateNames: Set<string>): boolean {
   return body.body.every((s: Node) => s?.type === 'ExpressionStatement' && isStateAssign(s.expression));
 }
 
-/** `$derived(...)`, `$derived.by(...)` or `$derived.deep(...)` declaration form. */
+/** `$derived(...)` and its members: `$derived.by(...)`, `$derived.deep(...)`, `$derived.deep.by(...)`. */
 function isDerivedDeclaration(node: Node): boolean {
-  const c = node?.callee;
-  if (c?.type === 'Identifier') return c.name === '$derived';
-  if (c?.type === 'MemberExpression' && c.object?.type === 'Identifier' && c.object.name === '$derived') {
-    return c.property?.type === 'Identifier' && ['by', 'deep'].includes(c.property.name);
-  }
-  return false;
+  return rootObjectName(node?.callee) === '$derived';
 }
 
 /**
@@ -1875,14 +1870,17 @@ function collectDerivedFunctions(
   fragment: Node,
   source: string
 ): NonNullable<ComponentFacts['derivedFunctions']> {
-  const declared = new Map<string, number>();
+  const declared = new Map<string, { start: number; deep?: true }>();
   for (const stmt of program.body) {
     if (stmt.type !== 'VariableDeclaration') continue;
     for (const d of stmt.declarations) {
       const init = unwrapTs(d.init);
       if (d.id.type !== 'Identifier' || init?.type !== 'CallExpression') continue;
-      if (init.callee.type !== 'Identifier' || init.callee.name !== '$derived') continue;
-      if (computesValue(init.arguments[0])) declared.set(d.id.name, d.start);
+      const callee: Node = init.callee;
+      const deep = callee.property?.name === 'deep';
+      if (!isDerivedDeclaration(init) || !(deep || callee.type === 'Identifier')) continue;
+      if (computesValue(init.arguments[0]))
+        declared.set(d.id.name, { start: d.start, ...(deep ? { deep: true } : {}) });
     }
   }
   if (declared.size === 0) return [];
@@ -1915,10 +1913,11 @@ function collectDerivedFunctions(
       addReassigned(n, targets);
       for (const t of targets) if (!shadowed.has(t)) assigned.add(t);
     });
-  return [...declared].flatMap(([name, start]) => {
+  return [...declared].flatMap(([name, { start, ...rune }]) => {
     const at = readAt.get(name);
     if (assigned.has(name) || (at === undefined && !called.has(name))) return [];
-    return [{ name, line: lineOf(source, start), ...(at === undefined ? {} : { valueLine: lineOf(source, at) }) }];
+    const valueLine = at === undefined ? {} : { valueLine: lineOf(source, at) };
+    return [{ name, line: lineOf(source, start), ...valueLine, ...rune }];
   });
 }
 

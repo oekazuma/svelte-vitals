@@ -54,6 +54,8 @@ Pass the function to `$derived.by`, and read the name without calling it:
 
 A single expression needs no function: `$derived(name.length > 0)`.
 
+`$derived.deep` takes an expression too. Its counterpart for a function is `$derived.deep.by`, available since Svelte 5.64.
+
 `$derived.by` keeps its result until state it read changes. A function that reads the clock or the page, such as `Date.now()` or `document.title`, would keep its first answer. When it should run again at every call, remove `$derived` and leave the plain function.
 
 ## Limitations
