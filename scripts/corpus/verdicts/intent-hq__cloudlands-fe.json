@@ -3960,6 +3960,11 @@
     "basis": "read: src/features/layout/tab-types/__tests__/mocks/MockCodeEditor.svelte:13 initialValue = value at init is rendered only as data-initial-value (26) beside the live bind:value textarea; the name and use record the first value on purpose (the live value is rendered separately), so the frozen copy is the intent, not stale UI"
   },
   {
+    "key": "intent-hq/cloudlands-fe::correctness/unmutated-state::src/lib/components/chat/ChatChangesPanel.svelte:533::$state \"enabledCategories\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/chat/ChatChangesPanel.svelte:533 enabledCategories (:533) is never reassigned, bound or passed; it is only read (enabledCategories.has() :1098)"
+  },
+  {
     "key": "intent-hq/cloudlands-fe::correctness/unmutated-state::src/lib/components/code-review/CodeReviewPanel.svelte:144::$state \"severityFilter\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file): src/lib/components/code-review/CodeReviewPanel.svelte:144 let severityFilter = $state<ReviewSeverity | 'all'>('all');; other mentions at 317 are reads (conditions, template, object-literal values) or non-binding text; no reassignment, mutation, bind:, call argument or directive, so it is never written"

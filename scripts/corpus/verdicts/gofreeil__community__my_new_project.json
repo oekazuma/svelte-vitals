@@ -2055,6 +2055,16 @@
     "basis": "script-verified (grep -w of the name in the file): src/lib/components/JerusalemMap.svelte:414 the $state is only declared and read (or never mentioned again); no reassignment, mutation, bind:, call argument, getter or directive, so it is never written as claimed"
   },
   {
+    "key": "gofreeil/community:my_new_project::correctness/unmutated-state::src/lib/components/ShabbatHostingBoard.svelte:219::$state \"localApprovedHostItemIds\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/ShabbatHostingBoard.svelte:219 localApprovedHostItemIds (:219) is never reassigned, bound or passed; it is only read (localApprovedHostItemIds.includes() :587)"
+  },
+  {
+    "key": "gofreeil/community:my_new_project::correctness/unmutated-state::src/lib/components/ShabbatHostingBoard.svelte:221::$state \"localRejectedHostItemIds\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/lib/components/ShabbatHostingBoard.svelte:221 localRejectedHostItemIds (:221) is never reassigned, bound or passed; it is only read (localRejectedHostItemIds.includes() :589)"
+  },
+  {
     "key": "gofreeil/community:my_new_project::correctness/unmutated-state::src/lib/components/WelcomeScreen.svelte:40::$state \"kind\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w of the name in the file): src/lib/components/WelcomeScreen.svelte:40 the $state is only declared and read (or never mentioned again); no reassignment, mutation, bind:, call argument, getter or directive, so it is never written as claimed"

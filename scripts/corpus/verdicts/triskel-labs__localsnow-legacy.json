@@ -4123,5 +4123,10 @@
     "key": "triskel-labs/localsnow-legacy::correctness/derived-function::src/routes/dashboard/my-bookings/+page.svelte:16::filteredBookings is a plain function: $derived does nothing here, and each filteredBookings() runs it again; use $derived.by",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST): src/routes/dashboard/my-bookings/+page.svelte:16 filteredBookings is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "triskel-labs/localsnow-legacy::correctness/unmutated-state::src/routes/admin/+layout.svelte:7::$state \"user\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/admin/+layout.svelte:7 user (:7) is never reassigned, bound or passed; it is only read (user.roles?.includes() :9, user.name :24)"
   }
 ]

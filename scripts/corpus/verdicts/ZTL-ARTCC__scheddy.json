@@ -240,6 +240,11 @@
     "basis": "read: src/lib/emails/student/AppointmentBooked.svelte:20; email template rendered once server-side via render() from svelte/server; props never change after render"
   },
   {
+    "key": "ZTL-ARTCC/scheddy::correctness/unmutated-state::src/routes/(authed)/dash/+page.svelte:13::$state \"time\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/(authed)/dash/+page.svelte:13 time (:13) is never reassigned, bound or passed; it is only read (time.getHours() :14)"
+  },
+  {
     "key": "ZTL-ARTCC/scheddy::performance/sequential-awaits::src/routes/(authed)/dash/+page.server.ts:17::This await does not use the results of the awaits before it — the requests run sequentially for no reason. Start them together and await them with Promise.all.",
     "verdict": "design",
     "basis": "read load body: only preceding await is loadUserData(cookies) (lib/userInfo.ts:23, token->user lookup that fails to the login flow), followed by a role redirect — auth-before-query ordering, docs Limitations"

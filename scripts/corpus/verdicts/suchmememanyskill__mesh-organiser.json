@@ -195,6 +195,11 @@
     "basis": "read: resource-grid.svelte:160 props.resources.push/splice mutates the resources prop array of an undestructured const props = $props() (resource-grid.svelte:31), not $bindable; the claim holds for the resources prop (the message names the binding 'props')"
   },
   {
+    "key": "suchmememanyskill/mesh-organiser::correctness/unmutated-state::src/routes/settings/+page.svelte:42::$state \"sections\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/settings/+page.svelte:42 sections (:42) is never reassigned, bound or passed; it is only read (sections.includes() :119, sections.includes() :218, sections.includes() :224 and more)"
+  },
+  {
     "key": "suchmememanyskill/mesh-organiser::performance/image-dimensions::src/routes/+page.svelte:43::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; logo with class h-40 (fixed 10rem height), centered alone in a flex column (+page.svelte:40-44) - fixed height, the width only varies inside its row"

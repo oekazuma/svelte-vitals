@@ -2160,6 +2160,11 @@
     "basis": "script-verified (grep of the name in the file, excluding same-named property keys/type fields) + read: src/lib/domains/tasks/components/TaskManager.svelte:52 `let sidebarTab = $state<'actions' | 'filters' | 'views' | 'templates' | 'tracker`; it is never mentioned again (dead state); no reassignment, member write, mutating call, bind: or directive, so it is never written as claimed"
   },
   {
+    "key": "tanvoid0/portal-desktop::correctness/unmutated-state::src/routes/ai/chat/+page.svelte:49::$state \"userRenamedConversationIds\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/ai/chat/+page.svelte:49 userRenamedConversationIds (:49) is never reassigned, bound or passed; it is only read (userRenamedConversationIds.has() :82)"
+  },
+  {
     "key": "tanvoid0/portal-desktop::correctness/unmutated-state::src/routes/cloud/workloads/pods/[pod]/+page.svelte:57::$state \"logsFollowing\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file, excluding same-named property keys/type fields) + read: src/routes/cloud/workloads/pods/[pod]/+page.svelte:57 `let logsFollowing = $state(false);`; it is never mentioned again (dead state); no reassignment, member write, mutating call, bind: or directive, so it is never written as claimed"

@@ -240,6 +240,11 @@
     "basis": "read: src/routes/invoices/new/+page.svelte:49 header = $state('') (:49) is never reassigned, bound or passed; its only other mention is header.trim() into the payload (:320)"
   },
   {
+    "key": "nickhildebrandt/twincars-manager::correctness/unmutated-state::src/routes/offers/[id]/convert/+page.svelte:55::$state \"header\" is never mutated — use const (or $state.raw if you only reassign it)",
+    "verdict": "tp",
+    "basis": "read: src/routes/offers/[id]/convert/+page.svelte:55 header (:55) is never reassigned, bound or passed; it is only read (header.trim() :128)"
+  },
+  {
     "key": "nickhildebrandt/twincars-manager::correctness/unmutated-state::src/routes/offers/new/+page.svelte:47::$state \"header\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/offers/new/+page.svelte:47 header = $state('') (:47) is never reassigned, bound or passed; its only other mention is header.trim() into the payload (:244)"

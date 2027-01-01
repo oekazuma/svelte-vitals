@@ -162,3 +162,16 @@ rule; not `@svelte-vitals/vite`).
 - Destructured `$state` declarations.
 - Cross-function/whole-program mutation tracking (bare-call and method-call
   escapes are uniformly suppressed instead — conservative).
+
+## Amendment 2027-01-01: reading methods
+
+Rule 3 above took every method call on the state as a write. A call now counts as a read when the method
+changes nothing and returns no part of the state (`VALUE_METHODS` in `component-parse.ts`: `includes`, `has`,
+`split`, `trim`, `toString`, `getHours` and the like).
+
+Methods that return an element (`find`, `filter`, `map`, `at`, `get`, `slice`) still count as writes. On the
+pinned corpus 25 states were held back only by calls like those, and at least three of them are written through
+the element the call returned. Telling the others apart needs the element followed through callbacks and
+`$derived`. A method the list does not name also counts as a write, since an app's own class may use it to
+change the value. The match is by name alone: an app object whose own `has()` or `split()` writes to it is taken
+as read. None of the findings this added on the corpus is of that kind.
