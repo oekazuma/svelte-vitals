@@ -1660,6 +1660,11 @@
     "basis": "read: ParticipantPreview.svelte:61 the effect only does nameInputValue = stage.stage_name (prop); other writes are a reassignment (110) and bind:value (156), the writable-$derived override pattern (svelte >= 5.25 in the app)"
   },
   {
+    "key": "jbndrf/ueberblick::correctness/unmatched-invalidate::src/routes/admin/+layout.svelte:251::invalidate('pocketbase:auth') reruns nothing: no load function calls depends('pocketbase:auth')",
+    "verdict": "tp",
+    "basis": "read and git grep over src: line 251 invalidates 'pocketbase:auth'; the app's only depends() passes 'app:sidebar'; the string occurs nowhere else"
+  },
+  {
     "key": "jbndrf/ueberblick::correctness/unmutated-state::src/routes/(participant)/+layout.svelte:175::$state \"sessionExpired\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep of the name in the file, excluding same-named property keys/type fields) + read: src/routes/(participant)/+layout.svelte:175 `let sessionExpired = $state(`; its other mentions (180, 257, 446) are reads (template, conditions, $derived, values passed by copy); no reassignment, member write, mutating call, bind: or directive, so it is never written as claimed"

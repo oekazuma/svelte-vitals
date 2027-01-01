@@ -290,6 +290,11 @@
     "basis": "call read: `redirect(302, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"
   },
   {
+    "key": "lunzai/arguspam:web::correctness/unmatched-invalidate::src/routes/(protected)/users/roles/[id]/+page.svelte:81::invalidate('roles:data') reruns nothing: no load function calls depends('roles:data')",
+    "verdict": "tp",
+    "basis": "read and git grep over src: line 81 invalidates 'roles:data'; the app's depends() calls all pass literal keys and none of them is 'roles:data'; the string occurs nowhere else"
+  },
+  {
     "key": "lunzai/arguspam:web::correctness/unmutated-state::src/components/sidebar/nav-main.svelte:20::$state \"pathname\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/components/sidebar/nav-main.svelte:20 pathname (:20) is never reassigned, bound or passed; it is only read (pathname.startsWith() :47, pathname.startsWith() :60, pathname.startsWith() :84 and more)"
