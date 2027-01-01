@@ -1,5 +1,13 @@
 # @svelte-vitals/core
 
+## 0.68.0
+
+### Minor Changes
+
+- 8523af1: `correctness/unmutated-state` now reports a `$state` that the component only reads through methods such as `includes`, `has`, `split`, `trim` or `getHours`. Before, any method call on the state counted as a possible write. Methods that return an element, such as `find`, `filter` or `at`, still count, because the element can be written through.
+  
+  If you have recorded suppressions for this rule, they can already cover these findings in the same file.
+
 ## 0.67.0
 
 ### Minor Changes
