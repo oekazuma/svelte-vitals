@@ -100,6 +100,20 @@ describe('correctness/stale-page-params', () => {
     ).toHaveLength(1);
   });
 
+  it('reports a value from $app/state that only a $: follows, since $: does not see that page change', async () => {
+    const page = (from: string, name: string) =>
+      `<script>import { page } from '${from}'; const id = ${name}.params.id; $: load(${name}.params.id);</script>`;
+    expect(await findings({ [PAGE]: page('$app/state', 'page') })).toHaveLength(1);
+    expect(await findings({ [PAGE]: page('$app/stores', '$page') })).toEqual([]);
+  });
+
+  it('reports a value whose parameter only another page in a function is read reactively', async () => {
+    const script = (param: string) =>
+      `<script>import { page } from '$app/state'; const id = page.params.id; function label(${param}) { $effect(() => log(page.params.id)); }</script>`;
+    expect(await findings({ [PAGE]: script('page') })).toHaveLength(1);
+    expect(await findings({ [PAGE]: script('other') })).toEqual([]);
+  });
+
   it('leaves out another page object', async () => {
     expect(
       await findings({ [PAGE]: "<script>import { page } from './pdf'; const id = page.params.id;</script>" })

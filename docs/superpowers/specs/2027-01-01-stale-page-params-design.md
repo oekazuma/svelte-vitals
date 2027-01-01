@@ -30,7 +30,8 @@ The rule takes the first.
   value may be wanted.
 - **A parameter that `$derived`, `$effect`, `$:` or a navigation hook such as `afterNavigate` also reads is left out.**
   The component already follows it, and the other name usually keeps the first value on purpose. A name that was only
-  forgotten is missed.
+  forgotten is missed. `$:` counts only for `$page` of `$app/stores`: it does not run again when `page` of `$app/state`
+  changes.
 - **A parameter named after a token is left out.** Nobody navigates from one reset link to another.
 - **A page below a layout that renders its children in a `{#key}` is left out**, since it is created
   again. The key is not read, so a layout keyed by the language hides its pages too, and so does a layout that a

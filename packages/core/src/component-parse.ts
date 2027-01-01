@@ -1951,7 +1951,7 @@ function collectPageParamReads(
     return e?.type === 'MemberExpression' && !e.computed && PAGE_KEYS.has(e.property.name) && isPage(e.object, shadow);
   };
   /** The parameters `root` reads, `undefined` standing for all of them; without `deep`, only those read as it is evaluated. */
-  const paramsIn = (root: Node, deep: boolean): Set<string | undefined> => {
+  const paramsIn = (root: Node, deep: boolean, shadowed = new Set<string>()): Set<string | undefined> => {
     const read = new Set<string | undefined>();
     const named = new Set<Node>();
     const visit = (n: Node, shadow: Set<string>) => {
@@ -1961,10 +1961,12 @@ function collectPageParamReads(
       } else if (isParams(n, shadow) && !named.has(n)) read.add(undefined);
       return undefined;
     };
-    if (deep) walkScoped(root, visit);
+    if (deep) walkScoped(root, visit, shadowed);
     else walkEvalScope(root, visit);
     return read;
   };
+  // A legacy `$:` runs again for `$page` of `$app/stores`, not for `page` of `$app/state`.
+  const unseenByLabel = [...pages].filter((name) => !name.startsWith('$'));
   const followed = new Set<string | undefined>();
   const assigned = new Set<string>();
   const hooks = collectNamedImportAliases(program, '$app/navigation', NAVIGATION_HOOKS);
@@ -1975,7 +1977,10 @@ function collectPageParamReads(
     (n.type === 'CallExpression' && hooks.has(n.callee.name));
   for (const root of [program, fragment].filter(Boolean))
     walkScoped(root, (n, shadow) => {
-      if (runsAgain(n)) for (const param of paramsIn(n, true)) followed.add(param);
+      if (runsAgain(n)) {
+        const hidden = n.type === 'LabeledStatement' ? new Set([...shadow, ...unseenByLabel]) : shadow;
+        for (const param of paramsIn(n, true, hidden)) followed.add(param);
+      }
       // `page.subscribe(…)` hands the page to its callback under another name.
       const store = n.type === 'CallExpression' && n.callee.property?.name === 'subscribe' && n.callee.object;
       if (store && store.type === 'Identifier' && pages.has(`$${store.name}`)) followed.add(undefined);

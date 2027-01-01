@@ -22,7 +22,8 @@ export const correctnessStalePageParams = componentRule({
   category: 'correctness',
   severity: 'info',
   label: 'Values from page.params',
-  recommendation: 'Wrap the value in $derived(…), or declare it with $: in a legacy-mode component.',
+  recommendation:
+    'Wrap the value in $derived(…). In a legacy-mode component, read $page from $app/stores in a $: statement.',
   rationale:
     'SvelteKit keeps the page component when a visitor goes from /items/1 to /items/2, and its script does not run again. A value computed once from page.params still belongs to the first item, so the page shows, saves or deletes the wrong one.',
   fix: {
@@ -35,6 +36,6 @@ export const correctnessStalePageParams = componentRule({
   bad: (c) =>
     c.pageParamReads!.map(({ name, param, line }) => ({
       line,
-      message: `"${name}" is computed from page.params${param ? `.${param}` : ''} once, so it keeps the first value when only the parameter changes; use $derived, or $: in legacy mode`
+      message: `"${name}" is computed from page.params${param ? `.${param}` : ''} once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode`
     }))
 });

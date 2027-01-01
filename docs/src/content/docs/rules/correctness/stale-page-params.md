@@ -24,7 +24,7 @@ Flags a value that the top level of a `+page.svelte` or `+layout.svelte` script 
 Not flagged:
 
 - A name that the component sets again, or one declared with a rune such as `$state(page.params.id)`.
-- A parameter that the component also reads in `$derived`, `$effect`, `$:` or a navigation hook such as `afterNavigate`, since it already follows the change there.
+- A parameter that the component also reads in `$derived`, `$effect` or a navigation hook such as `afterNavigate`, since it already follows the change there. `$:` counts only for `$page` from `$app/stores`.
 - A page below a layout that renders its children inside a `{#key}`, which creates the page again.
 - A parameter named after a token, as in `/reset/[token]`.
 
@@ -46,7 +46,7 @@ Wrap the value in `$derived`:
 </script>
 ```
 
-In a legacy-mode component, declare it with `$: id = $page.params.id`.
+In a legacy-mode component, declare it with `$: id = $page.params.id`, with `page` imported from `$app/stores`. A `$:` statement does not run again for `page` from `$app/state`.
 
 A request that uses the value needs to run again as well. Moving it to `load` does that, since SvelteKit reruns a `load` whose `params` changed.
 

@@ -35,7 +35,8 @@ export const correctnessMisusedFail = fileRule<KitModuleFacts>({
     'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from a server load, the request ends in a 500 error.',
   fix: {
     description: FIX,
-    snippet: "if (!locals.user) return fail(403, { message: 'Sign in first' });",
+    snippet:
+      "// in a form action\nif (!locals.user) return fail(403, { message: 'Sign in first' });\n\n// in load, an endpoint or a hook\nif (!locals.user) error(403, 'Sign in first');",
     lang: 'ts'
   },
   facts: (ctx) => ctx.kitModules ?? [],
