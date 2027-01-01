@@ -18,7 +18,8 @@ the type check compares the two keys.
 - **The whole app is one scope.** A key that a `load` of another route depends on is accepted, although it reruns nothing
   on a page where that `load` is not active.
 - **A key is compared by the parts that are in the source.** `` `app:item-${id}` `` matches `app:item-3`. A `depends()`
-  whose key is not in the source at all, as in `depends(KEY)`, can be any key and keeps the rule silent for the app.
+  whose key is not in the source at all, as in `depends(KEY)`, can be any key and keeps the rule silent for the app,
+  whether it is in a route file or in another module.
 - **Another module can supply the key.** A route file may re-export a `load` from elsewhere, or hand the event or the key
   to a helper. So before a key is reported, the app's `.ts` and `.js` modules are searched for it. Any string with that
   key counts, except one passed to `invalidate()` and one in a test file. This is a search of the text, not a parse.
@@ -33,7 +34,7 @@ the type check compares the two keys.
 - A `load` from an npm package or from another workspace package can depend on a key that the app's `src` never names. No
   app of the corpus does this.
 - The search of the other modules accepts any quoted string with the key, so a `depends()` that is commented out also
-  keeps the rule silent. In a plain module it does not see a key put together with `+`.
+  keeps the rule silent.
 - A route file that does not parse keeps the rule silent for the app.
 
 ## The score floor

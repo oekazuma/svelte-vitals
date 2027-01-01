@@ -42,8 +42,12 @@ export const isDependedOn = (key: string, kitModules: readonly KitModuleFacts[])
 const INVALIDATE_ARG_RE = /\binvalidate\(\s*(['"`])(?:(?!\1).)*\1/g;
 const QUOTED_KEY_RE = /(['"`])([a-z][a-z\d+.-]*:(?:(?!\1)[^\\\n])*)\1/gi;
 
+/** A `depends()` call whose argument is more than one string. `depends(...)` is how comments name the function. */
+const COMPUTED_DEPENDS_RE = /\bdepends(?:\?\.)?\((?!\s*(?:(['"`])(?:(?!\1).)*\1\s*[,)]|(?:\.{3}\s*)?\)))/;
+
 /** Every string in `source` that could be a key, apart from the ones it hands to `invalidate()`. */
 function mentionedKeys(source: string): string[] {
+  if (COMPUTED_DEPENDS_RE.test(source)) return [HOLE];
   return [...source.replace(INVALIDATE_ARG_RE, '').matchAll(QUOTED_KEY_RE)].map((m) =>
     m[2]!.replace(/\$\{[^}]*\}/g, HOLE)
   );

@@ -109,6 +109,15 @@ describe('correctness/unmatched-invalidate', () => {
     expect(await count(call("'app:data'"), { [lib]: UNREADABLE })).toBe(0);
   });
 
+  it('stays silent when a load outside the route files depends on a key that is not in the source', async () => {
+    const inHelper = (body: string) =>
+      count(call("'app:data'"), { [LOAD]: "export { load } from '$lib/load';", 'src/lib/load.ts': load(body) });
+    for (const arg of ['event.locals.key', '...keys', "'app:' + name", 'keyOf(name)'])
+      expect(await inHelper(`depends(${arg});`), arg).toBe(0);
+    for (const body of ["depends('app:other');", 'depends(\n    `app:item-${id}`\n  );', '// what depends(...) takes'])
+      expect(await inHelper(body), body).toBe(1);
+  });
+
   it('does not take another invalidate call or a test for a use of the key', async () => {
     const other = "import { invalidate } from '$app/navigation';\nexport const refresh = () => invalidate('app:data');";
     expect(await count(call("'app:data'"), { 'src/lib/refresh.ts': other })).toBe(1);
