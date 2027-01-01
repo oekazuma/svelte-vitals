@@ -94,8 +94,21 @@ describe('correctness/derived-function', () => {
     ]);
   });
 
+  it('reports a function passed to $derived.deep, and names the rune that takes one', async () => {
+    const draft = 'const draft = $derived.deep(() => ({ name: user }));';
+    expect(await findings(draft, '{draft}')).toEqual([
+      [
+        2,
+        'warning',
+        'draft holds the function passed to $derived.deep, not its result, and line 4 uses it as a value; use $derived.deep.by'
+      ]
+    ]);
+    expect((await findings(draft, '{draft().name}'))[0]![2]).toContain('$derived.deep does nothing here');
+  });
+
   it.each([
     ['$derived.by', 'const total = $derived.by(() => a + b);'],
+    ['$derived.deep.by', 'const total = $derived.deep.by(() => a + b);'],
     ['an expression', 'const total = $derived(a + b);'],
     ['a parameter', 'const total = $derived((x) => x * rate);'],
     ['a rest parameter', 'const total = $derived((...xs) => xs.length * rate);'],
