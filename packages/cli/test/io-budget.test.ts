@@ -25,7 +25,7 @@ const MAX_READS_PER_FILE = 2;
  * A SvelteKit-shaped project as a path→source map: `routeCount` pages that all
  * inherit one root layout, which itself pulls in one shared $lib component and one component of an
  * installed npm package, and iterates one constant list, through a barrel. The sharing is the point — it is what a broken parse cache would
- * read repeatedly.
+ * read repeatedly. The layout also invalidates a key no load depends on, which makes the collector read every module of the app.
  *
  * Also includes one kit-module file of each shape `collectKitModuleFacts` looks
  * for (a hooks file, a route `+page.server.ts` and a `.remote.ts`) so that collector's globs and
@@ -48,7 +48,7 @@ function project(routeCount: number) {
     'node_modules/ui-kit/package.json': JSON.stringify({ name: 'ui-kit', exports: { '.': { svelte: './index.js' } } }),
     'node_modules/ui-kit/index.js': `export { default as Seo } from './Seo.svelte';\n`,
     'node_modules/ui-kit/Seo.svelte': `<svelte:head><meta name="robots" content="index" /></svelte:head>\n`,
-    'src/routes/+layout.svelte': `<script>\n  import { Card, TABS } from '$lib';\n  import { Seo } from 'ui-kit';\n  let { children } = $props();\n</script>\n\n<Card title="shared" />\n<Seo />\n{#each TABS as tab}<b>{tab}</b>{/each}\n{@render children()}\n`,
+    'src/routes/+layout.svelte': `<script>\n  import { Card, TABS } from '$lib';\n  import { Seo } from 'ui-kit';\n  import { invalidate } from '$app/navigation';\n  let { children } = $props();\n</script>\n\n<button onclick={() => invalidate('app:unmatched')}>x</button>\n\n<Card title="shared" />\n<Seo />\n{#each TABS as tab}<b>{tab}</b>{/each}\n{@render children()}\n`,
     'src/lib/index.ts': `export { default as Card } from './Card.svelte';\nexport { TABS } from './options';\n`,
     'src/lib/options.ts': `export const TABS = ['a', 'b'];\n`,
     'src/lib/Card.svelte': `<script>\n  let { title = '' } = $props();\n</script>\n\n<svelte:head><meta name="description" content="shared" /></svelte:head>\n<h3>{title}</h3>\n`,

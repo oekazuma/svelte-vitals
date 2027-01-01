@@ -5200,6 +5200,16 @@
     "basis": "read: Slide.svelte:61 hasVerticalSlides = vertical !== undefined: vertical is a snippet the slide author passes statically, so whether it is defined never changes after mount"
   },
   {
+    "key": "Zahara-Nour/ubumaths::correctness/unmatched-invalidate::src/routes/(protected)/dashboard/teacher/srs/decks/+page.svelte:97::invalidate('app:data') reruns nothing: no load function calls depends('app:data')",
+    "verdict": "tp",
+    "basis": "read and git grep over src: line 97 invalidates 'app:data'; the app's two depends() calls pass 'teacher:classes' and 'supabase:auth'; no module names 'app:data'"
+  },
+  {
+    "key": "Zahara-Nour/ubumaths::correctness/unmatched-invalidate::src/routes/(protected)/dashboard/teacher/srs/decks/[id]/edit/+page.svelte:119::invalidate('app:data') reruns nothing: no load function calls depends('app:data')",
+    "verdict": "tp",
+    "basis": "read and git grep over src: line 119 invalidates 'app:data'; the app's two depends() calls pass 'teacher:classes' and 'supabase:auth'; no module names 'app:data'"
+  },
+  {
     "key": "Zahara-Nour/ubumaths::correctness/unmutated-state::src/lib/components/exercises/ExerciseDisplay.svelte:74::$state \"isGenerating\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: ExerciseDisplay.svelte:74 isGenerating = $state(false) is only read ({#if isGenerating} at :241); never written, so the branch can never show"

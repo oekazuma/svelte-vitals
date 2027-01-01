@@ -306,6 +306,8 @@ export interface ComponentFacts {
   derivedFunctions?: { name: string; line: number; valueLine?: number }[];
   /** Named actions of its own page that a POST form or a submit button here points at: `create` for `?/create` (correctness/missing-form-action). */
   formActions?: { name: string; line: number }[];
+  /** Custom keys handed to `invalidate()` from `$app/navigation`, `${…}` standing for each part only known at run time (correctness/unmatched-invalidate). */
+  invalidations?: { key: string; line: number }[];
   /** Root-relative `<a href>` and `goto()` literals in this component (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];
   /** `$effect` calls guaranteed to run outside component initialisation — module scope in `.svelte.ts`/`.svelte.js` or `<script module>` (correctness/orphan-effect). */

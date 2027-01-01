@@ -63,7 +63,7 @@ describe('agent report', () => {
       [
         '# svelte-vitals — fixes',
         '',
-        'Health: 68/100',
+        'Health: 69/100',
         '',
         '4 issue(s) to fix, …',
         '',
@@ -133,11 +133,11 @@ describe('markdown report', () => {
     expect(proseless(formatMarkdownReport(results, config, { version: '9.9.9' }))).toBe(
       [
         '<!-- svelte-vitals v9.9.9 -->',
-        '## svelte-vitals — Health 68/100',
+        '## svelte-vitals — Health 69/100',
         '',
         '| Category | Score |',
         '| --- | --- |',
-        '| a11y | 44 |',
+        '| a11y | 46 |',
         '| seo | 93 |',
         '',
         '**1 critical · 1 warning · 2 info** (1 checks passed)',

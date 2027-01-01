@@ -2,6 +2,7 @@ import {
   collectComponentFacts as collect,
   collectKitModuleFacts as collectKit,
   collectSourceFiles as collectFiles,
+  dropMentionedInvalidations as dropMentioned,
   type ComponentFacts,
   type KitAlias,
   type KitModuleFacts
@@ -36,4 +37,14 @@ export function collectKitModuleFacts(root: string, aliases?: readonly KitAlias[
 /** Every file under `src/` for directory-shaped Architecture rules (build mode only). */
 export function collectSourceFiles(root: string): Promise<string[]> {
   return collectFiles(nodeRuntime, root);
+}
+
+/** `components` without the `invalidate()` keys a module outside the route files names (correctness/unmatched-invalidate; build mode only). */
+export function dropMentionedInvalidations(
+  root: string,
+  components: ComponentFacts[],
+  kitModules: readonly KitModuleFacts[],
+  sourceFiles: readonly string[]
+): Promise<ComponentFacts[]> {
+  return dropMentioned(nodeRuntime, root, components, kitModules, sourceFiles);
 }

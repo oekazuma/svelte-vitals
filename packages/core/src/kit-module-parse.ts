@@ -29,6 +29,7 @@ import {
 import { isDerivedCall, MUTATING_METHODS, trackAwaitOrder } from './await-order.js';
 import { lineOf } from './svelte-ast.js';
 import { isRootRelativePath } from './base-path.js';
+import { collectDependsKeys } from './dependency-keys.js';
 import type { KitModuleFacts } from './kit-module.js';
 import type { BasePathLinkFact } from './component.js';
 import type { KitAlias } from './types.js';
@@ -2219,6 +2220,7 @@ export function parseKitModuleFacts(
   const pageServer = /(^|\/)\+page\.server\.(ts|js)$/.test(filename);
   const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename) ? MUTATING_HANDLERS : pageServer ? ['actions'] : [];
   const formActions = pageServer ? listFormActions(program) : undefined;
+  const dependsKeys = collectDependsKeys(program);
   const answered = hooks ? handleAnsweredPaths(program, exitLocals) : [];
   const chunkTokens = hooks ? pageChunkTokens(program) : [];
   const flagGuard = leadingFlagGuard(program, exitLocals, (local) => {
@@ -2261,6 +2263,7 @@ export function parseKitModuleFacts(
     ...(loadGatesOnLocals(program) ? { loadGated: true as const } : {}),
     ...(formExports.some((name) => exportsName(program, name)) ? { acceptsForms: true as const } : {}),
     ...(formActions ? { formActions } : {}),
+    ...(dependsKeys.length > 0 ? { dependsKeys } : {}),
     ...(hooks && checksRequestOrigin(program) ? { checksRequestOrigin: true as const } : {}),
     ...(waterfalls.dependentLines.length > 0 || waterfalls.independentLines.length > 0
       ? { loadWaterfalls: waterfalls }
