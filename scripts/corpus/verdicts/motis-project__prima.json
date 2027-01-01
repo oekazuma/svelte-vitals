@@ -480,6 +480,21 @@
     "basis": "read: admin/calibration/+page.svelte:65; deletionArmed = new Array(calibrationSets.length), then written by index (deletionArmed[cI] = true, :353, :364); a $derived value is not deeply proxied, so converting would break those writes"
   },
   {
+    "key": "motis-project/prima::correctness/misused-fail::src/routes/(customer)/bookings/[slug]/+page.server.ts:73::fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(customer)/bookings/[slug]/+page.server.ts:73: fail() stands as a statement, so its value is dropped and the function goes on"
+  },
+  {
+    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:14::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:14: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
+    "key": "motis-project/prima::correctness/misused-fail::src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:17::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/account/add-or-edit-ride-share-vehicle/[slug]/+page.server.ts:17: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
     "key": "motis-project/prima::correctness/prop-mutation::src/lib/server/email/CancelNotificationCompany.svelte:15::Prop \"events\" is mutated, but it is not declared $bindable",
     "verdict": "design",
     "basis": "read: email/CancelNotificationCompany.svelte:15 events.sort(...) at top level sorts the events prop in place; this is an email template rendered once server-side, so the sorted array is what renders and nothing re-renders: not the stale-UI failure claimed (ledger sort-in-place convention)"

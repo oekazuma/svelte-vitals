@@ -340,6 +340,11 @@
     "basis": "read: src/routes/user/watchlist/+page.svelte:24 '{#each data.watchlist as entry, i}' has no key; list source is runtime data (data.watchlist: the user's watchlist loaded from the database; entries are added/removed)"
   },
   {
+    "key": "fcrozatier/SoME::correctness/misused-fail::src/routes/(auth)/logout/+page.server.ts:11::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(auth)/logout/+page.server.ts:11: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
     "key": "fcrozatier/SoME::performance/image-dimensions::src/routes/+layout.svelte:179::Missing <img> width/height",
     "verdict": "tp",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: sponsor logo with width=\"35\" only and no CSS height (class not-prose inline) — height comes from the image's natural aspect (static/sponsors/3b1b-logo.png is 1000x1000)"

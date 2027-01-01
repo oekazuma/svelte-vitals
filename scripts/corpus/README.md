@@ -694,7 +694,7 @@ Measured on 653 apps, each pinned to a commit:
 - [verapas/cooking-app](https://github.com/verapas/cooking-app/tree/6d7670243594a8cd0a1acb2f55a9e087f0cc6333) (`6d76702`)
 - [Marcus-Adair/svelte_portfolio](https://github.com/Marcus-Adair/svelte_portfolio/tree/2775f5a85b8b048c72d4a8513c1c33780784bb3d) (`2775f5a`)
 
-243870 of 243895 corpus findings have a verdict.
+243894 of 244076 corpus findings have a verdict.
 
 | Rule                                                                                                                  | Corpus findings | Apps | Reviewed (tp / fp / design / unclear) | Precision          | Design share      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------- | ---- | ------------------------------------- | ------------------ | ----------------- |
@@ -750,12 +750,14 @@ Measured on 653 apps, each pinned to a commit:
 | [`correctness/instance-browser-global`](../../docs/src/content/docs/rules/correctness/instance-browser-global.md)     | 92              | 51   | 7 / 0 / 85 / 0                        | 100% (7/7)         | 92% (85/92)       |
 | [`correctness/missing-cleanup`](../../docs/src/content/docs/rules/correctness/missing-cleanup.md)                     | 172             | 55   | 172 / 0 / 0 / 0                       | 100% (172/172)     | 0% (0/172)        |
 | [`correctness/missing-form-action`](../../docs/src/content/docs/rules/correctness/missing-form-action.md)             | 24              | 9    | 23 / 0 / 1 / 0                        | 100% (23/23)       | 4% (1/24)         |
+| [`correctness/misused-fail`](../../docs/src/content/docs/rules/correctness/misused-fail.md)                           | 28              | 14   | 24 / 0 / 0 / 0                        | 100% (24/24)       | 0% (0/24)         |
 | [`correctness/nonreactive-builtin-state`](../../docs/src/content/docs/rules/correctness/nonreactive-builtin-state.md) | 43              | 29   | 32 / 0 / 11 / 0                       | 100% (32/32)       | 26% (11/43)       |
 | [`correctness/orphan-effect`](../../docs/src/content/docs/rules/correctness/orphan-effect.md)                         | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/orphan-lifecycle`](../../docs/src/content/docs/rules/correctness/orphan-lifecycle.md)                   | 0               | 0    | —                                     | —                  | —                 |
 | [`correctness/pattern-quantifier`](../../docs/src/content/docs/rules/correctness/pattern-quantifier.md)               | 24              | 12   | 7 / 0 / 17 / 0                        | 100% (7/7)         | 71% (17/24)       |
 | [`correctness/prop-mutation`](../../docs/src/content/docs/rules/correctness/prop-mutation.md)                         | 1159            | 168  | 481 / 6 / 672 / 0                     | 99% (481/487)      | 58% (672/1159)    |
 | [`correctness/server-browser-global`](../../docs/src/content/docs/rules/correctness/server-browser-global.md)         | 23              | 14   | 1 / 0 / 22 / 0                        | 100% (1/1)         | 96% (22/23)       |
+| [`correctness/stale-page-params`](../../docs/src/content/docs/rules/correctness/stale-page-params.md)                 | 153             | 52   | not yet reviewed                      | —                  | —                 |
 | [`correctness/stale-prop-derivation`](../../docs/src/content/docs/rules/correctness/stale-prop-derivation.md)         | 311             | 109  | 72 / 0 / 239 / 0                      | 100% (72/72)       | 77% (239/311)     |
 | [`correctness/swallowed-throw`](../../docs/src/content/docs/rules/correctness/swallowed-throw.md)                     | 134             | 37   | 130 / 0 / 4 / 0                       | 100% (130/130)     | 3% (4/134)        |
 | [`correctness/unmatched-invalidate`](../../docs/src/content/docs/rules/correctness/unmatched-invalidate.md)           | 7               | 5    | 7 / 0 / 0 / 0                         | 100% (7/7)         | 0% (0/7)          |

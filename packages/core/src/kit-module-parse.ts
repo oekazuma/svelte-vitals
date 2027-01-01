@@ -10,6 +10,7 @@ import {
   scopeIntroducedNames,
   blockStatements,
   caseScopeNames,
+  resultsOf,
   rootObjectName,
   WALK_IGNORED_KEYS,
   TS_VALUE_NODES,
@@ -524,6 +525,9 @@ const REDIRECT_NAMES = new Set(['redirect']);
 // `error()` throws too: the route then renders its `+error` page, never the page itself.
 const EXIT_NAMES = new Set(['redirect', 'error']);
 const ERROR_NAMES = new Set(['error']);
+const FAIL_NAMES = new Set(['fail']);
+// Superforms exports a wrapper that returns SvelteKit's own `fail()`.
+const FAIL_SOURCES = ['@sveltejs/kit', 'sveltekit-superforms'];
 
 /**
  * Root-relative `redirect(status, '/…')` targets (correctness/base-path-navigation). Argument 1
@@ -1026,6 +1030,43 @@ function collectSwallowedThrows(program: Node, exits: Map<string, 'redirect' | '
   walkScoped(program, (n, shadow) => {
     if (n.type === 'TryStatement' && n.handler) scan(n.block, n.handler, shadow);
   });
+  return out;
+}
+
+/**
+ * The `fail()` calls whose value no form action returns: dropped, thrown, or returned from `load`. One thrown inside a
+ * `try` is left out, since its `catch` may return it. Only code of a `+page.server` file outside `load` can be an action.
+ */
+function collectMisusedFails(program: Node, fails: Set<string>, actionFile: boolean) {
+  const out: { use: 'dropped' | 'thrown' | 'returned'; outsideAction?: true; start: number }[] = [];
+  if (fails.size === 0) return out;
+  const load = findLoadFunction(program);
+  const within = (n: Node, outer: Node) => n.start >= outer.start && n.end <= outer.end;
+  const add = (use: (typeof out)[number]['use'], value: Node, shadow: Set<string>) => {
+    for (const e of resultsOf(value)) {
+      if (e.type !== 'CallExpression' || e.callee.type !== 'Identifier') continue;
+      if (!fails.has(e.callee.name) || shadow.has(e.callee.name)) continue;
+      const outside = !actionFile || (load && within(e, load));
+      out.push({ use, start: e.start, ...(outside ? { outsideAction: true as const } : {}) });
+    }
+  };
+  const caught: Node[] = [];
+  walkScoped(program, (n, shadow) => {
+    if (n.type === 'TryStatement' && n.handler) caught.push(n.block);
+    else if (n.type === 'ExpressionStatement') add('dropped', n.expression, shadow);
+    else if (n.type === 'ThrowStatement' && !caught.some((block) => within(n, block)))
+      add('thrown', n.argument, shadow);
+  });
+  if (load && load.body.type !== 'BlockStatement') add('returned', load.body, ownNames(load));
+  else if (load)
+    walkEvalScope(
+      load.body,
+      (n, shadow) => {
+        if (n.type === 'ReturnStatement') add('returned', n.argument, shadow);
+        return undefined;
+      },
+      ownNames(load)
+    );
   return out;
 }
 
@@ -2215,6 +2256,11 @@ export function parseKitModuleFacts(
     new Map([...exitLocals].map((local) => [local, errorLocals.has(local) ? 'error' : 'redirect'] as const))
   ).map(({ name, start }) => ({ name, line: line(start) }));
   const neverRenders = loadNeverRenders(program, exitLocals);
+  const misusedFails = collectMisusedFails(
+    program,
+    new Set(FAIL_SOURCES.flatMap((source) => [...collectNamedImportAliases(program, source, FAIL_NAMES)])),
+    /(^|\/)\+page\.server\.(ts|js)$/.test(filename)
+  ).map(({ start, ...use }) => ({ ...use, line: line(start) }));
   const building = collectKitEnvImports(program, BUILDING_NAMES);
   const hooks = /(^|\/)hooks\.server\.(ts|js)$/.test(filename);
   const pageServer = /(^|\/)\+page\.server\.(ts|js)$/.test(filename);
@@ -2244,6 +2290,7 @@ export function parseKitModuleFacts(
     browserGlobalRefs: byLine(browserGlobalRefs),
     basePathLinks: byLine(basePathLinks),
     ...(swallowed.length > 0 ? { swallowedThrows: byLine(swallowed) } : {}),
+    ...(misusedFails.length > 0 ? { misusedFails: byLine(misusedFails) } : {}),
     ...(ssrOptOut ? { ssrDisabled: { line: Math.max(0, ssrOptOut.line - 1) } } : {}),
     ...(ssrOptOut?.literal ? { ssrFalse: true as const } : {}),
     ...(readsOptionsStatically(program) ? {} : { pageOptionsOpaque: true as const }),

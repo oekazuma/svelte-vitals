@@ -300,6 +300,11 @@
     "basis": "read: src/routes/dashboard/tenants/[id]/+page.svelte:27; the effect only assigns tenantName/selectedAccessLevel/settingsText from data.tenant; later writes are bind:value (81/105/150), the writable-$derived override pattern (svelte ^5.48)"
   },
   {
+    "key": "bocchio-web-lab/bocchio.dev::correctness/misused-fail::src/routes/(identity)/user/logout/+page.server.ts:17::fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/(identity)/user/logout/+page.server.ts:17: fail() stands as a statement, so its value is dropped and the function goes on"
+  },
+  {
     "key": "bocchio-web-lab/bocchio.dev::correctness/prop-mutation::src/routes/apps/ptm/[tenantId=Id]/(tutor)/students/+page.svelte:77::Prop \"data\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/routes/apps/ptm/[tenantId=Id]/(tutor)/students/+page.svelte:77 data.students.sort(...) in the {#each} header sorts the load data array in place, a mutation of the non-bindable data prop (toSorted is the non-mutating form); same convention as data.taskResults.sort in the ledger"

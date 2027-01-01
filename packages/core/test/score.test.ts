@@ -351,17 +351,17 @@ describe('computeScore — proportional model', () => {
   const config = defineConfig({});
 
   it('scores a key as the share of its pair that is intact', () => {
-    // failedWeight 5 of inventory 9, floored to 28 -> 100 - 500/28 = 82.14.
+    // failedWeight 5 of inventory 9, floored to 29 -> 100 - 500/29 = 82.76.
     const results = [fail('p/w1', 'src/A.svelte', 'warning')];
     const { score } = computeScore(results, config, { rules: PERF });
     expect(score).toBe(82);
   });
 
   it('keeps a floored pair from reaching 0 when everything in it fails', () => {
-    // failedWeight 9 of inventory 9, floored to 28 -> 100 - 900/28 = 67.86: a fully failed small pair
+    // failedWeight 9 of inventory 9, floored to 29 -> 100 - 900/29 = 68.97: a fully failed small pair
     // still costs less than the whole key.
     const results = PERF.map((rule) => fail(rule.id, 'src/A.svelte', rule.severity as 'warning' | 'info'));
-    expect(computeScore(results, config, { rules: PERF, applyCriticalCap: false }).score).toBe(67);
+    expect(computeScore(results, config, { rules: PERF, applyCriticalCap: false }).score).toBe(68);
   });
 
   it('distinguishes one affected key from many', () => {
@@ -376,7 +376,7 @@ describe('computeScore — proportional model', () => {
   });
 
   it('sums the inventory over every pair observed on a key', () => {
-    // Two 30-point pairs (each ≥ 28, so the floor is a no-op): a seo::route warning beside a
+    // Two 30-point pairs (each ≥ 29, so the floor is a no-op): a seo::route warning beside a
     // passing performance::route rule sums to 60 -> 100 - 500/60 = 91, where the seo pair alone
     // would give 100 - 500/30 = 83. A third, unreferenced architecture::route rule shares the same
     // scope but a different category: it must not be pulled into the sum, so it also pins the
@@ -435,7 +435,7 @@ describe('computeScore — proportional model', () => {
   });
 
   it('scores 50 for a two-key mean of failed weight 10 and 20 against an inventory of 30', () => {
-    // Inventory 30 is already ≥ 28, so this anchors the deficit-space mean itself, not the floor:
+    // Inventory 30 is already ≥ 29, so this anchors the deficit-space mean itself, not the floor:
     // deficits 1000/30 and 2000/30 average in deficit space to exactly 50. A mean of key scores
     // computes 49.99999999999999 for the same true 50 (verified against the formula, not the runner).
     const rules = Array.from({ length: 30 }, (_, i) => r(`p/i${i}`, 'performance', 'component', 'info'));
@@ -447,21 +447,21 @@ describe('computeScore — proportional model', () => {
   });
 
   it('keeps an integral mean integral across keys', () => {
-    // Inventory 28 (28 info rules) is already ≥ 28, so this anchors the deficit-space mean and the
-    // evaluation order together, not the floor: two keys failing 10 and 18 of the infos (deficit
-    // 1000/28 and 1800/28) average in deficit space to exactly 50. Both a mean of key scores and the
+    // Inventory 41 (41 info rules) is well past the floor, so this anchors the deficit-space mean and the
+    // evaluation order together, not the floor: two keys failing 14 and 27 of the infos (deficit
+    // 1400/41 and 2700/41) average in deficit space to exactly 50. Both a mean of key scores and the
     // `100 * (1 - f/i)` evaluation order compute 49.99999999999999 for the same true 50 (verified
     // against the formula, not the runner).
-    const rules = Array.from({ length: 28 }, (_, i) => r(`m/i${i}`, 'performance', 'component', 'info'));
+    const rules = Array.from({ length: 41 }, (_, i) => r(`m/i${i}`, 'performance', 'component', 'info'));
     const results = [
-      ...Array.from({ length: 10 }, (_, i) => fail(`m/i${i}`, 'src/A.svelte', 'info')),
-      ...Array.from({ length: 18 }, (_, i) => fail(`m/i${i + 10}`, 'src/B.svelte', 'info'))
+      ...Array.from({ length: 14 }, (_, i) => fail(`m/i${i}`, 'src/A.svelte', 'info')),
+      ...Array.from({ length: 27 }, (_, i) => fail(`m/i${i + 14}`, 'src/B.svelte', 'info'))
     ];
     expect(computeScore(results, config, { rules }).score).toBe(50);
   });
 
   it('scores 82, not NaN, for a penalized result whose rule is not in the inventory', () => {
-    // No pair observed for `ghost/rule`, so the denominator floors straight to 28: 100 - 500/28.
+    // No pair observed for `ghost/rule`, so the denominator floors straight to 29: 100 - 500/29.
     const results = [fail('ghost/rule', 'src/A.svelte', 'warning')];
     const { score } = computeScore(results, config, { rules: PERF, applyCriticalCap: false });
     expect(Number.isFinite(score)).toBe(true);
@@ -475,11 +475,11 @@ describe('computeScore — proportional model', () => {
 
   it('lets failed weight outrun the floor when two ghost rules fail on the same key', () => {
     // Two rule ids outside the inventory, both critical, on one key: failed = 15 + 15 = 30, above
-    // both the observed inventory (0, no pair) and the floor (28) — the case `max(inventoryWeight,
+    // both the observed inventory (0, no pair) and the floor (29) — the case `max(inventoryWeight,
     // failed, INVENTORY_FLOOR)` needs `failed` for, not just the floor. Diluted across 99 clean keys
     // so the excess shows up in the mean instead of vanishing into the final clamp: with `failed` in
     // the max, this key's deficit is 100, giving 100 - 100/100 = 99; dropping `failed` from the max
-    // would floor that key's denominator to 28 instead of 30, giving deficit 107 and 100 - 107/100 = 98.
+    // would floor that key's denominator to 29 instead of 30, giving deficit 103 and 100 - 103/100 = 98.
     const cleanKeys = Array.from({ length: 99 }, (_, i) => `src/${i}.svelte`);
     const results: Result[] = [
       fail('ghost/one', 'src/bad.svelte', 'critical'),
@@ -490,7 +490,7 @@ describe('computeScore — proportional model', () => {
   });
 
   it('narrowing the rule set to one category leaves that category unchanged', () => {
-    // PERF's own inventory (9) floors to 28 regardless of what else is in `rules`, so a mutant that
+    // PERF's own inventory (9) floors to 29 regardless of what else is in `rules`, so a mutant that
     // pools every pair into one denominator would still pass here. Use a performance::component
     // inventory of 30 instead — already above the floor, so pooling in an unrelated seo::route
     // rule's weight (5) would move the score (83 -> 85) if pools were not partitioned by pair.
@@ -507,7 +507,7 @@ describe('computeScore — proportional model', () => {
 
   it('keeps a category with two scopes from merging them', () => {
     // A component key must not be measured against route-scoped rules it can never trigger.
-    // Its own pair (5) floors to 28 -> score 82. Merged, the inventory would be 5 + 45 = 50
+    // Its own pair (5) floors to 29 -> score 82. Merged, the inventory would be 5 + 45 = 50
     // (above the floor) and the key would score 90 instead.
     const rules = [
       r('p/comp', 'performance', 'component', 'warning'),
@@ -543,7 +543,7 @@ describe('computeScore — inventory wiring to config (no rules option, real reg
     // 'critical' makes it 7 info + 2 critical = 7 + 30 = 37, above the floor. Verified against the
     // real registry: a key failing one of the raised rules (now 'critical', deduction 15) scores
     // 100 - 1500/37 = 59.46, floored 59. A `computeScore` that ignored `config.rules` when building
-    // the inventory would see the unconfigured 9, floor it to 28, and score 100 - 1500/28 = 46 instead.
+    // the inventory would see the unconfigured 9, floor it to 29, and score 100 - 1500/29 = 48 instead.
     const config = defineConfig({
       rules: { 'architecture/component-size': 'critical', 'architecture/prop-count': 'critical' }
     });
@@ -556,7 +556,7 @@ describe('computeScore — a disabled rule injected via options.rules', () => {
   it('scores 82 and finite for a rule turned off in config but still carried in options.rules', () => {
     // `computeScore` now runs `options.rules` through `selectRules` itself, so an `off` rule never
     // reaches the inventory or `pairOf`: its penalized result observes no pair, so the denominator
-    // floors to 28 (not `failed`), and the key scores 82 (100 - 500/28) rather than NaN or a false 100.
+    // floors to 29 (not `failed`), and the key scores 82 (100 - 500/29) rather than NaN or a false 100.
     const rule = r('a/off', 'architecture', 'component', 'warning');
     const config = defineConfig({ rules: { 'a/off': 'off' } });
     const results = [fail('a/off', 'src/A.svelte', 'warning')];
@@ -570,8 +570,8 @@ describe('computeScore — a disabled rule injected via options.rules', () => {
     // `ruleScopes` did not: charged against the enabled rule's own inventory of 5, the same failing
     // off rule scored 80 here and 0 when injected alone in its pair — an inconsistency for identical
     // input. Filtering both from the same list makes the off rule invisible to both: no pair is
-    // observed either way, so the denominator floors to 28 and the info deduction (1) gives
-    // 100 - 100/28 = 96 in both the isolated and the shared-pair case.
+    // observed either way, so the denominator floors to 29 and the info deduction (1) gives
+    // 100 - 100/29 = 96 in both the isolated and the shared-pair case.
     const off = r('p/off', 'performance', 'component', 'info');
     const enabled = r('p/warn', 'performance', 'component', 'warning');
     const config = defineConfig({ rules: { 'p/off': 'off' } });
@@ -598,7 +598,7 @@ describe('computeScore — a rule that threw at runtime (withFailedRulesOff)', (
   it('WITHOUT it — withFailedRulesOff drops its weight — the same failure scores lower, not inflated', () => {
     const config = withFailedRulesOff(defineConfig({}), ['a/5']);
     const { score } = computeScore(results, config, { rules, applyCriticalCap: false });
-    expect(score).toBe(82); // 100 - 500/28 (inventory 25, floor 28)
+    expect(score).toBe(82); // 100 - 500/29 (inventory 25, floor 29)
   });
 });
 
@@ -606,21 +606,21 @@ describe('computeScore — inventory floor', () => {
   const config = defineConfig({});
 
   it('scores a one-rule pair at 82 for a single warning', () => {
-    // Inventory 5 floored to 28: 100 − 500/28.
+    // Inventory 5 floored to 29: 100 − 500/29.
     const rules = [r('x/only', 'seo', 'component', 'warning')];
     const results = [fail('x/only', 'src/A.svelte', 'warning')];
     expect(computeScore(results, config, { rules, applyCriticalCap: false }).score).toBe(82);
   });
 
   it('scores an eight-info pair at 96 for a single info', () => {
-    // Inventory 8 floored to 28: 100 − 100/28.
+    // Inventory 8 floored to 29: 100 − 100/29.
     const rules = Array.from({ length: 8 }, (_, i) => r(`a/${i}`, 'architecture', 'component', 'info'));
     const results = [fail('a/0', 'src/A.svelte', 'info')];
     expect(computeScore(results, config, { rules }).score).toBe(96);
   });
 
   it('leaves a pair above the floor unchanged', () => {
-    // Inventory 30 > 28, so one warning costs 500/30 and the key scores 83.
+    // Inventory 30 > 29, so one warning costs 500/30 and the key scores 83.
     const rules = Array.from({ length: 6 }, (_, i) => r(`s/${i}`, 'seo', 'route', 'warning'));
     const results = [fail('s/0', '/a', 'warning')];
     expect(computeScore(results, config, { rules }).score).toBe(83);

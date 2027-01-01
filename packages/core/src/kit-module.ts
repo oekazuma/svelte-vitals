@@ -49,6 +49,8 @@ export interface KitModuleFacts {
   }[];
   /** `redirect()` / `error()` calls whose throw the `catch` around them takes and does not pass on (correctness/swallowed-throw). */
   swallowedThrows?: { name: 'redirect' | 'error'; line: number }[];
+  /** `fail()` calls that never reach the form: dropped, thrown, or returned from `load`. `outsideAction` marks one where no form action runs (correctness/misused-fail). */
+  misusedFails?: { use: 'dropped' | 'thrown' | 'returned'; outsideAction?: true; line: number }[];
   /** Root-relative `redirect()` literals in this Kit module (correctness/base-path-navigation). */
   basePathLinks: BasePathLinkFact[];
   /** Set when this file disables SSR via `export const ssr = false` or `= dev` (inline or same-file alias export) — the declaration's line (seo/ssr-disabled). */

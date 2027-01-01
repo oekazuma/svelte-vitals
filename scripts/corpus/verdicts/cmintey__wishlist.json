@@ -285,6 +285,21 @@
     "basis": "read: src/routes/lists/[id]/+page.svelte:87 the effect only does `allItems = data.list.items` (data prop); every other write (141-205) is a top-level reassignment, the writable-$derived override pattern available in the app's svelte (^5.38.2)"
   },
   {
+    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/admin/groups/[groupId]/settings/+page.server.ts:103::fail() only builds the answer of a form action, so the code below still runs; return it from the action, or use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/admin/groups/[groupId]/settings/+page.server.ts:103: fail() stands as a statement, so its value is dropped and the function goes on"
+  },
+  {
+    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:48::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/login/+page.server.ts:48: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
+    "key": "cmintey/wishlist::correctness/misused-fail::src/routes/login/+page.server.ts:54::only a form action can return fail(); returned from load, it does not answer with this status; use error()",
+    "verdict": "tp",
+    "basis": "read src/routes/login/+page.server.ts:54: fail() is returned from load, which fails when SvelteKit serializes the data"
+  },
+  {
     "key": "cmintey/wishlist::correctness/prop-mutation::src/lib/components/admin/Settings/General/Lists.svelte:41::Prop \"config\" is mutated, but it is not declared $bindable",
     "verdict": "tp",
     "basis": "read: src/lib/components/admin/Settings/General/Lists.svelte:41 `config.allowPublicLists = e.currentTarget.checked` writes into the config prop, which comes down from the settings page load data (admin/settings/+page.svelte:21 via General.svelte) and is not $bindable, so the write mutates page data without a tracked update, as the rule claims (ledger convention for load-data member writes)"
