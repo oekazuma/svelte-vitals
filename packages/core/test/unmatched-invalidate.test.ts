@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { correctnessUnmatchedInvalidate, dropMentionedInvalidations } from '../src/internal.js';
 import { parseComponentFacts } from '../src/component-parse.js';
+import { emptyKitModuleFacts } from '../src/kit-module-collect.js';
 import { parseKitModuleFacts } from '../src/kit-module-parse.js';
 import type { Runtime } from '../src/runtime.js';
 import { defaultProject, defineConfig } from '../src/types.js';
@@ -27,7 +28,13 @@ async function findings(page: string, others: Record<string, string> = {}, file 
   };
   const kitModules = [...files]
     .filter(([f]) => /\/\+.*\.ts$/.test(f))
-    .map(([f, source]) => ({ file: f, kind: 'server' as const, ...parseKitModuleFacts(source, f) }));
+    .map(([f, source]) => {
+      try {
+        return { file: f, kind: 'server' as const, ...parseKitModuleFacts(source, f) };
+      } catch {
+        return { ...emptyKitModuleFacts(f, 'server'), parseFailed: true as const };
+      }
+    });
   const components = await dropMentionedInvalidations(
     rt,
     '',
@@ -106,6 +113,18 @@ describe('correctness/unmatched-invalidate', () => {
     const other = "import { invalidate } from '$app/navigation';\nexport const refresh = () => invalidate('app:data');";
     expect(await count(call("'app:data'"), { 'src/lib/refresh.ts': other })).toBe(1);
     expect(await count(call("'app:data'"), { 'src/lib/refresh.test.ts': "depends('app:data')" })).toBe(1);
+  });
+
+  it('stays silent when a route file did not parse, and when the run collected none', async () => {
+    const files = { [LOAD]: 'export const load = ({ depends }) => { depends(KEY); ' };
+    expect(await count(call("'app:data'"), files)).toBe(0);
+    const results = await correctnessUnmatchedInvalidate.check({
+      components: [{ file: PAGE, ...parseComponentFacts(call("'app:data'"), PAGE) }],
+      heads: [],
+      project: defaultProject,
+      config: defineConfig({})
+    });
+    expect(results.filter((r) => r.detection.presence === 'none')).toEqual([]);
   });
 
   it('reads the other modules only for a key no load depends on', async () => {

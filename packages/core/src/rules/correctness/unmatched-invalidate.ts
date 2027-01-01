@@ -20,10 +20,10 @@ export const correctnessUnmatchedInvalidate = componentRule({
       "// src/routes/items/+page.server.ts, for invalidate('app:items')\nexport const load = async ({ depends }) => {\n  depends('app:items');\n  return { items: await listItems() };\n};",
     lang: 'ts'
   },
-  applies: (c) => (c.invalidations?.length ?? 0) > 0,
+  applies: (c, _o, ctx) => ctx.kitModules !== undefined && (c.invalidations?.length ?? 0) > 0,
   bad: (c, _o, ctx) =>
     c
-      .invalidations!.filter((i) => !isDependedOn(i.key, ctx.kitModules ?? []))
+      .invalidations!.filter((i) => !isDependedOn(i.key, ctx.kitModules!))
       .map((i) => ({
         line: i.line,
         message: `invalidate(${quoteKey(i.key)}) reruns nothing: no load function calls depends(${quoteKey(i.key)})`

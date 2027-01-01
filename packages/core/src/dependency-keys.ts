@@ -35,9 +35,9 @@ function mayBeSame(a: string, b: string): boolean {
   return (xs.startsWith(ys) || ys.startsWith(xs)) && (xe.endsWith(ye) || ye.endsWith(xe));
 }
 
-/** Whether a `load` in `kitModules` depends on `key`, or on a key the source does not spell out. */
+/** Whether a `load` in `kitModules` depends on `key`, or on a key that cannot be read there. */
 export const isDependedOn = (key: string, kitModules: readonly KitModuleFacts[]): boolean =>
-  kitModules.some((m) => m.dependsKeys?.some((k) => mayBeSame(k, key)));
+  kitModules.some((m) => m.parseFailed || m.dependsKeys?.some((k) => mayBeSame(k, key)));
 
 const INVALIDATE_ARG_RE = /\binvalidate\(\s*(['"`])(?:(?!\1).)*\1/g;
 const QUOTED_KEY_RE = /(['"`])([a-z][a-z\d+.-]*:(?:(?!\1)[^\\\n])*)\1/gi;

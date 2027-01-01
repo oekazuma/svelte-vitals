@@ -32,6 +32,9 @@ the type check compares the two keys.
 
 - A `load` from an npm package or from another workspace package can depend on a key that the app's `src` never names. No
   app of the corpus does this.
+- The search of the other modules accepts any quoted string with the key, so a `depends()` that is commented out also
+  keeps the rule silent. In a plain module it does not see a key put together with `+`.
+- A route file that does not parse keeps the rule silent for the app.
 
 ## The score floor
 
