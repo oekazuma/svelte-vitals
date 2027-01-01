@@ -56,6 +56,7 @@ import { correctnessCheckableBindValue } from './correctness/checkable-bind-valu
 import { correctnessDerivedFunction } from './correctness/derived-function.js';
 import { correctnessMissingFormAction } from './correctness/missing-form-action.js';
 import { correctnessUnmatchedInvalidate } from './correctness/unmatched-invalidate.js';
+import { correctnessMisusedFail } from './correctness/misused-fail.js';
 import { correctnessPatternQuantifier } from './correctness/pattern-quantifier.js';
 import { correctnessAutoplayMuted } from './correctness/autoplay-muted.js';
 import { correctnessOrphanEffect } from './correctness/orphan-effect.js';
@@ -173,6 +174,7 @@ export const allRules: Rule[] = [
   correctnessDerivedFunction,
   correctnessMissingFormAction,
   correctnessUnmatchedInvalidate,
+  correctnessMisusedFail,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,
@@ -290,6 +292,7 @@ export {
   correctnessDerivedFunction,
   correctnessMissingFormAction,
   correctnessUnmatchedInvalidate,
+  correctnessMisusedFail,
   correctnessAutoplayMuted,
   correctnessOrphanEffect,
   correctnessOrphanLifecycle,

@@ -72,6 +72,7 @@ import {
   matchLifecycleCall,
   namedSlotScope,
   parseModuleProgram,
+  resultsOf,
   rootObjectName,
   scopeIntroducedNames,
   unwrapExport,
@@ -1767,14 +1768,6 @@ function collectFormActions(fragment: Node, programs: Node[], source: string): {
     });
   });
   return acc;
-}
-
-/** The nodes an expression can evaluate to: both arms of a conditional, the right side of `&&`, `||` and `??`. */
-function resultsOf(expr: Node): Node[] {
-  const e: Node = unwrapTs(expr);
-  if (e?.type === 'ConditionalExpression') return [...resultsOf(e.consequent), ...resultsOf(e.alternate)];
-  if (e?.type === 'LogicalExpression') return resultsOf(e.right);
-  return e ? [e] : [];
 }
 
 /** The expressions in a template attribute's or directive's value. */

@@ -63,6 +63,14 @@ export const TS_VALUE_NODES = new Set([
   'TSTypeAssertion'
 ]);
 
+/** The nodes an expression can evaluate to: both arms of a conditional, the right side of `&&`, `||` and `??`. */
+export function resultsOf(expr: Node): Node[] {
+  const e: Node = unwrapTs(expr);
+  if (e?.type === 'ConditionalExpression') return [...resultsOf(e.consequent), ...resultsOf(e.alternate)];
+  if (e?.type === 'LogicalExpression') return resultsOf(e.right);
+  return e ? [e] : [];
+}
+
 /** Boundary set for the walkers that enter every node (walkEstree, walkScoped). */
 const NO_BOUNDARIES: Set<string> = new Set();
 const NO_BINDERS: ReadonlyMap<string, Node> = new Map();

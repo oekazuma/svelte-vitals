@@ -1,0 +1,39 @@
+import type { KitModuleFacts } from '../../kit-module.js';
+import { fileRule } from '../component-rule.js';
+
+type Misuse = NonNullable<KitModuleFacts['misusedFails']>[number];
+
+function messageFor({ use, outsideAction }: Misuse): string {
+  if (outsideAction)
+    return use === 'dropped'
+      ? 'fail() has no effect here, so the code below still runs; only a form action can return it, so use error()'
+      : `only a form action can return fail(), so the visitor gets a 500 page when it is ${use} here; use error()`;
+  return use === 'dropped'
+    ? 'fail() only builds the answer, so without return the action carries on and the form is not told it failed'
+    : 'SvelteKit answers a thrown fail() with a 500 page, not with the failed form; return it';
+}
+
+const FIX = 'In a form action, write `return fail(…)`. In load, an endpoint or a hook, call `error(status, message)`.';
+
+/**
+ * correctness/misused-fail — `fail()` does not throw, unlike `redirect()` and `error()`: it builds the value a form
+ * action returns. A call whose value is dropped, thrown, or returned from `load` never reaches the form.
+ */
+export const correctnessMisusedFail = fileRule<KitModuleFacts>({
+  id: 'correctness/misused-fail',
+  title: 'fail() that never reaches the form',
+  category: 'correctness',
+  severity: 'warning',
+  label: 'fail() calls',
+  recommendation: FIX,
+  rationale:
+    'Unlike redirect() and error(), fail() does not stop the function it is called in. It builds the value a form action returns. Without return, a check such as `if (!user) fail(403)` lets the request through. Thrown, or returned from load, it ends in a 500 page.',
+  fix: {
+    description: FIX,
+    snippet: "if (!locals.user) return fail(403, { message: 'Sign in first' });",
+    lang: 'ts'
+  },
+  facts: (ctx) => ctx.kitModules ?? [],
+  applies: (m) => (m.misusedFails ?? []).length > 0,
+  bad: (m) => m.misusedFails!.map((f) => ({ line: f.line, message: messageFor(f) }))
+});
