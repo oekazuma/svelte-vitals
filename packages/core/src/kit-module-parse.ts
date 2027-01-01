@@ -29,6 +29,7 @@ import {
 import { isDerivedCall, MUTATING_METHODS, trackAwaitOrder } from './await-order.js';
 import { lineOf } from './svelte-ast.js';
 import { isRootRelativePath } from './base-path.js';
+import { dependencyKey } from './dependency-keys.js';
 import type { KitModuleFacts } from './kit-module.js';
 import type { BasePathLinkFact } from './component.js';
 import type { KitAlias } from './types.js';
@@ -432,6 +433,23 @@ function exportsName(program: Node, name: string): boolean {
       (s: Node) => s?.exportKind !== 'type' && (s?.exported?.name ?? s?.exported?.value) === name
     );
   });
+}
+
+/** The key of every `depends()` call, under any receiver. Renamed out of the event, `depends` may take any key. */
+function collectDependsKeys(program: Node): string[] {
+  const keys: string[] = [];
+  walkEstree(program, (n) => {
+    if (n.type === 'CallExpression') {
+      const callee = unwrapTs(n.callee) as Node;
+      const name = callee?.type === 'MemberExpression' && !callee.computed ? callee.property.name : callee?.name;
+      if (name === 'depends') keys.push(...n.arguments.map(dependencyKey));
+    } else if (n.type === 'ObjectPattern') {
+      for (const p of n.properties)
+        if (p.key?.name === 'depends' && (p.value.left ?? p.value).name !== 'depends')
+          keys.push(dependencyKey(undefined));
+    }
+  });
+  return keys;
 }
 
 /** The names in the exported `actions`, or undefined when the file does not list them all. */
@@ -2219,6 +2237,7 @@ export function parseKitModuleFacts(
   const pageServer = /(^|\/)\+page\.server\.(ts|js)$/.test(filename);
   const formExports = /(^|\/)\+server\.(ts|js)$/.test(filename) ? MUTATING_HANDLERS : pageServer ? ['actions'] : [];
   const formActions = pageServer ? listFormActions(program) : undefined;
+  const dependsKeys = collectDependsKeys(program);
   const answered = hooks ? handleAnsweredPaths(program, exitLocals) : [];
   const chunkTokens = hooks ? pageChunkTokens(program) : [];
   const flagGuard = leadingFlagGuard(program, exitLocals, (local) => {
@@ -2261,6 +2280,7 @@ export function parseKitModuleFacts(
     ...(loadGatesOnLocals(program) ? { loadGated: true as const } : {}),
     ...(formExports.some((name) => exportsName(program, name)) ? { acceptsForms: true as const } : {}),
     ...(formActions ? { formActions } : {}),
+    ...(dependsKeys.length > 0 ? { dependsKeys } : {}),
     ...(hooks && checksRequestOrigin(program) ? { checksRequestOrigin: true as const } : {}),
     ...(waterfalls.dependentLines.length > 0 || waterfalls.independentLines.length > 0
       ? { loadWaterfalls: waterfalls }

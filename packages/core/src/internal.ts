@@ -54,6 +54,7 @@ export { unknownDirectiveIds, addFactsDirectives, type DirectiveIndex } from './
 export { skippedFileWarnings } from './component.js';
 export { collectComponentFacts, emptyComponentFacts } from './component.js';
 export { collectSourceFiles } from './source-files.js';
+export { dropMentionedInvalidations } from './dependency-keys.js';
 export type { KitModuleFacts } from './kit-module.js';
 export { routeNeverSsr, layoutNeverRenders, pageRendersOnlyWhenBuilding } from './kit-module.js';
 export { collectFalseExports, resolveRepoLocalPath } from './kit-module-parse.js';

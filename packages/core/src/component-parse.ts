@@ -23,6 +23,7 @@ import type {
   UnnamedInteractiveFact
 } from './component.js';
 import { isRootRelativePath } from './base-path.js';
+import { dependencyKey, isCustomKey } from './dependency-keys.js';
 import { HTML_SPEC } from './html-spec/generated.js';
 
 // Tag names the spec data knows, lowercased — 32 SVG keys are camelCase (`svg:clipPath`), and the
@@ -2884,6 +2885,7 @@ function collectHrefLinks(node: Node, source: string, acc: BasePathLinkFact[]): 
 }
 
 const GOTO_NAMES = new Set(['goto']);
+const INVALIDATE_NAMES = new Set(['invalidate']);
 
 /**
  * Root-relative `goto('/…')` calls (correctness/base-path-navigation). Only a plain string
@@ -2903,6 +2905,23 @@ function collectGotoLinks(locals: Set<string>, roots: Node[], source: string, ac
       acc.push({ kind: 'goto', path: arg.value, line: lineOf(source, n.start) });
     });
   }
+}
+
+/** The custom keys `roots` hand to the `invalidate` that `programs` import from `$app/navigation`. */
+function collectInvalidations(programs: Node[], roots: Node[], source: string): { key: string; line: number }[] {
+  const locals = new Set(
+    programs.flatMap((p) => [...collectNamedImportAliases(p, '$app/navigation', INVALIDATE_NAMES)])
+  );
+  const out: { key: string; line: number }[] = [];
+  if (locals.size === 0) return out;
+  for (const root of roots)
+    walkScoped(root, (n, shadowed) => {
+      if (n.type !== 'CallExpression' || n.callee?.type !== 'Identifier') return;
+      if (!locals.has(n.callee.name) || shadowed.has(n.callee.name)) return;
+      const key = dependencyKey(n.arguments[0]);
+      if (isCustomKey(key)) out.push({ key, line: lineOf(source, n.start) });
+    });
+  return out.sort((a, b) => a.line - b.line);
 }
 
 /** Whether a CallExpression is a bare `$props()` call. */
@@ -3917,6 +3936,9 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
     for (const l of raw) basePathLinks.push({ ...l, line: shift(l.line) });
     basePathLinks.sort((a, b) => a.line - b.line);
   }
+  const invalidations = program
+    ? collectInvalidations([program], [program], wrapped).map((i) => ({ ...i, line: shift(i.line) }))
+    : [];
   const importSpans: ComponentFacts['importSpans'] = [];
   const namespaceImports: { source: string; line: number }[] = [];
   if (program) {
@@ -3945,6 +3967,7 @@ function parseModuleFacts(source: string, filename: string): ParsedFacts {
     rawableStates: [],
     nonreactiveBuiltinStates: [],
     checkableBindValues: [],
+    ...(invalidations.length > 0 ? { invalidations } : {}),
     basePathLinks,
     suppressions: collectSuppressions(source),
     commentLinks: collectCommentLinks(source, { wholeFileIsScript: true }),
@@ -4245,6 +4268,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     }
   collectGotoLinks(gotoLocals, [...gotoPrograms, ast.fragment], source, basePathLinks);
   basePathLinks.sort((a, b) => a.line - b.line);
+  const invalidations = collectInvalidations(scriptPrograms, [...scriptPrograms, ast.fragment], source);
   const loc = countLines(source);
   const suppressions = collectSuppressions(source);
 
@@ -4397,6 +4421,7 @@ export function parseComponentFacts(source: string, filename: string): ParsedFac
     patternQuantifiers,
     ...(derivedFunctions.length > 0 ? { derivedFunctions } : {}),
     ...(formActions.length > 0 ? { formActions } : {}),
+    ...(invalidations.length > 0 ? { invalidations } : {}),
     basePathLinks,
     orphanEffects,
     orphanLifecycleCalls,

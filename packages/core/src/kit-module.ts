@@ -87,6 +87,8 @@ export interface KitModuleFacts {
   acceptsForms?: true;
   /** The names in a `+page.server` file's `actions`, empty when it exports none; absent when its source does not list them all (correctness/missing-form-action). */
   formActions?: string[];
+  /** The keys this file passes to `depends()`, `${…}` standing for each part only known at run time (correctness/unmatched-invalidate). */
+  dependsKeys?: string[];
   /** Set on a hooks file that reads the request's `Origin`, `Referer` or `Sec-Fetch-Site` header, imports something named after the origin, or names something after CSRF: the app checks cross-site requests itself (security/csrf-disabled). */
   checksRequestOrigin?: true;
   /** Inline `svelte-vitals-disable-next-line` directives in this file. */

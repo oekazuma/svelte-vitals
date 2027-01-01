@@ -5,6 +5,7 @@ import {
   collectKitModuleFacts,
   collectSourceFiles,
   compileOverrides,
+  dropMentionedInvalidations,
   layoutNeverRenders,
   pageRendersOnlyWhenBuilding,
   ROBOTS_SOURCE_PATHS,
@@ -116,7 +117,7 @@ export async function collectAll(
   // everything else that's independent of it runs alongside it in one Promise.all.
   const project = await collectProjectFacts(rt, cwd);
   const componentAliases = project.componentAliases ?? project.kitAliases;
-  const [collected, components, allKitModules, sourceFiles] = await Promise.all([
+  const [collected, componentFacts, allKitModules, sourceFiles] = await Promise.all([
     collectRoutes(
       rt,
       cwd,
@@ -145,6 +146,7 @@ export async function collectAll(
   ]);
   // Kit-module facts are file-scoped too, so a route-filtered run hands the rules none.
   const kitModules = opts.route ? [] : allKitModules;
+  const components = await dropMentionedInvalidations(rt, cwd, componentFacts, kitModules, sourceFiles ?? []);
   // What a component loaded with `import()` renders is not in a server-rendered route's HTML.
   const ssrScope = { kitModules: allKitModules, sourceFiles: collected.routeFiles, project };
   // A page whose own load, a layout load above it, or a script it renders through always redirects or

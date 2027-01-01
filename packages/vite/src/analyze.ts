@@ -26,6 +26,7 @@ import { collectRenderedProject } from './providers/rendered/project.js';
 import {
   collectComponentFacts,
   collectKitModuleFacts,
+  dropMentionedInvalidations,
   collectSourceFiles,
   dropConstantListEachBlocks
 } from './providers/source/components.js';
@@ -202,10 +203,11 @@ export async function analyze(
     ...(await collectRenderedProject(cwd, rendered.htmlLang, viteConfigFile, kitOptions)),
     ...extraProjectFacts
   };
-  const [kitModules, components] = await Promise.all([
+  const [kitModules, listedFacts] = await Promise.all([
     collectKitModuleFacts(cwd, project.kitAliases),
     dropConstantListEachBlocks(cwd, componentFacts, project.componentAliases ?? project.kitAliases)
   ]);
+  const components = await dropMentionedInvalidations(cwd, listedFacts, kitModules, sourceFiles);
   // The shell's `<html lang>` is still app.html's, so htmlLang above keeps reading every file.
   const isShell = project.kitHashRouter ? () => true : ssrDisabledRouteMatcher(kitModules, sourceFiles);
   const shellCause = project.kitHashRouter ? 'the hash router' : 'ssr = false';
