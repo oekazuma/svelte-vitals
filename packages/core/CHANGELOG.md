@@ -1,5 +1,12 @@
 # @svelte-vitals/core
 
+## 0.69.0
+
+### Minor Changes
+
+- 0da9cc9: The same findings now score a little higher in categories that check little. The least severity weight a route or a component is scored against goes from 27 to 28, so one `warning` there scores 82 instead of 81. The new correctness rule requires it: this floor keeps an `info` in a small category from costing more than a `warning` in a large one.
+- 0da9cc9: New rule `correctness/unmatched-invalidate` (warning): reports `invalidate('app:items')` when no `load` of the app calls `depends('app:items')`. SvelteKit then reruns nothing and reports nothing, so the page keeps showing the data from before the change. Only custom keys are judged, not paths or http URLs.
+
 ## 0.68.0
 
 ### Minor Changes
