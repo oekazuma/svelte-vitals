@@ -14,9 +14,10 @@ export const correctnessDerivedFunction = componentRule({
   rationale:
     '$derived takes an expression, so $derived(() => …) stores the function and never runs it. Read without a call it is always truthy, renders as its own source and has nothing to iterate. Called at every read it gives the right value, but it runs again each time, since $derived keeps no result. $derived.by takes a function.',
   recommendation:
-    'Pass the function to $derived.by and read the name without calling it. If it should run again at every call, remove $derived instead.',
+    'Pass the function to $derived.by, or to $derived.deep.by in place of $derived.deep, and read the name without calling it. If it should run again at every call, remove $derived instead.',
   fix: {
-    description: 'Use $derived.by, and remove the () from every read of the name.',
+    description:
+      'Use $derived.by, or $derived.deep.by in place of $derived.deep, and remove the () from every read of the name.',
     snippet: 'const total = $derived.by(() => items.reduce((sum, item) => sum + item.price, 0));',
     lang: 'ts'
   },
