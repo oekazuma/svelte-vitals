@@ -22,16 +22,17 @@ export const correctnessDerivedFunction = componentRule({
   },
   applies: (c) => (c.derivedFunctions ?? []).length > 0,
   bad: (c) =>
-    c.derivedFunctions!.map(({ name, line, valueLine }) =>
-      valueLine === undefined
+    c.derivedFunctions!.map(({ name, line, valueLine, deep }) => {
+      const rune = deep ? '$derived.deep' : '$derived';
+      return valueLine === undefined
         ? {
             line,
             severity: 'info',
-            message: `${name} is a plain function: $derived does nothing here, and each ${name}() runs it again; use $derived.by`
+            message: `${name} is a plain function: ${rune} does nothing here, and each ${name}() runs it again; use ${rune}.by`
           }
         : {
             line,
-            message: `${name} holds the function passed to $derived, not its result, and line ${valueLine} uses it as a value; use $derived.by`
-          }
-    )
+            message: `${name} holds the function passed to ${rune}, not its result, and line ${valueLine} uses it as a value; use ${rune}.by`
+          };
+    })
 });

@@ -303,7 +303,7 @@ export interface ComponentFacts {
    * Top-level names set to `$derived(() => …)`, which holds the function itself (correctness/derived-function).
    * `valueLine` is the first line that reads one without calling it; without it, every read is a call.
    */
-  derivedFunctions?: { name: string; line: number; valueLine?: number }[];
+  derivedFunctions?: { name: string; line: number; valueLine?: number; deep?: true }[];
   /** Named actions of its own page that a POST form or a submit button here points at: `create` for `?/create` (correctness/missing-form-action). */
   formActions?: { name: string; line: number }[];
   /** Custom keys handed to `invalidate()` from `$app/navigation`, `${…}` standing for each part only known at run time (correctness/unmatched-invalidate). */

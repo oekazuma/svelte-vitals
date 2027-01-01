@@ -54,6 +54,8 @@ description: '$derived は式を受け取るので、$derived(() => …) は計�
 
 式 1 つで書けるなら関数は不要で、`$derived(name.length > 0)` と書けます。
 
+`$derived.deep` も式を受け取ります。関数を渡すときは、Svelte 5.64 以降の `$derived.deep.by` を使います。
+
 `$derived.by` は、読んだ state が変わるまで結果を保持します。`Date.now()` や `document.title` のように時計やページを読む関数では、最初の値がそのまま残ります。呼び出すたびに計算し直したい場合は、`$derived` を外して普通の関数にします。
 
 ## 制限事項
