@@ -1615,6 +1615,26 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "MVRU/Conectando-Corazones:app::correctness/stale-page-params::src/routes/(protected)/colaborador/proyectos/[id]/mis-aportes/+page.svelte:28::\"projectIdUrl\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectIdUrl (:28) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the dashboard dialog (GestionarEvidenciasModal.svelte:98)"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/stale-page-params::src/routes/(protected)/colaborador/proyectos/[id]/mis-aportes/nuevo/+page.svelte:23::\"projectIdUrl\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectIdUrl (:23) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the dashboard dialog and the project page (GestionarEvidenciasModal.svelte:106, proyectos/[id]/+page.svelte:556)"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/stale-page-params::src/routes/(protected)/institucion/proyectos/[id]/aportes/evidencias/+page.svelte:6::\"projectId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectId (:6) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only links on to its own new-evidence form (:22)"
+  },
+  {
+    "key": "MVRU/Conectando-Corazones:app::correctness/stale-page-params::src/routes/(protected)/institucion/proyectos/[id]/aportes/evidencias/nueva/+page.svelte:24::\"projectIdUrl\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: projectIdUrl (:24) is used in the redirects after saving (:316) and after cancelling with no changes (:207); the project select on the page opens the same route for another project (:532), so they keep pointing at the first project"
+  },
+  {
     "key": "MVRU/Conectando-Corazones:app::correctness/swallowed-throw::src/routes/api/proyectos/[id]/ubicaciones/+server.ts:49::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"

@@ -85,6 +85,11 @@
     "basis": "read: FormResultMessage.svelte:36 $effect.pre(() => document.querySelectorAll('.form-result').forEach(remove)) reads nothing reactive, as reported, but it relies on running before this component's own .form-result exists ('destroys all previous messages before adding new one', :35): $effect.pre is a RENDER_EFFECT that create_effect runs synchronously during script init, before the template is built (svelte src/internal/client/reactivity/effects.js user_pre_effect/create_effect), while onMount, which the rule suggests, runs after insertion and would remove the new message too"
   },
   {
+    "key": "DavidK276/empi:empi-web::correctness/stale-page-params::src/routes/research/[nanoid=nanoid]/+page.svelte:28::\"nanoid\" is computed from page.params.nanoid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: nanoid (:28) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the admin research list (admin/research-list/+page.svelte:30)"
+  },
+  {
     "key": "DavidK276/empi:empi-web::correctness/stale-prop-derivation::src/lib/components/FormResultMessage.svelte:9::\"result\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: FormResultMessage.svelte:9 const result = props.result is read once and rendered (claim structurally true), but every use mounts the component imperatively with a plain props object (mount(FormResultMessage, { props: { result } }) in lib/enhanceFunctions.js:20, Login.svelte:25), so the prop never changes"

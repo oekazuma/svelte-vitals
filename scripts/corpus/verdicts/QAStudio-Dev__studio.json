@@ -935,6 +935,11 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "QAStudio-Dev/studio::correctness/stale-page-params::src/routes/teams/[teamId]/settings/sso/+page.svelte:5::\"teamId\" is computed from page.params.teamId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: teamId (:5) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page belongs to one team and only links back to that team (:341)"
+  },
+  {
     "key": "QAStudio-Dev/studio::correctness/swallowed-throw::src/routes/api/traces/[attachmentId]/+server.ts:63::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(403, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"

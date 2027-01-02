@@ -2015,6 +2015,41 @@
     "basis": "read: src/lib/components/OpfsTreeNode.svelte:10 node.expanded = !node.expanded writes into the non-bindable node prop; OpfsTreeView.svelte:70 passes an element of its own $state tree array, so the child mutates parent-owned state (ownership_invalid_mutation), as documented"
   },
   {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/accounts/groups/[index]/+page.svelte:24::\"groupIndex\" is computed from page.params.index once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: groupIndex (:24) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the account group cards (AccountGroupCard.svelte:138)"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/assetclass-detail/[name]/+page.svelte:29::\"name\" is computed from page.params.name once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: name (:29) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the asset allocation and portfolio pages (AssetClassRow.svelte:85, portfolio-returns/+page.svelte:348)"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/export/[dataType=exportType]/+page.svelte:14::\"dataType\" is computed from page.params.dataType once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: dataType (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from other pages' menus (journal/+page.svelte:75, scheduled-xacts/+page.svelte:97)"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/help/[topic]/+page.svelte:8::\"topic\" is computed from page.params.topic once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: topic (:8) feeds the $derived html (:9); the help texts shown on this page link to other topics (doc/help/settings.md:13, doc/help/reports.md:6), so following one changes the address and keeps the first text"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/restore/[itemType]/+page.svelte:12::\"itemType\" is computed from page.params.itemType once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: itemType (:12) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the scheduled transactions menu (scheduled-xacts/+page.svelte:98)"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/scx-actions/[id]/+page.svelte:34::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:34) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the scheduled transactions list and calendar (scheduled-xacts/+page.svelte:70, calendar/+page.svelte:96)"
+  },
+  {
+    "key": "alensiljak/cashier-sveltekit::correctness/stale-page-params::src/routes/scx-editor/[[id]]/+page.svelte:13::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:13) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the scheduled transactions list and the action page (scheduled-xacts/+page.svelte:63, scx-actions/[id]/+page.svelte:113)"
+  },
+  {
     "key": "alensiljak/cashier-sveltekit::performance/heavy-import::src/lib/components/BudgetCard.svelte:6::Heavy import \"moment\" — use a lighter date library (date-fns or dayjs) — moment is large and not tree-shakeable",
     "verdict": "tp",
     "basis": "read src/lib/components/BudgetCard.svelte:6: value import `import moment from 'moment'` in a client .svelte file (moment in package.json dependencies) - ships the whole non-tree-shakeable package; claim holds"

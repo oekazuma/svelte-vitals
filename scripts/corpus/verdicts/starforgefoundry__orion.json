@@ -215,6 +215,11 @@
     "basis": "read: prop is a class instance with $state fields (CarBayBookingForm / OrganizationDetail .svelte.ts); field writes are reactive by design, the docs-described class-instance case"
   },
   {
+    "key": "starforgefoundry/orion::correctness/stale-page-params::src/routes/print_request/status/[id]/+page.svelte:30::\"manager\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: manager (:30) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page is opened from a payment link and a redirect (payment-links.ts:16, print_request/quote/+page.ts:6)"
+  },
+  {
     "key": "starforgefoundry/orion::correctness/unmutated-state::src/routes/auth/unauthorized/+page.svelte:14::$state \"errorTitle\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: unauthorized/+page.svelte:9,14 $state initialised once and only read in the template; never written"

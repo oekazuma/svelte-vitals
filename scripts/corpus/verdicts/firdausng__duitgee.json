@@ -1140,6 +1140,56 @@
     "basis": "condition `typeof window === 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/+page.svelte:41::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: vaultId (:41) keys every request of the page (:52, :110, :128); the vault switcher in the sidebar opens the same page of another vault (Sidebar.svelte:50-54, preserve-section.ts:31), so the first vault stays on screen"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/expenses/new/+page.svelte:21::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId (:21) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher goes to the other vault's expense list, another route (preserve-section.ts:32-34)"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/funds/+page.svelte:22::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: vaultId (:22) keys the requests (:41, :58) and the links (:90-106); the vault switcher keeps the funds section (preserve-section.ts:6, :32-34), so the first vault's funds stay on screen"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/funds/[fundId]/+page.svelte:27::\"vaultId, fundId\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId, fundId (:27) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher goes to the other vault's fund list (preserve-section.ts:32-34), and funds are linked only from lists (funds/+page.svelte:94)"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/funds/[fundId]/activity/+page.svelte:16::\"vaultId, fundId\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId, fundId (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher goes to the other vault's fund list (preserve-section.ts:32-34), and the page is linked only from its own fund"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/funds/[fundId]/cycles/+page.svelte:13::\"vaultId, fundId\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId, fundId (:13) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher goes to the other vault's fund list (preserve-section.ts:32-34), and the page is linked only from its own fund"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/funds/[fundId]/reimbursements/+page.svelte:12::\"vaultId, fundId\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId, fundId (:12) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher goes to the other vault's fund list (preserve-section.ts:32-34), and the page is linked only from its own fund"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/reimbursements/+page.svelte:14::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: vaultId (:14) keys the request (:31) and is sent when settling (:126); the vault switcher keeps the reimbursements section (preserve-section.ts:11, :32-34), so the first vault's rows stay on screen"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/scenarios/+page.svelte:33::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: vaultId (:33) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the vault switcher does not keep this section and goes to the other vault's home (preserve-section.ts:4-14, :35)"
+  },
+  {
+    "key": "firdausng/duitgee::correctness/stale-page-params::src/routes/(auth)/vaults/[vaultId]/statistics/+page.svelte:38::\"vaultId\" is computed from page.params.vaultId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: vaultId (:38) keys the requests (:105, :145); the vault switcher keeps the statistics section (preserve-section.ts:9, :32-34), so the first vault's figures stay on screen"
+  },
+  {
     "key": "firdausng/duitgee::correctness/unmutated-state::src/routes/(auth)/vaults/+page.svelte:14::$state \"viewMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w viewMode): vaults/+page.svelte:14 is its only mention; never written"

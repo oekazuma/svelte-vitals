@@ -2090,6 +2090,11 @@
     "basis": "read: src/lib/domains/settings/components/shared/ItemSettings.svelte:211 await config.service.delete(id); config.service is a service adapter whose delete(id) calls languageService.deleteLanguage(id) / packageManagerService.deletePackageManager(id) / ideService.deleteFramework(id) (shared/serviceAdapters.ts:70, 102, 134), a backend call that writes nothing on the prop; the analyzer treats any .delete( as a collection mutation"
   },
   {
+    "key": "tanvoid0/portal-desktop::correctness/stale-page-params::src/routes/sdk/[sdk]/models/+page.svelte:50::\"sdkId\" is computed from page.params.sdk once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: sdkId (:50) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same SDK (sdk/[sdk]/+page.svelte:195); the sidebar opens the SDK pages, another route (SDKSidebar.svelte:486-507)"
+  },
+  {
     "key": "tanvoid0/portal-desktop::correctness/stale-prop-derivation::src/lib/components/ui/card/card-info.svelte:54::\"trendStyles\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/ui/card/card-info.svelte:54 trendStyles from the trend prop; the component is exported as CardInfo (card/index.ts:33) but nothing renders it or passes trend, so no prop change is demonstrated"

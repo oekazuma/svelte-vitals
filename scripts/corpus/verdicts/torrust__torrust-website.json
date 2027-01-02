@@ -620,6 +620,11 @@
     "basis": "read: src/routes/tags/[tagId]/+page.svelte:20 header '{#each blogPosts as post}' has no key and is not an exempt inline-literal/length-only/itemless/local-const/imported-const shape; list source is runtime data ($state: blogPosts — let blogPosts: BlogPost[] = $state([]); run(() => { blogPosts = $page.data.posts), items can be inserted/removed/reordered, so the rule's claim holds"
   },
   {
+    "key": "torrust/torrust-website::correctness/stale-page-params::src/routes/tags/[tagId]/+page.svelte:8::\"tagId\" is computed from page.params.tagId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: tagId (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the posts (Tag.svelte:11, RelatedPostCard.svelte:44); the cards on this page link to posts"
+  },
+  {
     "key": "torrust/torrust-website::performance/iframe-loading::src/routes/blog/help-shape-the-torrust-2025-roadmap/+page.svelte:54::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "tp",
     "basis": "script-verified: <iframe> has no loading attribute and no spread; read: third-party miro.com live-embed whiteboard after the intro and three post sections, below the Post cover (help-shape-the-torrust-2025-roadmap/+page.svelte:54) — offscreen on load"

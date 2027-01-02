@@ -375,6 +375,11 @@
     "basis": "read: src/lib/components/ui/date-picker/date-picker.svelte:27 the effect only does calValue = value ? parseDate(value) : undefined (:28); the other write is bind:value on the calendar (:65); the writable-$derived override pattern (svelte ^5.57.0)"
   },
   {
+    "key": "avifenesh/openslot:frontend::correctness/stale-page-params::src/routes/event-types/[slug]/+page.svelte:278::\"slug\" is computed from page.params.slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: slug (:278) is used in the save and test-email requests; after a rename the page opens its own route with the new slug (:404-405), so later requests use the old slug"
+  },
+  {
     "key": "avifenesh/openslot:frontend::correctness/unmutated-state::src/routes/availability/+page.svelte:35::$state \"days\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "fp",
     "basis": "read: src/routes/availability/+page.svelte:35 days = $state(Array.from({ length: 7 }, ...)) (:35) is deep-mutated through loop variables and element aliases: for (const day of days) { day.blocks = []; day.error = '' } (:52), const day = days[r.day_of_week]; day.blocks.push(...) (:54-55), day.blocks.sort (:58), and the block handlers push/splice day.blocks and write block.* (:68-118); the \"never mutated\" claim is false (mutation through a loop variable / indexed-element alias is not traced)"

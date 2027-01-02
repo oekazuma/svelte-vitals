@@ -780,6 +780,16 @@
     "basis": "condition `!browser || !isOpen` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "MuhibNayem/Quantify:client::correctness/stale-page-params::src/routes/admin/returns/[id]/+page.svelte:26::\"returnId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: returnId (:26) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the order list (orders/+page.svelte:609)"
+  },
+  {
+    "key": "MuhibNayem/Quantify:client::correctness/stale-page-params::src/routes/orders/[orderNumber]/+page.svelte:16::\"orderId\" is computed from page.params.orderNumber once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: orderId (:16) is fetched in onMount only (:40, :56); the command palette in the root layout (+layout.svelte:65) lists recently opened orders, so choosing another order leaves the first one on screen"
+  },
+  {
     "key": "MuhibNayem/Quantify:client::correctness/swallowed-throw::src/routes/locations/[id]/+page.ts:10::error() works by throwing, and the catch around it takes that throw, so the visitor never gets this status",
     "verdict": "tp",
     "basis": "call read: `error(400, …)` in a try; its catch read: it neither rethrows what it caught nor checks for SvelteKit's own throws, and ends in another answer"

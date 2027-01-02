@@ -6443,5 +6443,25 @@
     "key": "obot-platform/obot:ui/user::correctness/effect-browser-guard::src/routes/admin/platform/BrandingConfigurationSidebar.svelte:214::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/stale-page-params::src/routes/audit-logs/llm/exports/[id]/view/+page.svelte:13::\"exportId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: exportId (:13) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the export list (ExportsView.svelte:130-131)"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/stale-page-params::src/routes/audit-logs/llm/exports/scheduled/[id]/edit/+page.svelte:14::\"scheduleId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: scheduleId (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the schedule list (ScheduledExportsView.svelte:175-176)"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/stale-page-params::src/routes/audit-logs/mcp/exports/[id]/view/+page.svelte:13::\"exportId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: exportId (:13) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the export list (ExportsView.svelte:130-131)"
+  },
+  {
+    "key": "obot-platform/obot:ui/user::correctness/stale-page-params::src/routes/audit-logs/mcp/exports/scheduled/[id]/edit/+page.svelte:14::\"scheduleId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: scheduleId (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the schedule list (ScheduledExportsView.svelte:175-176)"
   }
 ]

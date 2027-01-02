@@ -320,6 +320,16 @@
     "basis": "condition `typeof window !== 'undefined'` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "DeckDumpster/pokedumpster:frontend::correctness/stale-page-params::src/routes/card/[set]/[number]/+page.svelte:6::\"setCode\" is computed from page.params.set once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: setCode (:6) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists such as the home page and the binders (+page.svelte:252, binders/[id]/+page.svelte:93); the page itself links to searches"
+  },
+  {
+    "key": "DeckDumpster/pokedumpster:frontend::correctness/stale-page-params::src/routes/card/[set]/[number]/+page.svelte:7::\"number\" is computed from page.params.number once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: number (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists such as the home page and the binders (+page.svelte:252, binders/[id]/+page.svelte:93); the page itself links to searches"
+  },
+  {
     "key": "DeckDumpster/pokedumpster:frontend::performance/image-dimensions::src/routes/+page.svelte:254::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width and/or height, no spread; read: .thumbs img {width:100%; aspect-ratio:245/342} (+page.svelte style) - width plus aspect-ratio reserve the box"

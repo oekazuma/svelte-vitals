@@ -85,6 +85,11 @@
     "basis": "read: (dev)/devroom/+page.svelte:8 '{#each Object.entries(SVGI) as [key, icon]}' has no key; Object.entries of the constant icon table $lib/SVGIcon.js on a dev page; static list"
   },
   {
+    "key": "manos-zalokostas/R2WX:front::correctness/stale-page-params::src/routes/[[lang]]/entities/sam/[evt_id]/+page.svelte:20::\"id\" is computed from page.params.evt_id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:20) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the event search results (EventList.svelte:50)"
+  },
+  {
     "key": "manos-zalokostas/R2WX:front::correctness/stale-prop-derivation::src/lib/client/component/Authorized.svelte:13::\"levelRequired\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: Authorized.svelte:13 levelRequired = +level at init (claim structurally true), but every use passes a constant ROLE.* member or omits it (Wrapper.svelte:35 authLevel from each page's literal ROLE.*, MainMenu.svelte:14, EventList.svelte:30), so the prop never changes"

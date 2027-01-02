@@ -1050,6 +1050,11 @@
     "basis": "read: src/routes/page/task/task-item.svelte:20; task.enabled = !task.enabled toggles a field of the task prop; a non-$bindable prop mutated as documented (plain object: silent no-op for the parent; $state proxy: ownership violation)"
   },
   {
+    "key": "SciSharp/BotSharp-UI::correctness/stale-page-params::src/routes/page/conversation/[conversationId]/+page.svelte:16::\"params\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: params (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the conversation list (page/conversation/+page.svelte:589)"
+  },
+  {
     "key": "SciSharp/BotSharp-UI::correctness/unmutated-state::src/routes/page/agent/router/routing-flow.svelte:24::$state \"includeRoutingAgent\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified: src/routes/page/agent/router/routing-flow.svelte:24; every mention of includeRoutingAgent in the file listed (cwork grep); no reassignment, mutation, live bind:, call argument, directive or component prop; only declared/read"

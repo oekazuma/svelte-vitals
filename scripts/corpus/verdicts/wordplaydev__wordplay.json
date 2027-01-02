@@ -2473,5 +2473,15 @@
     "key": "wordplaydev/wordplay::correctness/effect-browser-guard::src/routes/[[locale]]/project/[projectid]/+page.svelte:55::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `page && browser && projectID` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/stale-page-params::src/routes/[[locale]]/gallery/[galleryid]/+page.svelte:79::\"gallerySegment\" is computed from page.params.galleryid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: gallerySegment (:79) is what the effect looks up (:84-103); the notification list on every page opens galleries on the same route (Page.svelte:430, db/moderation/noticeLink.ts:21), so the first gallery stays on screen"
+  },
+  {
+    "key": "wordplaydev/wordplay::correctness/stale-page-params::src/routes/[[locale]]/gallery/[galleryid]/howto/+page.svelte:53::\"galleryID\" is computed from page.params.galleryid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: galleryID (:53) is what the effect looks up (:113-141); the notification list on every page opens how-to spaces of other galleries on the same route (Page.svelte:430, db/moderation/noticeLink.ts:28), so the first gallery stays on screen"
   }
 ]

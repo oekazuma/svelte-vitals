@@ -540,6 +540,16 @@
     "basis": "read: BankAccountJournalLinkForm.svelte:45 the effect only does selectedAccountId = bankAccount.journalAccountId; later writes are user selection, the writable-$derived override pattern (svelte ^5.54.0)"
   },
   {
+    "key": "guycorbaz/kesh:frontend::correctness/stale-page-params::src/routes/(app)/payment-batches/[id]/+page.svelte:19::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:19) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (payment-batches/+page.svelte:190, :231)"
+  },
+  {
+    "key": "guycorbaz/kesh:frontend::correctness/stale-page-params::src/routes/(app)/supplier-invoices/[id]/+page.svelte:36::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:36) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists and payment batches (supplier-invoices/+page.svelte:454, payment-batches/[id]/+page.svelte:129)"
+  },
+  {
     "key": "guycorbaz/kesh:frontend::correctness/stale-prop-derivation::src/lib/features/reconciliation/rules/RuleFormModal.svelte:23::\"isEdit\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "tp",
     "basis": "read: RuleFormModal.svelte:23 const isEdit = rule !== null && rule !== undefined at init, rendered (:128, :147, :286); the rules page keeps the inline form mounted while RulesList's edit buttons stay clickable (reconciliation/rules/+page.svelte:90-104), so handleEdit sets editingRule on an open create form and isEdit stays false"

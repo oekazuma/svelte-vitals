@@ -945,6 +945,11 @@
     "basis": "script read: `document.addEventListener('click', …)` takes a function written in place, and no call can remove it"
   },
   {
+    "key": "glen-spilbraet/portal::correctness/stale-page-params::src/routes/planograms/[id]/+page.svelte:5::\"projectId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectId (:5) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (planograms/+page.svelte:508)"
+  },
+  {
     "key": "glen-spilbraet/portal::correctness/stale-prop-derivation::src/routes/admin/sheet-data/+page.svelte:8::\"fieldKeys\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/routes/admin/sheet-data/+page.svelte:8 fieldKeys = data.fieldKeys, rendered (105, 135); the route has no params and the page has no forms, goto or invalidate, so data does not change while it is mounted"

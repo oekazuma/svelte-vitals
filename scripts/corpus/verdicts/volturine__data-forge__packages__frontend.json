@@ -1425,6 +1425,11 @@
     "basis": "read: src/lib/components/pipeline/PipelineMinimap.svelte:110 'canvasEl.scrollTop = …' on the canvasEl?: HTMLElement prop (:8), an imperative DOM scroll, not UI state (ledger listEl/scrollContainer convention)"
   },
   {
+    "key": "volturine/data-forge:packages/frontend::correctness/stale-page-params::src/routes/datasources/[id]/+page.svelte:7::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only redirects to the list (:9), so it does not stay mounted"
+  },
+  {
     "key": "volturine/data-forge:packages/frontend::correctness/unmutated-state::src/lib/components/common/DataTable.svelte:145::$state \"panelWidth\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/common/DataTable.svelte:145 every mention of panelWidth listed (grep -w): the $state(0) declaration and reads (:273, 282, 285); never written, bound or passed, so the fill-width branch never runs"

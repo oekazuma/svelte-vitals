@@ -1355,6 +1355,71 @@
     "basis": "read: workspace/[workspaceId]/webhooks/+page.svelte:548 '{#each getPageNumbers(deliveriesPage, deliveriesTotalPages) as pageNum}' has no key; getPageNumbers(deliveriesPage, deliveriesTotalPages) (:275), pagination numbers; positional list"
   },
   {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/connections/+page.svelte:16::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's workspace links stay in the current workspace ((app)/+layout.svelte:84-97), and another one is chosen on /workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/members/+page.svelte:32::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:32) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's workspace links stay in the current workspace ((app)/+layout.svelte:84-97), and another one is chosen on /workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/+page.svelte:23::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:23) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's workspace links stay in the current workspace ((app)/+layout.svelte:84-97), and another one is chosen on /workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/+page.svelte:32::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: workspaceId (:32) is used by the import and the links of the page (:402, :467-506); the search dialog in the app layout opens projects of any workspace on the same route (SearchModal.svelte:101), so they keep the first workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/+page.svelte:33::\"projectId\" is computed from page.params.projectId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: projectId (:33) is loaded in onMount only (:71, :88) and used by every write (:311, :336, :355); the search dialog in the app layout opens another project on the same route (SearchModal.svelte:101), so the first project stays on screen"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/cycles/+page.svelte:19::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:19) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same project (projects/[projectId]/+page.svelte:485)"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/cycles/+page.svelte:20::\"projectId\" is computed from page.params.projectId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectId (:20) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same project (projects/[projectId]/+page.svelte:485)"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/forms/records/[recordId]/+page.svelte:58::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:58) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the search dialog opens issues and projects, which are other routes (SearchModal.svelte:95-105)"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/forms/records/[recordId]/+page.svelte:59::\"projectId\" is computed from page.params.projectId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectId (:59) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the search dialog opens issues and projects, which are other routes (SearchModal.svelte:95-105)"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/projects/[projectId]/forms/records/[recordId]/+page.svelte:60::\"recordId\" is computed from page.params.recordId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: recordId (:60) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the search dialog opens issues and projects, which are other routes (SearchModal.svelte:95-105)"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/settings/+page.svelte:15::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:15) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's workspace links stay in the current workspace ((app)/+layout.svelte:84-97), and another one is chosen on /workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/webhooks/+page.svelte:26::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:26) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's workspace links stay in the current workspace ((app)/+layout.svelte:84-97), and another one is chosen on /workspace"
+  },
+  {
+    "key": "openprx/sylvode:frontend::correctness/stale-page-params::src/routes/(app)/workspace/[workspaceId]/workflows/+page.svelte:19::\"workspaceId\" is computed from page.params.workspaceId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: workspaceId (:19) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the settings of the same workspace ([workspaceId]/settings/+page.svelte:118)"
+  },
+  {
     "key": "openprx/sylvode:frontend::correctness/unmutated-state::src/routes/(app)/ai-agents/[id]/learning/+page.svelte:21::$state \"perPage\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: (app)/ai-agents/[id]/learning/+page.svelte:21 let perPage = $state(20); its only other mention is a read (per_page: perPage, :37); never written, bound or passed"

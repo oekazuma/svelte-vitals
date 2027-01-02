@@ -2263,5 +2263,10 @@
     "key": "mxz7/nypsi-website::seo/single-h1::src/routes/me/(user)/+layout.svelte:33::Missing <h#>",
     "verdict": "tp",
     "basis": "no <h1> renders on /me/graphs: local CLI lists this key on /me/graphs, /me/graphs/[type], /me/graphs/items (all agree): me/(user)/+layout.svelte:33 <h2 class=\"menu-title\"> is the first heading; graphs pages render menus/chart canvases only; script-verified (own layout-chain+import walker incl. barrels/import(), comments not stripped): no <h1>, heading svelte:element or heading {@html} reachable in page+layouts+local components; npm components fetched from jsDelivr at pnpm-lock versions (svelte-sonner 1.2.1, @lucide/svelte 1.8.0) render no <h1>; mdsvex .md pages exist only under /wiki; the only npm <svelte:element>s in reach are @lucide/svelte Icon.svelte (SVG node tags) and bits-ui button.svelte (a/button), neither a heading"
+  },
+  {
+    "key": "mxz7/nypsi-website::correctness/stale-page-params::src/routes/seasons/[season]/+page.svelte:6::\"season\" is computed from page.params.season once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: season (:6) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the season list (seasons/+page.svelte, season-button.svelte:10)"
   }
 ]

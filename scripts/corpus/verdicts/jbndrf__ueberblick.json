@@ -2858,5 +2858,20 @@
     "key": "jbndrf/ueberblick::correctness/derived-function::src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/properties/shared/FieldList.svelte:30::stageGroups is a plain function: $derived does nothing here, and each stageGroups() runs it again; use $derived.by",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST): src/routes/admin/projects/[projectId]/workflows/[workflowId]/builder/right-sidebar/views/properties/shared/FieldList.svelte:30 stageGroups is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/stale-page-params::src/routes/admin/projects/[projectId]/custom-tables/[tableId]/+page.svelte:36::\"columnFieldConfig\" is computed from page.params.tableId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: columnFieldConfig (:36) carries the table id as foreignKeyValue (:44), which the column manager sends on create (custom-field-manager-generic.svelte:109-110); the sidebar links every other table (admin/+layout.svelte:433), so a new column is sent with the first table's id"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/stale-page-params::src/routes/admin/projects/[projectId]/marker-categories/[categoryId]/+page.svelte:45::\"fieldConfig\" is computed from page.params.categoryId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: fieldConfig (:45) carries the category id as foreignKeyValue (:53), which the field manager sends on create (custom-field-manager-generic.svelte:109-110); the sidebar links every other category (admin/+layout.svelte:444), so a new field is sent with the first category's id"
+  },
+  {
+    "key": "jbndrf/ueberblick::correctness/stale-page-params::src/routes/admin/projects/[projectId]/participants/+page.svelte:108::\"customFieldConfig\" is computed from page.params.projectId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: customFieldConfig (:108) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the project list (admin/projects/+page.svelte:420); the layout's project menu opens the settings page, another route (admin/+layout.svelte:472)"
   }
 ]

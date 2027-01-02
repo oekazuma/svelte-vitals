@@ -1245,6 +1245,16 @@
     "basis": "read: src/routes/profile/+page.svelte:42 the effect only assigns fsrsRetention from data.user; bind at 533; later writes are top-level reassignments or binds on the whole value (no deep writes), the writable-$derived override pattern, available in the app's svelte (lock 5.53.6)"
   },
   {
+    "key": "willuhmjs/lingolearn::correctness/stale-page-params::src/routes/classes/[id]/live/student/+page.svelte:43::\"classId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: classId (:43) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the class page and the dashboard (classes/[id]/+page.svelte:347, dashboard/+page.svelte:488)"
+  },
+  {
+    "key": "willuhmjs/lingolearn::correctness/stale-page-params::src/routes/classes/[id]/live/teacher/+page.svelte:15::\"classId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: classId (:15) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page is opened with window.location, which loads it anew (GamesTab.svelte:72, play/+page.svelte:99)"
+  },
+  {
     "key": "willuhmjs/lingolearn::correctness/unmutated-state::src/routes/onboarding/+page.svelte:13::$state \"loading\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w): src/routes/onboarding/+page.svelte:13 loading = $state(false) is never mentioned again (the other matches are the CSS class quiz-loading); never written"

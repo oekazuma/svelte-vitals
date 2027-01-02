@@ -955,6 +955,26 @@
     "basis": "read: WeekTimeNode.svelte:93 'node.data = $state.snapshot(editData)'; node is a FlowNode class instance (nodes/FlowNode.svelte.ts:7 'data: any = $state()', its comment says components edit node data in place) created by FlowDiagram's graph and passed as {node} (FlowDiagram.svelte:500-506); the write is reactive by design, the docs' class-instance limitation"
   },
   {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/stale-page-params::src/routes/app/[subdomain]/daily-summary/+page.svelte:17::\"subdomain\" is computed from page.params.subdomain once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: subdomain (:17) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the organization switch in the layout opens the organization's home, another route (app/[subdomain]/+layout.svelte:81)"
+  },
+  {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/stale-page-params::src/routes/app/[subdomain]/queues/+page.svelte:14::\"subdomain\" is computed from page.params.subdomain once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: subdomain (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the organization switch in the layout opens the organization's home, another route (app/[subdomain]/+layout.svelte:81)"
+  },
+  {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/stale-page-params::src/routes/app/[subdomain]/sip-trunks/+page.svelte:25::\"subdomain\" is computed from page.params.subdomain once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: subdomain (:25) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the organization switch in the layout opens the organization's home, another route (app/[subdomain]/+layout.svelte:81)"
+  },
+  {
+    "key": "comcent-io/comcent-ce:packages/web-app::correctness/stale-page-params::src/routes/app/[subdomain]/voice-bots/+page.svelte:26::\"subdomain\" is computed from page.params.subdomain once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: subdomain (:26) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the organization switch in the layout opens the organization's home, another route (app/[subdomain]/+layout.svelte:81)"
+  },
+  {
     "key": "comcent-io/comcent-ce:packages/web-app::performance/heavy-import::src/lib/components/CallStory.svelte:4::Heavy import \"lodash\" — import a submodule (lodash/debounce) or use lodash-es for tree-shaking",
     "verdict": "tp",
     "basis": "read src/lib/components/CallStory.svelte:4: value import of the whole bare package (lodash; package.json lodash ^4.17.21 / moment ^2.29.4) used in a client .svelte component — ships the non-tree-shakeable package; submodule/lodash-es or date-fns/dayjs per docs"
