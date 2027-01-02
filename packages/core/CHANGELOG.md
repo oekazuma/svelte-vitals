@@ -1,5 +1,17 @@
 # @svelte-vitals/core
 
+## 0.70.0
+
+### Minor Changes
+
+- 8338dc6: New rule `correctness/misused-fail` (warning): reports a `fail()` that never reaches the form. Without `return` it does nothing and the code below still runs, which lets a request past a permission check. Thrown, or returned from a server `load`, it becomes a 500 error.
+- 8338dc6: The same findings now score a little higher in categories that check little. The least severity weight a route or a component is scored against goes from 28 to 29, so two `warning` findings there score 65 instead of 64. The new correctness rules require it: this floor keeps an `info` in a small category from costing more than a `warning` in a large one.
+- 8338dc6: New rule `correctness/stale-page-params` (info): reports a value that a page or a layout computes from `page.params` once. SvelteKit keeps the component when only a route parameter changes, so the value still belongs to the first page.
+
+### Patch Changes
+
+- fe781df: Read `$derived.deep.by`, added in Svelte 5.64, as a derived value. `correctness/effect-as-onmount` no longer takes an effect that reads one for an effect that runs once. `correctness/derived-function` also reports a function passed to `$derived.deep` and points to `$derived.deep.by`. A suppression already recorded for that rule also covers these new findings at the same place.
+
 ## 0.69.0
 
 ### Minor Changes
