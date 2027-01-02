@@ -140,6 +140,11 @@
     "basis": "read: src/lib/component/TextInput.svelte:111; input is an HTMLInputElement ref and input.type = 'text'/'password' toggles password visibility, an intended DOM side effect, not state; member write matched as the docs describe, no type info to exempt it (ledger listEl convention)"
   },
   {
+    "key": "scpwiki/wikijump:framerail::correctness/stale-page-params::src/routes/[...fallback]/+page.svelte:6::\"redirectPage\" is computed from page.params.fallback once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: redirectPage (:6) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only redirects, so it does not stay mounted"
+  },
+  {
     "key": "scpwiki/wikijump:framerail::performance/state-raw::src/routes/+error.svelte:18::\"deletedPages\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to the binding in src/routes/+error.svelte: only whole-binding reassignments and template/read-only uses; no member writes, method calls, bind:, call-arg or prop escapes; each-items only read — $state.raw fits per docs"

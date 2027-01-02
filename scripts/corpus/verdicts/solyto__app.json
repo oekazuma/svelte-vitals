@@ -765,6 +765,11 @@
     "basis": "read: ViewSwitcher.svelte:23 library.view = type; the library prop is a *Library class instance (type Library = union of lib/state/*Library.svelte.ts classes) whose view is a $state field (e.g. BookLibrary.svelte.ts:56, MovieLibrary.svelte.ts:50); the docs' class-instance limitation"
   },
   {
+    "key": "solyto/app::correctness/stale-page-params::src/routes/auth/verify/[user_id]/[token]/+page.svelte:15::\"userId\" is computed from page.params.user_id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: userId (:15) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page is opened from a mail link and only moves on to the login page (:24)"
+  },
+  {
     "key": "solyto/app::correctness/stale-prop-derivation::src/lib/components/admin/StatisticWidget.svelte:29::\"colors\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: StatisticWidget.svelte:29 colors = colorClasses[color] at init (structurally true); every render site (admin/+page.svelte:65-86) passes a literal color, so the prop never changes for a mounted widget"

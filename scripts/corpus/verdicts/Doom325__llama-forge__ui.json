@@ -155,6 +155,11 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "Doom325/llama-forge:ui::correctness/stale-page-params::src/routes/servers/[id]/+page.svelte:26::\"serverId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: serverId (:26) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the dashboard cards (ServerCard.svelte:26)"
+  },
+  {
     "key": "Doom325/llama-forge:ui::performance/state-raw::src/lib/components/config/GlobalSettingsEditor.svelte:58::\"touched\" is an object/array $state that is only ever reassigned, never mutated — $state.raw skips the deep-proxy overhead (reassignment stays reactive).",
     "verdict": "tp",
     "basis": "script-listed every reference to the binding in src/lib/components/config/GlobalSettingsEditor.svelte: only whole-binding reassignments and read-only template/expression uses (member reads, .length, {#each} items only read); no member writes, mutating calls, bind:, call-arg/prop escapes — $state.raw fits"

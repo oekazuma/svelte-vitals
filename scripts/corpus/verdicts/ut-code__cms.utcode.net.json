@@ -1338,5 +1338,15 @@
     "key": "ut-code/cms.utcode.net::seo/single-h1::src/routes/(admin)/admin/projects/edit/[id]/+page.svelte:181::Missing <h#>",
     "verdict": "tp",
     "basis": "script-verified: layout chain + page + transitive local imports (barrels, .js->.ts) contain no <h1>, no heading-level <svelte:element>, no heading in {@html}; <h2> only in the not-found arm (:181); the form editor renders no <h1>; the Markdown {@html} preview is behind ProjectEditor.svelte:37/:180 showPreview = $state(false), never on load; (admin) layout has no <h1> (ConfirmModal <h3> closed); npm bits-ui@2.14.4 and lucide-svelte@0.562.0 (Icon svelte:element over SVG children) (jsDelivr) render no <h1>"
+  },
+  {
+    "key": "ut-code/cms.utcode.net::correctness/stale-page-params::src/routes/(admin)/admin/articles/edit/[id]/+page.svelte:14::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: id (:14) is used by the save and delete calls while the form shows the loaded article; the search in the admin layout opens another article on the same route ((admin)/+layout.svelte:187), so they act on the first article"
+  },
+  {
+    "key": "ut-code/cms.utcode.net::correctness/stale-page-params::src/routes/(admin)/admin/projects/edit/[id]/+page.svelte:24::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: id (:24) is used by the save, delete and member calls while the form shows the loaded project; the search in the admin layout opens another project on the same route ((admin)/+layout.svelte:187), so they act on the first project"
   }
 ]

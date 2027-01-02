@@ -4168,5 +4168,10 @@
     "key": "sillsdev/appbuilder-portal::seo/heading-level-skip::src/routes/(authenticated)/users/[id=number]/settings/roles/+page.svelte:20::Heading level skipped (<h#> to <h#>)",
     "verdict": "tp",
     "basis": "read: users/[id=number]/settings/+layout.svelte:34-36 {:else} arm renders <h1>{m.profile_title()}…</h1> then the page via {@render children?.()}; roles/+page.svelte:20's first heading is an <h3> org name, so the arm goes <h1> to <h3>"
+  },
+  {
+    "key": "sillsdev/appbuilder-portal::correctness/stale-page-params::src/routes/(authenticated)/projects/[id=number]/+page.svelte:34::\"projectDataSSE\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectDataSSE (:34) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists such as the tasks (tasks/+page.svelte:76, UpdateSummary.svelte:186)"
   }
 ]

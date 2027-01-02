@@ -1155,6 +1155,41 @@
     "basis": "read: AndroidBetaBanner.svelte:18 reads a browser global at instance top level (structurally true), but its only render site is src/routes/+layout.svelte:75-77 inside {#if browser && …}, so it never runs on the server even on /match/[hash] (ssr = true); the docs' parent-guard case"
   },
   {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/groups/[id]/+page.svelte:31::\"groupId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: groupId (:31) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists (+page.svelte:286, groups/+page.svelte:164)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/match/[hash]/+page.svelte:27::\"matchHash\" is computed from page.params.hash once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: matchHash (:27) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists and the group page (+page.svelte:230, groups/[id]/+page.svelte:703)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/match/[hash]/feed/+page.svelte:16::\"matchHash\" is computed from page.params.hash once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: matchHash (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same match (match/[hash]/+page.svelte)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/match/[hash]/results/+page.svelte:39::\"matchHash\" is computed from page.params.hash once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: matchHash (:39) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same match (match/[hash]/+page.svelte)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/match/[hash]/stats/+page.svelte:14::\"matchHash\" is computed from page.params.hash once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: matchHash (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same match (match/[hash]/+page.svelte)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/match/[hash]/teams/+page.svelte:17::\"matchHash\" is computed from page.params.hash once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: matchHash (:17) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same match (match/[hash]/+page.svelte)"
+  },
+  {
+    "key": "thiagotn/football-manager:football-frontend::correctness/stale-page-params::src/routes/matches/[slug]/+page.svelte:9::\"slug\" is computed from page.params.slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: slug (:9) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; no link to this page was found in the source"
+  },
+  {
     "key": "thiagotn/football-manager:football-frontend::correctness/unmutated-state::src/routes/plans/+page.svelte:16::$state \"loading\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w loading in the file): let loading = $state(false) is declared and never mentioned again; never written, bound or passed"

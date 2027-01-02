@@ -3420,6 +3420,11 @@
     "basis": "read: src/lib/components/tunnels/TunnelPageModals.svelte:98 assigns ctx.referencedDetails/referencedTunnelName; ctx is the parent's live-context object literal (pageModalsCtx, 1702 in routes/+page.svelte) whose referencedDetails/referencedTunnelName is a get/set accessor pair writing the page's $state, so the write is a reactive setter call, not a plain-object mutation; the docs' class-instance limitation (static analysis cannot tell an accessor-backed object from a plain one)"
   },
   {
+    "key": "hoaxisr/awg-manager:frontend::correctness/stale-page-params::src/routes/system-tunnels/[name]/+page.svelte:13::\"name\" is computed from page.params.name once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: name (:13) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the tunnel cards (SystemTunnelCard.svelte:376)"
+  },
+  {
     "key": "hoaxisr/awg-manager:frontend::correctness/unmutated-state::src/routes/+page.svelte:1421::$state \"flatRowEls\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "fp",
     "basis": "read: src/routes/+page.svelte:1421 flatRowEls escapes through the dashboardFlatCtx getter 'get flatRowEls() { return flatRowEls; }' (1691), passed to <DashboardFlatSection ctx>, which writes into it with bind:this={ctx.flatRowEls[i]} (DashboardFlatSection.svelte:206); the state is mutated, so the 'never written or escaped' claim is false (escape via an object-literal getter return is not seen)"

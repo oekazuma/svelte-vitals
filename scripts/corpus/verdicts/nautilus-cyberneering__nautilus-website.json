@@ -320,6 +320,16 @@
     "basis": "read: src/routes/tags/[tagId]/+page.svelte:23 '{#each blogPosts as post}' has no key; blogPosts = page.data.posts (:9), the bundled posts of the category/tag page; bundled blog content of a prerendered static site (adapter-static), fixed at build time; static authored list"
   },
   {
+    "key": "nautilus-cyberneering/nautilus-website::correctness/stale-page-params::src/routes/categories/[categoryId]/+page.svelte:8::\"categoryId\" is computed from page.params.categoryId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: categoryId (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; no link to this page was found in the source"
+  },
+  {
+    "key": "nautilus-cyberneering/nautilus-website::correctness/stale-page-params::src/routes/tags/[tagId]/+page.svelte:8::\"tagId\" is computed from page.params.tagId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: tagId (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; no link to this page was found in the source"
+  },
+  {
     "key": "nautilus-cyberneering/nautilus-website::correctness/stale-prop-derivation::src/lib/components/atoms/AboutCard.svelte:4::\"SvgComponent\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: src/lib/components/atoms/AboutCard.svelte:4 SvgComponent = svg at init, structurally true; every use in about/+page.svelte (:14-57) passes a fixed imported SVG component, so the prop never changes for a mounted card"

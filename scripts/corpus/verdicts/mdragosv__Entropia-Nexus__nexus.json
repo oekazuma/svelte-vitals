@@ -5250,6 +5250,21 @@
     "basis": "read: mindforceImplants.sort(alphabetical) inside $derived.by (:41-49) sorts the prop array in place; the caller passes data.additional?.mindforceImplants (gear-advisor/[[tool]]/+page.svelte:120), mutating page data"
   },
   {
+    "key": "mdragosv/Entropia-Nexus:nexus::correctness/stale-page-params::src/routes/admin/announcements/[id]/+page.svelte:9::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:9) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; after creating, the page opens its own route with the new id (:90) but keeps it in savedId (:89), which the later requests use (:76, :106)"
+  },
+  {
+    "key": "mdragosv/Entropia-Nexus:nexus::correctness/stale-page-params::src/routes/admin/creators/[id]/+page.svelte:8::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: id (:8) decides isNew (:9); after creating, the page opens its own route with the new id (:95-96), so the next save creates a second entry (:76)"
+  },
+  {
+    "key": "mdragosv/Entropia-Nexus:nexus::correctness/stale-page-params::src/routes/admin/events/[id]/+page.svelte:8::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (admin/events/+page.svelte:88)"
+  },
+  {
     "key": "mdragosv/Entropia-Nexus:nexus::correctness/unmutated-state::src/routes/tools/gear-advisor/WeaponProfitability.svelte:300::$state \"showWeaponBrowser\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: showWeaponBrowser = $state(false) (:300) is never mentioned again in the file, as claimed"

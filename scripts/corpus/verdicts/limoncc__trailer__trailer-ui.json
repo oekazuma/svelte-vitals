@@ -565,6 +565,11 @@
     "basis": "read: src/lib/charts/ModelGraph.svelte:256 the effect only adds/removes a window keydown listener bound to the local onKey and returns the cleanup; reads nothing reactive, so it runs once like onMount (or <svelte:window onkeydown>)"
   },
   {
+    "key": "limoncc/trailer:trailer-ui::correctness/stale-page-params::src/routes/explore/[id]/+page.svelte:9::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:9) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the lists (explore/+page.svelte:112, shares/+page.svelte:91)"
+  },
+  {
     "key": "limoncc/trailer:trailer-ui::correctness/unmutated-state::src/routes/run/[id]/+page.svelte:47::$state \"smoothSettings\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/run/[id]/+page.svelte:47 smoothSettings = $state(new Map()) is declared and never mentioned again; never written or escaped"

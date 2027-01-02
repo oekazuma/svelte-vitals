@@ -363,5 +363,10 @@
     "key": "matiadev/joy-of-code::correctness/effect-browser-guard::src/lib/ui/header/search/search.svelte:59::Browser check inside an $effect, which runs only in the browser — remove the check",
     "verdict": "tp",
     "basis": "condition `!browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
+  },
+  {
+    "key": "matiadev/joy-of-code::correctness/stale-page-params::src/routes/categories/[category]/+page.svelte:11::\"category\" is computed from page.params.category once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: category (:11) is the title, description and heading; the header menu in the root layout links to the other categories (header/menu.svelte:17), so they keep the first category's name"
   }
 ]

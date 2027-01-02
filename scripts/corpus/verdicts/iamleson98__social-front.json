@@ -1270,6 +1270,96 @@
     "basis": "read: document/table/+page.svelte:29 the effect only assigns graphqlTableColumns a constant literal of snippet columns; nothing else writes it, so a const/$derived expresses it"
   },
   {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/categories/[slug]/+page.svelte:41::\"CategoryQuery\" is computed from page.params.slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: CategoryQuery (:41) is built once with the first slug and never run again; the subcategory list on the page links to the same route (:199), so a subcategory shows its parent's name and products"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/checkout/[id]/+page.svelte:21::\"checkoutQueryStore\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: checkoutQueryStore (:21) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the product and cart pages (product-pricing-pannel.svelte:238)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/orders/[id]/+page.svelte:19::\"orderStore\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: orderStore (:19) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the order list (settings/orders/+page.svelte:62); the page opens itself only to drop a query (:33-34)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/attributes/[id]/+page.svelte:36::\"AttributeQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: AttributeQuery (:36) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list and the product type pages (settings/attributes/+page.svelte:86, edit-page-attributes.svelte:249)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/collections/[id]/+page.svelte:65::\"collectionDetailQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: collectionDetailQuery (:65) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/collections/+page.svelte:84)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/customers/[id]/+page.svelte:28::\"userDetailQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: userDetailQuery (:28) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list and other sections (settings/customers/+page.svelte:66, orders/sidebar.svelte:163)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/giftcards/[id]/+page.svelte:37::\"giftcardQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: giftcardQuery (:37) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/giftcards/+page.svelte:208)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/permission-groups/[id]/+page.svelte:31::\"groupQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: groupQuery (:31) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/permission-groups/+page.svelte:38)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/product-types/[id]/+page.svelte:37::\"productTypeQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: productTypeQuery (:37) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/product-types/+page.svelte:82)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/products/[slug]/+page.svelte:73::\"ProductDetailStore\" is computed from page.params.slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: ProductDetailStore (:73) is built once with the first slug; saving a changed slug opens the same route with the new one (:448-449) without running the query again, so the page stays on the old slug"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/promotions/[id]/+page.svelte:35::\"promotionStore\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: promotionStore (:35) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/promotions/+page.svelte:46)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/shipping-zones/[id]/+page.svelte:33::\"shippingZoneQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: shippingZoneQuery (:33) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list and the zone's own methods (settings/shipping-zones/+page.svelte:34)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/shipping-zones/[id]/methods/[method_id]/+page.svelte:25::\"shippingZoneQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: shippingZoneQuery (:25) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same zone (shipping-methods.svelte:107)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/shipping-zones/[id]/methods/new/+page.svelte:35::\"shippingZoneQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: shippingZoneQuery (:35) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same zone (shipping-methods.svelte:175)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/shop-orders/[id]/+page.svelte:19::\"orderQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: orderQuery (:19) is built once with the first id; the new order button in the section layout creates an order and opens the same route for it (shop-orders/+layout.svelte:58-60), so the first order stays on screen"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/staffs/[id]/+page.svelte:33::\"staffDetailQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: staffDetailQuery (:33) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list and other sections (settings/staffs/+page.svelte:51, giftcard-events.svelte:164)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/vouchers/[id]/+page.svelte:49::\"VoucherQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: VoucherQuery (:49) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (settings/vouchers/+page.svelte:63)"
+  },
+  {
+    "key": "iamleson98/social-front::correctness/stale-page-params::src/routes/[[channel]]/settings/warehouses/[id]/+page.svelte:35::\"warehouseQuery\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: warehouseQuery (:35) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list and the order pages (settings/warehouses/+page.svelte:75, order-fulfillments.svelte:301)"
+  },
+  {
     "key": "iamleson98/social-front::correctness/stale-prop-derivation::src/lib/components/ui/Badge/Badge.svelte:21::\"roundClass\" is computed from a prop once, at initialization — it will not update when the prop changes. Wrap it in $derived.",
     "verdict": "design",
     "basis": "read: Badge.svelte:21 'const roundClass = rounded ? ... : ...' snapshots the rounded prop (claim structurally true), but every caller passes rounded as a bare literal attribute or omits it (e.g. orders/[id]/+page.svelte:78, order-fulfillments.svelte:226; the spread status helpers carry no rounded key), so the prop never changes while mounted (ledger literal-callers convention)"

@@ -48,3 +48,13 @@ On the 653 apps of the corpus, 153 values in 52 apps are reported.
   `design`.
 - The files of a first run were searched for other ways to refresh. Three pages load again in `afterNavigate`, which led to
   that exemption.
+
+## Amendment (2027-01-02): the findings judged
+
+All 153 findings were read one by one. 34 in 16 apps are `tp` and 119 are `design`; none is `fp`.
+
+- A finding is `tp` when something on the page or in a surrounding layout opens the same route with another value, and the
+  first value still reaches the output or a request. The sidebar, a switcher, a search dialog, a notification, a link in
+  the page and a `goto` after a save were all seen.
+- A `design` finding keeps the first value too. No such control was found for it: most of these pages are opened
+  from a list, or the switcher above them goes to another route, so the component is created again.

@@ -485,6 +485,26 @@
     "basis": "read: controller is a LabelConfigController class instance whose selectedConfigKey is a $state field (label-config-controller.svelte.ts:23); the docs' class-instance limitation"
   },
   {
+    "key": "idah-ai/idah:app/frontend::correctness/stale-page-params::src/routes/(protected)/(app)/projects/[projectId]/+layout.svelte:32::\"projectId\" is computed from page.params.projectId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: projectId (:32) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the layout's own tabs stay in the same project (:73), and projects are opened from lists"
+  },
+  {
+    "key": "idah-ai/idah:app/frontend::correctness/stale-page-params::src/routes/(protected)/entries/[entryId]/plugin/+page.svelte:8::\"entryId\" is computed from page.params.entryId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: entryId (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the next entry is opened with window.location, which loads the page anew (annotation-header-bar-actions.svelte:219)"
+  },
+  {
+    "key": "idah-ai/idah:app/frontend::correctness/stale-page-params::src/routes/(protected)/entries/[entryId]/plugin/[pluginId]/+layout.svelte:7::\"pluginId\" is computed from page.params.pluginId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: pluginId (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the next entry is opened with window.location, which loads the page anew (annotation-header-bar-actions.svelte:219)"
+  },
+  {
+    "key": "idah-ai/idah:app/frontend::correctness/stale-page-params::src/routes/(protected)/entries/[entryId]/plugin/[pluginId]/+page.svelte:11::\"entryId\" is computed from page.params.entryId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: entryId (:11) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the next entry is opened with window.location, which loads the page anew (annotation-header-bar-actions.svelte:219)"
+  },
+  {
     "key": "idah-ai/idah:app/frontend::correctness/unmutated-state::src/lib/components/app/brand/logo.svelte:15::$state \"isLightMode\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: isLightMode = $state(mode.current === 'light') (:15) is never reassigned, mutated, bound or passed; its only other mention is the read in {#if isLightMode} (:18), as claimed"

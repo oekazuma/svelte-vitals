@@ -2688,5 +2688,10 @@
     "key": "cliffordkleinsr/intuitive::seo/single-h1::src/routes/(protected)/agent-console/+page.svelte:91::Missing <h#>",
     "verdict": "tp",
     "basis": "script-verified: layout chain + page + transitive local imports (barrels, .js->.ts) contain no <h1>, no heading-level <svelte:element>, no heading in {@html}; (protected)/agent-console/+page.svelte renders forms/tables/cards with no <h1>; intuitive shadcn Card.Title is <div role=\"heading\" aria-level> (ui/card/card-title.svelte:18), not an <h1> element (aria-level convention as forumgw-v2/cobalt); agent-console layout and root layout have no <h1>; npm lucide-svelte@0.475.0/@lucide/svelte@0.482.0 (Icon svelte:element over SVG children), bits-ui@1.8.0, formsnap@2.0.1, svelte-sonner@0.3.28, mode-watcher@1.1.0, vaul-svelte@1.0.0-next.7, svelte-tel-input@3.6.0, sveltekit-superforms@2.28.1 SuperDebug (jsDelivr) render no <h1>"
+  },
+  {
+    "key": "cliffordkleinsr/intuitive::correctness/stale-page-params::src/routes/(protected)/client-console/shared/[surveyId]/+page.svelte:21::\"text\" is computed from page.params.surveyId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: text (:21) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the survey table (shared/(tableau)/data-table-actions.svelte:8) and a redirect from the survey editor"
   }
 ]

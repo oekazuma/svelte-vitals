@@ -1115,6 +1115,36 @@
     "basis": "read: the function that `authStore.currentIdentity.subscribe(…)` returns is dropped, the store is one the component imports, and the component is not kept by the root layout alone"
   },
   {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/marketplace/[id]/+page.svelte:39::\"offeringId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: offeringId (:39) is loaded in onMount only (:88-90); the similar offerings at the bottom of the page link to the same route (:943), so choosing one leaves the first offering on screen"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/offerings/[id]/edit/+page.svelte:30::\"offeringDbId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: offeringDbId (:30) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the offering list (dashboard/offerings/+page.svelte:883)"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/providers/[identifier]/+page.svelte:29::\"identifier\" is computed from page.params.identifier once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: identifier (:29) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from other pages (marketplace/+page.svelte:1398, rentals/[contract_id]/+page.svelte:1287)"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/rentals/[contract_id]/+page.svelte:55::\"contractId\" is computed from page.params.contract_id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: contractId (:55) is used by loadContract and the auto refresh (:366, :418); the notification bell in the dashboard layout opens another rental (NotificationBell.svelte:145, dashboard/+layout.svelte:137), which leaves the first contract on screen"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/reputation/[identifier]/+page.svelte:42::\"identifier\" is computed from page.params.identifier once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: identifier (:42) is loaded in onMount only (:134); the rentals listed on the page link to the other party's reputation (:568, :612), so the first account stays on screen"
+  },
+  {
+    "key": "decent-stuff/decent-cloud:website::correctness/stale-page-params::src/routes/dashboard/reputation/[identifier]/trust/+page.svelte:17::\"identifier\" is computed from page.params.identifier once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: identifier (:17) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the reputation page of the same account (reputation/[identifier]/+page.svelte:456)"
+  },
+  {
     "key": "decent-stuff/decent-cloud:website::correctness/unmutated-state::src/lib/components/RentalRequestDialog.svelte:108::$state \"sshKeyError\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/lib/components/RentalRequestDialog.svelte:108 sshKeyError = $state(null) is declared and never mentioned again; never written or escaped"

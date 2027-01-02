@@ -770,6 +770,16 @@
     "basis": "read: {#each clipboard.sort(...)} / {#each watchers.sort(sortWatchers)} sorts the non-$bindable array prop in place inside the template, mutating the parent's list (toSorted is the non-mutating form)"
   },
   {
+    "key": "statox/apps.statox.fr::correctness/stale-page-params::src/routes/(apps)/cookbook/recipe/[...id]/+page.svelte:7::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the recipe list (cookbook/+page.svelte:37)"
+  },
+  {
+    "key": "statox/apps.statox.fr::correctness/stale-page-params::src/routes/(apps)/docviewer/[...path]/+page.svelte:10::\"path\" is computed from page.params.path once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: path (:10) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the songbook (ChordLink.svelte:33)"
+  },
+  {
     "key": "statox/apps.statox.fr::correctness/unmutated-state::src/routes/(apps)/reactor/+page.svelte:16::$state \"reactionsApi\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w reactionsApi): reactor/+page.svelte:16 (read only by {#await} at 27); no reassignment, mutation, bind:, call argument, getter or directive, so the $state is never written as claimed"

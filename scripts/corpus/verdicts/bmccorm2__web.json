@@ -120,6 +120,21 @@
     "basis": "read: '{#each grid as row}' / '{#each row as cell}' has no key; grid is a fixed GRID_SIZE x GRID_SIZE board (life/snake +page.svelte); positional list (grid cells)"
   },
   {
+    "key": "bmccorm2/web::correctness/stale-page-params::src/routes/books/modify/[[id]]/+page.svelte:18::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:18) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the book list (books/+page.svelte:80, Book.svelte:50)"
+  },
+  {
+    "key": "bmccorm2/web::correctness/stale-page-params::src/routes/consumption/input/[id]/+page.svelte:20::\"carId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: carId (:20) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the page of the same car (consumption/[id]/+page.svelte:29)"
+  },
+  {
+    "key": "bmccorm2/web::correctness/stale-page-params::src/routes/cooking/modify/[[id]]/+page.svelte:15::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:15) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the recipe list (cooking/+page.svelte:84, RecipeCard.svelte:89)"
+  },
+  {
     "key": "bmccorm2/web::seo/canonical-url::src/routes/+page.svelte::Missing <link rel=\"canonical\">",
     "verdict": "tp",
     "basis": "<link rel=\"canonical\"> absent on / (repo-wide grep (excl. node_modules) finds no og:*/twitter:card/rel=canonical tag in src, app.html, static or workspace packages; app.html is charset/icon/viewport; page heads are <title>/description at most; root +layout.svelte has no <svelte:head>; npm convex-svelte ships no components, mode-watcher/svelte-sonner emit none; ssr=false (routes/+layout.ts:1); no hooks, no auth; public personal site, route renders); public route, no robots.txt or noindex"

@@ -835,6 +835,36 @@
     "basis": "read + script-verified (no $bindable in any Step*.svelte): src/components/form/personal-emergency-profile/Step9.svelte:20 writes a member of a non-bindable $props() object inside an $effect that copies the local formState back into the prop; the object is the parent's user/property/community profile (PersonalProfileFormContainer.svelte:207-302 passes it without bind), so the child mutates a prop it does not own, as documented"
   },
   {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/kyng-coordinator/[kyng_area]/unregistered-addresses/+page.svelte:7::\"kyngId\" is computed from page.params.kyng_area once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: kyngId (:7) builds baseUrl (:8), used by every address link (:18); the sidebar lists one menu per coordinated area (kyng-coordinator/+layout.svelte:26-27, menu-items.ts:82), so opening the same page of another area keeps the links on the first area's map"
+  },
+  {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/kyng-coordinator/[kyng_area]/user-admin/+page.svelte:8::\"kyngId\" is computed from page.params.kyng_area once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: kyngId (:8) builds baseUrl (:9), used by every address link; the sidebar lists one menu per coordinated area (kyng-coordinator/+layout.svelte:26-27, menu-items.ts:89), so opening the same page of another area keeps the links on the first area's map"
+  },
+  {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/personal-profile/my-property/[propertyid]/+page.svelte:30::\"propertyId\" is computed from page.params.propertyid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: propertyId (:30) picks currentProperty (:32); the sidebar links every property of the person (menu-items.ts:473), so opening another one keeps the first property in the form"
+  },
+  {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/personal-profile/my-property/[propertyid]/assets/+page.svelte:26::\"propertyId\" is computed from page.params.propertyid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: propertyId (:26) picks currentProperty (:27); the sidebar has an Assets link per property (menu-items.ts:478), so another property shows the first one's answers"
+  },
+  {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/personal-profile/my-property/[propertyid]/hazards/+page.svelte:26::\"propertyId\" is computed from page.params.propertyid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: propertyId (:26) picks currentProperty (:27); the sidebar has a Hazards link per property (menu-items.ts:485), so another property shows the first one's answers"
+  },
+  {
+    "key": "BCYCAData/soc-dev::correctness/stale-page-params::src/routes/(protected)/personal-profile/my-property/[propertyid]/resources/+page.svelte:31::\"propertyId\" is computed from page.params.propertyid once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: propertyId (:31) picks currentProperty (:32); the sidebar has a Resources link per property (menu-items.ts:499), so another property shows the first one's answers"
+  },
+  {
     "key": "BCYCAData/soc-dev::correctness/stale-prop-derivation::src/components/page/Toast.svelte:10::\"styles\" is computed from a prop once, at initialization — it will not update when the prop changes. Prefix the assignment with $: to make it a reactive statement.",
     "verdict": "design",
     "basis": "read: src/components/page/Toast.svelte:10 styles = TOAST_STYLES[toast.type] at init (legacy export let), rendered (claim structurally true); Toasts.svelte:12 renders each toast keyed by toast.id and toaststore.ts creates each toast once and never changes its type, so the prop never changes after mount"

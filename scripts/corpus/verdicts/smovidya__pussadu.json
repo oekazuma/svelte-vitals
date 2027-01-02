@@ -180,6 +180,21 @@
     "basis": "read: field-error.svelte:50 '{#each errors ?? [] as error, index (index)}' keyed by its index binding; validation errors that change with input (ledger form-field-errors convention)"
   },
   {
+    "key": "smovidya/pussadu::correctness/stale-page-params::src/routes/(contents)/admin/projects/[id]/+page.svelte:5::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:5) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the table and the project log (admin/projects/data-table.svelte:338, admin/log/project/[projectId]/+page.svelte:19); notifications open borrowing requests"
+  },
+  {
+    "key": "smovidya/pussadu::correctness/stale-page-params::src/routes/(contents)/my-borrowing/[id]/+page.svelte:5::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: id (:5) is passed to the detail component, which loads and cancels by it (my-borrowing-detail.svelte:34, :63); the notification bell shown on the page opens other requests (notification-bell.svelte:37, borrowing.remote.ts:62-67), so the first request stays on screen"
+  },
+  {
+    "key": "smovidya/pussadu::correctness/stale-page-params::src/routes/(contents)/projects/[id]/+page.svelte:7::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: id (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the project cards (projects/project-card.svelte:33); notifications open borrowing requests"
+  },
+  {
     "key": "smovidya/pussadu::performance/image-dimensions::src/routes/+layout.svelte:52::Missing <img> width/height",
     "verdict": "design",
     "basis": "script-verified: <img> lacks width and/or height, no spread; read: SmoLogo with own class size-7 (28x28), absolutely centered over the spinner - fixed box"

@@ -260,6 +260,11 @@
     "basis": "script-verified (svelte parse, own walk of instance script): src/routes/instance/[instanceID]/server/[serverID]/settings/RoleEditor.svelte has a single destructured $props() with 7 named props (> 6): role, rename, color, ordinal, del, atTop, atBottom"
   },
   {
+    "key": "sunburnco/sunburn:pwa::correctness/stale-page-params::src/routes/instance/[instanceID]/invite/[slug]/+page.svelte:14::\"instanceID, slug\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: instanceID, slug (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page is opened from an invite link or the form on /new ([catchall]/+page.svelte:8, new/+page.svelte:49)"
+  },
+  {
     "key": "sunburnco/sunburn:pwa::correctness/unmutated-state::src/routes/new/+page.svelte:24::$state \"loading\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w of the name in the file): src/routes/new/+page.svelte:24 the $state is only declared and read (or never mentioned again); no reassignment, mutation, bind:, call argument, getter or directive, so it is never written as claimed"

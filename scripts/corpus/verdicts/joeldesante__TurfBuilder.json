@@ -3303,5 +3303,65 @@
     "key": "joeldesante/TurfBuilder::correctness/derived-function::src/stories/components/universe/bucket-entity-filter-editor/BucketEntityFilterEditor.svelte:102::summary is a plain function: $derived does nothing here, and each summary() runs it again; use $derived.by",
     "verdict": "tp",
     "basis": "script-verified (svelte/compiler AST): src/stories/components/universe/bucket-entity-filter-editor/BucketEntityFilterEditor.svelte:102 summary is declared with $derived(() => …), returns a value and sets nothing outside itself; its 2 read(s) are all calls, so $derived keeps nothing"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/map/[id]/location/[location_id]/+page.svelte:8::\"orgSlug\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: orgSlug (:8) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; only the organization is read, and the organization switch lives in the staff layout and opens its home"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/cut/+page@.svelte:36::\"org_slug\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: org_slug (:36) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page drops the staff layout and only goes back to its own list (:409, :433)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/cut/survey/+page.svelte:14::\"org_slug\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: org_slug (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only moves on to the cut page or back to its own list (:33, :70)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/cut/survey/+page.svelte:15::\"bucketSlug\" is computed from page.params.slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: bucketSlug (:15) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only moves on to the cut page or back to its own list (:33, :70)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/cut/survey/+page.svelte:16::\"listId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: listId (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page only moves on to the cut page or back to its own list (:33, :70)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/map/+page@.svelte:43::\"org_slug\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: org_slug (:43) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the page drops the staff layout and is linked only from its own list (ListDetailPage.svelte:183)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/lists/[id]/turfs/[turf_id]/+page.svelte:7::\"listHref\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: listHref (:7) is built once from the address and data and is the back link of the page; the search in the staff layout opens other turfs (api/search/+server.ts:94), so the link keeps the first turf's list"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/locations/+page.svelte:7::\"basePath\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: basePath (:7) prefixes every row link; the search in the staff layout offers previously opened pages, those of another bucket included (SearchBox.svelte:103-107, :168, :217-220), so the rows link into the first bucket"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/locations/[id]/+page.svelte:7::\"backHref\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: backHref (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the location list of the same bucket (BucketLocationsPage.svelte:62)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/people/+page.svelte:7::\"basePath\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "tp",
+    "basis": "read: basePath (:7) prefixes every row link; the search in the staff layout offers previously opened pages, those of another bucket included (SearchBox.svelte:103-107, :168, :217-220), so the rows link into the first bucket"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/buckets/[slug]/people/[id]/+page.svelte:7::\"backHref\" is computed from page.params once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: backHref (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the people list of the same bucket (BucketPeoplePage.svelte:67)"
+  },
+  {
+    "key": "joeldesante/TurfBuilder::correctness/stale-page-params::src/routes/o/[org_slug]/s/universe/people/[id]/+page.svelte:7::\"backHref\" is computed from page.params.org_slug once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: backHref (:7) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; only the organization is read, and the organization switch opens its home, another route (s/+layout.svelte:71); the search stays in one organization"
   }
 ]

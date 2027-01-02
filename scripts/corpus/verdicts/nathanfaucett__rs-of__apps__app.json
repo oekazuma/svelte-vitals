@@ -75,6 +75,21 @@
     "basis": "read: common/components/Issues.svelte:17 '{#each issues as issue, index (index)}' keyed by its index binding; issues prop = runtime validation issues of a form (ledger field-error convention)"
   },
   {
+    "key": "nathanfaucett/rs-of:apps/app::correctness/stale-page-params::src/routes/(auth)/applications/[applicationId]/+page.svelte:26::\"applicationId\" is computed from page.params.applicationId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: applicationId (:26) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the list (applications/+page.svelte:166)"
+  },
+  {
+    "key": "nathanfaucett/rs-of:apps/app::correctness/stale-page-params::src/routes/(auth)/clients/[clientId]/+page.svelte:14::\"clientId\" is computed from page.params.clientId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: clientId (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the lookup form and the application page (clients/+page.svelte:9, applications/[applicationId]/+page.svelte:901)"
+  },
+  {
+    "key": "nathanfaucett/rs-of:apps/app::correctness/stale-page-params::src/routes/(auth)/users/[userId]/+page.svelte:14::\"parsedUserId\" is computed from page.params.userId once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: parsedUserId (:14) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the lookup form (users/+page.svelte:8)"
+  },
+  {
     "key": "nathanfaucett/rs-of:apps/app::performance/image-dimensions::src/routes/(auth)/devices/+page.svelte:271::Missing <img> width/height",
     "verdict": "design",
     "basis": "read: <img> lacks width/height, no spread; own class h-64 w-64 - box reserved by CSS; publicIdQr is a qrcode toDataURL data: URL (devices/+page.svelte:2), rendered {#if publicIdQr} in the endpoint card"

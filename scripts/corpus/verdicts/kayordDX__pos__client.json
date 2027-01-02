@@ -140,6 +140,11 @@
     "basis": "read: printers/+page.svelte:46 the effect only does printers = [...(query.data ?? [])]; printers is $state.raw and its other writes are top-level reassignments (25, 33 printers.map), the writable-$derived override pattern (svelte ^5.57.0)"
   },
   {
+    "key": "kayordDX/pos:client::correctness/stale-page-params::src/routes/(pages)/(salesPeriod)/(clockedIn)/table/bill/[id]/actions/whatsapp/+page.svelte:16::\"bookingId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: bookingId (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from the bill of the same booking (BillOptions.svelte:35)"
+  },
+  {
     "key": "kayordDX/pos:client::correctness/unmutated-state::src/routes/(pages)/manager/admin/+layout@(pages).svelte:48::$state \"isOld\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w isOld in the file): +layout@(pages).svelte:48 const isOld = $state(false); only other mention is the read {#if isOld} (57); never written, bound or passed"

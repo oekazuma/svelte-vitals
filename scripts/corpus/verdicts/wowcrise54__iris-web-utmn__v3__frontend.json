@@ -2095,6 +2095,11 @@
     "basis": "read: src/routes/(app)/war-rooms/[war_room_id]/notes/[note_id]/note-header.svelte:76 note.title = name writes into the non-bindable note prop (:41, :56), passed by war-rooms NoteDetailView without bind; a member write on a prop the child does not own, as documented"
   },
   {
+    "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/stale-page-params::src/routes/(app)/alert-clusters/[cluster_id]/+page.svelte:87::\"alertClusterId\" is computed from page.params.cluster_id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: alertClusterId (:87) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists and the case page (alert-clusters/+page.svelte:164, CaseTopbar.svelte:1147)"
+  },
+  {
     "key": "wowcrise54/iris-web-utmn:v3/frontend::correctness/unmatched-invalidate::src/lib/components/ui/custom/alerts/alerts.svelte:32::invalidate('app:alert_filter') reruns nothing: no load function calls depends('app:alert_filter')",
     "verdict": "tp",
     "basis": "read and git grep over src: line 32 invalidates 'app:alert_filter'; the app has no depends() call at all; the string occurs nowhere else"

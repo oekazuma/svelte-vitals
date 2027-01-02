@@ -325,6 +325,11 @@
     "basis": "condition `browser` read; a separate syntax-tree scan finds the same `if` inside an $effect of the instance script, on the $app/environment `browser` import or typeof window/document"
   },
   {
+    "key": "colibri-hq/colibri:apps/app::correctness/stale-page-params::src/routes/(library)/works/[work=id]/+page@(library).svelte:51::\"enrichmentStore\" is computed from page.params.work once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: enrichmentStore (:51) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from book lists and the search results page (WorkLink.svelte:44, ContentSearchResults.svelte:44)"
+  },
+  {
     "key": "colibri-hq/colibri:apps/app::correctness/unmutated-state::src/routes/(library)/instance/moderation/+page.svelte:95::$state \"keyboardNavEnabled\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "read: src/routes/(library)/instance/moderation/+page.svelte:95 keyboardNavEnabled = $state(true): the only other mention reads it (:624); never written, bound or passed"

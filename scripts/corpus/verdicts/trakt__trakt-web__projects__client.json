@@ -1725,6 +1725,11 @@
     "basis": "read: BubbleChart.svelte:47 failedImages = $state(new Set()) is mutated with .add in handleImageError (:141) and never reassigned; the template reads !failedImages.has(node.item.id) (:177), so a failed image's fallback never renders, the stale UI claimed"
   },
   {
+    "key": "trakt/trakt-web:projects/client::correctness/stale-page-params::src/routes/users/[user]/progress/+page.svelte:16::\"currentSort, sortOptions, urlBuilder\" is computed from page.params.user once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: currentSort, sortOptions, urlBuilder (:16) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; the links open the signed-in person's own list, by name or as \"me\" (UpNextList.svelte:46, SideNavbarContent.svelte:51), so the kept name still means the same person"
+  },
+  {
     "key": "trakt/trakt-web:projects/client::performance/iframe-loading::src/lib/features/player/YoutubePlayerProvider.svelte:134::<iframe> without a loading attribute loads eagerly even when offscreen",
     "verdict": "design",
     "basis": "read: <iframe> has no loading attribute and no spread; the YouTube player frame sits in a 0x0 overflow-hidden box positioned off-viewport (YoutubePlayerProvider.svelte:124-125) and is created only {#if $embedId} when the user plays a video, to go fullscreen at once - a deliberately invisible, on-demand frame where the docs say loading=lazy is the wrong fix"

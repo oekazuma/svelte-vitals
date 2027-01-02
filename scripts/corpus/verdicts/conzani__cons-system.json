@@ -980,6 +980,11 @@
     "basis": "read: src/routes/documents/+page.svelte:123 data.documents[docIndex] = {…} writes into the page's load data prop (not $bindable); kit 2 hands page data to the root as a plain object, so the member write is an untracked mutation (ledger page-data convention; the following window.location.reload() masks it)"
   },
   {
+    "key": "conzani/cons-system::correctness/stale-page-params::src/routes/bidding/[id]/+page.svelte:9::\"tenderId\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
+    "verdict": "design",
+    "basis": "read: tenderId (:9) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; links come only from lists (dashboard/+page.svelte:121, projects/[id]/+page.svelte:705)"
+  },
+  {
     "key": "conzani/cons-system::correctness/unmutated-state::src/routes/bidding/+page.svelte:57::$state \"filterClosingDate\" is never mutated — use const (or $state.raw if you only reassign it)",
     "verdict": "tp",
     "basis": "script-verified (grep -w): src/routes/bidding/+page.svelte:57/60 filterClosingDate/filterValue = $state('') are only declared, never read, written, bound or passed (dead state)"
