@@ -51,7 +51,7 @@ On the 653 apps of the corpus, 153 values in 52 apps are reported.
 
 ## Amendment (2027-01-02): the findings judged
 
-All 153 findings were read one by one. 34 in 16 apps are `tp` and 119 are `design`; none is `fp`.
+All 153 findings were read one by one. 35 in 16 apps are `tp` and 118 are `design`; none is `fp`.
 
 - A finding is `tp` when something on the page or in a surrounding layout opens the same route with another value, and the
   first value still reaches the output or a request. The sidebar, a switcher, a search dialog, a notification, a link in

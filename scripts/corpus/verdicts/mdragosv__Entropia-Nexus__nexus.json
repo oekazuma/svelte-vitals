@@ -5251,8 +5251,8 @@
   },
   {
     "key": "mdragosv/Entropia-Nexus:nexus::correctness/stale-page-params::src/routes/admin/announcements/[id]/+page.svelte:9::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
-    "verdict": "design",
-    "basis": "read: id (:9) keeps the first value, but no control on the page or in a surrounding layout was found that opens the same route with another value; after creating, the page opens its own route with the new id (:90) but keeps it in savedId (:89), which the later requests use (:76, :106)"
+    "verdict": "tp",
+    "basis": "read: isNew (:10) is computed from id (:9); after creating, the page opens its own route with the new id (:90), and the breadcrumb still says New (:142) and the Delete button stays hidden (:230); the later requests are right because they use savedId (:76, :106)"
   },
   {
     "key": "mdragosv/Entropia-Nexus:nexus::correctness/stale-page-params::src/routes/admin/creators/[id]/+page.svelte:8::\"id\" is computed from page.params.id once, so it keeps the first value when only the parameter changes; use $derived, or $: with $page from $app/stores in legacy mode",
